@@ -192,29 +192,77 @@ export async function initializeDB() {
       }
     }
 
-    // ── Rechnungen ────────────────────────────────────────────────────────────
+    // ── Rechnungen (neu) ──────────────────────────────────────────────────────
+    // Altes Modell (invoice_entries, an lesson_date gekoppelt, 7-Tage-Cleanup)
+    // wurde durch eine eigenständige invoices-Tabelle ersetzt.
+    try {
+      await sql`DROP TABLE IF EXISTS invoice_entries`;
+    } catch {}
+
+    // Stundensatz pro Schüler (in Cent, nullable = kein Satz hinterlegt)
+    if (!(await columnExists('students', 'hourly_rate_cents'))) {
+      try {
+        await sql`ALTER TABLE students ADD COLUMN hourly_rate_cents INTEGER`;
+      } catch {}
+    }
+    if (!(await columnExists('students', 'recipient_name'))) {
+      try { await sql`ALTER TABLE students ADD COLUMN recipient_name VARCHAR(255)`; } catch {}
+    }
+    if (!(await columnExists('students', 'recipient_address'))) {
+      try { await sql`ALTER TABLE students ADD COLUMN recipient_address TEXT`; } catch {}
+    }
+    if (!(await columnExists('students', 'grade'))) {
+      try { await sql`ALTER TABLE students ADD COLUMN grade VARCHAR(50)`; } catch {}
+    }
+
+    // Seed für bekannte Schüler — füllt NUR NULL-Felder, überschreibt keine Edits.
+    try {
+      const seed: Array<{ name: string; recipient: string; address: string; rate: number; grade: string }> = [
+        { name: 'Hannes',  recipient: 'Frau Urte Brandt',         address: 'Achter de Kark 9, 25491 Hetlingen',    rate: 2500, grade: 'Kl. 10' },
+        { name: 'Justus',  recipient: 'Frau Urte Brandt',         address: 'Achter de Kark 9, 25491 Hetlingen',    rate: 2500, grade: 'Kl. 10' },
+        { name: 'Nico',    recipient: 'Frau Mandy Nitsche',       address: 'Westendstraße 13, 01187 Dresden',      rate: 2000, grade: 'Kl. 12' },
+        { name: 'Tilman',  recipient: 'Frau Andrea Helga Sachs',  address: 'Hohe Straße 36, 01187 Dresden',        rate: 2000, grade: 'Kl. 12' },
+        { name: 'Bastian', recipient: 'Frau Sabine Fahle',        address: 'Rehefelder Straße 51, 01099 Dresden',  rate: 2000, grade: 'Kl. 12' },
+      ];
+      for (const s of seed) {
+        await sql`
+          UPDATE students SET
+            recipient_name    = COALESCE(recipient_name,    ${s.recipient}),
+            recipient_address = COALESCE(recipient_address, ${s.address}),
+            hourly_rate_cents = COALESCE(hourly_rate_cents, ${s.rate}),
+            grade             = COALESCE(grade,             ${s.grade})
+          WHERE name = ${s.name}
+        `;
+      }
+    } catch (e) {
+      console.error('Seed billing info failed:', e);
+    }
+
+    // Verwerfen-Flag an lesson_sessions, damit gelöschte Auto-Draft-Rechnungen
+    // nicht beim nächsten Load wieder erzeugt werden.
+    if (!(await columnExists('lesson_sessions', 'invoice_dismissed'))) {
+      try {
+        await sql`ALTER TABLE lesson_sessions ADD COLUMN invoice_dismissed BOOLEAN DEFAULT FALSE`;
+      } catch {}
+    }
+
     await sql`
-      CREATE TABLE IF NOT EXISTS invoice_entries (
+      CREATE TABLE IF NOT EXISTS invoices (
         id SERIAL PRIMARY KEY,
+        invoice_number VARCHAR(50) UNIQUE,
         student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+        lesson_session_id INTEGER REFERENCES lesson_sessions(id) ON DELETE SET NULL,
         lesson_date DATE NOT NULL,
-        invoice_created BOOLEAN DEFAULT FALSE,
-        invoice_sent BOOLEAN DEFAULT FALSE,
-        invoice_paid BOOLEAN DEFAULT FALSE,
-        dismissed BOOLEAN DEFAULT FALSE,
-        UNIQUE(student_id, lesson_date)
+        hours NUMERIC(5,2) NOT NULL DEFAULT 1,
+        amount_cents INTEGER NOT NULL DEFAULT 0,
+        status_created BOOLEAN DEFAULT FALSE,
+        status_sent BOOLEAN DEFAULT FALSE,
+        status_paid BOOLEAN DEFAULT FALSE,
+        file_key VARCHAR(500),
+        file_name VARCHAR(255),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `;
-    if (!(await columnExists('invoice_entries', 'dismissed'))) {
-      try {
-        await sql`ALTER TABLE invoice_entries ADD COLUMN dismissed BOOLEAN DEFAULT FALSE`;
-      } catch {}
-    }
-    if (!(await columnExists('invoice_entries', 'invoice_number'))) {
-      try {
-        await sql`ALTER TABLE invoice_entries ADD COLUMN invoice_number VARCHAR(50)`;
-      } catch {}
-    }
 
     console.log('Database tables initialized');
   } catch (error) {
@@ -661,52 +709,213 @@ export async function getAllLessonSessionsAll() {
   return rows;
 }
 
-// ── Invoice Entries ───────────────────────────────────────────────────────────
-export async function getAllInvoiceEntries() {
+// ── Invoices (neu) ────────────────────────────────────────────────────────────
+
+export async function getStudentHourlyRate(studentId: number): Promise<number | null> {
   await ensureSchema();
-  const rows = await sql`SELECT * FROM invoice_entries`;
+  const rows = await sql`SELECT hourly_rate_cents FROM students WHERE id = ${studentId}`;
+  const v = rows[0]?.hourly_rate_cents;
+  return typeof v === 'number' ? v : v == null ? null : parseInt(String(v), 10);
+}
+
+export async function updateStudentHourlyRate(studentId: number, rateCents: number | null) {
+  await ensureSchema();
+  await sql`UPDATE students SET hourly_rate_cents = ${rateCents} WHERE id = ${studentId}`;
+}
+
+export async function getStudentBillingInfo(studentId: number) {
+  await ensureSchema();
+  const rows = await sql`
+    SELECT recipient_name, recipient_address, grade, hourly_rate_cents
+    FROM students WHERE id = ${studentId}
+  `;
+  return rows[0] || null;
+}
+
+export async function updateStudentBillingInfo(
+  studentId: number,
+  patch: Partial<{ recipient_name: string | null; recipient_address: string | null; grade: string | null }>
+) {
+  await ensureSchema();
+  const cur = await getStudentBillingInfo(studentId);
+  if (!cur) return null;
+  const next = {
+    recipient_name: patch.recipient_name === undefined ? cur.recipient_name : patch.recipient_name,
+    recipient_address: patch.recipient_address === undefined ? cur.recipient_address : patch.recipient_address,
+    grade: patch.grade === undefined ? cur.grade : patch.grade,
+  };
+  await sql`
+    UPDATE students SET
+      recipient_name = ${next.recipient_name},
+      recipient_address = ${next.recipient_address},
+      grade = ${next.grade}
+    WHERE id = ${studentId}
+  `;
+  return next;
+}
+
+/**
+ * Für jede vergangene, nicht abgesagte und nicht verworfene lesson_session ohne
+ * verknüpfte Rechnung legt dies einen Draft-Invoice an (Status alle false,
+ * Stundenzahl aus duration, Betrag aus hourly_rate × Stunden sofern vorhanden).
+ */
+export async function ensureInvoiceDraftsForPastLessons() {
+  await ensureSchema();
+  const sessions = await sql`
+    SELECT ls.id, ls.student_id, ls.lesson_date, ls.start_time, ls.duration_minutes,
+           s.hourly_rate_cents
+    FROM lesson_sessions ls
+    JOIN students s ON ls.student_id = s.id
+    WHERE COALESCE(ls.cancelled, false) = false
+      AND COALESCE(ls.invoice_dismissed, false) = false
+      AND (ls.lesson_date < CURRENT_DATE
+           OR (ls.lesson_date = CURRENT_DATE
+               AND ls.start_time IS NOT NULL
+               AND (ls.lesson_date::text || ' ' || ls.start_time || ':00')::timestamp <= CURRENT_TIMESTAMP))
+      AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.lesson_session_id = ls.id)
+  `;
+  for (const s of sessions) {
+    const minutes = typeof s.duration_minutes === 'number' ? s.duration_minutes : 60;
+    const hours = Math.round((minutes / 60) * 100) / 100;
+    const rate = s.hourly_rate_cents == null ? 0 : parseInt(String(s.hourly_rate_cents), 10);
+    const amountCents = Math.round(rate * hours);
+    try {
+      await sql`
+        INSERT INTO invoices (student_id, lesson_session_id, lesson_date, hours, amount_cents)
+        VALUES (${s.student_id}, ${s.id}, ${s.lesson_date}, ${hours}, ${amountCents})
+      `;
+    } catch {
+      // falls parallel bereits angelegt
+    }
+  }
+}
+
+export async function listInvoices() {
+  await ensureSchema();
+  const rows = await sql`
+    SELECT i.*, s.name AS student_name
+    FROM invoices i
+    JOIN students s ON i.student_id = s.id
+    ORDER BY i.lesson_date DESC, i.id DESC
+  `;
   return rows;
 }
 
-export async function upsertInvoiceEntry(
-  studentId: number,
-  lessonDate: string,
-  created: boolean,
-  sent: boolean,
-  paid: boolean,
-  invoiceNumber?: string | null
-) {
+export async function getInvoice(id: number) {
+  await ensureSchema();
+  const rows = await sql`SELECT * FROM invoices WHERE id = ${id}`;
+  return rows[0] || null;
+}
+
+export async function createInvoice(data: {
+  studentId: number;
+  lessonDate: string;
+  hours: number;
+  amountCents: number;
+  invoiceNumber?: string | null;
+  statusCreated?: boolean;
+  statusSent?: boolean;
+  statusPaid?: boolean;
+  lessonSessionId?: number | null;
+}) {
   await ensureSchema();
   const rows = await sql`
-    INSERT INTO invoice_entries (student_id, lesson_date, invoice_created, invoice_sent, invoice_paid, invoice_number)
-    VALUES (${studentId}, ${lessonDate}, ${created}, ${sent}, ${paid}, ${invoiceNumber ?? null})
-    ON CONFLICT (student_id, lesson_date) DO UPDATE SET
-      invoice_created = ${created}, invoice_sent = ${sent}, invoice_paid = ${paid},
-      invoice_number = COALESCE(${invoiceNumber ?? null}, invoice_entries.invoice_number)
+    INSERT INTO invoices (
+      invoice_number, student_id, lesson_session_id, lesson_date,
+      hours, amount_cents, status_created, status_sent, status_paid
+    ) VALUES (
+      ${data.invoiceNumber ?? null},
+      ${data.studentId},
+      ${data.lessonSessionId ?? null},
+      ${data.lessonDate},
+      ${data.hours},
+      ${data.amountCents},
+      ${!!data.statusCreated},
+      ${!!data.statusSent},
+      ${!!data.statusPaid}
+    )
     RETURNING *
   `;
   return rows[0];
 }
 
-export async function updateInvoiceNumber(studentId: number, lessonDate: string, invoiceNumber: string | null) {
+export async function updateInvoice(
+  id: number,
+  patch: Partial<{
+    invoiceNumber: string | null;
+    lessonDate: string;
+    hours: number;
+    amountCents: number;
+    statusCreated: boolean;
+    statusSent: boolean;
+    statusPaid: boolean;
+    studentId: number;
+  }>
+) {
   await ensureSchema();
-  await sql`
-    INSERT INTO invoice_entries (student_id, lesson_date, invoice_number)
-    VALUES (${studentId}, ${lessonDate}, ${invoiceNumber})
-    ON CONFLICT (student_id, lesson_date) DO UPDATE SET invoice_number = ${invoiceNumber}
+  const cur = await getInvoice(id);
+  if (!cur) return null;
+  const next = {
+    invoice_number: patch.invoiceNumber === undefined ? cur.invoice_number : patch.invoiceNumber,
+    lesson_date: patch.lessonDate ?? cur.lesson_date,
+    hours: patch.hours ?? Number(cur.hours),
+    amount_cents: patch.amountCents ?? cur.amount_cents,
+    status_created: patch.statusCreated ?? cur.status_created,
+    status_sent: patch.statusSent ?? cur.status_sent,
+    status_paid: patch.statusPaid ?? cur.status_paid,
+    student_id: patch.studentId ?? cur.student_id,
+  };
+  const rows = await sql`
+    UPDATE invoices SET
+      invoice_number = ${next.invoice_number},
+      lesson_date = ${next.lesson_date},
+      hours = ${next.hours},
+      amount_cents = ${next.amount_cents},
+      status_created = ${next.status_created},
+      status_sent = ${next.status_sent},
+      status_paid = ${next.status_paid},
+      student_id = ${next.student_id}
+    WHERE id = ${id}
+    RETURNING *
   `;
+  return rows[0] || null;
 }
 
-export async function dismissInvoiceEntry(studentId: number, lessonDate: string) {
+export async function setInvoiceFile(id: number, fileKey: string | null, fileName: string | null) {
   await ensureSchema();
-  await sql`
-    INSERT INTO invoice_entries (student_id, lesson_date, invoice_created, invoice_sent, invoice_paid, dismissed)
-    VALUES (${studentId}, ${lessonDate}, true, true, true, true)
-    ON CONFLICT (student_id, lesson_date) DO UPDATE SET dismissed = true
+  const rows = await sql`
+    UPDATE invoices SET file_key = ${fileKey}, file_name = ${fileName}
+    WHERE id = ${id} RETURNING *
   `;
+  return rows[0] || null;
 }
 
-export async function cleanupOldInvoiceEntries(beforeDate: string) {
+export async function deleteInvoice(id: number) {
   await ensureSchema();
-  await sql`DELETE FROM invoice_entries WHERE lesson_date < ${beforeDate}`;
+  const rows = await sql`
+    DELETE FROM invoices WHERE id = ${id}
+    RETURNING file_key, lesson_session_id
+  `;
+  const row = rows[0];
+  if (row?.lesson_session_id) {
+    await sql`UPDATE lesson_sessions SET invoice_dismissed = true WHERE id = ${row.lesson_session_id}`;
+  }
+  return row || null;
+}
+
+/**
+ * Nächste Rechnungsnummer: höchste rein-numerische invoice_number + 1,
+ * oder "1" wenn keine existiert.
+ */
+export async function getNextInvoiceNumber(): Promise<string> {
+  await ensureSchema();
+  const rows = await sql`
+    SELECT invoice_number FROM invoices
+    WHERE invoice_number ~ '^[0-9]+$'
+    ORDER BY CAST(invoice_number AS INTEGER) DESC
+    LIMIT 1
+  `;
+  const last = rows[0]?.invoice_number;
+  if (!last) return '1';
+  return String(parseInt(String(last), 10) + 1);
 }

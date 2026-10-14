@@ -194,7 +194,44 @@ export default function TeacherDashboard() {
   const [selectedActivities, setSelectedActivities] = useState<Set<string>>(new Set());
 
   // Rechnungen
-  const [invoiceEntries, setInvoiceEntries] = useState<Map<string, { created: boolean; sent: boolean; paid: boolean; dismissed: boolean; invoiceNumber: string }>>(new Map());
+  interface Invoice {
+    id: number;
+    invoice_number: string | null;
+    student_id: number;
+    student_name: string;
+    lesson_session_id: number | null;
+    lesson_date: string;
+    hours: number | string;
+    amount_cents: number;
+    status_created: boolean;
+    status_sent: boolean;
+    status_paid: boolean;
+    file_key: string | null;
+    file_name: string | null;
+  }
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [newInvoiceModal, setNewInvoiceModal] = useState<boolean>(false);
+  const [newInvNumber, setNewInvNumber] = useState('');
+  const [newInvStudentId, setNewInvStudentId] = useState<number | ''>('');
+  const [newInvDate, setNewInvDate] = useState('');
+  const [newInvHoursPreset, setNewInvHoursPreset] = useState<'1' | '1.5' | '2' | 'custom'>('1');
+  const [newInvHoursCustom, setNewInvHoursCustom] = useState('1');
+  const [newInvAmountEuro, setNewInvAmountEuro] = useState('');
+  const [newInvAmountTouched, setNewInvAmountTouched] = useState(false);
+  const [newInvFile, setNewInvFile] = useState<File | null>(null);
+  const [newInvSaving, setNewInvSaving] = useState(false);
+  // Stundensatz pro Schüler (nur für Vorschlag im Modal)
+  const [hourlyRates, setHourlyRates] = useState<Record<number, number | null>>({});
+
+  // Stundensatz im Profil-Modal
+  const [profileHourlyRateEuro, setProfileHourlyRateEuro] = useState('');
+  const [profileHourlyRateSaving, setProfileHourlyRateSaving] = useState(false);
+
+  // Rechnungs-Stammdaten
+  const [profileRecipientName, setProfileRecipientName] = useState('');
+  const [profileRecipientAddress, setProfileRecipientAddress] = useState('');
+  const [profileGrade, setProfileGrade] = useState('');
+  const [profileBillingSaving, setProfileBillingSaving] = useState(false);
 
   const ACTIVITY_TYPES = [
     { id: 'homework', label: 'Rechnung', emoji: '📝' },
@@ -215,7 +252,7 @@ export default function TeacherDashboard() {
         fetch('/api/lesson-schedules', { credentials: 'include' }),
         fetch('/api/lesson-sessions?all=1', { credentials: 'include' }),
         fetch('/api/quizzes?all=1', { credentials: 'include' }),
-        fetch('/api/invoice-entries', { credentials: 'include' }),
+        fetch('/api/invoices', { credentials: 'include' }),
       ]);
 
       if (studentsRes.status === 401) {
@@ -232,19 +269,13 @@ export default function TeacherDashboard() {
       }
       if (quizzesRes.ok) setQuizzes(await quizzesRes.json());
       if (invoiceRes.ok) {
-        const entries: any[] = await invoiceRes.json();
-        const map = new Map<string, { created: boolean; sent: boolean; paid: boolean; dismissed: boolean; invoiceNumber: string }>();
-        entries.forEach((e) => {
-          const dateStr = typeof e.lesson_date === 'string' ? e.lesson_date.slice(0, 10) : String(e.lesson_date).slice(0, 10);
-          map.set(`${e.student_id}-${dateStr}`, {
-            created: !!e.invoice_created,
-            sent: !!e.invoice_sent,
-            paid: !!e.invoice_paid,
-            dismissed: !!e.dismissed,
-            invoiceNumber: e.invoice_number || '',
-          });
-        });
-        setInvoiceEntries(map);
+        const rows: Invoice[] = await invoiceRes.json();
+        setInvoices(
+          rows.map((r) => ({
+            ...r,
+            lesson_date: typeof r.lesson_date === 'string' ? r.lesson_date.slice(0, 10) : String(r.lesson_date).slice(0, 10),
+          }))
+        );
       }
     } catch (err) {
       console.error('Fetch error:', err);
@@ -474,13 +505,16 @@ export default function TeacherDashboard() {
     setNewPrepLabel('');
     setEditingPrepOption(null);
     setProfilePrepOptions([]);
+    setProfileHourlyRateEuro('');
     setProfileLoading(true);
     try {
-      const [todosRes, ankiRes, nlRes, prepRes] = await Promise.all([
+      const [todosRes, ankiRes, nlRes, prepRes, rateRes, billRes] = await Promise.all([
         fetch(`/api/students/${student.id}/todos`, { credentials: 'include' }),
         fetch(`/api/students/${student.id}/anki`, { credentials: 'include' }),
         fetch(`/api/students/${student.id}/next-lesson`, { credentials: 'include' }),
         fetch(`/api/students/${student.id}/prep-options`, { credentials: 'include' }),
+        fetch(`/api/students/${student.id}/hourly-rate`, { credentials: 'include' }),
+        fetch(`/api/students/${student.id}/billing-info`, { credentials: 'include' }),
       ]);
       if (todosRes.ok) setStudentTodos(await todosRes.json());
       if (ankiRes.ok) {
@@ -493,6 +527,22 @@ export default function TeacherDashboard() {
         if (nl.next_lesson) setProfileNextLesson(nl.next_lesson);
       }
       if (prepRes.ok) setProfilePrepOptions(await prepRes.json());
+      if (rateRes.ok) {
+        const data = await rateRes.json();
+        const cents = data.hourly_rate_cents == null ? null : Number(data.hourly_rate_cents);
+        setHourlyRates((prev) => ({ ...prev, [student.id]: cents }));
+        setProfileHourlyRateEuro(cents == null ? '' : (cents / 100).toFixed(2).replace('.', ','));
+      }
+      if (billRes.ok) {
+        const bi = await billRes.json();
+        setProfileRecipientName(bi.recipient_name || '');
+        setProfileRecipientAddress(bi.recipient_address || '');
+        setProfileGrade(bi.grade || '');
+      } else {
+        setProfileRecipientName('');
+        setProfileRecipientAddress('');
+        setProfileGrade('');
+      }
     } catch (err) {
       console.error('Profile fetch error:', err);
     } finally {
@@ -1067,62 +1117,230 @@ export default function TeacherDashboard() {
     router.push('/lehrer');
   };
 
-  const handleInvoiceToggle = async (
-    studentId: number, dateStr: string,
-    field: 'created' | 'sent' | 'paid'
-  ) => {
-    const key = `${studentId}-${dateStr}`;
-    const current = invoiceEntries.get(key) || { created: false, sent: false, paid: false, dismissed: false, invoiceNumber: '' };
-    const next = { ...current, [field]: !current[field] };
-    setInvoiceEntries((prev) => new Map(prev).set(key, next));
+  // ── Rechnungen-Helfer ──────────────────────────────────────────────────────
+  const refreshInvoices = async () => {
+    const res = await fetch('/api/invoices', { credentials: 'include' });
+    if (!res.ok) return;
+    const rows: Invoice[] = await res.json();
+    setInvoices(
+      rows.map((r) => ({
+        ...r,
+        lesson_date: typeof r.lesson_date === 'string' ? r.lesson_date.slice(0, 10) : String(r.lesson_date).slice(0, 10),
+      }))
+    );
+  };
+
+  const patchInvoice = async (id: number, patch: Record<string, unknown>) => {
+    const prev = invoices;
+    setInvoices((inv) =>
+      inv.map((r) =>
+        r.id === id
+          ? ({
+              ...r,
+              ...Object.fromEntries(
+                Object.entries(patch).map(([k, v]) => {
+                  // map snake_case patch to Invoice keys
+                  if (k === 'invoice_number') return ['invoice_number', v as string | null];
+                  if (k === 'lesson_date') return ['lesson_date', String(v).slice(0, 10)];
+                  if (k === 'hours') return ['hours', Number(v)];
+                  if (k === 'amount_cents') return ['amount_cents', Number(v)];
+                  if (k === 'status_created') return ['status_created', !!v];
+                  if (k === 'status_sent') return ['status_sent', !!v];
+                  if (k === 'status_paid') return ['status_paid', !!v];
+                  return [k, v];
+                })
+              ),
+            } as Invoice)
+          : r
+      )
+    );
     try {
-      await fetch('/api/invoice-entries', {
+      const res = await fetch(`/api/invoices/${id}`, {
         method: 'PATCH',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          student_id: studentId,
-          lesson_date: dateStr,
-          invoice_created: next.created,
-          invoice_sent: next.sent,
-          invoice_paid: next.paid,
-        }),
+        body: JSON.stringify(patch),
       });
+      if (!res.ok) throw new Error('patch failed');
     } catch {
-      setInvoiceEntries((prev) => new Map(prev).set(key, current));
+      setInvoices(prev);
     }
   };
 
-  const handleInvoiceNumberSave = async (studentId: number, dateStr: string, value: string) => {
-    const key = `${studentId}-${dateStr}`;
-    setInvoiceEntries((prev) => {
-      const cur = prev.get(key) || { created: false, sent: false, paid: false, dismissed: false, invoiceNumber: '' };
-      return new Map(prev).set(key, { ...cur, invoiceNumber: value });
-    });
+  const handleInvoiceDelete = async (id: number) => {
+    if (!confirm('Rechnung wirklich löschen?')) return;
+    const prev = invoices;
+    setInvoices((inv) => inv.filter((r) => r.id !== id));
     try {
-      await fetch('/api/invoice-entries', {
-        method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ student_id: studentId, lesson_date: dateStr, invoice_number: value || null }),
-      });
+      const res = await fetch(`/api/invoices/${id}`, { method: 'DELETE', credentials: 'include' });
+      if (!res.ok) throw new Error('delete failed');
+    } catch {
+      setInvoices(prev);
+      alert('Löschen fehlgeschlagen');
+    }
+  };
+
+  const handleInvoiceFileUpload = async (id: number, file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch(`/api/invoices/${id}/file`, {
+      method: 'POST', credentials: 'include', body: fd,
+    });
+    if (res.ok) {
+      const updated: Invoice = await res.json();
+      setInvoices((inv) => inv.map((r) => (r.id === id ? { ...r, file_key: updated.file_key, file_name: updated.file_name } : r)));
+    } else {
+      alert('PDF-Upload fehlgeschlagen');
+    }
+  };
+
+  const handleInvoiceFileDelete = async (id: number) => {
+    if (!confirm('PDF entfernen?')) return;
+    const res = await fetch(`/api/invoices/${id}/file`, { method: 'DELETE', credentials: 'include' });
+    if (res.ok) {
+      setInvoices((inv) => inv.map((r) => (r.id === id ? { ...r, file_key: null, file_name: null } : r)));
+    }
+  };
+
+  const openNewInvoiceModal = async () => {
+    setNewInvNumber('');
+    setNewInvStudentId('');
+    setNewInvDate(new Date().toISOString().slice(0, 10));
+    setNewInvHoursPreset('1');
+    setNewInvHoursCustom('1');
+    setNewInvAmountEuro('');
+    setNewInvAmountTouched(false);
+    setNewInvFile(null);
+    setNewInvoiceModal(true);
+    try {
+      const res = await fetch('/api/invoices/next-number', { credentials: 'include' });
+      if (res.ok) {
+        const { next } = await res.json();
+        setNewInvNumber(String(next));
+      }
     } catch {}
   };
 
-  const handleInvoiceDelete = async (studentId: number, dateStr: string) => {
-    const key = `${studentId}-${dateStr}`;
-    const backup = invoiceEntries.get(key);
-    // Optimistisch als dismissed markieren → Zeile verschwindet sofort
-    setInvoiceEntries((prev) => new Map(prev).set(key, { created: true, sent: true, paid: true, dismissed: true, invoiceNumber: backup?.invoiceNumber || '' }));
+  const getStudentRate = async (studentId: number): Promise<number | null> => {
+    if (studentId in hourlyRates) return hourlyRates[studentId];
     try {
-      await fetch('/api/invoice-entries', {
-        method: 'DELETE',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ student_id: studentId, lesson_date: dateStr }),
-      });
+      const res = await fetch(`/api/students/${studentId}/hourly-rate`, { credentials: 'include' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const v = data.hourly_rate_cents == null ? null : Number(data.hourly_rate_cents);
+      setHourlyRates((prev) => ({ ...prev, [studentId]: v }));
+      return v;
     } catch {
-      if (backup) setInvoiceEntries((prev) => new Map(prev).set(key, backup));
+      return null;
+    }
+  };
+
+  const currentNewInvoiceHours = (): number => {
+    if (newInvHoursPreset === 'custom') {
+      const n = Number(newInvHoursCustom.replace(',', '.'));
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+    return Number(newInvHoursPreset);
+  };
+
+  // Vorschlag für Betrag aktualisieren, wenn Schüler oder Stunden sich ändern
+  useEffect(() => {
+    if (newInvAmountTouched) return;
+    if (!newInvoiceModal) return;
+    if (newInvStudentId === '') return;
+    const h = currentNewInvoiceHours();
+    (async () => {
+      const rate = await getStudentRate(Number(newInvStudentId));
+      if (rate == null) return;
+      const euro = ((rate * h) / 100).toFixed(2).replace('.', ',');
+      setNewInvAmountEuro(euro);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newInvStudentId, newInvHoursPreset, newInvHoursCustom, newInvoiceModal]);
+
+  const submitNewInvoice = async () => {
+    if (newInvStudentId === '' || !newInvDate) {
+      alert('Bitte Schüler und Datum angeben');
+      return;
+    }
+    const hours = currentNewInvoiceHours();
+    if (hours <= 0) { alert('Stundenzahl ungültig'); return; }
+    const euroNum = Number(newInvAmountEuro.replace(',', '.'));
+    if (!Number.isFinite(euroNum) || euroNum < 0) { alert('Betrag ungültig'); return; }
+    const amountCents = Math.round(euroNum * 100);
+
+    setNewInvSaving(true);
+    try {
+      const res = await fetch('/api/invoices', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student_id: Number(newInvStudentId),
+          lesson_date: newInvDate,
+          hours,
+          amount_cents: amountCents,
+          invoice_number: newInvNumber.trim() || null,
+        }),
+      });
+      if (!res.ok) throw new Error('create failed');
+      const created: Invoice = await res.json();
+      if (newInvFile) {
+        await handleInvoiceFileUpload(created.id, newInvFile);
+      }
+      await refreshInvoices();
+      setNewInvoiceModal(false);
+    } catch {
+      alert('Rechnung konnte nicht erstellt werden');
+    } finally {
+      setNewInvSaving(false);
+    }
+  };
+
+  const handleSaveBillingInfo = async () => {
+    if (!profileModal) return;
+    setProfileBillingSaving(true);
+    try {
+      const res = await fetch(`/api/students/${profileModal.id}/billing-info`, {
+        method: 'PATCH', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recipient_name: profileRecipientName.trim() || null,
+          recipient_address: profileRecipientAddress.trim() || null,
+          grade: profileGrade.trim() || null,
+        }),
+      });
+      if (!res.ok) throw new Error();
+      alert('Rechnungs-Daten gespeichert');
+    } catch {
+      alert('Fehler beim Speichern');
+    } finally {
+      setProfileBillingSaving(false);
+    }
+  };
+
+  const handleSaveHourlyRate = async () => {
+    if (!profileModal) return;
+    setProfileHourlyRateSaving(true);
+    try {
+      const euro = profileHourlyRateEuro.trim();
+      let cents: number | null = null;
+      if (euro !== '') {
+        const n = Number(euro.replace(',', '.'));
+        if (!Number.isFinite(n) || n < 0) { alert('Ungültiger Stundensatz'); return; }
+        cents = Math.round(n * 100);
+      }
+      const res = await fetch(`/api/students/${profileModal.id}/hourly-rate`, {
+        method: 'PATCH', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hourly_rate_cents: cents }),
+      });
+      if (!res.ok) throw new Error();
+      setHourlyRates((prev) => ({ ...prev, [profileModal.id]: cents }));
+      alert('Stundensatz gespeichert');
+    } catch {
+      alert('Fehler beim Speichern');
+    } finally {
+      setProfileHourlyRateSaving(false);
     }
   };
 
@@ -1589,233 +1807,149 @@ export default function TeacherDashboard() {
                 style={{ overflow: 'hidden', background: '#708DC7' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
-                <h2 className="text-2xl font-bold mb-2 text-white">🧾 Rechnungen</h2>
-                <p className="text-sm text-white/70 mb-6">Vergangene Stunden — Rechnungsstatus verfolgen</p>
+                <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+                  <div>
+                    <h2 className="text-2xl font-bold text-white">🧾 Rechnungen</h2>
+                    <p className="text-sm text-white/70">Alle Rechnungen — bleiben erhalten, auch rückwirkend erfassbar</p>
+                  </div>
+                  <button
+                    onClick={openNewInvoiceModal}
+                    className="bg-white text-[#032e65] px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition"
+                  >
+                    ➕ Neue Rechnung
+                  </button>
+                </div>
 
-                {(() => {
-                  const pad = (n: number) => String(n).padStart(2, '0');
-                  const localDateStr = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-                  const now = new Date();
-                  const today = new Date(now); today.setHours(0, 0, 0, 0);
-
-                  const pastLessons: any[] = [];
-                  for (let i = 0; i <= 7; i++) {
-                    const d = new Date(today);
-                    d.setDate(today.getDate() - i);
-                    const dateStr = localDateStr(d);
-                    const lessons = getAllLessonsForDate(dateStr);
-                    lessons.forEach((lesson: any) => {
-                      const lessonStart = new Date(dateStr + 'T' + (lesson.startTime || '00:00') + ':00');
-                      if (lessonStart <= now) {
-                        pastLessons.push({
-                          ...lesson,
-                          dateStr,
-                          dateLabel: d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }),
-                        });
-                      }
-                    });
-                  }
-
-                  const futureLessons: any[] = [];
-                  for (let i = 0; i <= 7; i++) {
-                    const d = new Date(today);
-                    d.setDate(today.getDate() + i);
-                    const dateStr = localDateStr(d);
-                    const lessons = getAllLessonsForDate(dateStr);
-                    lessons.forEach((lesson: any) => {
-                      const lessonStart = new Date(dateStr + 'T' + (lesson.startTime || '00:00') + ':00');
-                      if (lessonStart > now) {
-                        futureLessons.push({
-                          ...lesson,
-                          dateStr,
-                          dateLabel: d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }),
-                        });
-                      }
-                    });
-                  }
-                  futureLessons.sort((a: any, b: any) =>
-                    (a.dateStr + 'T' + (a.startTime || '00:00')).localeCompare(b.dateStr + 'T' + (b.startTime || '00:00'))
-                  );
-
-                  return (
-                    <div>
-                      {/* Vergangene Stunden */}
-                      <h3 className="text-base font-semibold text-white/90 uppercase tracking-wide mb-3">Vergangene Stunden</h3>
-                      {pastLessons.length === 0 ? (
-                        <p className="text-center text-white/60 py-4 mb-6 rounded-xl bg-white/5 border border-white/10">Keine vergangenen Stunden in den letzten 7 Tagen</p>
-                      ) : (
-                        <div className="space-y-2 mb-8">
-                          {pastLessons.map((lesson: any, idx: number) => {
-                            const key = `${lesson.studentId}-${lesson.dateStr}`;
-                            const inv = invoiceEntries.get(key) || { created: false, sent: false, paid: false, dismissed: false, invoiceNumber: '' };
-                            if (inv.dismissed) return null;
-                            const allDone = inv.created && inv.sent && inv.paid;
-
-                            return (
-                              <div
-                                key={idx}
-                                className={`rounded-xl p-4 border-2 transition-colors ${
-                                  allDone
-                                    ? 'bg-green-500/25 border-green-400/60'
-                                    : 'bg-red-500/20 border-red-400/50'
-                                }`}
+                {invoices.length === 0 ? (
+                  <p className="text-center text-white/60 py-6 rounded-xl bg-white/5 border border-white/10">
+                    Noch keine Rechnungen. Vergangene Stunden werden automatisch als Entwurf angelegt.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {invoices.map((inv) => {
+                      const dateObj = new Date(inv.lesson_date + 'T00:00:00');
+                      const dateLabel = isNaN(dateObj.valueOf())
+                        ? inv.lesson_date
+                        : dateObj.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+                      const allDone = inv.status_created && inv.status_sent && inv.status_paid;
+                      const hoursNum = Number(inv.hours);
+                      const hoursLabel = Number.isFinite(hoursNum)
+                        ? (hoursNum % 1 === 0 ? String(hoursNum) : hoursNum.toFixed(2).replace('.', ',').replace(/,?0+$/, ''))
+                        : String(inv.hours);
+                      const amountEuro = (inv.amount_cents / 100).toFixed(2).replace('.', ',');
+                      return (
+                        <div
+                          key={inv.id}
+                          className={`rounded-xl p-4 border-2 transition-colors ${
+                            allDone
+                              ? 'bg-green-500/25 border-green-400/60'
+                              : 'bg-white/10 border-white/25'
+                          }`}
+                        >
+                          <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+                            {/* Linke Spalte: Nummer + Löschen */}
+                            <div className="flex items-center gap-2 lg:w-40 lg:flex-shrink-0">
+                              <input
+                                type="text"
+                                defaultValue={inv.invoice_number || ''}
+                                onBlur={(e) => {
+                                  const val = e.target.value.trim();
+                                  if ((val || null) !== (inv.invoice_number || null)) {
+                                    patchInvoice(inv.id, { invoice_number: val || null });
+                                  }
+                                }}
+                                placeholder="Nr."
+                                className="w-24 px-2 py-1.5 rounded-lg text-sm bg-white/20 border border-white/40 text-white placeholder-white/50 focus:outline-none focus:border-white/80"
+                              />
+                              <button
+                                onClick={() => handleInvoiceDelete(inv.id)}
+                                className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-white/20 hover:bg-red-500/70 text-white transition"
+                                title="Rechnung löschen"
                               >
-                                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                                  {/* Löschen-Button — nur wenn alle 3 angehakt */}
-                                  {allDone && (
-                                    <button
-                                      onClick={() => handleInvoiceDelete(lesson.studentId, lesson.dateStr)}
-                                      className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-white/20 hover:bg-red-500/60 text-white transition"
-                                      title="Rechnung als erledigt abhaken und entfernen"
-                                    >
-                                      🗑
-                                    </button>
-                                  )}
-                                  {/* Info */}
-                                  <div className="flex-1 min-w-0">
-                                    <p className="font-semibold text-white">{lesson.studentName}</p>
-                                    <p className="text-sm text-white/80">
-                                      {lesson.dateLabel} · {lesson.startTime} · {lesson.durationMinutes} Min.
-                                    </p>
-                                    {lesson.theme && (
-                                      <p className="text-xs text-white/60 mt-0.5">📚 {lesson.theme}</p>
-                                    )}
-                                  </div>
+                                🗑
+                              </button>
+                            </div>
 
-                                  {/* Checkboxen */}
-                                  <div className="flex gap-2 flex-wrap items-center">
-                                    {/* Rechnungsnummer */}
-                                    <input
-                                      type="text"
-                                      value={inv.invoiceNumber}
-                                      onChange={(e) => {
-                                        const val = e.target.value;
-                                        setInvoiceEntries((prev) => new Map(prev).set(key, { ...inv, invoiceNumber: val }));
-                                      }}
-                                      onBlur={(e) => handleInvoiceNumberSave(lesson.studentId, lesson.dateStr, e.target.value)}
-                                      placeholder="Re.-Nr."
-                                      className="w-20 px-2 py-1.5 rounded-lg text-sm bg-white/20 border border-white/40 text-white placeholder-white/50 focus:outline-none focus:border-white/80"
-                                    />
-                                    {([
-                                      { field: 'created' as const, label: 'Erstellt' },
-                                      { field: 'sent' as const, label: 'Geschickt' },
-                                      { field: 'paid' as const, label: 'Bezahlt' },
-                                    ]).map(({ field, label }) => {
-                                      const checked = inv[field];
-                                      return (
-                                        <button
-                                          key={field}
-                                          onClick={() => handleInvoiceToggle(lesson.studentId, lesson.dateStr, field)}
-                                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition ${
-                                            checked
-                                              ? 'bg-green-500 border-green-400 text-white'
-                                              : 'bg-white/15 border-white/30 text-white/80 hover:bg-white/25'
-                                          }`}
-                                        >
-                                          <span className={`w-4 h-4 rounded border flex items-center justify-center text-xs flex-shrink-0 ${
-                                            checked ? 'bg-white border-white text-green-700' : 'border-white/50'
-                                          }`}>
-                                            {checked ? '✓' : ''}
-                                          </span>
-                                          {label}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
+                            {/* Mitte: Schüler + Datum + Stunden + Betrag */}
+                            <div className="flex-1 min-w-0">
+                              <p className="font-semibold text-white">{inv.student_name}</p>
+                              <p className="text-sm text-white/80">
+                                {dateLabel} · {hoursLabel} h · {amountEuro} €
+                              </p>
+                            </div>
 
-                      {/* Geplante Stunden */}
-                      <h3 className="text-base font-semibold text-white/90 uppercase tracking-wide mb-3">Geplante Stunden – nächste 7 Tage</h3>
-                      {futureLessons.length === 0 ? (
-                        <p className="text-center text-white/60 py-4 rounded-xl bg-white/5 border border-white/10">Keine geplanten Stunden in den nächsten 7 Tagen</p>
-                      ) : (
-                        <div className="space-y-2">
-                          {futureLessons.map((lesson: any, idx: number) => {
-                            const key = `${lesson.studentId}-${lesson.dateStr}`;
-                            const inv = invoiceEntries.get(key) || { created: false, sent: false, paid: false, dismissed: false, invoiceNumber: '' };
-                            if (inv.dismissed) return null;
-                            const allDone = inv.created && inv.sent && inv.paid;
-                            return (
-                              <div
-                                key={idx}
-                                className={`rounded-xl p-4 border-2 transition-colors ${
-                                  allDone
-                                    ? 'bg-green-500/25 border-green-400/60'
-                                    : 'bg-blue-500/10 border-blue-400/40'
-                                }`}
-                              >
-                                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                                  {allDone && (
-                                    <button
-                                      onClick={() => handleInvoiceDelete(lesson.studentId, lesson.dateStr)}
-                                      className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-white/20 hover:bg-red-500/60 text-white transition"
-                                      title="Rechnung als erledigt abhaken und entfernen"
-                                    >
-                                      🗑
-                                    </button>
-                                  )}
-                                  <div className="flex-1 min-w-0">
-                                    <p className="font-semibold text-white">{lesson.studentName}</p>
-                                    <p className="text-sm text-white/80">
-                                      {lesson.dateLabel} · {lesson.startTime} · {lesson.durationMinutes} Min.
-                                    </p>
-                                    {lesson.theme && (
-                                      <p className="text-xs text-white/60 mt-0.5">📚 {lesson.theme}</p>
-                                    )}
-                                    <span className="inline-block mt-1 text-xs text-white/60 bg-white/10 border border-white/20 px-2 py-0.5 rounded">🕐 Noch nicht stattgefunden</span>
-                                  </div>
-                                  <div className="flex gap-2 flex-wrap items-center">
-                                    <input
-                                      type="text"
-                                      value={inv.invoiceNumber}
-                                      onChange={(e) => {
-                                        const val = e.target.value;
-                                        setInvoiceEntries((prev) => new Map(prev).set(key, { ...inv, invoiceNumber: val }));
-                                      }}
-                                      onBlur={(e) => handleInvoiceNumberSave(lesson.studentId, lesson.dateStr, e.target.value)}
-                                      placeholder="Re.-Nr."
-                                      className="w-20 px-2 py-1.5 rounded-lg text-sm bg-white/20 border border-white/40 text-white placeholder-white/50 focus:outline-none focus:border-white/80"
-                                    />
-                                    {([
-                                      { field: 'created' as const, label: 'Erstellt' },
-                                      { field: 'sent' as const, label: 'Geschickt' },
-                                      { field: 'paid' as const, label: 'Bezahlt' },
-                                    ]).map(({ field, label }) => {
-                                      const checked = inv[field];
-                                      return (
-                                        <button
-                                          key={field}
-                                          onClick={() => handleInvoiceToggle(lesson.studentId, lesson.dateStr, field)}
-                                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition ${
-                                            checked
-                                              ? 'bg-green-500 border-green-400 text-white'
-                                              : 'bg-white/15 border-white/30 text-white/80 hover:bg-white/25'
-                                          }`}
-                                        >
-                                          <span className={`w-4 h-4 rounded border flex items-center justify-center text-xs flex-shrink-0 ${
-                                            checked ? 'bg-white border-white text-green-700' : 'border-white/50'
-                                          }`}>
-                                            {checked ? '✓' : ''}
-                                          </span>
-                                          {label}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
+                            {/* PDF */}
+                            <div className="flex items-center gap-2">
+                              {inv.file_key ? (
+                                <>
+                                  <a
+                                    href={inv.file_key}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-sm px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white transition"
+                                    title={inv.file_name || 'PDF öffnen'}
+                                  >
+                                    📎 PDF
+                                  </a>
+                                  <button
+                                    onClick={() => handleInvoiceFileDelete(inv.id)}
+                                    className="w-7 h-7 flex items-center justify-center rounded bg-white/15 hover:bg-red-500/60 text-white text-xs transition"
+                                    title="PDF entfernen"
+                                  >
+                                    ×
+                                  </button>
+                                </>
+                              ) : (
+                                <label className="text-sm px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white cursor-pointer transition">
+                                  📎 PDF hochladen
+                                  <input
+                                    type="file"
+                                    accept=".pdf"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                      const f = e.target.files?.[0];
+                                      if (f) handleInvoiceFileUpload(inv.id, f);
+                                      e.target.value = '';
+                                    }}
+                                  />
+                                </label>
+                              )}
+                            </div>
+
+                            {/* Status-Chips */}
+                            <div className="flex gap-2 flex-wrap items-center">
+                              {([
+                                { field: 'status_created' as const, label: 'Erstellt' },
+                                { field: 'status_sent' as const, label: 'Geschickt' },
+                                { field: 'status_paid' as const, label: 'Bezahlt' },
+                              ]).map(({ field, label }) => {
+                                const checked = inv[field];
+                                return (
+                                  <button
+                                    key={field}
+                                    onClick={() => patchInvoice(inv.id, { [field]: !checked })}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition ${
+                                      checked
+                                        ? 'bg-green-500 border-green-400 text-white'
+                                        : 'bg-white/15 border-white/30 text-white/80 hover:bg-white/25'
+                                    }`}
+                                  >
+                                    <span className={`w-4 h-4 rounded border flex items-center justify-center text-xs flex-shrink-0 ${
+                                      checked ? 'bg-white border-white text-green-700' : 'border-white/50'
+                                    }`}>
+                                      {checked ? '✓' : ''}
+                                    </span>
+                                    {label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
                         </div>
-                      )}
-                    </div>
-                  );
-                })()}
+                      );
+                    })}
+                  </div>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -2221,6 +2355,80 @@ export default function TeacherDashboard() {
                       </div>
                     </div>
 
+                    {/* Rechnungs-Stammdaten */}
+                    <div className="pt-5 border-t border-white/30">
+                      <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-3 flex items-center gap-2">
+                        <span className="text-lg">📇</span> Rechnungs-Stammdaten
+                      </h3>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="block text-xs text-white/80 mb-1">Empfänger</label>
+                          <input
+                            type="text"
+                            value={profileRecipientName}
+                            onChange={(e) => setProfileRecipientName(e.target.value)}
+                            placeholder="Frau Mustermann"
+                            className="dark-bg-input w-full px-3 py-2 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs text-white/80 mb-1">Adresse</label>
+                          <textarea
+                            value={profileRecipientAddress}
+                            onChange={(e) => setProfileRecipientAddress(e.target.value)}
+                            placeholder="Straße, PLZ Ort"
+                            rows={2}
+                            className="dark-bg-input w-full px-3 py-2 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60 resize-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs text-white/80 mb-1">Klasse</label>
+                          <input
+                            type="text"
+                            value={profileGrade}
+                            onChange={(e) => setProfileGrade(e.target.value)}
+                            placeholder="z. B. Kl. 10"
+                            className="dark-bg-input w-full px-3 py-2 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60"
+                          />
+                        </div>
+                        <button
+                          onClick={handleSaveBillingInfo}
+                          disabled={profileBillingSaving}
+                          className="w-full bg-white text-[#032e65] py-2 rounded-lg font-semibold hover:bg-gray-100 disabled:opacity-50 transition"
+                        >
+                          {profileBillingSaving ? 'Speichert…' : '💾 Rechnungs-Daten speichern'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Stundensatz */}
+                    <div className="pt-5 border-t border-white/30">
+                      <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-3 flex items-center gap-2">
+                        <span className="text-lg">💶</span> Stundensatz
+                      </h3>
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={profileHourlyRateEuro}
+                            onChange={(e) => setProfileHourlyRateEuro(e.target.value)}
+                            placeholder="z. B. 25,00"
+                            className="dark-bg-input w-full px-3 py-2 pr-12 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60"
+                          />
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 text-sm">€/h</span>
+                        </div>
+                        <button
+                          onClick={handleSaveHourlyRate}
+                          disabled={profileHourlyRateSaving}
+                          className="bg-white text-[#032e65] px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 disabled:opacity-50 transition"
+                        >
+                          {profileHourlyRateSaving ? '...' : '💾'}
+                        </button>
+                      </div>
+                      <p className="text-xs text-white/60 mt-1">Wird in Rechnungen als Vorschlag für den Betrag verwendet.</p>
+                    </div>
+
                     {/* Anki-Credentials */}
                     <div className="pt-5 border-t border-white/30">
                       <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-3 flex items-center gap-2">
@@ -2276,6 +2484,142 @@ export default function TeacherDashboard() {
                     </div>
                   </>
                 )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Neue-Rechnung-Modal */}
+      <AnimatePresence>
+        {newInvoiceModal && (
+          <motion.div
+            variants={modalVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
+            onClick={() => !newInvSaving && setNewInvoiceModal(false)}
+          >
+            <motion.div
+              variants={modalContentVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-6">
+                <div className="flex justify-between items-center mb-5">
+                  <h2 className="text-xl font-bold text-[#032e65]">🧾 Neue Rechnung</h2>
+                  <button onClick={() => !newInvSaving && setNewInvoiceModal(false)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
+                </div>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs text-gray-600 mb-1">Rechnungsnummer</label>
+                    <input
+                      type="text"
+                      value={newInvNumber}
+                      onChange={(e) => setNewInvNumber(e.target.value)}
+                      placeholder="z. B. 76"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#032e65]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-600 mb-1">Schüler</label>
+                    <select
+                      value={newInvStudentId === '' ? '' : String(newInvStudentId)}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setNewInvStudentId(v === '' ? '' : Number(v));
+                      }}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-[#032e65]"
+                    >
+                      <option value="">— auswählen —</option>
+                      {students.map((s) => (
+                        <option key={s.id} value={s.id}>{s.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-600 mb-1">Datum</label>
+                    <input
+                      type="date"
+                      value={newInvDate}
+                      onChange={(e) => setNewInvDate(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#032e65]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-600 mb-1">Stunden</label>
+                    <div className="flex gap-2 flex-wrap">
+                      {(['1', '1.5', '2', 'custom'] as const).map((p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          onClick={() => setNewInvHoursPreset(p)}
+                          className={`px-3 py-1.5 rounded-lg border text-sm transition ${
+                            newInvHoursPreset === p
+                              ? 'bg-[#032e65] text-white border-[#032e65]'
+                              : 'bg-white text-gray-700 border-gray-300 hover:border-[#032e65]'
+                          }`}
+                        >
+                          {p === 'custom' ? 'anders…' : `${p.replace('.', ',')} h`}
+                        </button>
+                      ))}
+                    </div>
+                    {newInvHoursPreset === 'custom' && (
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={newInvHoursCustom}
+                        onChange={(e) => setNewInvHoursCustom(e.target.value)}
+                        placeholder="z. B. 1,25"
+                        className="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#032e65]"
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-600 mb-1">Betrag (€)</label>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={newInvAmountEuro}
+                      onChange={(e) => { setNewInvAmountEuro(e.target.value); setNewInvAmountTouched(true); }}
+                      placeholder="z. B. 25,00"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#032e65]"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Vorschlag aus Stundensatz × Stunden, überschreibbar.
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-600 mb-1">PDF (optional)</label>
+                    <input
+                      type="file"
+                      accept=".pdf"
+                      onChange={(e) => setNewInvFile(e.target.files?.[0] || null)}
+                      className="w-full text-sm"
+                    />
+                    {newInvFile && <p className="text-xs text-gray-500 mt-1">📎 {newInvFile.name}</p>}
+                  </div>
+                  <div className="flex gap-2 pt-2">
+                    <button
+                      onClick={() => setNewInvoiceModal(false)}
+                      disabled={newInvSaving}
+                      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition"
+                    >
+                      Abbrechen
+                    </button>
+                    <button
+                      onClick={submitNewInvoice}
+                      disabled={newInvSaving}
+                      className="flex-1 bg-[#032e65] text-white px-4 py-2 rounded-lg font-semibold hover:bg-[#021d40] disabled:opacity-50 transition"
+                    >
+                      {newInvSaving ? 'Speichert…' : 'Anlegen'}
+                    </button>
+                  </div>
+                </div>
               </div>
             </motion.div>
           </motion.div>
