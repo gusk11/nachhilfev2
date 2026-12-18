@@ -2,7 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { buildSteps } from './steps';
+import { buildSteps, type StepDef } from './steps';
+import { buildExpoSteps } from './expo';
 import { LogoMark, Loading, reactLogo } from '@/app/components/Logo';
 import { Btn, Ctx } from './ui';
 import './okto.css';
@@ -13,8 +14,9 @@ const Board = dynamic(() => import('./Board'), {
   loading: () => <Loading label="Tafel wird geladen …" full />,
 });
 
-const STEPS = buildSteps();
-const SCORED = STEPS.map((s) => !!s.scored);
+const BUILDERS: Record<string, () => StepDef[]> = { lebkuchen: buildSteps, expo: buildExpoSteps };
+const CACHE: Record<string, StepDef[]> = {};
+const stepsFor = (k: string) => (CACHE[k] ??= (BUILDERS[k] ?? buildSteps)());
 
 export default function Lernreise() {
   const [room, setRoom] = useState<string | null>(null);
@@ -39,6 +41,39 @@ export default function Lernreise() {
   );
 }
 
+function SolutionWindow({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const drag = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
+  return (
+    <div
+      className="fixed z-[70] left-2 right-2 bottom-2 md:left-4 md:right-auto md:bottom-4 md:w-[520px] max-h-[55vh] flex flex-col rounded-2xl border border-[var(--line)] bg-white shadow-2xl"
+      style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
+    >
+      <div
+        className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--line)] cursor-grab active:cursor-grabbing select-none touch-none"
+        onPointerDown={(e) => {
+          drag.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y };
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (d) setPos({ x: d.ox + e.clientX - d.sx, y: d.oy + e.clientY - d.sy });
+        }}
+        onPointerUp={() => (drag.current = null)}
+      >
+        <div className="min-w-0">
+          <div className="text-xs text-[var(--muted)]">Lösung · nur für dich sichtbar</div>
+          <div className="font-semibold text-[var(--ink)] truncate">{title}</div>
+        </div>
+        <button onClick={onClose} className="w-9 h-9 grid place-items-center rounded-full hover:bg-[var(--soft)]" aria-label="Schließen" onPointerDown={(e) => e.stopPropagation()}>
+          <span className="oi oi-schliessen" />
+        </button>
+      </div>
+      <div className="overflow-y-auto p-4 text-[var(--ink)] text-[15px] leading-relaxed">{children}</div>
+    </div>
+  );
+}
+
 const FONTS =
   'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap';
 
@@ -47,7 +82,17 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
   // Tafel ist immer offen; auf dem Handy wechselt man zwischen Lernpfad und Tafel
   const [mobTab, setMobTab] = useState<'pfad' | 'tafel'>('pfad');
   const hasPath = pathKey !== 'tafel';
-  const [tip, setTip] = useState(false);
+  const STEPS = stepsFor(pathKey);
+  const SCORED = STEPS.map((s) => !!s.scored);
+  const [isTeacher, setIsTeacher] = useState(false);
+  const [showSol, setShowSol] = useState(false);
+  const [paused, setPaused] = useShared<boolean>('paused', false);
+  useEffect(() => {
+    fetch('/api/lernreise/lessons?me=1')
+      .then((r) => r.json())
+      .then((j) => setIsTeacher(!!j.teacher))
+      .catch(() => {});
+  }, []);
   const topRef = useRef<HTMLDivElement>(null);
   const [step] = useShared<number>('step', 0);
   const jumped = useRef(false);
@@ -85,7 +130,6 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
 
   const go = (n: number) => {
     set('step', Math.max(0, Math.min(STEPS.length - 1, n)));
-    setTip(false);
     topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -126,6 +170,24 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
             </span>
           </div>
           <div className="text-xs text-[var(--muted)] mb-2 truncate">{title}</div>
+          {isTeacher && (
+            <div className="flex items-center gap-2 mb-2">
+              <button
+                onClick={() => setPaused(!paused)}
+                className={`h-9 px-3 rounded-lg border text-sm font-medium flex items-center gap-1.5 ${paused ? 'bg-[var(--ink)] !text-white border-[var(--ink)]' : 'bg-white border-[var(--line)] text-[var(--ink)]'}`}
+              >
+                <span aria-hidden>{paused ? '▶' : '❚❚'}</span> {paused ? 'Weiter' : 'Pause'}
+              </button>
+              {cur.solution && (
+                <button
+                  onClick={() => setShowSol((s) => !s)}
+                  className={`h-9 px-3 rounded-lg border text-sm font-medium ${showSol ? 'bg-[var(--claude-soft)] border-[var(--steel)] text-[var(--steel-dk)]' : 'bg-white border-[var(--line)] text-[var(--ink)]'}`}
+                >
+                  Lösung
+                </button>
+              )}
+            </div>
+          )}
           <div className="h-[3px] rounded-full bg-[var(--line)] overflow-hidden">
             <div className="h-full bg-[var(--ink)] transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>
@@ -137,14 +199,6 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
               <div key={idx} className="ls-enter">{cur.render(ctx, { score, total: scoredCount })}</div>
             ) : (
               <Loading label="Wird geladen …" />
-            )}
-            {cur.tip && (
-              <div className="mt-6">
-                <button onClick={() => setTip((t) => !t)} className={linkBtn}>
-                  <span className="oi oi-lehrer" /> Hinweis für den Lehrer {tip ? 'ausblenden' : 'anzeigen'}
-                </button>
-                {tip && <p className="mt-2 text-sm text-[var(--muted)] border-l border-[var(--steel)] pl-3">{cur.tip}</p>}
-              </div>
             )}
           </div>
         </main>
@@ -184,6 +238,17 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
           ))}
         </div>
       )}
+      {paused && !isTeacher && (
+        <div className="fixed inset-0 z-[80] bg-white/95 backdrop-blur-sm flex flex-col items-center justify-center gap-4 text-center px-6">
+          <LogoMark size={88} className="ls-dance" />
+          <h2 className="text-3xl text-[var(--ink)]">Kurze Pause</h2>
+          <p className="text-[var(--muted)]">Es geht gleich weiter.</p>
+        </div>
+      )}
+      {paused && isTeacher && (
+        <div className="shrink-0 bg-[var(--ink)] !text-white text-sm text-center py-1.5">Pause läuft – Schüler sehen einen Pausenbildschirm</div>
+      )}
+      {isTeacher && showSol && cur.solution && <SolutionWindow title={cur.title} onClose={() => setShowSol(false)}>{cur.solution}</SolutionWindow>}
       <div className="flex-1 min-h-0 flex">
         <section className={`${hasPath && mobTab === 'pfad' ? 'hidden md:block' : 'block'} flex-1 min-w-0 relative bg-[var(--card)]`}>
           <Board room={room} />

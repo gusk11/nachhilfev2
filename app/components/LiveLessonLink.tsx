@@ -27,9 +27,9 @@ export function LiveLessonLink() {
   if (!lessons.length) return null;
   return (
     <>
-      {lessons.map((l) => (
-        <a key={l.room} href={`/lernreise?raum=${l.room}`} className="okto-dark px-4 py-2 rounded-lg font-medium text-sm">
-          ● Stunde beitreten
+      {lessons.slice(0, 1).map((l) => (
+        <a key={l.room} href={`/lernreise?raum=${l.room}`} className="okto-dark px-3 py-2 rounded-lg font-medium text-sm whitespace-nowrap inline-flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-[#4ade80] animate-pulse" />Beitreten
         </a>
       ))}
     </>

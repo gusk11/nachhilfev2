@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
   try {
     const sp = req.nextUrl.searchParams;
     const room = sp.get('room');
+    if (sp.get('me')) return NextResponse.json({ teacher: (await who())?.role === 'teacher' });
     if (room) {
       const l = await getLesson(room);
       return NextResponse.json(l ? { title: l.title, path: l.path, status: l.status } : { title: null, path: null });

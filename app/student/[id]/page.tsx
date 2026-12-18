@@ -307,24 +307,26 @@ export default function StudentDashboard() {
       />
 
       <nav className="shadow-lg relative z-10" style={{ background: 'var(--okto-panel)' }}>
-        <div className="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <LogoMark size={30} />
-            <h1 className="text-2xl font-bold text-white drop-shadow">Mein Dashboard</h1>
+            <h1 className="text-lg sm:text-2xl font-bold text-white drop-shadow whitespace-nowrap truncate">Mein Dashboard</h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <LiveLessonLink />
             <button
               onClick={handleLogout}
-              className="bg-white text-red-600 px-4 py-2 rounded-lg hover:bg-red-50 font-medium"
+              aria-label="Abmelden"
+              title="Abmelden"
+              className="w-10 h-10 grid place-items-center rounded-lg border border-[var(--line)] bg-white text-[var(--muted)]"
             >
-              Abmelden
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
             </button>
           </div>
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-6 py-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 relative z-10">
 
         {/* Nächste Stunde */}
         {nextLesson && (

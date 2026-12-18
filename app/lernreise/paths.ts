@@ -3,4 +3,5 @@
 export const PATHS: Record<string, { title: string }> = {
   tafel: { title: 'Nur Tafel' },
   lebkuchen: { title: 'Die Chemie des Lebkuchens' },
+  expo: { title: 'Exponentialfunktionen: vom Reel zum Zinseszins' },
 };

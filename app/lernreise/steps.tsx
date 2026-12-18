@@ -21,7 +21,7 @@ export type StepDef = {
   title: string;
   scored?: boolean;
   gate?: boolean; // Weiter erst nach Abschluss
-  tip?: string; // Hinweis für den Lehrer
+  solution?: React.ReactNode; // Lösung nur fürs Lehrerfenster
   render: (ctx: Ctx, extra: { score: number; total: number }) => React.ReactNode;
 };
 
@@ -365,14 +365,12 @@ export function buildSteps(): StepDef[] {
     {
       title: 'Schätzfrage',
       gate: true,
-      tip: 'Kurz schätzen lassen, wer am nächsten dran ist. Dann den Dreisatz (Tage → Stunden) laut ansprechen.',
       render: (ctx) => <StundenSchaetzung ctx={ctx} />,
     },
     {
       title: 'Schätzfrage CO₂',
       scored: true,
       gate: true,
-      tip: 'Wenn es 0,7 L sind: Ein Liter ist eine Milchtüte-Packung. Aus einem Teelöffel Pulver! Danach auf die Rechnung hinarbeiten.',
       render: (ctx) => (
         <div>
           <Kicker>Zahlenquiz</Kicker>
@@ -425,14 +423,12 @@ export function buildSteps(): StepDef[] {
     {
       title: 'Animation Teig',
       gate: true,
-      tip: 'Schüler schieben lassen und beschreiben: Was passiert bei 50 °C, bei 100 °C, bei 180 °C?',
       render: (ctx) => <TeigAnimation ctx={ctx} />,
     },
     {
       title: 'Gleichung Natron',
       scored: true,
       gate: true,
-      tip: 'Tipp: Erst Na ausgleichen, dann den Rest. Das Ergebnis ist 2 NaHCO₃ → Na₂CO₃ + H₂O + CO₂.',
       render: (ctx) => (
         <div>
           <Kicker>Reaktionsgleichung</Kicker>
@@ -460,7 +456,6 @@ export function buildSteps(): StepDef[] {
       title: 'Rechnung Natron',
       scored: true,
       gate: true,
-      tip: 'Rechenweg an der Tafel mitschreiben lassen: m → n → n(CO₂) → V. Verhältnis aus der Gleichung: 2 : 1.',
       render: (ctx) => (
         <div>
           <Kicker>Stöchiometrie</Kicker>
@@ -514,7 +509,6 @@ export function buildSteps(): StepDef[] {
       title: 'Transfer Hirschhornsalz',
       scored: true,
       gate: true,
-      tip: 'Hirschhornsalz hat M = 79,1 g/mol und liefert 3 Gase pro Formeleinheit. Pro Gramm also mehr als 3-mal so viele Gasteilchen wie Natron.',
       render: (ctx) => (
         <div>
           <Kicker>Transfer</Kicker>
@@ -573,7 +567,6 @@ export function buildSteps(): StepDef[] {
       title: 'Kerzenflamme',
       scored: true,
       gate: true,
-      tip: 'Die Kerze danach echt anzünden (Sicherheit!) und das Holzstäbchen-Experiment kurz zeigen.',
       render: (ctx) => <KerzenFlamme ctx={ctx} />,
     },
     {
@@ -602,7 +595,6 @@ export function buildSteps(): StepDef[] {
       title: 'Gleichung Wachs',
       scored: true,
       gate: true,
-      tip: 'Reihenfolge: C → H → O. Den Sauerstoff zuletzt, weil er in zwei Produkten steckt.',
       render: (ctx) => (
         <div>
           <Kicker>Verbrennung</Kicker>
@@ -631,7 +623,6 @@ export function buildSteps(): StepDef[] {
       title: 'Rechnung Wachs',
       scored: true,
       gate: true,
-      tip: 'Aha-Moment: 10 g Wachs → 31 g CO₂. Die Masse „vermehrt“ sich, weil Sauerstoff aus der Luft mitreagiert (Massenerhaltung!).',
       render: (ctx) => (
         <div>
           <Kicker>Stöchiometrie</Kicker>
@@ -683,7 +674,6 @@ export function buildSteps(): StepDef[] {
       title: 'Elektronensprung',
       scored: true,
       gate: true,
-      tip: 'Tipp: Mit den Elementen durchklicken lassen und die Farbe vorhersagen lassen.',
       render: (ctx) => <ElektronenSprung ctx={ctx} />,
     },
     {

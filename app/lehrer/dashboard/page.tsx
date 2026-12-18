@@ -66,6 +66,31 @@ function formatAnswer(answer: unknown, type: string): string {
   return String(answer);
 }
 
+
+function Ico({ d, size = 20 }: { d: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
+  );
+}
+const IC = {
+  users: 'M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.500V20M10 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM20 20v-1.500a3.500 3.500 0 0 0-2.500-3.300M15.500 4.700a3.500 3.500 0 0 1 0 6.600',
+  cal: 'M5 5h14q1 0 1 1v13q0 1-1 1H5q-1 0-1-1V6q0-1 1-1ZM4 10h16M8 3v4m8-4v4',
+  receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6M9 12h6',
+  play: 'M8 5v14l11-7Z',
+  logout: 'M10 4H6q-1 0-1 1v14q0 1 1 1h4M15 8l4 4-4 4M19 12H9',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20a7 7 0 0 1 14 0',
+  clip: 'M9 12l6-6a2.800 2.800 0 0 1 4 4l-9 9a4.500 4.500 0 0 1-6-6l10-10',
+  trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',
+  left: 'm15 6-6 6 6 6',
+  right: 'm9 6 6 6-6 6',
+  plus: 'M12 5v14M5 12h14',
+  edit: 'M4 20h4L19 9l-4-4L4 16ZM13 7l4 4',
+  move: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
+  close: 'M6 6l12 12M18 6 6 18',
+};
+
 export default function TeacherDashboard() {
   const router = useRouter();
   const [students, setStudents] = useState<Student[]>([]);
@@ -88,7 +113,7 @@ export default function TeacherDashboard() {
   const [nameSaving, setNameSaving] = useState(false);
 
   // Accordion sections (Single-Expand: nur eine gleichzeitig offen)
-  const [openSection, setOpenSection] = useState<string | null>(null);
+  const [openSection, setOpenSection] = useState<string | null>('schedule');
   const [quizSubTab, setQuizSubTab] = useState<'manage' | 'results'>('manage');
 
   const toggleSection = (section: string) => {
@@ -852,6 +877,9 @@ export default function TeacherDashboard() {
   // Drag & Drop: Stunde auf einen anderen Tag ziehen
   const [dragLesson, setDragLesson] = useState<any | null>(null);
   const [dragOver, setDragOver] = useState<string | null>(null);
+  const [calMonth, setCalMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const [moving, setMoving] = useState<any | null>(null);
+  const [lessonAction, setLessonAction] = useState<any | null>(null);
   const moveLesson = async (lesson: any, targetDate: string) => {
     if (!lesson || lesson.dateStr === targetDate) return;
     const body = {
@@ -872,6 +900,48 @@ export default function TeacherDashboard() {
       }
       fetchData();
     } catch { alert('Verschieben fehlgeschlagen'); }
+  };
+
+  const monthWeeks = (() => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const ds = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const first = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1);
+    const last = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0);
+    const start = new Date(first); start.setDate(first.getDate() - ((first.getDay() + 6) % 7));
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const weeks: { dateStr: string; num: number; inMonth: boolean; isToday: boolean; lessons: any[] }[][] = [];
+    const cur = new Date(start);
+    while (cur <= last || weeks.length < 4 || cur.getDay() !== 1) {
+      const w = [];
+      for (let i = 0; i < 7; i++) {
+        const dateStr = ds(cur);
+        w.push({ dateStr, num: cur.getDate(), inMonth: cur.getMonth() === first.getMonth(), isToday: cur.getTime() === today.getTime(), lessons: getAllLessonsForDate(dateStr) });
+        cur.setDate(cur.getDate() + 1);
+      }
+      weeks.push(w);
+      if (cur > last && cur.getDay() === 1) break;
+    }
+    return weeks;
+  })();
+
+  const deleteLesson = async (lesson: any) => {
+    if (!confirm(`Stunde von ${lesson.studentName} löschen?`)) return;
+    try {
+      if (lesson.sessionId) {
+        await fetch(`/api/lesson-sessions/${lesson.sessionId}`, { method: 'DELETE', credentials: 'include' });
+      } else {
+        const res = await fetch('/api/lesson-sessions/cancel', {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ student_id: lesson.studentId, lesson_date: lesson.dateStr }),
+        });
+        if (!res.ok) throw new Error('Fehler beim Löschen');
+      }
+      setLessonAction(null);
+      fetchData();
+    } catch (err) {
+      alert('Fehler beim Löschen der Stunde');
+      console.error(err);
+    }
   };
 
   const openSessionModal = (lesson: any) => {
@@ -1360,128 +1430,91 @@ export default function TeacherDashboard() {
         }}
       />
 
-      <nav className="shadow-lg relative z-10" style={{ background: 'var(--okto-panel)' }}>
-        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-          <span className="flex items-center gap-3">
-            <LogoMark size={30} />
-            <h1 className="text-lg sm:text-2xl font-bold text-white drop-shadow whitespace-nowrap">Lehrer-Dashboard</h1>
-          </span>
+      <nav className="relative z-10 border-b border-[var(--line)] bg-white">
+        <div className="max-w-5xl mx-auto px-4 h-12 flex justify-between items-center">
           <span className="flex items-center gap-2">
-            <button
-              onClick={() => setLessonStarter(true)}
-              className="okto-dark px-4 py-2 rounded-lg font-medium text-sm"
-            >
-              Stunde starten
-            </button>
-          <button
-            onClick={handleLogout}
-            className="bg-white text-red-600 px-4 py-2 rounded-lg hover:bg-red-50 font-medium"
-          >
-            Abmelden
-          </button>
+            <LogoMark size={24} />
+            <span className="text-base text-[var(--ink)]" style={{ fontFamily: 'var(--f-head)' }}>Lehrer</span>
           </span>
+          <button onClick={handleLogout} className="w-10 h-10 grid place-items-center rounded-full text-[var(--muted)] hover:text-[var(--ink)]" aria-label="Abmelden" title="Abmelden">
+            <Ico d={IC.logout} />
+          </button>
         </div>
       </nav>
       {lessonStarter && <LessonStarter students={students} onClose={() => setLessonStarter(false)} />}
 
-      <div className="max-w-7xl mx-auto px-6 py-8 relative z-10">
-        {/* Icon-Tab-Leiste */}
-        <div className="mb-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <GlassIconButton
-              emoji="👥"
-              label="Schüler verwalten"
-              isActive={openSection === 'students'}
-              onClick={() => toggleSection('students')}
-            />
-            <GlassIconButton
-              emoji="📅"
-              label="Stundenplan & Kalender"
-              isActive={openSection === 'schedule'}
-              onClick={() => toggleSection('schedule')}
-            />
-            <GlassIconButton
-              emoji="🧾"
-              label="Rechnungen"
-              isActive={openSection === 'invoices'}
-              onClick={() => toggleSection('invoices')}
-            />
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 relative z-10">
+        {/* Tab-Leiste: Bereiche links, Stunde starten rechts */}
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="flex gap-1.5">
+            {([['schedule', IC.cal, 'Kalender'], ['students', IC.users, 'Schüler'], ['invoices', IC.receipt, 'Rechnungen']] as const).map(([k, d, l]) => (
+              <button
+                key={k}
+                onClick={() => toggleSection(k)}
+                aria-label={l}
+                title={l}
+                className={`h-11 px-3.5 rounded-xl border flex items-center gap-2 text-sm font-medium transition ${openSection === k ? 'bg-[var(--ink)] !text-white border-[var(--ink)] [&_svg]:!stroke-white' : 'bg-white text-[var(--ink)] border-[var(--line)]'}`}
+                style={openSection === k ? { color: '#fff' } : undefined}
+              >
+                <Ico d={d} />
+                <span className="hidden sm:inline">{l}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => setLessonStarter(true)}
+            aria-label="Stunde starten"
+            title="Stunde starten"
+            className="okto-dark h-11 px-4 rounded-xl flex items-center gap-2 text-sm font-medium [&_svg]:!stroke-white"
+            style={{ color: '#fff' }}
+          >
+            <Ico d={IC.play} size={18} />
+            <span className="hidden sm:inline">Stunde starten</span>
+          </button>
         </div>
 
         {/* Content Area */}
-        <div className="space-y-8">
+        <div className="space-y-4">
           <AnimatePresence>
             {openSection === 'students' && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
-                className="rounded-2xl shadow-2xl p-6"
+                transition={{ duration: 0.25 }}
+                style={{ overflow: 'hidden' }}
+                className="rounded-2xl bg-white border border-[var(--line)]"
               >
-              <h2 className="text-2xl font-bold mb-6 text-white">👥 Registrierte Schüler</h2>
-              <button
-                onClick={() => setNewStudentModal(true)}
-                className="mb-6 w-full bg-green-600 text-white px-4 py-3 rounded-lg font-medium hover:bg-green-700 transition"
-              >
-                ➕ Neuer Schüler
-              </button>
-            <div className="space-y-2">
-              {students.map((s) => {
-                const sc = schedules.find((x: any) => x.student_id === s.id);
-                const DAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-                const openTodos = todoCounts[s.id] || 0;
-                return (
-                <div key={s.id} className="p-3 bg-white/15 backdrop-blur-sm rounded-lg border border-white/30">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-semibold text-white">{s.name}</p>
-                    {openTodos > 0 && (
-                      <span
-                        className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-500 text-white shadow"
-                        title={`${openTodos} offene To-Do${openTodos === 1 ? '' : 's'}`}
-                      >
-                        📋 {openTodos}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm text-white/70">
-                    Seit {new Date(s.created_at).toLocaleDateString('de-DE')}
-                  </p>
-                  {sc ? (
-                    <p className="text-xs text-white font-medium mt-0.5 mb-2">
-                      ⏰ {DAYS[sc.day_of_week]} · {sc.start_time} Uhr · {sc.duration_minutes} Min.
-                    </p>
-                  ) : (
-                    <p className="text-xs text-white/60 mt-0.5 mb-2">Keine Grundstunde</p>
-                  )}
-                  <div className="flex gap-2 flex-wrap">
-                    <button
-                      onClick={() => openProfileModal(s)}
-                      className="flex-1 text-xs bg-rose-600 text-white px-2 py-1 rounded hover:bg-rose-700 transition"
-                      title="Profil: Name, PIN, Stunde, To-Dos"
-                    >
-                      📋 Profil
-                    </button>
-                    <button
-                      onClick={() => openFilesModal(s)}
-                      className="flex-1 text-xs bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700 transition"
-                    >
-                      📎 Dateien
-                    </button>
-                    <button
-                      onClick={() => handleDeleteStudent(s.id, s.name)}
-                      className="flex-1 text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200 transition"
-                    >
-                      Löschen
-                    </button>
-                  </div>
+                <div className="p-3 sm:p-4 space-y-2">
+                  {students.map((s) => {
+                    const sc = schedules.find((x: any) => x.student_id === s.id);
+                    const DAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+                    const openTodos = todoCounts[s.id] || 0;
+                    const ib = 'w-10 h-10 grid place-items-center rounded-lg border border-[var(--line)] text-[var(--ink)] bg-white hover:border-[var(--ink)]';
+                    return (
+                      <div key={s.id} className="flex items-center gap-3 p-3 rounded-xl border border-[var(--line)] bg-[var(--soft)]">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-[var(--ink)] truncate flex items-center gap-2">
+                            {s.name}
+                            {openTodos > 0 && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--err)] text-white">{openTodos}</span>}
+                          </p>
+                          <p className="text-xs text-[var(--muted)]">
+                            {sc ? `${DAYS[sc.day_of_week]} · ${sc.start_time} · ${sc.duration_minutes} min` : 'Keine Grundstunde'}
+                          </p>
+                        </div>
+                        <button onClick={() => openProfileModal(s)} className={ib} aria-label="Profil" title="Profil"><Ico d={IC.user} /></button>
+                        <button onClick={() => openFilesModal(s)} className={ib} aria-label="Dateien" title="Dateien"><Ico d={IC.clip} /></button>
+                        <button onClick={() => handleDeleteStudent(s.id, s.name)} className={`${ib} !text-[var(--err)]`} aria-label="Löschen" title="Löschen"><Ico d={IC.trash} /></button>
+                      </div>
+                    );
+                  })}
+                  <button
+                    onClick={() => setNewStudentModal(true)}
+                    className="w-full h-11 rounded-xl border border-dashed border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)] flex items-center justify-center gap-2 text-sm"
+                  >
+                    <Ico d={IC.plus} size={18} /> Schüler
+                  </button>
                 </div>
-                );
-              })}
-              {students.length === 0 && (
-                <p className="text-gray-500">Noch keine Schüler registriert</p>
-              )}
-              </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -1489,139 +1522,101 @@ export default function TeacherDashboard() {
           <AnimatePresence>
             {openSection === 'schedule' && (
               <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
-                className="rounded-2xl shadow-2xl p-6"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="rounded-2xl bg-white border border-[var(--line)] p-2 sm:p-4"
               >
-              <h2 className="text-2xl font-bold mb-6 text-white">📅 Stundenplan – Kalender-Übersicht</h2>
-              <p className="text-sm mb-4 text-white/70">Stunde auf einen anderen Tag ziehen zum Verschieben · „+“ oder Rechtsklick auf einen Tag zum Hinzufügen · Klick auf eine Stunde zum Bearbeiten</p>
+                {/* Monatskopf */}
+                <div className="flex items-center justify-between mb-2 px-1">
+                  <button onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))} className="w-10 h-10 grid place-items-center rounded-full hover:bg-[var(--soft)]" aria-label="Vorheriger Monat"><Ico d={IC.left} /></button>
+                  <button
+                    onClick={() => { const d = new Date(); setCalMonth(new Date(d.getFullYear(), d.getMonth(), 1)); }}
+                    className="text-lg text-[var(--ink)]"
+                    style={{ fontFamily: 'var(--f-head)' }}
+                    title="Zu heute"
+                  >
+                    {calMonth.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}
+                  </button>
+                  <button onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))} className="w-10 h-10 grid place-items-center rounded-full hover:bg-[var(--soft)]" aria-label="Nächster Monat"><Ico d={IC.right} /></button>
+                </div>
 
-              {/* Kalender-Grid */}
-              <div className="space-y-3">
-                {calendarGrid.map((day, dayIdx) => {
-                  const hasLessons = day.lessons.length > 0;
+                {moving && (
+                  <div className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-[var(--ink)] text-white px-3 py-2 text-sm" style={{ color: '#fff' }}>
+                    <span className="truncate">{moving.studentName}: Zieltag antippen</span>
+                    <button onClick={() => setMoving(null)} className="w-8 h-8 grid place-items-center rounded-full bg-white/15" aria-label="Abbrechen"><Ico d={IC.close} size={16} /></button>
+                  </div>
+                )}
 
-                  return (
+                <div className="grid grid-cols-7 text-center text-[11px] sm:text-xs text-[var(--muted)] mb-1">
+                  {['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d) => <div key={d}>{d}</div>)}
+                </div>
+                <div className="grid grid-cols-7 gap-px bg-[var(--line)] border border-[var(--line)] rounded-xl overflow-hidden">
+                  {monthWeeks.flat().map((day) => (
                     <div
                       key={day.dateStr}
-                      onContextMenu={(e) => { e.preventDefault(); setExtraSessionModal({ studentIds: [], date: day.dateStr }); }}
+                      onClick={() => {
+                        if (moving) { const l = moving; setMoving(null); moveLesson(l, day.dateStr); }
+                        else setExtraSessionModal({ studentIds: [], date: day.dateStr });
+                      }}
                       onDragOver={(e) => { if (dragLesson) { e.preventDefault(); setDragOver(day.dateStr); } }}
                       onDragLeave={() => setDragOver((d) => (d === day.dateStr ? null : d))}
                       onDrop={(e) => { e.preventDefault(); const l = dragLesson; setDragLesson(null); setDragOver(null); moveLesson(l, day.dateStr); }}
-                      className={`rounded-lg border-2 p-4 transition ${dragOver === day.dateStr ? 'ring-2 ring-[#2f6f84] scale-[1.01] ' : ''}${
-                        day.isToday
-                          ? 'border-blue-500 bg-blue-50'
-                          : hasLessons
-                          ? 'border-indigo-300 bg-indigo-50'
-                          : 'border-gray-200 bg-white'
-                      }`}
+                      className={`min-h-[64px] sm:min-h-[96px] p-1 cursor-pointer select-none transition-colors ${day.inMonth ? 'bg-white' : 'bg-[var(--soft)]'} ${dragOver === day.dateStr || (moving && day.inMonth) ? 'bg-[#eef5f7]' : ''}`}
                     >
-                      {/* Datum-Header */}
-                      <div className="pb-2 border-b border-gray-300 mb-3 flex items-center justify-between">
-                        <p className={`text-sm font-bold ${
-                          day.isToday ? 'text-blue-600' : 'text-gray-800'
-                        }`}>
-                          {day.label}
-                        </p>
-                        <button
-                          onClick={() => setExtraSessionModal({ studentIds: [], date: day.dateStr })}
-                          className="okto-dark w-8 h-8 rounded-full text-lg leading-none flex items-center justify-center" style={{ color: "#fff" }}
-                          title="Stunde hinzufügen (oder Rechtsklick auf den Tag)"
-                          aria-label="Stunde hinzufügen"
-                        >+</button>
+                      <div className="flex justify-center sm:justify-start mb-0.5">
+                        <span className={`text-xs w-6 h-6 grid place-items-center rounded-full ${day.isToday ? 'bg-[var(--ink)] !text-white font-semibold' : day.inMonth ? 'text-[var(--ink)]' : 'text-[var(--muted)] opacity-60'}`} style={day.isToday ? { color: '#fff' } : undefined}>
+                          {day.num}
+                        </span>
                       </div>
-
-                      {/* Lektionen */}
-                      <div className="space-y-2">
-                        {hasLessons ? (
-                          day.lessons.map((lesson: any, idx) => {
-                            const lessonKey = `${day.dateStr}-${lesson.studentId}`;
-                            const actCount = completedSessions.get(lessonKey)?.size || 0;
-                            const isFull = actCount === ACTIVITY_TYPES.length;
-                            const isPartial = actCount > 0 && actCount < ACTIVITY_TYPES.length;
-
-                            return (
-                              <div key={idx} draggable onDragStart={() => setDragLesson(lesson)} onDragEnd={() => { setDragLesson(null); setDragOver(null); }} className="flex gap-2 items-center text-sm group p-2 rounded hover:bg-white/50 transition cursor-grab active:cursor-grabbing">
-                                <button
-                                  onClick={() => openSessionModal(lesson)}
-                                  className="flex-1 text-left p-2 rounded font-medium transition hover:shadow-md bg-blue-100 text-blue-700 border border-blue-300"
-                                  title={`${lesson.studentName} ${lesson.startTime} (${lesson.durationMinutes}min) - Klick zum Bearbeiten`}
-                                >
-                                  <span className="font-semibold">{lesson.studentName}</span>
-                                  <br />
-                                  <span className="text-xs opacity-90">{lesson.startTime} · {lesson.durationMinutes}min</span>
-                                  {lesson.theme && <br />}
-                                  {lesson.theme && <span className="text-xs opacity-75">📚 {lesson.theme.slice(0, 30)}</span>}
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    setActivityModal({ lessonKey, studentName: lesson.studentName });
-                                    setSelectedActivities(new Set(completedSessions.get(lessonKey) || []));
-                                  }}
-                                  className={`px-3 py-2 rounded font-medium text-white transition whitespace-nowrap text-sm ${
-                                    isFull
-                                      ? 'bg-green-600 hover:bg-green-700'
-                                      : isPartial
-                                      ? 'bg-orange-500 hover:bg-orange-600'
-                                      : 'bg-red-500 hover:bg-red-600'
-                                  }`}
-                                  title="Stunde abhaken/erledigt markieren"
-                                >
-                                  {isFull ? '✓' : `${actCount}/${ACTIVITY_TYPES.length}`}
-                                </button>
-                                <button
-                                  onClick={async () => {
-                                    if (!confirm(`Stunde von ${lesson.studentName} löschen?`)) return;
-                                    try {
-                                      if (lesson.sessionId) {
-                                        // Existierende Session → löschen
-                                        await fetch(`/api/lesson-sessions/${lesson.sessionId}`, { method: 'DELETE', credentials: 'include' });
-                                      } else {
-                                        // Grundstunde ohne Session → als "cancelled" markieren
-                                        const res = await fetch('/api/lesson-sessions/cancel', {
-                                          method: 'POST',
-                                          credentials: 'include',
-                                          headers: { 'Content-Type': 'application/json' },
-                                          body: JSON.stringify({ student_id: lesson.studentId, lesson_date: lesson.dateStr }),
-                                        });
-                                        if (!res.ok) throw new Error('Fehler beim Löschen');
-                                      }
-                                      fetchData();
-                                    } catch (err) {
-                                      alert('Fehler beim Löschen der Stunde');
-                                      console.error(err);
-                                    }
-                                  }}
-                                  className="px-2 py-2 rounded bg-red-100 text-red-600 opacity-0 group-hover:opacity-100 transition font-medium"
-                                  title="Stunde löschen"
-                                >
-                                  🗑
-                                </button>
-                              </div>
-                            );
-                          })
-                        ) : (
-                          <p className="text-gray-400 text-sm text-center py-2">Keine Termine</p>
-                        )}
+                      <div className="space-y-0.5">
+                        {day.lessons.map((lesson: any, idx: number) => (
+                          <button
+                            key={idx}
+                            draggable
+                            onDragStart={() => setDragLesson(lesson)}
+                            onDragEnd={() => { setDragLesson(null); setDragOver(null); }}
+                            onClick={(e) => { e.stopPropagation(); if (moving) { const l = moving; setMoving(null); moveLesson(l, day.dateStr); } else setLessonAction(lesson); }}
+                            className={`block w-full text-left rounded-md px-0.5 sm:px-1 py-0.5 text-[9px] sm:text-xs leading-tight truncate border ${lesson.isExtra ? 'border-dashed' : ''} border-[var(--steel)] bg-[#eef5f7] text-[var(--ink)] cursor-grab active:cursor-grabbing`}
+                            title={`${lesson.studentName} ${lesson.startTime}`}
+                          >
+                            <span className="font-semibold">{lesson.studentName.split(' ')[0]}</span>
+                            <span className="hidden sm:inline text-[var(--muted)]"> {lesson.startTime}</span>
+                          </button>
+                        ))}
                       </div>
-
-                      {/* Add Extra Button */}
-                      <button
-                        onClick={() => setExtraSessionModal({ studentIds: [], date: day.dateStr })}
-                        className="mt-3 text-sm w-full text-indigo-600 hover:bg-indigo-100 px-2 py-2 rounded border border-indigo-300 transition font-medium"
-                      >
-                        ➕ Stunde hinzufügen
-                      </button>
                     </div>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
+
+          {/* Aktionen zu einer Stunde */}
+          {lessonAction && (
+            <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center" onClick={() => setLessonAction(null)}>
+              <div className="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl p-4 pb-6 ls-sheet" onClick={(e) => e.stopPropagation()}>
+                <div className="mb-3">
+                  <p className="text-lg text-[var(--ink)]" style={{ fontFamily: 'var(--f-head)' }}>{lessonAction.studentName}</p>
+                  <p className="text-sm text-[var(--muted)]">
+                    {new Date(lessonAction.dateStr + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })} · {lessonAction.startTime} · {lessonAction.durationMinutes} min
+                  </p>
+                </div>
+                <div className="grid gap-2">
+                  {([
+                    [IC.edit, 'Bearbeiten', () => { const l = lessonAction; setLessonAction(null); openSessionModal(l); }, false],
+                    [IC.move, 'Verschieben', () => { setMoving(lessonAction); setLessonAction(null); }, false],
+                    [IC.trash, 'Löschen', () => deleteLesson(lessonAction), true],
+                  ] as const).map(([d, l, fn, danger]) => (
+                    <button key={l} onClick={fn} className={`h-12 rounded-xl border border-[var(--line)] flex items-center gap-3 px-4 text-[var(--ink)] bg-white ${danger ? '!text-[var(--err)]' : ''}`}>
+                      <Ico d={d} /> {l}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
           <AnimatePresence>
             {openSection === 'invoices' && (
@@ -1635,20 +1630,19 @@ export default function TeacherDashboard() {
               >
                 <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
                   <div>
-                    <h2 className="text-2xl font-bold text-white">🧾 Rechnungen</h2>
-                    <p className="text-sm text-white/70">Alle Rechnungen — bleiben erhalten, auch rückwirkend erfassbar</p>
+                    <h2 className="text-xl text-[var(--ink)]">Rechnungen</h2>
                   </div>
                   <button
                     onClick={openNewInvoiceModal}
                     className="bg-white text-[#032e65] px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition"
                   >
-                    ➕ Neue Rechnung
+                    + Rechnung
                   </button>
                 </div>
 
                 {invoices.length === 0 ? (
                   <p className="text-center text-white/60 py-6 rounded-xl bg-white/5 border border-white/10">
-                    Noch keine Rechnungen. Vergangene Stunden werden automatisch als Entwurf angelegt.
+                    Keine Rechnungen
                   </p>
                 ) : (
                   <div className="space-y-2">

@@ -158,7 +158,7 @@ function DeckView({ deck, state, save }: { deck: Deck; state: State; save: (s: S
       ) : (
         <Cards deck={deck} idx={idx} known={known} setIdx={setPos} onKnown={(i, v) => save({ ...stateRef.current, known: { ...known, [i]: v } })} />
       )}
-      <div className="shrink-0 text-center text-xs text-[var(--muted)] pb-2">{done} von {n} bearbeitet</div>
+      <div className="shrink-0 text-center text-xs text-[var(--muted)] pb-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>{done} von {n} bearbeitet</div>
     </>
   );
 }
@@ -186,9 +186,9 @@ function Feed({ deck, answers, onAnswer, onPos, start }: { deck: Deck; answers: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck.id]);
   return (
-    <div ref={root} className="flex-1 min-h-0 overflow-y-auto snap-y snap-mandatory overscroll-contain">
+    <div ref={root} className="flex-1 min-h-0 overflow-y-auto snap-y snap-proximity overscroll-contain ls-scroll" style={{ WebkitOverflowScrolling: 'touch' }}>
       {deck.items.map((it, i) => (
-        <section key={i} data-i={i} className="snap-start snap-always min-h-full flex items-center justify-center px-4 py-6">
+        <section key={i} data-i={i} className="snap-start min-h-full flex items-center justify-center px-4 py-6">
           <div className="ls-card ls-seen w-full max-w-2xl bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8">
             <FeedItem it={it} chosen={answers[i]} onChoose={(c) => {
               const it2 = it as { answer?: number };
@@ -258,16 +258,29 @@ function Cards({ deck, idx, known, setIdx, onKnown }: { deck: Deck; idx: number;
     setFlip(false);
     setIdx(Math.max(0, Math.min(deck.items.length - 1, i)));
   };
+  const touch = useRef<{ x: number; y: number } | null>(null);
   return (
-    <div key={idx} className="ls-pop flex-1 min-h-0 flex flex-col items-center justify-center px-4 py-4 gap-4">
+    <div
+      key={idx}
+      className="ls-pop flex-1 min-h-0 flex flex-col items-center justify-center px-4 py-4 gap-4"
+      onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+      onTouchEnd={(e) => {
+        const s = touch.current; touch.current = null;
+        if (!s) return;
+        const dx = e.changedTouches[0].clientX - s.x;
+        const dy = e.changedTouches[0].clientY - s.y;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(idx + (dx < 0 ? 1 : -1));
+      }}
+    >
       <button
         onClick={() => setFlip((f) => !f)}
-        className="w-full max-w-2xl flex-1 max-h-[60dvh] bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 flex items-center justify-center text-center overflow-y-auto"
+        className="w-full max-w-2xl flex-1 max-h-[62dvh] bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 flex items-center justify-center text-center overflow-y-auto"
+        style={{ touchAction: 'pan-y' }}
       >
         {flip ? <Rich text={c.back} className="text-[18px] leading-relaxed" /> : <Rich text={c.front} className="text-2xl" />}
       </button>
-      <p className="text-xs text-[var(--muted)]">{flip ? 'Rückseite' : 'Tippen zum Umdrehen'}{known[idx] ? ' · gewusst ✓' : ''}</p>
-      <div className="w-full max-w-2xl flex gap-2">
+      <p className="text-xs text-[var(--muted)]">{flip ? 'Rückseite' : 'Tippen zum Umdrehen · wischen zum Blättern'}{known[idx] ? ' · gewusst ✓' : ''}</p>
+      <div className="w-full max-w-2xl flex gap-2" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <button onClick={() => go(idx - 1)} disabled={idx === 0} className="px-4 py-3 rounded-xl border border-[var(--line)] bg-white disabled:opacity-40">←</button>
         <button onClick={() => { onKnown(idx, false); go(idx + 1); }} className="flex-1 py-3 rounded-xl border border-[var(--line)] bg-white">Nochmal</button>
         <button onClick={() => { onKnown(idx, true); go(idx + 1); }} className="flex-1 py-3 rounded-xl okto-dark font-medium">Gewusst</button>
