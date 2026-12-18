@@ -81,12 +81,30 @@ export default function Board({ room }: { room: string }) {
   }, [api, room]);
 
   return (
-    <div style={{ height: '100%', width: '100%' }}>
+    <div style={{ height: '100%', width: '100%', touchAction: 'none', position: 'relative' }}>
+      <div style={{ position: 'absolute', right: 8, bottom: 70, zIndex: 5, display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {[['+', 1.25], ['−', 0.8]].map(([l, f]) => (
+          <button
+            key={l as string}
+            aria-label={l === '+' ? 'Vergrößern' : 'Verkleinern'}
+            onClick={() => {
+              if (!api) return;
+              const st = api.getAppState();
+              const z = Math.min(8, Math.max(0.2, st.zoom.value * (f as number)));
+              api.updateScene({ appState: { zoom: { value: z as never } } });
+            }}
+            style={{ width: 40, height: 40, borderRadius: 10, border: '1px solid #ccc', background: '#fff', color: '#111', fontSize: 22, fontWeight: 700 }}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
       <Excalidraw
+        initialData={{ appState: { viewBackgroundColor: '#ffffff' } }}
         excalidrawAPI={(a) => setApi(a)}
         onChange={onChange}
         langCode="de-DE"
-        theme="dark"
+        theme="light"
         UIOptions={{
           canvasActions: {
             loadScene: false,
