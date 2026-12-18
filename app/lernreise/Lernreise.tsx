@@ -74,6 +74,49 @@ function SolutionWindow({ title, onClose, children }: { title: string; onClose: 
   );
 }
 
+/**
+ * Passt den Inhalt einer Station ins Fenster, statt zu scrollen (ab md-Breite):
+ * Er wird per CSS-zoom verkleinert, bis er passt, höchstens auf MIN. Wächst der Inhalt
+ * (z. B. aufgeklappte Regelkarte), wird neu gerechnet. Darunter wird ganz normal gescrollt.
+ */
+function FitBox({ children }: { children: React.ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const o = outer.current;
+    const i = inner.current;
+    if (!o || !i) return;
+    const MIN = 0.7;
+    // Beim Verkleinern bricht der Text anders um. Deshalb nicht annähern (das schaukelt),
+    // sondern in einem Durchgang per Intervallhalbierung die größte passende Stufe suchen.
+    const fits = (z: number) => {
+      i.style.zoom = String(z);
+      return i.getBoundingClientRect().height <= o.clientHeight + 1;
+    };
+    const fit = () => {
+      if (!matchMedia('(min-width: 768px)').matches || fits(1)) return void (i.style.zoom = '1');
+      if (!fits(MIN)) return; // passt auch klein nicht: bei MIN bleiben und scrollen
+      let lo = MIN, hi = 1;
+      for (let k = 0; k < 7; k++) {
+        const mid = (lo + hi) / 2;
+        if (fits(mid)) lo = mid;
+        else hi = mid;
+      }
+      i.style.zoom = String(Math.floor(lo * 1000) / 1000);
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(o);
+    ro.observe(i);
+    fit();
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={outer} className="h-full overflow-y-auto overflow-x-hidden">
+      <div ref={inner}>{children}</div>
+    </div>
+  );
+}
+
 const FONTS =
   'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap';
 
@@ -141,9 +184,9 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
 
   const panel = (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex-1 overflow-y-auto min-h-0">
+      <div className="flex-1 flex flex-col min-h-0">
         <div ref={topRef} />
-        <header className="px-4 pt-4 pb-3">
+        <header className="shrink-0 px-4 pt-4 pb-3">
           <div className="flex items-center justify-between gap-3 text-sm text-[var(--muted)] mb-2">
             <span className="text-base text-[var(--steel)] flex items-center gap-2" style={{ fontFamily: 'var(--f-head)' }}>
               <LogoMark size={22} /> Learn Some
@@ -195,14 +238,18 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
           </div>
         </header>
 
-        <main className="px-3 pb-6 pt-2">
-          <div className="okto-card p-4 sm:p-5">
-            {loaded ? (
-              <div key={idx} className="ls-enter">{cur.render(ctx, { score, total: scoredCount })}</div>
-            ) : (
-              <Loading label="Wird geladen …" />
-            )}
-          </div>
+        <main className="flex-1 min-h-0">
+          <FitBox key={idx}>
+            <div className="px-3 pb-4 pt-2">
+              <div className="okto-card p-4 sm:p-5">
+                {loaded ? (
+                  <div className="ls-enter">{cur.render(ctx, { score, total: scoredCount })}</div>
+                ) : (
+                  <Loading label="Wird geladen …" />
+                )}
+              </div>
+            </div>
+          </FitBox>
         </main>
       </div>
 
@@ -257,7 +304,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
         </section>
         {hasPath && (
           <aside
-            className={`${mobTab === 'tafel' ? 'hidden md:flex' : 'flex'} flex-col w-full md:w-[min(440px,38vw)] md:min-w-[340px] md:border-l md:border-[var(--line)] bg-[var(--sky)] min-h-0`}
+            className={`${mobTab === 'tafel' ? 'hidden md:flex' : 'flex'} md:order-first flex-col w-full md:w-[min(440px,38vw)] md:min-w-[340px] md:border-r md:border-[var(--line)] bg-[var(--sky)] min-h-0`}
           >
             {panel}
           </aside>

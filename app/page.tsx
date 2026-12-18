@@ -18,7 +18,6 @@ export default function Landing() {
           <span aria-hidden>→</span>
         </Link>
       </div>
-      <p className="text-xs text-[var(--muted)] mt-10 text-center">© {new Date().getFullYear()} Learn Some</p>
     </AuthShell>
   );
 }

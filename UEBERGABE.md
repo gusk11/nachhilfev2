@@ -2,7 +2,12 @@
 
 Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_modules/next/dist/docs lesen) · Vercel-Deploy von `main` · Postgres · https://nachhilfev2.vercel.app
 
-## Zuletzt erledigt: Lernreise → Karten
+## Zuletzt erledigt: Login + Lernreise-Layout
+- Login-Seiten (`AuthShell`): Logo oben verankert (steht auf /, /schueler, /lehrer an derselben Stelle), „← Zurück zur Auswahl“ unter dem Formular, Anmelden-Knopf `okto-dark` (weiße Schrift), „© 2026“ entfernt.
+- Lernreise: Lernpfad links (`md:order-first`), Tafel rechts. `FitBox` passt jede Station per CSS-zoom ins Fenster (ab md, Intervallhalbierung, min. 70 %, darunter Scrollen). Regelkarten zweispaltig.
+- Bei 760 px Fensterhöhe scrollen noch Stationen 3 (Regeln üben), 13 (Startwert a + Graph) und 24 (Zinseszins-Vergleich + Graph); bei 900 px nur noch 24.
+
+## Davor: Lernreise → Karten
 - Pro Lernpfad ein Kartendeck `content/learnsome/_pfade/<pfad>.json`, Items mit `step` = Stationstitel. Expo-Deck angelegt (23 Einträge).
 - Lernreise speichert pro Station zusätzlich `res:<Titel>` (0/1) im Raum.
 - `lib/learnsome-decks.ts`: Schüler bekommen das Pfad-Deck jeder Stunde, an der sie teilgenommen haben (Status live/ended); Karten von Stationen mit 0 Punkten = `weak` → in „Heute“ zuerst, außerhalb des Tageslimits („Aus der Stunde: nochmal üben“).
@@ -25,7 +30,7 @@ Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_mod
 - Test-User hat das Analysis-Deck (`content/learnsome/test/analysis.json`). Nico/Tilman: Decks in `content/learnsome/{nico,tilman}/` (Learn-Some-Tab, nicht Stundenauswahl).
 
 ## Offen / nächste Schritte
-- Wünsche Gustav (18.12.): Login-Seiten ohne Verrutschen des Logos, „© 2026 Learn Some“ weg, Zurück-Knopf nicht oben links, Anmelden-Knopf schwarze Schrift auf dunkel; Lernreise: Lernpfad links neben der Tafel, Pause als gespeicherte Session, Regeln/Stationen ohne Scrollen ins Fenster einpassen, Laserpointer über die ganze Seite, Tafelbild speichern + Archiv (Schüler/Lehrer, Filter nach Schüler/Thema/Datum).
+- Wünsche Gustav (18.12.), noch offen: Pause als gespeicherte Session, Laserpointer über die ganze Seite (auch Lernpfad), Tafelbild speichern + Archiv (Schüler/Lehrer, Filter nach Schüler/Thema/Datum).
 - Lehrer-Dashboard: pro Schüler fällig/überfällig, Wissensstand pro Thema, schwächste Karten als Warm-up (Daten liegen in `learnsome_reviews`).
 - Kartenformat an Next Level Cards angleichen (`key`, Gebiet), ein Generator für beide.
 - Exponential-Stunde in Produktion einmal live testen: Dashboard → "Stunde starten" → Pfad wählen → Hannes + Justus → "Jetzt starten".

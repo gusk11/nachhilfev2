@@ -349,18 +349,18 @@ export function SparPlot({ ctx, id = 'sp', k0 = 1000, p0 = 5, n0 = 20, showSimpl
 export function RuleCards({ ctx, rules }: { ctx: Ctx; rules: { name: string; tex: string; example: string }[] }) {
   const [open, setOpen] = useShared<number[]>(`${ctx.sk}:open`, []);
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-2 gap-2">
       {rules.map((r, i) => {
         const o = open.includes(i);
         return (
           <button
             key={i}
             onClick={() => setOpen((a) => (a.includes(i) ? a.filter((x) => x !== i) : [...a, i]))}
-            className={`text-left rounded-xl border px-4 py-3 transition ${o ? 'border-[var(--steel)] bg-[var(--claude-soft)]' : 'border-[var(--line)] bg-[var(--card)] hover:border-[var(--steel)]'}`}
+            className={`text-left rounded-xl border px-3 py-2.5 transition ${o ? 'border-[var(--steel)] bg-[var(--claude-soft)]' : 'border-[var(--line)] bg-[var(--card)] hover:border-[var(--steel)]'}`}
           >
-            <div className="flex items-center justify-between gap-3">
-              <span className="font-semibold text-[var(--ink)]">{r.name}</span>
-              <span className="text-[var(--muted)] text-sm">{o ? '–' : 'antippen'}</span>
+            <div className="flex items-start justify-between gap-2">
+              <span className="font-semibold text-[var(--ink)] leading-snug">{r.name}</span>
+              <span className="text-[var(--muted)] text-lg leading-none" aria-hidden>{o ? '–' : '+'}</span>
             </div>
             {o && (
               <div className="mt-2 grid gap-1 overflow-x-auto">
