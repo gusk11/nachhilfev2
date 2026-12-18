@@ -17,7 +17,7 @@ type View = { sx: number; sy: number; z: number; by: string };
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
-export default function Board({ room, dark = false }: { room: string; dark?: boolean }) {
+export default function Board({ room }: { room: string }) {
   const { data, set } = useStore();
   const grid = data['board:grid'] === true; // Karo-Hintergrund, für alle gleich
   const [me] = useState(() => Math.random().toString(36).slice(2, 10));
@@ -144,12 +144,12 @@ export default function Board({ room, dark = false }: { room: string; dark?: boo
         </button>
       </div>
       <Excalidraw
-        initialData={{ appState: { viewBackgroundColor: dark ? '#000000' : '#ffffff' } }}
+        initialData={{ appState: { viewBackgroundColor: '#ffffff' } }}
         excalidrawAPI={(a) => setApi(a)}
         onChange={onChange}
         langCode="de-DE"
         gridModeEnabled={grid}
-        theme={dark ? 'dark' : 'light'}
+        theme="light"
         UIOptions={{
           canvasActions: {
             loadScene: false,

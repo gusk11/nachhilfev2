@@ -42,31 +42,9 @@ function Inner({ room }: { room: string }) {
   const [boardMounted, setBoardMounted] = useState(false);
   if (boardOpen && !boardMounted) setBoardMounted(true);
   const [tip, setTip] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const topRef = useRef<HTMLDivElement>(null);
   const [step] = useShared<number>('step', 0);
   const jumped = useRef(false);
-
-  // Hell/Dunkel nur für dieses Gerät merken
-  useEffect(() => {
-    try {
-      if (localStorage.getItem('lr-theme') === 'dark') {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- gespeicherte Einstellung nur im Browser lesbar
-        setTheme('dark');
-      }
-    } catch {
-      /* Speicher nicht verfügbar */
-    }
-  }, []);
-  const toggleTheme = () => {
-    const n = theme === 'dark' ? 'light' : 'dark';
-    setTheme(n);
-    try {
-      localStorage.setItem('lr-theme', n);
-    } catch {
-      /* egal */
-    }
-  };
 
   // ?step=n springt (für alle) zu einer Station – praktisch für den Lehrer
   useEffect(() => {
@@ -107,7 +85,7 @@ function Inner({ room }: { room: string }) {
   const linkBtn = 'text-xs text-[var(--muted)] hover:text-[var(--ink)] underline underline-offset-2';
 
   return (
-    <div className="okto min-h-screen flex relative" data-okto={theme}>
+    <div className="okto min-h-screen flex relative">
       <link rel="stylesheet" href={FONTS} />
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         <div ref={topRef} />
@@ -115,7 +93,7 @@ function Inner({ room }: { room: string }) {
         <header className="px-4 sm:px-8 pt-5 pb-3">
           <div className="flex items-center justify-between gap-3 text-sm text-[var(--muted)] mb-2">
             <span className="text-lg text-[var(--steel)]" style={{ fontFamily: 'var(--f-head)' }}>
-              Nachhilfe Next LVL <span className="text-[var(--muted)] text-sm">· Weihnachtsstunde</span>
+              Learn Some <span className="text-[var(--muted)] text-sm">· Weihnachtsstunde</span>
             </span>
             <span className="flex items-center gap-3">
               <span
@@ -134,14 +112,6 @@ function Inner({ room }: { room: string }) {
                 className={linkBtn}
               >
                 Neu starten
-              </button>
-              <button
-                onClick={toggleTheme}
-                aria-label={theme === 'dark' ? 'Heller Modus' : 'Dunkler Modus'}
-                title={theme === 'dark' ? 'Heller Modus' : 'Dunkler Modus'}
-                className="text-[var(--muted)] hover:text-[var(--ink)]"
-              >
-                <span className="oi oi-mond" />
               </button>
               <span>
                 {idx + 1} / {STEPS.length}
@@ -218,7 +188,7 @@ function Inner({ room }: { room: string }) {
           >
             <span className="oi oi-schliessen" /> Schließen
           </button>
-          <Board room={room} dark={theme === 'dark'} />
+          <Board room={room} />
         </aside>
       )}
     </div>

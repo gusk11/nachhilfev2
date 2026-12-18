@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
 import { GlassIconButton } from '@/app/components/GlassEffect';
 import RichContent from '@/app/components/RichContent';
+import { LogoMark } from '@/app/components/Logo';
 
 interface Quiz {
   id: number;
@@ -299,7 +300,7 @@ export default function StudentDashboard() {
       className="min-h-screen relative overflow-hidden"
       style={{
         background:
-          'radial-gradient(ellipse at top, #0a3b80 0%, #021d40 60%, #010d20 100%)',
+          'var(--okto-bg)',
       }}
     >
       {/* Dot-Pattern Overlay wie im Login */}
@@ -308,17 +309,24 @@ export default function StudentDashboard() {
         className="fixed inset-0 opacity-20 pointer-events-none z-0"
         style={{
           backgroundImage:
-            'radial-gradient(rgba(255,255,255,0.25) 1px, transparent 1px)',
+            'none',
           backgroundSize: '22px 22px',
         }}
       />
 
-      <nav className="shadow-lg relative z-10" style={{ background: '#708DC7' }}>
+      <nav className="shadow-lg relative z-10" style={{ background: 'var(--okto-panel)' }}>
         <div className="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-white drop-shadow">📊 Mein Dashboard</h1>
+            <LogoMark size={30} />
+            <h1 className="text-2xl font-bold text-white drop-shadow">Mein Dashboard</h1>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href="/lernreise"
+              className="okto-dark px-4 py-2 rounded-lg font-medium text-sm"
+            >
+              Zur Stunde
+            </Link>
             <button
               onClick={handleLogout}
               className="bg-white text-red-600 px-4 py-2 rounded-lg hover:bg-red-50 font-medium"
@@ -336,7 +344,7 @@ export default function StudentDashboard() {
           <div
             className={`rounded-2xl shadow-2xl p-6 border-l-4 mb-6 ${nextLesson.is_changed ? 'border-red-400' : 'border-white/40'}`}
             style={{
-              background: '#708DC7',
+              background: 'var(--okto-panel)',
               boxShadow: '0 10px 40px rgba(0,0,0,0.3)',
             }}
           >
@@ -411,7 +419,7 @@ export default function StudentDashboard() {
           <div
             className="rounded-2xl shadow-2xl p-6 mb-8 border-l-4 border-red-400"
             style={{
-              background: '#708DC7',
+              background: 'var(--okto-panel)',
               boxShadow: '0 10px 40px rgba(0,0,0,0.3)',
             }}
           >
@@ -489,7 +497,7 @@ export default function StudentDashboard() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ overflow: 'hidden', background: '#708DC7' }}
+                style={{ overflow: 'hidden', background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
                 <h2 className="text-2xl font-bold mb-6 text-white">📅 Mein Stundenplan</h2>
@@ -550,7 +558,7 @@ export default function StudentDashboard() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: '#708DC7' }}
+                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
               <h2 className="text-2xl font-bold mb-4 text-white">📝 Verfügbare Quizzes</h2>
@@ -583,7 +591,7 @@ export default function StudentDashboard() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: '#708DC7' }}
+                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
               <h2 className="text-2xl font-bold mb-4 text-white">📈 Ergebnisse</h2>
@@ -622,7 +630,7 @@ export default function StudentDashboard() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: '#708DC7' }}
+                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
               <h2 className="text-2xl font-bold mb-4 text-white">📚 Verfügbare Dokumente (Probetests, Übersichten)</h2>
@@ -707,7 +715,7 @@ export default function StudentDashboard() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: '#708DC7' }}
+                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
               <h2 className="text-2xl font-bold mb-6 text-white">📤 Dokumente hochladen (Tests, ...)</h2>
@@ -771,7 +779,7 @@ export default function StudentDashboard() {
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 400, damping: 40 }}
               className="rounded-2xl shadow-2xl w-full max-w-sm p-6"
-              style={{ background: '#708DC7' }}
+              style={{ background: 'var(--okto-panel)' }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex justify-between items-center mb-4">

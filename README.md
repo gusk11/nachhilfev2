@@ -1,4 +1,4 @@
-# Nachhilfe – Next Level
+# Learn Some
 
 Ein modernes Nachhilfe-Management-System mit Quizzes, Schüler-Verwaltung und Ergebnisverfolgung.
 

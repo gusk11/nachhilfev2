@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Lernreise from './Lernreise';
 
 export const metadata: Metadata = {
-  title: 'Die Chemie des Lebkuchens · Nachhilfe Next LVL',
+  title: 'Die Chemie des Lebkuchens · Learn Some',
   description: 'Weihnachts-Abschlussstunde: interaktive Lernreise durch Chemie, Physik und Mathe.',
 };
 

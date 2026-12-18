@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { modalVariants, modalContentVariants, accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
 import { GlassIconButton } from '@/app/components/GlassEffect';
+import { LogoMark } from '@/app/components/Logo';
 import RichContent from '@/app/components/RichContent';
 
 interface Student {
@@ -1353,7 +1354,7 @@ export default function TeacherDashboard() {
       className="min-h-screen relative overflow-hidden"
       style={{
         background:
-          'radial-gradient(ellipse at top, #0a3b80 0%, #021d40 60%, #010d20 100%)',
+          'var(--okto-bg)',
       }}
     >
       <div
@@ -1361,20 +1362,31 @@ export default function TeacherDashboard() {
         className="fixed inset-0 opacity-20 pointer-events-none z-0"
         style={{
           backgroundImage:
-            'radial-gradient(rgba(255,255,255,0.25) 1px, transparent 1px)',
+            'none',
           backgroundSize: '22px 22px',
         }}
       />
 
-      <nav className="shadow-lg relative z-10" style={{ background: '#708DC7' }}>
+      <nav className="shadow-lg relative z-10" style={{ background: 'var(--okto-panel)' }}>
         <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-white drop-shadow">🎓 Lehrer-Dashboard</h1>
+          <span className="flex items-center gap-3">
+            <LogoMark size={30} />
+            <h1 className="text-2xl font-bold text-white drop-shadow">Lehrer-Dashboard</h1>
+          </span>
+          <span className="flex items-center gap-2">
+            <a
+              href="/lernreise"
+              className="okto-dark px-4 py-2 rounded-lg font-medium text-sm"
+            >
+              Stunde starten
+            </a>
           <button
             onClick={handleLogout}
             className="bg-white text-red-600 px-4 py-2 rounded-lg hover:bg-red-50 font-medium"
           >
             Abmelden
           </button>
+          </span>
         </div>
       </nav>
 
@@ -1416,7 +1428,7 @@ export default function TeacherDashboard() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: '#708DC7' }}
+                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
               {/* Sub-Tab-Navigation */}
@@ -1601,7 +1613,7 @@ export default function TeacherDashboard() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: '#708DC7' }}
+                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
               <h2 className="text-2xl font-bold mb-6 text-white">👥 Registrierte Schüler</h2>
@@ -1678,7 +1690,7 @@ export default function TeacherDashboard() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: '#708DC7' }}
+                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
               <h2 className="text-2xl font-bold mb-6 text-white">📅 Stundenplan – Kalender-Übersicht</h2>
@@ -1804,7 +1816,7 @@ export default function TeacherDashboard() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ overflow: 'hidden', background: '#708DC7' }}
+                style={{ overflow: 'hidden', background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
                 <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
@@ -1962,7 +1974,7 @@ export default function TeacherDashboard() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: '#708DC7' }}
+                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
               <h2 className="text-2xl font-bold mb-6 text-[#032e65]">📅 Stundenplan – nächste 2 Wochen (Zeilen-Ansicht)</h2>
@@ -2078,7 +2090,7 @@ export default function TeacherDashboard() {
               animate="visible"
               exit="exit"
               className="rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
-              style={{ background: '#708DC7' }}
+              style={{ background: 'var(--okto-panel)' }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6">

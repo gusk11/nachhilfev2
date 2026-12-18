@@ -1,0 +1,66 @@
+/* Okto-Haut für die bestehende Oberfläche (Login, Lehrer-Dashboard, Schülerseite):
+   weiß, Haarlinien, ruhiger Akzent. Keine Farbumschaltung. */
+:root {
+  --okto-bg: transparent;
+  --okto-panel: #ffffff;
+  --steel: #2f6f84; --ink: #161719; --muted: #5f5f5c; --line: #deddd8; --soft: #f6f5f2; --grid: #e8e7e3;
+  --f-head: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body: "DM Sans", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+html { color-scheme: light; }
+body {
+  background-color: #fff !important;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px) !important;
+  background-size: 26px 26px !important;
+  color: var(--ink) !important;
+  font-family: var(--f-body) !important;
+}
+h1, h2, h3 { font-family: var(--f-head); font-weight: 500; letter-spacing: -0.01em; }
+/* Verläufe und Punktmuster der alten Seiten ausblenden, das Raster kommt vom body */
+.okto-skin [aria-hidden].pointer-events-none { display: none; }
+.okto-skin { color: var(--ink); }
+
+/* Texte: weiß war für dunklen Grund gedacht */
+.okto-skin .text-white { color: var(--ink) !important; }
+.okto-skin [class*="text-white/"] { color: var(--muted) !important; }
+.okto-skin .text-gray-300, .okto-skin .text-gray-400 { color: var(--muted) !important; }
+.okto-skin .drop-shadow, .okto-skin .drop-shadow-2xl { filter: none !important; }
+
+/* Flächen: Glas wird zu hellen Karten mit Haarlinie */
+.okto-skin [class*="bg-white/"] { background-color: var(--soft) !important; backdrop-filter: none !important; }
+.okto-skin [class*="border-white/"] { border-color: var(--line) !important; }
+.okto-skin [class*="hover:bg-white/"]:hover { background-color: #efeee9 !important; }
+.okto-skin .shadow-lg, .okto-skin .shadow-xl, .okto-skin .shadow-2xl, .okto-skin .shadow { box-shadow: none !important; }
+.okto-skin nav { background: #fff !important; border-bottom: 1px solid var(--line); }
+.okto-skin .rounded-2xl { border: 1px solid var(--line); }
+
+/* dunkle Knöpfe bleiben dunkel mit weißer Schrift */
+.okto-skin .bg-\[\#032e65\], .okto-skin .bg-\[\#021d40\] { background-color: var(--ink) !important; }
+.okto-skin :is(.bg-\[\#032e65\], .bg-\[\#021d40\], .bg-red-500, .bg-red-600, .bg-green-500, .bg-green-600, .bg-orange-600, .bg-indigo-600, .bg-blue-600) { color: #fff !important; }
+.okto-skin :is(.bg-\[\#032e65\], .bg-\[\#021d40\], .bg-red-500, .bg-red-600, .bg-green-500, .bg-green-600, .bg-orange-600, .bg-indigo-600, .bg-blue-600) :is(.text-white, [class*="text-white/"]) { color: #fff !important; }
+.okto-skin .text-\[\#032e65\] { color: var(--ink) !important; }
+.okto-skin .border-\[\#032e65\] { border-color: var(--ink) !important; }
+.okto-skin .bg-white.text-\[\#032e65\] { background: #fff !important; }
+.okto-skin .focus\:ring-\[\#032e65\]:focus { --tw-ring-color: var(--steel); }
+
+/* Eingabefelder */
+.okto-skin input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.okto-skin select, .okto-skin textarea {
+  background-color: #fff; color: var(--ink) !important; border: 1px solid var(--line); border-radius: 10px;
+}
+.okto-skin input.auth-field::placeholder, .okto-skin textarea.auth-field::placeholder { color: var(--muted); opacity: 1; }
+.okto-skin :focus-visible { outline: 2px solid var(--steel); outline-offset: 2px; }
+
+/* Knopffarben beruhigen: Okto kennt Tinte, Stahlblau, Grün und ein gedecktes Rot */
+.okto-skin :is(.bg-rose-600, .bg-purple-600, .bg-purple-500, .bg-indigo-600, .bg-blue-600) { background-color: var(--steel) !important; color: #fff !important; }
+.okto-skin :is(.bg-rose-700, .bg-purple-700, .bg-indigo-700, .bg-blue-700):hover,
+.okto-skin :is(.hover\:bg-rose-700, .hover\:bg-purple-700, .hover\:bg-indigo-700, .hover\:bg-blue-700):hover { background-color: #24586a !important; }
+.okto-skin :is(.bg-green-500, .bg-green-600) { background-color: #3f8a5a !important; }
+.okto-skin :is(.bg-green-500, .bg-green-600):hover { background-color: #1d5c34 !important; }
+.okto-skin :is(.bg-red-500, .bg-red-600) { background-color: #b5483a !important; }
+.okto-skin :is(.bg-orange-600) { background-color: #8c5a10 !important; }
+.okto-skin :is(.bg-rose-600, .bg-purple-600, .bg-purple-500, .bg-indigo-600, .bg-blue-600) :is(.text-white, [class*="text-white/"]) { color: #fff !important; }
+
+/* Eigene dunkle Knöpfe (Tinte) */
+.okto-skin .okto-dark { background-color: var(--ink) !important; color: #fff !important; }
+.okto-skin .okto-dark:hover { background-color: #34363a !important; }

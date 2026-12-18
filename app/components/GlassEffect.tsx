@@ -14,39 +14,17 @@ export const GlassEffect: React.FC<GlassEffectProps> = ({
   style = {},
 }) => {
   const glassStyle = {
-    boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37), inset 0 2px 2px 0 rgba(255,255,255,0.5)',
-    transitionTimingFunction: 'cubic-bezier(0.175, 0.885, 0.32, 2.2)',
+    background: '#ffffff',
+    border: '1px solid var(--line, #deddd8)',
+    color: 'var(--ink, #161719)',
     ...style,
   };
 
   return (
     <div
-      className={`relative flex font-semibold overflow-hidden text-white cursor-pointer transition-all duration-700 ${className}`}
+      className={`relative flex font-semibold overflow-hidden cursor-pointer transition-colors duration-200 ${className}`}
       style={glassStyle}
     >
-      {/* Glass Layers */}
-      <div
-        className="absolute inset-0 z-0 overflow-hidden rounded-2xl"
-        style={{
-          backdropFilter: 'blur(4px)',
-          background: 'rgba(255, 255, 255, 0.1)',
-          isolation: 'isolate',
-        }}
-      />
-      <div
-        className="absolute inset-0 z-10 rounded-2xl"
-        style={{
-          background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 100%)',
-        }}
-      />
-      <div
-        className="absolute inset-0 z-20 rounded-2xl overflow-hidden"
-        style={{
-          boxShadow:
-            'inset 2px 2px 4px 0 rgba(255, 255, 255, 0.3), inset -1px -1px 2px 1px rgba(255, 255, 255, 0.1)',
-        }}
-      />
-
       {/* Content */}
       <div className="relative z-30 w-full">{children}</div>
     </div>

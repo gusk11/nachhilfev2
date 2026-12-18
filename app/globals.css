@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
+@import "./okto-skin.css";
 
 /* Quiz-Content (Fragen, Optionen, Erklärungen) gerendert via dangerouslySetInnerHTML */
 .quiz-content { line-height: 1.6; }
@@ -22,7 +23,7 @@
 .quiz-content .katex-display { margin: 0.4em 0; }
 
 :root {
-  --background: #eef3fb;
+  --background: #ffffff;
   --foreground: #0f172a;
 }
 
@@ -31,13 +32,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
@@ -54,18 +48,4 @@ textarea:not(.auth-field):not(.dark-bg-input) {
   color: #111827;
 }
 
-input.auth-field,
-input.dark-bg-input,
-select.auth-field,
-select.dark-bg-input,
-textarea.auth-field,
-textarea.dark-bg-input {
-  color: #ffffff;
-}
 
-input.auth-field::placeholder,
-input.dark-bg-input::placeholder,
-textarea.auth-field::placeholder,
-textarea.dark-bg-input::placeholder {
-  color: rgba(255,255,255,0.6);
-}
