@@ -182,7 +182,7 @@ export async function putProgress(studentId: number, deck: string, state: unknow
             ON CONFLICT (student_id, deck) DO UPDATE SET state = EXCLUDED.state, updated = EXCLUDED.updated`;
 }
 
-// ---- Learn Some: Wiederholplan (FSRS-Stand pro Schüler und Karte, plus Protokoll) ----
+// ---- LearnSum: Wiederholplan (FSRS-Stand pro Schüler und Karte, plus Protokoll) ----
 let srsReady: Promise<void> | null = null;
 function ensureSrs() {
   if (!srsReady) {

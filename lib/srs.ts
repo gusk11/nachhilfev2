@@ -1,4 +1,4 @@
-// Wiederholplan für Learn Some: reines FSRS wie in Next Level Cards (ts-fsrs, keine Lernschritte,
+// Wiederholplan für LearnSum: reines FSRS wie in Next Level Cards (ts-fsrs, keine Lernschritte,
 // Ziel-Retention 90 %, Tageswechsel 04:00). Läuft im Browser (Vorschau, Sitzung) und auf dem Server
 // (verbindliche Berechnung beim Speichern einer Bewertung).
 import { fsrs, generatorParameters, createEmptyCard, Rating, type Card } from 'ts-fsrs';

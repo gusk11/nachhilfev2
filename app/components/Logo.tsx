@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-// Maskottchen „Learn Some" – Bewegungen wie im LearnSum-Artefakt:
+// Maskottchen „LearnSum" – Bewegungen wie im LearnSum-Artefakt:
 // blinzelt, Pupillen folgen dem Finger/Zeiger, Hop/Shake/Flip beim Antippen,
 // Ja/Nein-Reaktion auf Antworten (window-Event „logo-react").
 type Move = 'hop' | 'shake' | 'flip';
@@ -159,7 +159,7 @@ export function Brand({ size = 32, className = '' }: { size?: number; className?
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark size={size} />
       <span style={{ fontFamily: 'var(--f-head)', fontSize: size * 0.72, letterSpacing: '-0.02em', fontWeight: 500 }}>
-        Learn Some
+        LearnSum
       </span>
     </span>
   );

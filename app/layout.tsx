@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Learn Some",
-  description: "Learn Some – deine Lernplattform",
+  title: "LearnSum",
+  description: "LearnSum – deine Lernplattform",
 };
 
 export default function RootLayout({

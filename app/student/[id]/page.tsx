@@ -137,7 +137,7 @@ export default function StudentDashboard() {
     fetchData();
   }, [studentId]);
 
-  // Learn Some: was heute zu wiederholen ist (FSRS)
+  // LearnSum: was heute zu wiederholen ist (FSRS)
   const [today, setToday] = useState<{ total: number; due: number; fresh: number; lesson: number; streak: number; cards: number } | null>(null);
   useEffect(() => {
     fetch('/api/learnsome')
@@ -420,7 +420,7 @@ export default function StudentDashboard() {
           </div>
         )}
 
-        {/* Learn Some: heute fällig */}
+        {/* LearnSum: heute fällig */}
         {today && today.cards > 0 && (
           <button
             onClick={() => router.push(`/student/${params.id}/learnsome${today.total ? '?heute=1' : ''}`)}
@@ -429,7 +429,7 @@ export default function StudentDashboard() {
           >
             <span className="text-3xl">🧠</span>
             <span className="flex-1 min-w-0">
-              <span className="block text-xs font-semibold uppercase tracking-wide text-white/80">Learn Some · Heute</span>
+              <span className="block text-xs font-semibold uppercase tracking-wide text-white/80">LearnSum · Heute</span>
               <span className="block text-white text-lg leading-snug">
                 {today.total ? `${today.total} ${today.total === 1 ? 'Karte' : 'Karten'}` : 'Alles wiederholt ✓'}
               </span>
@@ -502,7 +502,7 @@ export default function StudentDashboard() {
             />
             <GlassIconButton
               emoji="✨"
-              label="Learn Some"
+              label="LearnSum"
               onClick={() => router.push(`/student/${params.id}/learnsome`)}
             />
         </div>

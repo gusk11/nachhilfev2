@@ -1,4 +1,4 @@
-# Learn Some – Inhalte pro Schüler
+# LearnSum – Inhalte pro Schüler
 
 Ordner = Schülername klein geschrieben (ä→ae, ö→oe, ü→ue, ß→ss), z. B. `hannes/`.
 Jede `*.json` darin ist ein Deck. Claude legt hier nach der Stunde neue Decks ab (Commit/Push genügt).

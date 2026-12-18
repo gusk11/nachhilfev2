@@ -1,4 +1,4 @@
-# Learn Some
+# LearnSum
 
 Ein modernes Nachhilfe-Management-System mit Quizzes, Schüler-Verwaltung und Ergebnisverfolgung.
 

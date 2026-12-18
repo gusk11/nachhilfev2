@@ -261,7 +261,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
   const complete = (points: 0 | 1) => {
     if (typeof data[`score:${idx}`] !== 'number') {
       set(`score:${idx}`, points);
-      // Ergebnis zusätzlich unter dem Stationstitel: Learn Some holt Karten dieser Station dann zuerst
+      // Ergebnis zusätzlich unter dem Stationstitel: LearnSum holt Karten dieser Station dann zuerst
       set(`res:${cur.title}`, points);
       reactLogo(points ? 'yes' : 'no');
     }
@@ -288,7 +288,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
         <header className="shrink-0 px-4 pt-4 pb-3">
           <div className="flex items-center justify-between gap-3 text-sm text-[var(--muted)] mb-2">
             <span className="text-base text-[var(--steel)] flex items-center gap-2" style={{ fontFamily: 'var(--f-head)' }}>
-              <LogoMark size={22} /> Learn Some
+              <LogoMark size={22} /> LearnSum
             </span>
             <span className="flex items-center gap-3">
               <span

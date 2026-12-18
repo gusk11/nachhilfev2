@@ -37,7 +37,7 @@ const toCard = (it: Item): { front: string; back: string } =>
       ? { front: it.title, back: it.body }
       : { front: it.q, back: `${it.options[it.answer]}${it.explain ? '\n\n' + it.explain : ''}` };
 
-export default function LearnSomePage() {
+export default function LearnSumPage() {
   const { id } = useParams<{ id: string }>();
   const [decks, setDecks] = useState<Deck[] | null>(null);
   const [progress, setProgress] = useState<Record<string, State>>({});
@@ -100,7 +100,7 @@ export default function LearnSomePage() {
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <Link href={`/student/${id}`} className="flex items-center gap-2 text-[var(--ink)]">
             <LogoMark size={26} />
-            <span style={{ fontFamily: 'var(--f-head)', fontSize: 20 }}>Learn Some</span>
+            <span style={{ fontFamily: 'var(--f-head)', fontSize: 20 }}>LearnSum</span>
           </Link>
           {session ? (
             <button onClick={() => { setSession(null); setNow(Date.now()); }} className="text-sm px-3 py-1.5 rounded-full border border-[var(--line)] bg-white">Fertig</button>

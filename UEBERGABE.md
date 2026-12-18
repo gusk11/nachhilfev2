@@ -1,4 +1,4 @@
-# Übergabe nachhilfev2 ("Learn Some") – Stand 18.12.2026
+# Übergabe nachhilfev2 ("LearnSum") – Stand 18.12.2026
 
 Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_modules/next/dist/docs lesen) · Vercel-Deploy von `main` · Postgres · https://nachhilfev2.vercel.app
 
@@ -19,12 +19,12 @@ Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_mod
 - `lib/learnsome-decks.ts`: Schüler bekommen das Pfad-Deck jeder Stunde, an der sie teilgenommen haben (Status live/ended); Karten von Stationen mit 0 Punkten = `weak` → in „Heute“ zuerst, außerhalb des Tageslimits („Aus der Stunde: nochmal üben“).
 - Achtung: Ergebnis ist pro Raum, nicht pro Schüler (Gruppe teilt sich die Punkte). Alte Stunden ohne `res:`-Keys liefern keine schwachen Stationen.
 
-## Davor: Learn Some mit FSRS-Wiederholung
+## Davor: LearnSum mit FSRS-Wiederholung
 - `lib/srs.ts`: FSRS über `ts-fsrs` (wie Next Level Cards: keine Lernschritte, Retention 0,9, Fuzz, Tageswechsel 04:00), binär Nochmal/Gewusst, 15 neue Karten pro Tag, Serie (🔥), Karten-Keys `<deck>/<key>` (sonst Inhalts-Hash).
 - DB (`lib/lernreise-db.ts`): `learnsome_cards` (Stand pro Schüler und Karte) + `learnsome_reviews` (Protokoll, Basis für spätere Lehrer-Übersicht).
 - API: `GET /api/learnsome` liefert zusätzlich `cards` und `reviews`; `POST /api/learnsome/review {key, rating:1|3}` rechnet serverseitig, nur Schüler, nur Karten aus eigenen Decks.
-- Learn Some: „Heute“-Leiste + Wiederholsitzung über alle Decks (MC mit gemischten Antworten, Intervall-Vorschau, „Nochmal“ kommt in der Sitzung wieder). Feed/Karteikarten führen Karten nur ein (erste Bewertung), planen aber nicht neu.
-- Schülerseite: Kasten „Learn Some · Heute“ mit Anzahl, neu, Serie → `/learnsome?heute=1`.
+- LearnSum: „Heute“-Leiste + Wiederholsitzung über alle Decks (MC mit gemischten Antworten, Intervall-Vorschau, „Nochmal“ kommt in der Sitzung wieder). Feed/Karteikarten führen Karten nur ein (erste Bewertung), planen aber nicht neu.
+- Schülerseite: Kasten „LearnSum · Heute“ mit Anzahl, neu, Serie → `/learnsome?heute=1`.
 
 ## Davor (Commit c7d91c9)
 - Lernreise "Exponentialfunktionen: vom Reel zum Zinseszins" (Pfad `expo`, 31 Schritte, ~60 Min, Sachkontext Reel-Views → Zinseszins): `app/lernreise/expo.tsx`, Bausteine in `expo-ui.tsx` (QuickSet mit Lösungsweg unter jeder Antwort, Plot, ParamExplorer, FitGame, SparPlot, RuleCards). Registriert in `paths.ts` + `BUILDERS` in `Lernreise.tsx`.
@@ -32,7 +32,7 @@ Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_mod
 - Lehrer-Dashboard mobil neu: Icon-Tabs, "Stunde starten" rechts, Monatskalender (Tap-Chip → Bearbeiten/Verschieben/Löschen, Drag&Drop am Desktop), Abmelden-Icon, "+ Schüler" ganz unten, Abhaken/Rechnungs-Struktur und Erklärtexte raus.
 - Ladeanimation überall = tanzendes Maskottchen (`Loading` in `app/components/Logo.tsx`).
 - Mascot-Bewegungen auf Login/Startseite (`LogoMark`, `reactLogo`), Eingabefelder lesbar (okto-skin.css), Startseite mit Icons.
-- Learn Some mobil: weicheres Feed-Scrolling, Karteikarten per Wischen blättern; Schüler-Header kompakt.
+- LearnSum mobil: weicheres Feed-Scrolling, Karteikarten per Wischen blättern; Schüler-Header kompakt.
 - Test-User hat das Analysis-Deck (`content/learnsome/test/analysis.json`). Nico/Tilman: Decks in `content/learnsome/{nico,tilman}/` (Learn-Some-Tab, nicht Stundenauswahl).
 
 ## Offen / nächste Schritte
