@@ -3,14 +3,14 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildSteps } from './steps';
-import { LogoMark, reactLogo } from '@/app/components/Logo';
+import { LogoMark, Loading, reactLogo } from '@/app/components/Logo';
 import { Btn, Ctx } from './ui';
 import './okto.css';
 import { SharedProvider, resetRoom, useShared, useStore } from './shared';
 
 const Board = dynamic(() => import('./Board'), {
   ssr: false,
-  loading: () => <div className="p-6 text-[var(--muted)]">Tafel lädt …</div>,
+  loading: () => <Loading label="Tafel wird geladen …" full />,
 });
 
 const STEPS = buildSteps();
@@ -31,7 +31,7 @@ export default function Lernreise() {
       .catch(() => setInfo({ path: 'lebkuchen', title: 'Weihnachtsstunde' }));
   }, []);
 
-  if (!room || !info) return <div className="okto min-h-screen" />;
+  if (!room || !info) return <div className="okto min-h-screen"><Loading full label="Stunde wird geladen …" /></div>;
   return (
     <SharedProvider room={room}>
       <Inner room={room} pathKey={info.path} title={info.title} />
@@ -136,7 +136,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
             {loaded ? (
               <div key={idx} className="ls-enter">{cur.render(ctx, { score, total: scoredCount })}</div>
             ) : (
-              <div className="py-16 text-center text-[var(--muted)]">Lädt …</div>
+              <Loading label="Wird geladen …" />
             )}
             {cur.tip && (
               <div className="mt-6">

@@ -10,6 +10,7 @@ import { GlassIconButton } from '@/app/components/GlassEffect';
 import RichContent from '@/app/components/RichContent';
 import { LogoMark } from '@/app/components/Logo';
 import { LiveLessonLink } from '@/app/components/LiveLessonLink';
+import { Loading } from '@/app/components/Logo';
 
 interface Quiz {
   id: number;
@@ -283,7 +284,7 @@ export default function StudentDashboard() {
   };
 
   if (loading) {
-    return <div className="flex justify-center items-center h-screen">Lädt...</div>;
+    return <Loading full />;
   }
 
   return (
@@ -686,9 +687,7 @@ export default function StudentDashboard() {
               onClick={(e) => e.stopPropagation()}
             >
             {detailLoading ? (
-              <div className="flex items-center justify-center py-16 text-gray-500">
-                Lädt Details...
-              </div>
+              <Loading size={48} label="Details werden geladen …" />
             ) : detailResult && (
               <div className="p-6">
                 <div className="flex justify-between items-start mb-4">

@@ -136,3 +136,10 @@ input::placeholder, textarea::placeholder { color: var(--muted) !important; opac
 input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
   -webkit-text-fill-color: var(--ink) !important; box-shadow: 0 0 0 1000px #fff inset !important; caret-color: var(--ink);
 }
+
+/* Ladeanimation (aus dem LearnSum-Artefakt): tanzt hin und her, Pupillen huschen */
+.ls-mark.ls-dance { transform-origin: 50% 90%; animation: ls-dance .9s ease-in-out infinite; cursor: default; }
+.ls-mark.ls-dance .ls-pupils { animation: ls-glance 1.8s ease-in-out infinite; }
+@keyframes ls-dance { 0%, 100% { transform: rotate(-9deg); } 25% { transform: translateY(-9px) rotate(0); } 50% { transform: rotate(9deg); } 75% { transform: translateY(-9px) rotate(0); } }
+@keyframes ls-glance { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(1.5px); } }
+@media (prefers-reduced-motion: reduce) { .ls-mark.ls-dance, .ls-mark.ls-dance .ls-pupils { animation: none !important; } }

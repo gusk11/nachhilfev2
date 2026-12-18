@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
-import { LogoMark, reactLogo } from '@/app/components/Logo';
+import { LogoMark, Loading, reactLogo } from '@/app/components/Logo';
 
 type Item =
   | { type: 'note'; kicker?: string; title: string; body: string }
@@ -76,6 +76,7 @@ export default function LearnSomePage() {
         </div>
       </header>
 
+      {!decks && !error && <Loading full label="Dein Feed wird geladen …" />}
       {error && <p className="p-6 text-center text-[var(--muted)]">{error}</p>}
       {decks && !decks.length && (
         <div className="p-10 text-center text-[var(--muted)]">

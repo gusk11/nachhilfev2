@@ -8,6 +8,7 @@ import { GlassIconButton } from '@/app/components/GlassEffect';
 import { LogoMark } from '@/app/components/Logo';
 import { LessonStarter } from '@/app/components/LessonStarter';
 import RichContent from '@/app/components/RichContent';
+import { Loading } from '@/app/components/Logo';
 
 interface Student {
   id: number;
@@ -1338,7 +1339,7 @@ export default function TeacherDashboard() {
   };
 
   if (loading) {
-    return <div className="flex justify-center items-center h-screen">Lädt...</div>;
+    return <Loading full />;
   }
 
   return (
@@ -1363,7 +1364,7 @@ export default function TeacherDashboard() {
         <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
           <span className="flex items-center gap-3">
             <LogoMark size={30} />
-            <h1 className="text-2xl font-bold text-white drop-shadow">Lehrer-Dashboard</h1>
+            <h1 className="text-lg sm:text-2xl font-bold text-white drop-shadow whitespace-nowrap">Lehrer-Dashboard</h1>
           </span>
           <span className="flex items-center gap-2">
             <button
@@ -1920,7 +1921,7 @@ export default function TeacherDashboard() {
                 </div>
 
                 {profileLoading ? (
-                  <p className="text-white text-sm text-center py-4">Lädt...</p>
+                  <Loading size={44} />
                 ) : (
                   <>
                     {/* Stammdaten: Name, PIN, Grundstunde */}
@@ -2444,7 +2445,7 @@ export default function TeacherDashboard() {
 
               {/* Dateiliste */}
               {filesLoading ? (
-                <p className="text-gray-500 text-sm text-center py-4">Lädt...</p>
+                <Loading size={44} />
               ) : studentFiles.length === 0 ? (
                 <p className="text-gray-400 text-sm text-center py-4">Noch keine Dateien hinterlegt</p>
               ) : (
@@ -3019,9 +3020,7 @@ export default function TeacherDashboard() {
               onClick={(e) => e.stopPropagation()}
             >
               {detailLoading ? (
-                <div className="flex items-center justify-center py-16 text-gray-500">
-                  Lädt Details...
-                </div>
+                <Loading size={48} label="Details werden geladen …" />
               ) : detailResult && (
                 <div className="p-6">
                   <div className="flex justify-between items-start mb-4">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import RichContent from '@/app/components/RichContent';
+import { Loading } from '@/app/components/Logo';
 
 interface QuizOption {
   letter: string;
@@ -84,7 +85,7 @@ export default function QuizPage() {
     }
   };
 
-  if (loading) return <div className="flex justify-center items-center h-screen">Lädt...</div>;
+  if (loading) return <Loading full />;
   if (!quiz) return <div className="flex justify-center items-center h-screen">Quiz nicht gefunden</div>;
 
   if (submitted) {

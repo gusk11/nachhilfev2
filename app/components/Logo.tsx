@@ -164,3 +164,16 @@ export function Brand({ size = 32, className = '' }: { size?: number; className?
     </span>
   );
 }
+
+/** Ladeanzeige wie im LearnSum-Artefakt: Maskottchen tanzt, Pupillen huschen hin und her. */
+export function Loading({ label = 'Wird geladen …', full = false, size = 64, className = '' }: { label?: string; full?: boolean; size?: number; className?: string }) {
+  return (
+    <div
+      role="status"
+      className={`ls-loading flex flex-col items-center justify-center gap-4 text-[var(--muted)] text-sm ${full ? 'min-h-[70vh] w-full' : 'py-10'} ${className}`}
+    >
+      <LogoMark size={size} className="ls-dance" />
+      <span>{label}</span>
+    </div>
+  );
+}
