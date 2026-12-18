@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PATHS } from '@/app/lernreise/paths';
 
-type Lesson = { room: string; title: string; path: string; studentIds: number[]; status: string };
+type Lesson = { room: string; title: string; path: string; studentIds: number[]; status: string; pausedAt?: { step: number; station: string | null; t: number } | null };
 
 export function LessonStarter({ students, onClose }: { students: { id: number; name: string }[]; onClose: () => void }) {
   const [title, setTitle] = useState('');
@@ -97,13 +97,29 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
                 <div className="min-w-0">
                   <div className="font-medium truncate">{l.title}</div>
                   <div className="text-xs text-[var(--muted)]">
-                    {l.status === 'live' ? '● live' : '○ vorbereitet'} · {names(l.studentIds)}
+                    {l.status === 'live' ? '● live' : l.status === 'paused' ? '❚❚ unterbrochen' : '○ vorbereitet'} · {names(l.studentIds)}
                   </div>
+                  {l.status === 'paused' && l.pausedAt && (
+                    <div className="text-xs text-[var(--steel)] truncate">
+                      weiter bei Station {l.pausedAt.step + 1}{l.pausedAt.station ? ` „${l.pausedAt.station}“` : ''} · {new Date(l.pausedAt.t).toLocaleDateString('de-DE')}
+                    </div>
+                  )}
                 </div>
                 <div className="flex gap-1.5 shrink-0">
                   <a href={`/lernreise?raum=${l.room}`} target="_blank" className={btn}>Öffnen</a>
                   {l.status === 'live' ? (
-                    <button onClick={() => setStatus(l.room, 'prep')} className={btn}>Pausieren</button>
+                    <button onClick={() => setStatus(l.room, 'paused')} className={btn} title="Unterbrechen und später genau hier weitermachen">Unterbrechen</button>
+                  ) : l.status === 'paused' ? (
+                    <button
+                      onClick={() => {
+                        // Fenster sofort öffnen (sonst blockt der Browser das Popup), Status danach
+                        window.open(`/lernreise?raum=${l.room}`, '_blank');
+                        void setStatus(l.room, 'live');
+                      }}
+                      className="okto-dark px-3 py-1.5 rounded-lg text-sm font-medium"
+                    >
+                      Fortsetzen
+                    </button>
                   ) : (
                     <button onClick={() => setStatus(l.room, 'live')} className={btn}>Live schalten</button>
                   )}

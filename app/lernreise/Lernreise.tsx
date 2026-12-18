@@ -112,8 +112,97 @@ function FitBox({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <div ref={outer} className="h-full overflow-y-auto overflow-x-hidden">
-      <div ref={inner}>{children}</div>
+      <div ref={inner} data-station>
+        {children}
+      </div>
     </div>
+  );
+}
+
+/**
+ * Laserpointer über dem Lernpfad. Ist der Laser an der Tafel aktiv, wird der Zeiger auch hier
+ * übertragen, und zwar relativ zum Stationsinhalt (0–1), damit er bei jeder Fenstergröße und
+ * Einpass-Stufe an derselben Stelle der Station landet. Die Daten der anderen kommen über die
+ * Laser-Abfrage der Tafel (Event „laser-data“), es gibt keine zweite Abfrage.
+ */
+type Dot = { who: string; name: string; x: number; y: number; btn: string };
+function PanelLaser({ room }: { room: string }) {
+  const [on, setOn] = useState(false);
+  const [me] = useState(() => Math.random().toString(36).slice(2, 10) + '_p');
+  const [others, setOthers] = useState<Dot[]>([]);
+  const [mine, setMine] = useState<{ x: number; y: number } | null>(null);
+  const [box, setBox] = useState<DOMRect | null>(null); // Lage der Station, für die Punkte der anderen
+  const last = useRef(0);
+  const station = () => document.querySelector<HTMLElement>('[data-station]');
+
+  useEffect(() => {
+    const m = (e: Event) => setOn(!!(e as CustomEvent<boolean>).detail);
+    const d = (e: Event) => {
+      setOthers((e as CustomEvent<Dot[]>).detail.filter((l) => l.who !== me && l.x >= 0));
+      setBox(station()?.getBoundingClientRect() ?? null);
+    };
+    window.addEventListener('laser-mode', m);
+    window.addEventListener('laser-data', d);
+    return () => {
+      window.removeEventListener('laser-mode', m);
+      window.removeEventListener('laser-data', d);
+    };
+  }, [me]);
+
+  useEffect(() => {
+    if (!on) return;
+    document.body.classList.add('laser-panel');
+    let inside = false;
+    const send = (x: number, y: number, btn: string, force = false) => {
+      const now = Date.now();
+      if (!force && now - last.current < 60) return;
+      last.current = now;
+      fetch('/api/lernreise/laser', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room, who: me, x, y, btn }),
+        keepalive: true,
+      }).catch(() => {});
+    };
+    const move = (e: PointerEvent) => {
+      const el = station();
+      const hit = el && (e.target as Element | null)?.closest?.('[data-station]') === el;
+      if (!el || !hit) {
+        if (inside) {
+          inside = false;
+          setMine(null);
+          send(-1, -1, 'up', true);
+        }
+        return;
+      }
+      inside = true;
+      const r = el.getBoundingClientRect();
+      setMine({ x: e.clientX, y: e.clientY });
+      send((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, e.buttons ? 'down' : 'up');
+    };
+    document.addEventListener('pointermove', move);
+    return () => {
+      document.removeEventListener('pointermove', move);
+      document.body.classList.remove('laser-panel');
+      setMine(null);
+      if (inside) send(-1, -1, 'up', true);
+    };
+  }, [on, room, me]);
+
+  const dot = (x: number, y: number, key: string, label?: string, down?: boolean) => (
+    <div key={key} className="fixed z-[75] pointer-events-none" style={{ left: x, top: y, transition: key === 'me' ? 'none' : 'left .12s linear, top .12s linear' }}>
+      <div
+        className="-translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{ width: down ? 18 : 14, height: down ? 18 : 14, background: '#ff3b30', boxShadow: '0 0 0 4px rgba(255,59,48,.25), 0 0 18px 6px rgba(255,59,48,.45)' }}
+      />
+      {label && <div className="mt-1 -translate-x-1/2 text-[11px] text-white bg-[#ff3b30] rounded px-1.5 whitespace-nowrap">{label}</div>}
+    </div>
+  );
+  return (
+    <>
+      {on && mine && dot(mine.x, mine.y, 'me')}
+      {box && others.map((o) => dot(box.left + o.x * box.width, box.top + o.y * box.height, o.who, o.name || undefined, o.btn === 'down'))}
+    </>
   );
 }
 
@@ -130,6 +219,18 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
   const [isTeacher, setIsTeacher] = useState(false);
   const [showSol, setShowSol] = useState(false);
   const [paused, setPaused] = useShared<boolean>('paused', false);
+  // Stunde unterbrochen (Session gespeichert), wird über /api/lernreise/lessons gesetzt
+  const [session] = useShared<string>('session', 'live');
+  const [pausedAt] = useShared<{ step: number; station: string | null; t: number } | null>('pausedAt', null);
+  const interrupted = session === 'paused';
+  const setLessonStatus = async (status: 'paused' | 'live') => {
+    if (status === 'paused') window.dispatchEvent(new Event('tafel-save')); // Tafelbild automatisch archivieren
+    await fetch('/api/lernreise/lessons', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room, status, station: cur.title }),
+    });
+  };
   useEffect(() => {
     fetch('/api/lernreise/lessons?me=1')
       .then((r) => r.json())
@@ -156,18 +257,16 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
   const score = SCORED.reduce((acc, sc, i) => acc + (sc ? scoreOf(i) : 0), 0);
   const isDone = (i: number) => data[`done:${i}`] === true;
 
-  const complete = useCallback(
-    (points: 0 | 1) => {
-      if (typeof data[`score:${idx}`] !== 'number') {
-        set(`score:${idx}`, points);
-        // Ergebnis zusätzlich unter dem Stationstitel: Learn Some holt Karten dieser Station dann zuerst
-        set(`res:${cur.title}`, points);
-        reactLogo(points ? 'yes' : 'no');
-      }
-      if (data[`done:${idx}`] !== true) set(`done:${idx}`, true);
-    },
-    [idx, cur.title, data, set],
-  );
+  // ohne useCallback: der React Compiler memoisiert selbst
+  const complete = (points: 0 | 1) => {
+    if (typeof data[`score:${idx}`] !== 'number') {
+      set(`score:${idx}`, points);
+      // Ergebnis zusätzlich unter dem Stationstitel: Learn Some holt Karten dieser Station dann zuerst
+      set(`res:${cur.title}`, points);
+      reactLogo(points ? 'yes' : 'no');
+    }
+    if (data[`done:${idx}`] !== true) set(`done:${idx}`, true);
+  };
 
   const openBoard = useCallback(() => setMobTab('tafel'), []);
 
@@ -223,6 +322,16 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
               >
                 <span aria-hidden>{paused ? '▶' : '❚❚'}</span> {paused ? 'Weiter' : 'Pause'}
               </button>
+              <button
+                onClick={() => {
+                  if (confirm('Stunde unterbrechen?\n\nStation, Antworten und Tafel bleiben gespeichert, das Tafelbild kommt ins Archiv. Weiter geht es später über „Stunde starten“ → „Fortsetzen“.'))
+                    void setLessonStatus('paused');
+                }}
+                title="Stunde unterbrechen und später genau hier weitermachen"
+                className="h-9 px-3 rounded-lg border text-sm font-medium bg-white border-[var(--line)] text-[var(--ink)]"
+              >
+                Unterbrechen
+              </button>
               {cur.solution && (
                 <button
                   onClick={() => setShowSol((s) => !s)}
@@ -251,6 +360,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
             </div>
           </FitBox>
         </main>
+        <PanelLaser room={room} />
       </div>
 
       <nav className="shrink-0 bg-[var(--sky)] border-t border-[var(--line)] px-3 py-3 flex items-center justify-between gap-2">
@@ -285,6 +395,23 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
               {t === 'pfad' ? 'Lernpfad' : 'Tafel'}
             </button>
           ))}
+        </div>
+      )}
+      {interrupted && (
+        <div className="fixed inset-0 z-[85] bg-white/95 backdrop-blur-sm flex flex-col items-center justify-center gap-4 text-center px-6">
+          <LogoMark size={88} hero />
+          <h2 className="text-3xl text-[var(--ink)]">Stunde unterbrochen</h2>
+          <p className="text-[var(--muted)] max-w-md">
+            Alles ist gespeichert. {isTeacher ? 'Du kannst jederzeit' : 'Beim nächsten Mal geht es'} genau hier weiter
+            {pausedAt?.station ? <> – bei „{pausedAt.station}“</> : null}.
+          </p>
+          {isTeacher ? (
+            <button onClick={() => void setLessonStatus('live')} className="okto-dark px-5 py-2.5 rounded-xl font-medium">Jetzt fortsetzen</button>
+          ) : (
+            <button onClick={() => (history.length > 1 ? history.back() : location.assign('/'))} className="text-sm text-[var(--muted)] underline underline-offset-2">
+              Zurück
+            </button>
+          )}
         </div>
       )}
       {paused && !isTeacher && (

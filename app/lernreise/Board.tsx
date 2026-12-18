@@ -269,6 +269,10 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
     else api.setActiveTool({ type: 'laser' });
     setLaserOn(!laserOn);
   };
+  // Lernpfad daneben erfährt, ob der Laser an ist (Laser über die ganze Seite)
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('laser-mode', { detail: laserOn }));
+  }, [laserOn]);
   useEffect(() => {
     if (!api) return;
     let stop = false;
@@ -277,9 +281,11 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
         const r = await fetch(`/api/lernreise/laser?room=${encodeURIComponent(room)}`, { cache: 'no-store' });
         if (!r.ok || stop) return;
         const j: { lasers: { who: string; name: string; x: number; y: number; btn: string }[] } = await r.json();
+        // Laser über dem Lernpfad (who endet auf _p) zeichnet der Lernpfad selbst
+        window.dispatchEvent(new CustomEvent('laser-data', { detail: j.lasers.filter((l) => l.who.endsWith('_p')) }));
         const m = new Map();
         for (const l of j.lasers) {
-          if (l.who === me) continue;
+          if (l.who === me || l.who.endsWith('_p')) continue;
           m.set(l.who, { pointer: { x: l.x, y: l.y, tool: 'laser' }, button: l.btn, username: l.name || undefined });
         }
         api.updateScene({ collaborators: m as never });
@@ -331,6 +337,17 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
     }
     setTimeout(() => setSnap(''), 2200);
   };
+
+  // „Unterbrechen“ in der Lernreise speichert das Tafelbild automatisch mit
+  const saveRef = useRef(saveSnapshot);
+  useEffect(() => {
+    saveRef.current = saveSnapshot;
+  });
+  useEffect(() => {
+    const on = () => void saveRef.current();
+    window.addEventListener('tafel-save', on);
+    return () => window.removeEventListener('tafel-save', on);
+  }, []);
 
   return (
     <div style={{ height: '100%', width: '100%', touchAction: 'none', position: 'relative' }}>

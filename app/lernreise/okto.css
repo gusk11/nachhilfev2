@@ -47,3 +47,4 @@
 .okto .okto-zoom .karo[aria-pressed="true"] { background: var(--prim); color: var(--prim-t); border-color: var(--prim); }
 .okto .okto-busy { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; background: var(--prim); color: var(--prim-t); font-size: 13px; padding: 6px 14px; border-radius: 999px; }
 .okto .okto-zoom .karo[aria-pressed="true"] { background: var(--prim); color: var(--prim-t); border-color: var(--prim); }
+.laser-panel [data-station], .laser-panel [data-station] * { cursor: crosshair !important; }

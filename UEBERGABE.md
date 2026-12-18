@@ -36,7 +36,7 @@ Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_mod
 - Test-User hat das Analysis-Deck (`content/learnsome/test/analysis.json`). Nico/Tilman: Decks in `content/learnsome/{nico,tilman}/` (Learn-Some-Tab, nicht Stundenauswahl).
 
 ## Offen / nächste Schritte
-- Wünsche Gustav (18.12.), noch offen: Pause als gespeicherte Session, Laserpointer über die ganze Seite (auch Lernpfad).
+- Wünsche Gustav (18.12.), noch offen: (Pause und seitenweiter Laserpointer sind gebaut, im Browser noch nicht durchgetestet.)
 - Lehrer-Dashboard: pro Schüler fällig/überfällig, Wissensstand pro Thema, schwächste Karten als Warm-up (Daten liegen in `learnsome_reviews`).
 - Kartenformat an Next Level Cards angleichen (`key`, Gebiet), ein Generator für beide.
 - Exponential-Stunde in Produktion einmal live testen: Dashboard → "Stunde starten" → Pfad wählen → Hannes + Justus → "Jetzt starten".
@@ -50,3 +50,9 @@ Postgres 16, Env: `POSTGRES_URL`, `TEACHER_PASSWORD`, `JWT_SECRET`; `npm run dev
 
 ## Regeln
 Commits als Claude mit Co-Authored-By-Trailer; Passwörter nie eintragen; LearnSum-Artefakt nicht verändern.
+
+
+## Pause und Laserpointer (18.12.)
+- Lehrer kann eine Live-Stunde „Unterbrechen“ (Lernreise oder LessonStarter): Status `paused`, Tafelbild wird automatisch gesichert, Station gemerkt (`pausedAt`). „Fortsetzen“ schaltet wieder live, Schüler sehen solange eine Pause-Seite.
+- Laserpointer wirkt auch über dem Lernpfad-Panel (Punkte relativ zu `[data-station]`, Kennung `<id>_p`).
+- Noch nicht im Browser durchgetestet.

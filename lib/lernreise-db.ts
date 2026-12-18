@@ -234,7 +234,7 @@ export async function getReviewTimes(studentId: number): Promise<number[]> {
 /** Stunden, an denen der Schüler teilgenommen hat (gestartet oder beendet), neueste zuerst. */
 export async function attendedLessons(studentId: number): Promise<Lesson[]> {
   await ensure();
-  const r = await db()`SELECT * FROM lernreise_lessons WHERE status IN ('live', 'ended') AND ${studentId} = ANY(student_ids) ORDER BY created_at DESC LIMIT 50`;
+  const r = await db()`SELECT * FROM lernreise_lessons WHERE status IN ('live', 'paused', 'ended') AND ${studentId} = ANY(student_ids) ORDER BY created_at DESC LIMIT 50`;
   return r.map(toLesson);
 }
 
@@ -327,4 +327,10 @@ export async function updateTafelbildNote(id: number, note: string | null) {
 export async function deleteTafelbild(id: number) {
   await ensureTb();
   await db()`DELETE FROM tafelbilder WHERE id = ${id}`;
+}
+
+export async function getKvValue(room: string, key: string): Promise<unknown> {
+  await ensure();
+  const r = await db()`SELECT v FROM lernreise_kv WHERE room = ${room} AND key = ${key}`;
+  return r.length ? r[0].v : null;
 }

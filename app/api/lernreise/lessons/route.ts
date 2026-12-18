@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
-import { createLesson, getLesson, listLessons, liveLessonsFor, setLessonStatus } from '@/lib/lernreise-db';
+import { createLesson, getKvValue, getLesson, listLessons, liveLessonsFor, setLessonStatus, writeKv } from '@/lib/lernreise-db';
 import { PATHS } from '@/app/lernreise/paths';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +28,11 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ lessons: await liveLessonsFor(Number(me.studentId)) });
     }
     if (sp.get('list') && me?.role === 'teacher') {
-      return NextResponse.json({ lessons: await listLessons() });
+      // unterbrochene Stunden: wo es weitergeht
+      const lessons = await Promise.all(
+        (await listLessons()).map(async (l) => (l.status === 'paused' ? { ...l, pausedAt: await getKvValue(l.room, 'pausedAt') } : l)),
+      );
+      return NextResponse.json({ lessons });
     }
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   } catch (e) {
@@ -53,13 +57,21 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PATCH: Status ändern (prep | live | ended), nur Lehrer
+// PATCH: Status ändern (prep | live | paused | ended), nur Lehrer.
+// paused = Stunde unterbrochen: Raum bleibt komplett erhalten, Schüler sehen einen Hinweis, Fortsetzen = wieder live.
 export async function PATCH(req: NextRequest) {
   const me = await who();
   if (me?.role !== 'teacher') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const b = await req.json();
-  if (typeof b.room !== 'string' || !['prep', 'live', 'ended'].includes(b.status))
+  if (typeof b.room !== 'string' || !/^[a-zA-Z0-9_-]{1,40}$/.test(b.room) || !['prep', 'live', 'paused', 'ended'].includes(b.status))
     return NextResponse.json({ error: 'bad' }, { status: 400 });
   await setLessonStatus(b.room, b.status);
+  if (b.status === 'paused') {
+    const step = Number(await getKvValue(b.room, 'step')) || 0;
+    const station = typeof b.station === 'string' ? b.station.slice(0, 120) : null;
+    await writeKv(b.room, { session: 'paused', paused: false, pausedAt: { step, station, t: Date.now() } });
+  } else if (b.status === 'live') {
+    await writeKv(b.room, { session: 'live' });
+  }
   return NextResponse.json({ ok: true });
 }
