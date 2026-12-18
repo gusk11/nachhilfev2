@@ -300,7 +300,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
       {isTeacher && showSol && cur.solution && <SolutionWindow title={cur.title} onClose={() => setShowSol(false)}>{cur.solution}</SolutionWindow>}
       <div className="flex-1 min-h-0 flex">
         <section className={`${hasPath && mobTab === 'pfad' ? 'hidden md:block' : 'block'} flex-1 min-w-0 relative bg-[var(--card)]`}>
-          <Board room={room} />
+          <Board room={room} save={isTeacher ? { station: hasPath ? cur.title : undefined, lessonTitle: title } : undefined} />
         </section>
         {hasPath && (
           <aside

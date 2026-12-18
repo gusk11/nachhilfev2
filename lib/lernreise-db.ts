@@ -244,3 +244,87 @@ export async function stationResults(room: string): Promise<Record<string, numbe
   const r = await db()`SELECT key, v FROM lernreise_kv WHERE room = ${room} AND key LIKE 'res:%'`;
   return Object.fromEntries(r.map((x) => [(x.key as string).slice(4), Number(x.v)]));
 }
+
+// ---- Tafelbild-Archiv: gespeicherte Bilder der Tafel, mit Stunde, Station und Schülern ----
+let tbReady: Promise<void> | null = null;
+function ensureTb() {
+  if (!tbReady) {
+    tbReady = (async () => {
+      await ensure();
+      const sql = db();
+      await sql`CREATE TABLE IF NOT EXISTS tafelbilder (
+        id SERIAL PRIMARY KEY, room TEXT NOT NULL, lesson_title TEXT NOT NULL, path TEXT NOT NULL,
+        station TEXT, note TEXT, student_ids INTEGER[] NOT NULL DEFAULT '{}',
+        width INTEGER, height INTEGER, thumb TEXT NOT NULL, image TEXT NOT NULL, created_at BIGINT NOT NULL)`;
+      await sql`CREATE INDEX IF NOT EXISTS tafelbilder_created ON tafelbilder (created_at DESC)`;
+    })().catch((e) => {
+      tbReady = null;
+      throw e;
+    });
+  }
+  return tbReady;
+}
+
+export type Tafelbild = {
+  id: number;
+  room: string;
+  lessonTitle: string;
+  path: string;
+  station: string | null;
+  note: string | null;
+  studentIds: number[];
+  width: number | null;
+  height: number | null;
+  createdAt: number;
+};
+const toTb = (r: Record<string, unknown>): Tafelbild => ({
+  id: Number(r.id),
+  room: r.room as string,
+  lessonTitle: r.lesson_title as string,
+  path: r.path as string,
+  station: (r.station as string) ?? null,
+  note: (r.note as string) ?? null,
+  studentIds: (r.student_ids as number[]) ?? [],
+  width: r.width == null ? null : Number(r.width),
+  height: r.height == null ? null : Number(r.height),
+  createdAt: Number(r.created_at),
+});
+
+export async function saveTafelbild(t: Omit<Tafelbild, 'id' | 'createdAt'> & { thumb: string; image: string }) {
+  await ensureTb();
+  const r = await db()`INSERT INTO tafelbilder (room, lesson_title, path, station, note, student_ids, width, height, thumb, image, created_at)
+    VALUES (${t.room}, ${t.lessonTitle}, ${t.path}, ${t.station}, ${t.note}, ${t.studentIds}, ${t.width}, ${t.height}, ${t.thumb}, ${t.image}, ${NOW()})
+    RETURNING id, room, lesson_title, path, station, note, student_ids, width, height, created_at`;
+  return toTb(r[0]);
+}
+
+/** Liste ohne Bilddaten. Mit studentId nur die Bilder aus Stunden dieses Schülers. */
+export async function listTafelbilder(studentId?: number): Promise<Tafelbild[]> {
+  await ensureTb();
+  const sql = db();
+  const r =
+    studentId === undefined
+      ? await sql`SELECT id, room, lesson_title, path, station, note, student_ids, width, height, created_at FROM tafelbilder ORDER BY created_at DESC LIMIT 1000`
+      : await sql`SELECT id, room, lesson_title, path, station, note, student_ids, width, height, created_at FROM tafelbilder
+                  WHERE ${studentId} = ANY(student_ids) ORDER BY created_at DESC LIMIT 1000`;
+  return r.map(toTb);
+}
+
+export async function getTafelbildData(id: number, size: 'thumb' | 'full') {
+  await ensureTb();
+  const sql = db();
+  const r = size === 'thumb'
+    ? await sql`SELECT student_ids, thumb AS data FROM tafelbilder WHERE id = ${id}`
+    : await sql`SELECT student_ids, image AS data FROM tafelbilder WHERE id = ${id}`;
+  return r.length ? { studentIds: (r[0].student_ids as number[]) ?? [], data: r[0].data as string } : null;
+}
+
+export async function updateTafelbildNote(id: number, note: string | null) {
+  await ensureTb();
+  await db()`UPDATE tafelbilder SET note = ${note} WHERE id = ${id}`;
+}
+
+export async function deleteTafelbild(id: number) {
+  await ensureTb();
+  await db()`DELETE FROM tafelbilder WHERE id = ${id}`;
+}

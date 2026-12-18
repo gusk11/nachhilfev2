@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CaptureUpdateAction, Excalidraw, convertToExcalidrawElements, reconcileElements } from '@excalidraw/excalidraw';
+import { CaptureUpdateAction, Excalidraw, convertToExcalidrawElements, exportToBlob, reconcileElements } from '@excalidraw/excalidraw';
 import type { BinaryFileData, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import '@excalidraw/excalidraw/index.css';
 import { useStore } from './shared';
@@ -17,7 +17,18 @@ type View = { sx: number; sy: number; z: number; by: string };
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
-export default function Board({ room }: { room: string }) {
+const toDataURL = (b: Blob) =>
+  new Promise<string>((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result as string);
+    r.onerror = rej;
+    r.readAsDataURL(b);
+  });
+
+/** Nur für den Lehrer: Tafelbild ins Archiv speichern (Stunde und Schüler ergänzt der Server aus dem Raum). */
+export type SaveInfo = { station?: string; lessonTitle: string };
+
+export default function Board({ room, save }: { room: string; save?: SaveInfo }) {
   const { data, set } = useStore();
   const grid = data['board:grid'] === true; // Karo-Hintergrund, für alle gleich
   const [me] = useState(() => Math.random().toString(36).slice(2, 10));
@@ -282,11 +293,63 @@ export default function Board({ room }: { room: string }) {
     };
   }, [api, room, me]);
 
+  // ---- Tafelbild speichern ----
+  const [snap, setSnap] = useState<'' | 'busy' | 'ok' | 'err' | 'empty'>('');
+  const saveSnapshot = async () => {
+    if (!api || !save || snap === 'busy') return;
+    const elements = api.getSceneElements();
+    if (!elements.length) {
+      setSnap('empty');
+      setTimeout(() => setSnap(''), 1800);
+      return;
+    }
+    setSnap('busy');
+    try {
+      const appState = { ...api.getAppState(), exportBackground: true, viewBackgroundColor: '#ffffff', exportWithDarkMode: false };
+      const files = api.getFiles();
+      let w = 0, h = 0;
+      const shot = (max: number, mimeType: 'image/png' | 'image/jpeg') =>
+        exportToBlob({
+          elements, appState, files, mimeType, quality: 0.82, exportPadding: 24,
+          getDimensions: (width: number, height: number) => {
+            const scale = Math.min(2, max / Math.max(width, height));
+            w = width; h = height;
+            return { width: Math.round(width * scale), height: Math.round(height * scale), scale };
+          },
+        });
+      let image = await toDataURL(await shot(2400, 'image/png'));
+      if (image.length > 3_500_000) image = await toDataURL(await shot(2000, 'image/jpeg')); // sehr volle Tafel
+      const thumb = await toDataURL(await shot(520, 'image/jpeg'));
+      const r = await fetch('/api/tafelbilder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room, image, thumb, width: w, height: h, station: save.station, lessonTitle: save.lessonTitle }),
+      });
+      setSnap(r.ok ? 'ok' : 'err');
+    } catch {
+      setSnap('err');
+    }
+    setTimeout(() => setSnap(''), 2200);
+  };
+
   return (
     <div style={{ height: '100%', width: '100%', touchAction: 'none', position: 'relative' }}>
+      {snap && snap !== 'busy' && (
+        <div className="okto-busy">
+          {snap === 'ok' ? 'Tafelbild gespeichert ✓' : snap === 'empty' ? 'Die Tafel ist noch leer' : 'Speichern hat nicht geklappt'}
+        </div>
+      )}
       {busy && <div className="okto-busy">{busy}</div>}
       <input ref={fileInput} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => onPick(e.target.files)} />
       <div className="okto-zoom">
+        {save && (
+          <button aria-label="Tafelbild speichern" title="Tafelbild im Archiv speichern" onClick={saveSnapshot} disabled={snap === 'busy'}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+          </button>
+        )}
         <button aria-label="PDF oder Bild auf die Tafel legen" title="PDF oder Bild hinzufügen" onClick={() => fileInput.current?.click()}>
           ⤒
         </button>

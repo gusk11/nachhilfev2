@@ -11,6 +11,7 @@ import RichContent from '@/app/components/RichContent';
 import { LogoMark } from '@/app/components/Logo';
 import { LiveLessonLink } from '@/app/components/LiveLessonLink';
 import { Loading } from '@/app/components/Logo';
+import TafelArchiv from '@/app/components/TafelArchiv';
 import { reviewItems, streak, todayPlan, type CardState } from '@/lib/srs';
 
 interface Quiz {
@@ -494,6 +495,12 @@ export default function StudentDashboard() {
               onClick={() => toggleSection('uploadDocuments')}
             />
             <GlassIconButton
+              emoji="🖼️"
+              label="Tafelbilder"
+              isActive={openSection === 'tafelbilder'}
+              onClick={() => toggleSection('tafelbilder')}
+            />
+            <GlassIconButton
               emoji="✨"
               label="Learn Some"
               onClick={() => router.push(`/student/${params.id}/learnsome`)}
@@ -503,6 +510,19 @@ export default function StudentDashboard() {
         {/* Content Sections */}
         <div className="space-y-8">
           <AnimatePresence>
+            {openSection === 'tafelbilder' && (
+              <motion.div
+                key="tafelbilder"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="rounded-2xl bg-white border border-[var(--line)]"
+              >
+                <h2 className="text-2xl px-4 pt-4" style={{ fontFamily: 'var(--f-head)' }}>Meine Tafelbilder</h2>
+                <TafelArchiv />
+              </motion.div>
+            )}
             {openSection === 'schedule' && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
