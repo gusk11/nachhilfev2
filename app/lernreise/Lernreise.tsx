@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildSteps } from './steps';
-import { LogoMark } from '@/app/components/Logo';
+import { LogoMark, reactLogo } from '@/app/components/Logo';
 import { Btn, Ctx } from './ui';
 import './okto.css';
 import { SharedProvider, resetRoom, useShared, useStore } from './shared';
@@ -70,7 +70,10 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
 
   const complete = useCallback(
     (points: 0 | 1) => {
-      if (typeof data[`score:${idx}`] !== 'number') set(`score:${idx}`, points);
+      if (typeof data[`score:${idx}`] !== 'number') {
+        set(`score:${idx}`, points);
+        reactLogo(points ? 'yes' : 'no');
+      }
       if (data[`done:${idx}`] !== true) set(`done:${idx}`, true);
     },
     [idx, data, set],
@@ -131,7 +134,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
         <main className="px-3 pb-6 pt-2">
           <div className="okto-card p-4 sm:p-5">
             {loaded ? (
-              <div key={idx}>{cur.render(ctx, { score, total: scoredCount })}</div>
+              <div key={idx} className="ls-enter">{cur.render(ctx, { score, total: scoredCount })}</div>
             ) : (
               <div className="py-16 text-center text-[var(--muted)]">Lädt …</div>
             )}

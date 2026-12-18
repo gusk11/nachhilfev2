@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
-import { LogoMark } from '@/app/components/Logo';
+import { LogoMark, reactLogo } from '@/app/components/Logo';
 
 type Item =
   | { type: 'note'; kicker?: string; title: string; body: string }
@@ -143,7 +143,7 @@ function DeckView({ deck, state, save }: { deck: Deck; state: State; save: (s: S
 
   return (
     <>
-      <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-3">
+      <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-3 ls-enter">
         <div className="flex items-center justify-between text-xs text-[var(--muted)] mb-1.5">
           <span className="truncate">{deck.title}</span>
           <span>{idx + 1} / {n}</span>
@@ -168,20 +168,32 @@ function Feed({ deck, answers, onAnswer, onPos, start }: { deck: Deck; answers: 
     const el = root.current;
     if (!el) return;
     el.children[start]?.scrollIntoView({ block: 'start' });
+    const seen = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && e.target.querySelector('.ls-seen')?.classList.add('in')),
+      { root: el, threshold: 0.25 },
+    );
+    Array.from(el.children).forEach((c) => seen.observe(c));
     const io = new IntersectionObserver(
       (es) => es.forEach((e) => e.isIntersecting && e.intersectionRatio > 0.6 && onPos(Number((e.target as HTMLElement).dataset.i))),
       { root: el, threshold: 0.6 },
     );
     Array.from(el.children).forEach((c) => io.observe(c));
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      seen.disconnect();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck.id]);
   return (
     <div ref={root} className="flex-1 min-h-0 overflow-y-auto snap-y snap-mandatory overscroll-contain">
       {deck.items.map((it, i) => (
         <section key={i} data-i={i} className="snap-start snap-always min-h-full flex items-center justify-center px-4 py-6">
-          <div className="w-full max-w-2xl bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8">
-            <FeedItem it={it} chosen={answers[i]} onChoose={(c) => onAnswer(i, c)} />
+          <div className="ls-card ls-seen w-full max-w-2xl bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8">
+            <FeedItem it={it} chosen={answers[i]} onChoose={(c) => {
+              const it2 = it as { answer?: number };
+              reactLogo(c === it2.answer ? 'yes' : 'no');
+              onAnswer(i, c);
+            }} />
           </div>
         </section>
       ))}
@@ -246,7 +258,7 @@ function Cards({ deck, idx, known, setIdx, onKnown }: { deck: Deck; idx: number;
     setIdx(Math.max(0, Math.min(deck.items.length - 1, i)));
   };
   return (
-    <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-4 py-4 gap-4">
+    <div key={idx} className="ls-pop flex-1 min-h-0 flex flex-col items-center justify-center px-4 py-4 gap-4">
       <button
         onClick={() => setFlip((f) => !f)}
         className="w-full max-w-2xl flex-1 max-h-[60dvh] bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 flex items-center justify-center text-center overflow-y-auto"

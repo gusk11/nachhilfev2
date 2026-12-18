@@ -64,3 +64,37 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 500; letter-spacing: -0.01
 /* Eigene dunkle Knöpfe (Tinte) */
 .okto-skin .okto-dark { background-color: var(--ink) !important; color: #fff !important; }
 .okto-skin .okto-dark:hover { background-color: #34363a !important; }
+
+/* ---------- Lebendiger Hintergrund: Raster driftet, zwei weiche Lichtflecken schweben (Grund bleibt weiß) ---------- */
+@keyframes ls-grid { to { background-position: 26px 26px, 26px 26px; } }
+@keyframes ls-orb-a { 0%,100% { transform: translate3d(-8vw,-6vh,0) scale(1); } 50% { transform: translate3d(14vw,10vh,0) scale(1.15); } }
+@keyframes ls-orb-b { 0%,100% { transform: translate3d(10vw,8vh,0) scale(1.1); } 50% { transform: translate3d(-12vw,-10vh,0) scale(.95); } }
+body::before, body::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(70px); opacity: .5;
+}
+body::before { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: radial-gradient(circle, #dbeaf0 0%, transparent 70%); animation: ls-orb-a 38s ease-in-out infinite; }
+body::after { width: 40vmax; height: 40vmax; right: -12vmax; bottom: -14vmax; background: radial-gradient(circle, #efe9d8 0%, transparent 70%); animation: ls-orb-b 46s ease-in-out infinite; }
+body { animation: ls-grid 60s linear infinite; }
+
+/* ---------- Saubere Übergänge ---------- */
+@keyframes ls-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ls-pop { from { opacity: 0; transform: scale(.97) translateY(8px); } to { opacity: 1; transform: none; } }
+.ls-enter { animation: ls-in .38s cubic-bezier(.2,.7,.2,1) both; }
+.ls-pop { animation: ls-pop .42s cubic-bezier(.2,.7,.2,1) both; }
+.ls-seen { opacity: 0; transform: translateY(18px) scale(.985); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
+.ls-seen.in { opacity: 1; transform: none; }
+button, a { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .12s ease, opacity .18s ease; }
+button:active:not(:disabled) { transform: scale(.97); }
+.okto-card, .okto-skin .rounded-2xl { transition: box-shadow .25s ease, border-color .25s ease; }
+
+/* ---------- Maskottchen ---------- */
+.ls-mark { cursor: pointer; overflow: visible; }
+.ls-mark .ls-pupils { transform: translate(calc(var(--px, 0) * 1.6px), calc(var(--py, 0) * 1.4px)); transition: transform .25s ease-out; }
+@keyframes ls-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.ls-mark .ls-eyes { transform-origin: 24px 17px; animation: ls-blink 6.5s 1s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  body, body::before, body::after, .ls-mark .ls-eyes { animation: none !important; }
+  .ls-enter, .ls-pop { animation: none !important; }
+  .ls-seen { opacity: 1; transform: none; transition: none; }
+}
