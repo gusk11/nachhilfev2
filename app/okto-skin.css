@@ -3,7 +3,7 @@
 :root {
   --okto-bg: transparent;
   --okto-panel: #ffffff;
-  --steel: #2f6f84; --ink: #161719; --muted: #5f5f5c; --line: #deddd8; --soft: #f6f5f2; --grid: #e8e7e3;
+  --card: #ffffff; --steel: #2f6f84; --ink: #161719; --muted: #5f5f5c; --line: #deddd8; --soft: #f6f5f2; --grid: #e8e7e3;
   --f-head: "Source Serif 4", Georgia, "Times New Roman", serif;
   --f-body: "DM Sans", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
@@ -89,13 +89,9 @@ button:active:not(:disabled) { transform: scale(.97); }
 
 /* ---------- Maskottchen ---------- */
 .ls-mark { cursor: pointer; overflow: visible; }
-.ls-mark .ls-pupils { transform: translate(calc(var(--px, 0) * 2px), calc(var(--py, 0) * 2px)); transition: transform .25s ease-out; }
-@keyframes ls-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
-.ls-mark .ls-eyes { transform-origin: 28px 16px; animation: ls-blink 6.5s 1s infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  body, body::before, body::after, .ls-mark .ls-eyes { animation: none !important; }
-  .ls-enter, .ls-pop { animation: none !important; }
+  body, body::before, body::after,   .ls-enter, .ls-pop { animation: none !important; }
   .ls-seen { opacity: 1; transform: none; transition: none; }
 }
 
@@ -118,3 +114,25 @@ button:not(:disabled):not(.excalidraw *):active, [role="button"]:not(.excalidraw
 .okto-skin .fixed.inset-0 > div { animation: ls-sheet .3s var(--ease-out) both; }
 @keyframes ls-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ls-sheet { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- Maskottchen (wie im LearnSum-Artefakt) ---------- */
+.ls-mark { cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; }
+.ls-mark .ls-pupils { transition: transform .18s ease-out; }
+.ls-mark .ls-eyes { transform-origin: 27px 16px; animation: ls-blink 7.6s 1s infinite; }
+@keyframes ls-blink { 0%, 95%, 98%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.08); } }
+.ls-mark.ls-hero { transform-origin: 50% 100%; animation: ls-breathe 3.6s ease-in-out infinite; filter: drop-shadow(0 8px 14px rgba(47,111,132,.18)); }
+@keyframes ls-breathe { 50% { transform: scale(1.04, .95); } }
+@media (prefers-reduced-motion: reduce) { .ls-mark .ls-eyes, .ls-mark.ls-hero { animation: none !important; } }
+
+/* ---------- Eingabefelder: immer heller Grund, dunkle Schrift (nie schwarz auf schwarz) ---------- */
+html { color-scheme: light !important; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="submit"]):not([type="button"]):not(.excalidraw *),
+textarea:not(.excalidraw *), select:not(.excalidraw *) {
+  background-color: #fff !important; color: var(--ink) !important; -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink); color-scheme: light;
+}
+input:disabled, textarea:disabled, select:disabled { background-color: var(--soft) !important; color: var(--muted) !important; -webkit-text-fill-color: var(--muted); opacity: 1; }
+input::placeholder, textarea::placeholder { color: var(--muted) !important; opacity: 1; -webkit-text-fill-color: var(--muted); }
+input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink) !important; box-shadow: 0 0 0 1000px #fff inset !important; caret-color: var(--ink);
+}
