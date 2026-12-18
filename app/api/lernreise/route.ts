@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(data, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('lernreise GET', e);
-    return NextResponse.json({ error: 'unavailable' }, { status: 503 });
+    return NextResponse.json({ error: 'unavailable', detail: String((e as Error)?.message ?? e).slice(0, 200) }, { status: 503 });
   }
 }
 

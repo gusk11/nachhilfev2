@@ -7,7 +7,7 @@ function db() {
   if (!_sql) {
     const url = process.env.POSTGRES_URL!;
     const local = /localhost|127\.0\.0\.1/.test(url);
-    _sql = postgres(url, { ssl: local ? false : 'require', max: 1, idle_timeout: 20, connect_timeout: 8, connection: { statement_timeout: 8000, lock_timeout: 3000 } });
+    _sql = postgres(url, { ssl: local ? false : 'require', max: 1, idle_timeout: 20, connect_timeout: 8, prepare: false });
   }
   return _sql;
 }
