@@ -3,7 +3,7 @@
 import { H, Kicker, MC, Tex, Explain, Card } from './ui';
 import type { StepDef } from './steps';
 import { FitGame, ParamExplorer, QItem, QuickSet, RuleCards, SolList, SparPlot, fmt, tn } from './expo-ui';
-import { LogoMark } from '@/app/components/Logo';
+import { Mascot } from '@/app/components/Mascot';
 
 /* Stunde: Exponentialfunktionen – vom Reel zum Zinseszins (60 Min.)
    Sachkontext: Ein Reel geht viral (Teil 1) und das Geld, das es einbringt, wächst auf dem Konto (Teil 2). */
@@ -168,7 +168,7 @@ export function buildExpoSteps(): StepDef[] {
         <div className="text-center">
           <Kicker>Mathe · Exponentialfunktionen</Kicker>
           <div className="flex justify-center my-4">
-            <LogoMark size={96} hero />
+            <Mascot size={96} expression="curious" follow />
           </div>
           <h1 className="text-4xl sm:text-5xl text-[var(--ink)] leading-tight">Dein Reel geht viral</h1>
           <p className="text-[var(--muted)] mt-4 text-lg max-w-xl mx-auto">
@@ -464,7 +464,7 @@ export function buildExpoSteps(): StepDef[] {
             <Kicker>Geschafft!</Kicker>
             <H>Vom Reel zum Zinseszins</H>
             <div className="flex justify-center my-3">
-              <LogoMark size={84} hero />
+              <Mascot size={92} expression="celebrate" hold />
             </div>
             <div className="text-5xl text-[var(--steel-dk)]">{score} / {total}</div>
             <div className="text-[var(--muted)] mt-1">{pct} % im ersten Versuch</div>

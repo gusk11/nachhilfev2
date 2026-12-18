@@ -2,16 +2,20 @@
 
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import { LogoMark, reactLogo } from './Logo';
+import { reactLogo } from './Logo';
+import { Mascot, mascot } from './Mascot';
 
 export function AuthShell({
   title,
   subtitle,
+  say,
   back = true,
   children,
 }: {
   title: string;
   subtitle?: string;
+  /** Sprechblase des Maskottchens unter dem Titel (statt Untertitel) */
+  say?: string;
   back?: boolean;
   children: React.ReactNode;
 }) {
@@ -27,7 +31,32 @@ export function AuthShell({
         });
     });
     mo.observe(el, { childList: true, subtree: true });
-    return () => mo.disconnect();
+    // PIN-Feld: Maskottchen schaut nach unten und hält sich beim Tippen die Augen zu.
+    const isPin = (t: EventTarget | null): t is HTMLInputElement => t instanceof HTMLInputElement && t.type === 'password';
+    let closed = false;
+    const onIn = (e: Event) => {
+      if (!isPin(e.target)) return;
+      if (e.target.value && !closed) {
+        closed = true;
+        mascot('privacy', { hold: true });
+      } else if (!e.target.value) {
+        closed = false;
+        window.dispatchEvent(new CustomEvent('mascot', { detail: { e: 'reset' } }));
+      }
+    };
+    const onOut = (e: Event) => {
+      if (isPin(e.target) && closed) {
+        closed = false;
+        window.dispatchEvent(new CustomEvent('mascot', { detail: { e: 'reset' } }));
+      }
+    };
+    el.addEventListener('input', onIn);
+    el.addEventListener('focusout', onOut);
+    return () => {
+      mo.disconnect();
+      el.removeEventListener('input', onIn);
+      el.removeEventListener('focusout', onOut);
+    };
   }, []);
   // Logo und Titel stehen auf allen Login-Seiten an derselben Stelle (oben verankert, nicht zentriert),
   // damit beim Wechsel zwischen Auswahl, Schüler- und Lehrer-Login nichts springt.
@@ -35,11 +64,17 @@ export function AuthShell({
     <div className="min-h-[100dvh] flex justify-center px-6 pb-12" style={{ paddingTop: 'clamp(40px, 12vh, 120px)' }}>
       <div className="w-full max-w-sm" ref={box}>
         <div className="mb-8 flex flex-col items-center text-center">
-          <LogoMark size={92} hero />
+          <Mascot size={92} listen follow expression="curious" />
           <h1 className="text-4xl mt-5" style={{ fontFamily: 'var(--f-head)' }}>
             {title}
           </h1>
-          {subtitle && <p className="text-[var(--muted)] mt-2 text-sm">{subtitle}</p>}
+          {say ? (
+            <p role="note" className="relative mt-4 bg-white border border-[var(--line)] rounded-2xl px-4 py-2.5 text-sm shadow-sm animate-[ls-pop_.35s_ease-out] before:content-[''] before:absolute before:-top-[7px] before:left-1/2 before:-translate-x-1/2 before:w-3 before:h-3 before:bg-white before:border-l before:border-t before:border-[var(--line)] before:rotate-45">
+              {say}
+            </p>
+          ) : (
+            subtitle && <p className="text-[var(--muted)] mt-2 text-sm">{subtitle}</p>
+          )}
         </div>
         {children}
         {back && (

@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
 import { GlassIconButton } from '@/app/components/GlassEffect';
 import RichContent from '@/app/components/RichContent';
-import { LogoMark } from '@/app/components/Logo';
+import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { LiveLessonLink } from '@/app/components/LiveLessonLink';
 import { Loading } from '@/app/components/Logo';
 import TafelArchiv from '@/app/components/TafelArchiv';
@@ -327,7 +327,7 @@ export default function StudentDashboard() {
       <nav className="shadow-lg relative z-10" style={{ background: 'var(--okto-panel)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <LogoMark size={30} />
+            <Mascot size={34} listen follow />
             <h1 className="text-lg sm:text-2xl font-bold text-white drop-shadow whitespace-nowrap truncate">Mein Dashboard</h1>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -521,6 +521,7 @@ export default function StudentDashboard() {
                 className="rounded-2xl bg-white border border-[var(--line)]"
               >
                 <h2 className="text-2xl px-4 pt-4" style={{ fontFamily: 'var(--f-head)' }}>Meine Tafelbilder</h2>
+                <MascotSay expression="proud" className="px-4 pt-3">Hier ist alles, was wir in den Stunden an die Tafel gebracht haben. Tipp ein Bild an, dann wird es groß.</MascotSay>
                 <TafelArchiv />
               </motion.div>
             )}
@@ -534,6 +535,11 @@ export default function StudentDashboard() {
                 className="rounded-2xl shadow-2xl p-6"
               >
                 <h2 className="text-2xl font-bold mb-6 text-white"><span className="inline-flex items-center gap-2.5"><Icon name="cal" size={24} />Mein Stundenplan</span></h2>
+                <MascotSay expression={upcomingLessons.length ? 'wink' : 'think'} className="-mt-3 mb-5">
+                  {upcomingLessons.length
+                    ? 'Hier siehst du deine nächsten Stunden. Steht eine Notiz dabei, ist das deine Vorbereitung bis dahin.'
+                    : 'Gerade ist keine Stunde eingetragen. Sobald es einen Termin gibt, taucht er hier auf.'}
+                </MascotSay>
                 {upcomingLessons.length === 0 ? (
                   <p className="text-center py-8 text-white/80">Keine bevorstehenden Termine</p>
                 ) : (
@@ -596,6 +602,7 @@ export default function StudentDashboard() {
                 className="rounded-2xl shadow-2xl p-6"
               >
               <h2 className="text-2xl font-bold mb-4 text-white"><span className="inline-flex items-center gap-2.5"><Icon name="books" size={24} />Verfügbare Dokumente (Probetests, Übersichten)</span></h2>
+              <MascotSay expression="focus" className="mb-4">Hier liegen Probetests und Übersichten für dich. Tipp auf ein Dokument, um es zu öffnen.</MascotSay>
             <div className="space-y-3">
               {files.length === 0 ? (
                 <p className="text-gray-500 text-sm">Noch keine Dokumente vorhanden</p>
@@ -681,6 +688,7 @@ export default function StudentDashboard() {
                 className="rounded-2xl shadow-2xl p-6"
               >
               <h2 className="text-2xl font-bold mb-6 text-white"><span className="inline-flex items-center gap-2.5"><Icon name="upload" size={24} />Dokumente hochladen (Tests, ...)</span></h2>
+              <MascotSay expression="idea" className="-mt-3 mb-5">Lade hier Fotos von Tests oder Hausaufgaben hoch. Dann können wir sie uns in der nächsten Stunde zusammen ansehen.</MascotSay>
               <form onSubmit={handleUpload} className="space-y-4">
                 <div>
                   <input

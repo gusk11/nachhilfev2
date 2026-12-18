@@ -4,7 +4,8 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildSteps, type StepDef } from './steps';
 import { buildExpoSteps } from './expo';
-import { LogoMark, Loading, reactLogo } from '@/app/components/Logo';
+import { Loading, reactLogo } from '@/app/components/Logo';
+import { Mascot } from '@/app/components/Mascot';
 import { Btn, Ctx } from './ui';
 import './okto.css';
 import { SharedProvider, resetRoom, useShared, useStore } from './shared';
@@ -288,7 +289,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
         <header className="shrink-0 px-4 pt-4 pb-3">
           <div className="flex items-center justify-between gap-3 text-sm text-[var(--muted)] mb-2">
             <span className="text-base text-[var(--steel)] flex items-center gap-2" style={{ fontFamily: 'var(--f-head)' }}>
-              <LogoMark size={22} /> LearnSum
+              <Mascot size={26} listen /> LearnSum
             </span>
             <span className="flex items-center gap-3">
               <span
@@ -399,7 +400,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
       )}
       {interrupted && (
         <div className="fixed inset-0 z-[85] bg-white/95 backdrop-blur-sm flex flex-col items-center justify-center gap-4 text-center px-6">
-          <LogoMark size={88} hero />
+          <Mascot size={96} expression="tired" hold follow />
           <h2 className="text-3xl text-[var(--ink)]">Stunde unterbrochen</h2>
           <p className="text-[var(--muted)] max-w-md">
             Alles ist gespeichert. {isTeacher ? 'Du kannst jederzeit' : 'Beim nächsten Mal geht es'} genau hier weiter
@@ -416,7 +417,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
       )}
       {paused && !isTeacher && (
         <div className="fixed inset-0 z-[80] bg-white/95 backdrop-blur-sm flex flex-col items-center justify-center gap-4 text-center px-6">
-          <LogoMark size={88} className="ls-dance" />
+          <Mascot size={96} expression="tired" />
           <h2 className="text-3xl text-[var(--ink)]">Kurze Pause</h2>
           <p className="text-[var(--muted)]">Es geht gleich weiter.</p>
         </div>

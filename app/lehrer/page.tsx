@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { mascot } from '@/app/components/Mascot';
 import { AuthShell, fieldCls, primaryBtn, errBox } from '@/app/components/AuthShell';
 
 export default function TeacherLogin() {
@@ -28,6 +29,8 @@ export default function TeacherLogin() {
         return;
       }
 
+      mascot('joy');
+      await new Promise((r) => setTimeout(r, 700));
       router.push('/lehrer/dashboard');
     } catch {
       setError('Netzwerkfehler');
@@ -37,7 +40,7 @@ export default function TeacherLogin() {
   };
 
   return (
-    <AuthShell title="Lehrer-Login" subtitle="Melde dich mit deiner PIN an">
+    <AuthShell say="PIN eingeben, ich halte mir so lange die Augen zu." title="Lehrer-Login" subtitle="Melde dich mit deiner PIN an">
       <form onSubmit={handleSubmit} className="space-y-3">
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="PIN eingeben" autoComplete="current-password" className={fieldCls} required />
         {error && <div className={errBox}>{error}</div>}

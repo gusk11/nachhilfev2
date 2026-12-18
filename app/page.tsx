@@ -23,7 +23,7 @@ export default function Landing() {
   const card =
     'flex items-center justify-between w-full bg-white border border-[var(--line)] hover:border-[var(--ink)] rounded-xl px-5 py-4 transition-colors';
   return (
-    <AuthShell title="LearnSum" subtitle={edit?.enabled ? 'Bearbeitungsmodus' : 'Anmelden als'} back={false}>
+    <AuthShell title="LearnSum" subtitle={edit?.enabled ? 'Bearbeitungsmodus' : 'Anmelden als'} say={edit?.enabled ? undefined : 'Hi, ich bin Sigma! Wer bist du heute?'} back={false}>
       {edit?.enabled ? (
         <div className="space-y-3">
           <button disabled={busy} onClick={() => enter('teacher')} className="okto-dark w-full py-3 rounded-xl font-medium disabled:opacity-50">Als Lehrer rein</button>

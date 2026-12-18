@@ -64,3 +64,9 @@ Commits als Claude mit Co-Authored-By-Trailer; Passwörter nie eintragen; LearnS
 - `/api/learnsome/review` liefert jetzt die Kartendateien mit (outputFileTracingIncludes); Archiv und LearnSum zeigen Fehler statt endlos zu laden.
 - Datenbank: eine gemeinsame Verbindung für die ganze App (`lib/pg.ts`, max 3, Leerlauf 20 s, prepare aus), statt eigener Pools in `lib/db.ts` und `lib/lernreise-db.ts`. Vermutete Ursache der langen Ladezeiten auf Vercel: zu viele dauerhaft offene Verbindungen zum Supabase-Pooler. Tabellen-DDL läuft nur noch, wenn eine Tabelle fehlt.
 - Stunden-Starter: Tab öffnet sofort beim Klick (kein Popup-Block mehr), Fehler werden angezeigt. Bearbeitungsmodus nimmt den vorhandenen Schüler „TEST“.
+
+## Maskottchen mit Mimik, Sprechblasen, Feed-Einrasten (18.12.)
+- `public/learnsum-mark.js` (aus Gustavs LearnSome-Mimik-Paket, unverändert) + `app/components/Mascot.tsx`: `<Mascot expression listen follow />`, `mascot('joy')`, `<MascotSay>` (Sprechblase). Alte `reactLogo('yes'|'no')`-Aufrufe werden automatisch zu joy/unsure.
+- Einsatz: Login (schaut beim PIN-Tippen weg, joy bei Erfolg, unsure bei Fehler, Sprechblase statt Untertitel), Schüler-Dashboard (Sprechblasen in Stundenplan, Dokumente, Hochladen, Tafelbilder), LearnSum (Maskottchen neben dem Fortschritt reagiert auf Antworten, celebrate am Ende), Lernreise (tired bei Pause/Unterbrechung, curious/celebrate in Start/Finale des Expo-Pfads).
+- LearnSum-Feed: `snap-mandatory`, jede Karte genau eine Höhe, ein Wisch = eine Karte; lange Karten scrollen in sich.
+- Die Maskottchen-Tour (Prompt in `docs/prompt-maskottchen-tour.md`) ist noch nicht gebaut.

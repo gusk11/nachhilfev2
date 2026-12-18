@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
-import { LogoMark, Loading, reactLogo } from '@/app/components/Logo';
+import { Loading, reactLogo } from '@/app/components/Logo';
+import { Mascot } from '@/app/components/Mascot';
 import { dayEnd, fmtInterval, itemKey, previews, review, reviewItems, streak, todayPlan, type CardState, type Grade, type ReviewItem } from '@/lib/srs';
 import { Icon } from '@/app/components/Icons';
 
@@ -100,7 +101,7 @@ export default function LearnSumPage() {
       <header className="shrink-0 bg-white/90 border-b border-[var(--line)]">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <Link href={`/student/${id}`} className="flex items-center gap-2 text-[var(--ink)]">
-            <LogoMark size={26} />
+            <Mascot size={30} listen />
             <span style={{ fontFamily: 'var(--f-head)', fontSize: 20 }}>LearnSum</span>
           </Link>
           {session ? (
@@ -223,10 +224,11 @@ function Feed({ deck, answers, intro, onAnswer, onPos, start }: { deck: Deck; an
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck.id]);
   return (
-    <div ref={root} className="flex-1 min-h-0 overflow-y-auto snap-y snap-proximity overscroll-contain ls-scroll" style={{ WebkitOverflowScrolling: 'touch' }}>
+    <div ref={root} className="flex-1 min-h-0 overflow-y-auto snap-y snap-mandatory overscroll-contain ls-scroll" style={{ WebkitOverflowScrolling: 'touch' }}>
       {deck.items.map((it, i) => (
-        <section key={i} data-i={i} className="snap-start min-h-full flex items-center justify-center px-4 py-6">
-          <div className="ls-card ls-seen w-full max-w-2xl bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8">
+        <section key={i} data-i={i} className="snap-start snap-always h-full flex items-center justify-center px-4 py-6">
+          {/* Jede Karte genau eine Bildschirmhöhe: ein Wisch = eine Karte. Lange Karten scrollen in sich. */}
+          <div className="ls-card ls-seen w-full max-w-2xl max-h-full overflow-y-auto bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8">
             <FeedItem it={it} chosen={answers[i]} onRate={(g) => intro(itemKey(deck.id, it), g)} onChoose={(c) => {
               const it2 = it as { answer?: number };
               reactLogo(c === it2.answer ? 'yes' : 'no');
@@ -236,7 +238,10 @@ function Feed({ deck, answers, intro, onAnswer, onPos, start }: { deck: Deck; an
           </div>
         </section>
       ))}
-      <section className="snap-start min-h-[40%] flex items-center justify-center text-[var(--muted)] text-sm px-4">Geschafft – das war das ganze Deck.</section>
+      <section className="snap-start snap-always h-full flex flex-col items-center justify-center gap-3 text-[var(--muted)] text-sm px-4">
+        <Mascot size={72} expression="proud" />
+        Geschafft – das war das ganze Deck.
+      </section>
     </div>
   );
 }
@@ -331,7 +336,7 @@ function Cards({ deck, idx, known, setIdx, onKnown }: { deck: Deck; idx: number;
       <p className="text-xs text-[var(--muted)]">{flip ? 'Rückseite' : 'Tippen zum Umdrehen · wischen zum Blättern'}{known[idx] ? ' · gewusst ✓' : ''}</p>
       <div className="w-full max-w-2xl flex gap-2" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <button onClick={() => go(idx - 1)} disabled={idx === 0} className="px-4 py-3 rounded-xl border border-[var(--line)] bg-white disabled:opacity-40">←</button>
-        <button onClick={() => { onKnown(idx, false); go(idx + 1); }} className="flex-1 py-3 rounded-xl border border-[var(--line)] bg-white">Nochmal</button>
+        <button onClick={() => { reactLogo('no'); onKnown(idx, false); go(idx + 1); }} className="flex-1 py-3 rounded-xl border border-[var(--line)] bg-white">Nochmal</button>
         <button onClick={() => { onKnown(idx, true); go(idx + 1); }} className="flex-1 py-3 rounded-xl okto-dark font-medium">Gewusst</button>
         <button onClick={() => go(idx + 1)} disabled={idx === deck.items.length - 1} className="px-4 py-3 rounded-xl border border-[var(--line)] bg-white disabled:opacity-40">→</button>
       </div>
@@ -404,7 +409,7 @@ function ReviewSession({ queue0, weak, cards, rate, streakDays, onClose }: { que
   if (!cur)
     return (
       <div className="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center ls-pop">
-        <LogoMark size={64} />
+        <Mascot size={84} expression="celebrate" />
         <h2 className="text-3xl" style={{ fontFamily: 'var(--f-head)' }}>Für heute geschafft</h2>
         <p className="text-[var(--muted)]">
           {right} {right === 1 ? 'Karte' : 'Karten'} sitzen{streakDays > 0 && <> · <Icon name="flame" size={15} className="-mt-0.5" /> {streakDays} {streakDays === 1 ? 'Tag' : 'Tage'} in Folge</>}
@@ -418,13 +423,16 @@ function ReviewSession({ queue0, weak, cards, rate, streakDays, onClose }: { que
   const answered = chosen !== null;
   return (
     <>
-      <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-3">
+      <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-3 flex items-end gap-3">
+        <Mascot size={46} listen />
+        <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between text-xs text-[var(--muted)] mb-1.5">
           <span className="truncate">{!state && weak.includes(cur.key) ? 'Aus der Stunde: nochmal üben · ' : ''}{cur.deckTitle}{!state ? ' · neu' : ''}</span>
           <span>{Math.min(pos + 1, queue.length)} / {queue.length}</span>
         </div>
         <div className="h-[3px] rounded-full bg-[var(--line)] overflow-hidden">
           <div className="h-full bg-[var(--ink)] transition-all duration-300" style={{ width: `${(pos / queue.length) * 100}%` }} />
+        </div>
         </div>
       </div>
       <div key={pos} className="ls-pop flex-1 min-h-0 flex flex-col items-center justify-center px-4 py-4 gap-4">
@@ -467,7 +475,7 @@ function ReviewSession({ queue0, weak, cards, rate, streakDays, onClose }: { que
           )}
           {it.type === 'card' && flip && (
             <>
-              <button onClick={() => grade(1)} className="flex-1 py-2.5 rounded-xl border border-[var(--line)] bg-white leading-tight">
+              <button onClick={() => { reactLogo('no'); grade(1); }} className="flex-1 py-2.5 rounded-xl border border-[var(--line)] bg-white leading-tight">
                 Nochmal<span className="block text-[11px] text-[var(--muted)]">{pv?.[1]}</span>
               </button>
               <button onClick={() => { reactLogo('yes'); grade(3); }} className="flex-1 py-2.5 rounded-xl okto-dark font-medium leading-tight">

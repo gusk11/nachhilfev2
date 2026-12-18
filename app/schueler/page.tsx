@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { mascot } from '@/app/components/Mascot';
 import { AuthShell, fieldCls, primaryBtn, errBox } from '@/app/components/AuthShell';
 
 export default function StudentLogin() {
@@ -30,6 +31,8 @@ export default function StudentLogin() {
       }
 
       const data = await res.json();
+      mascot('joy');
+      await new Promise((r) => setTimeout(r, 700));
       router.push(`/student/${data.studentId}`);
     } catch {
       setError('Netzwerkfehler');
@@ -39,7 +42,7 @@ export default function StudentLogin() {
   };
 
   return (
-    <AuthShell title="Schüler-Login" subtitle="Melde dich mit deinem Namen und deiner PIN an">
+    <AuthShell say="Name und PIN, dann geht’s los. Keine Sorge, ich schau nicht hin." title="Schüler-Login" subtitle="Melde dich mit deinem Namen und deiner PIN an">
       <form onSubmit={handleSubmit} className="space-y-3">
         <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Dein Name" autoComplete="username" className={fieldCls} required />
         <input type="password" value={pin} onChange={(e) => setPin(e.target.value)} placeholder="Deine PIN" autoComplete="current-password" className={fieldCls} required />
