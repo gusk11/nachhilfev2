@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { modalVariants, modalContentVariants, accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
 import { GlassIconButton } from '@/app/components/GlassEffect';
 import { LogoMark } from '@/app/components/Logo';
+import { LessonStarter } from '@/app/components/LessonStarter';
 import RichContent from '@/app/components/RichContent';
 
 interface Student {
@@ -67,6 +68,7 @@ function formatAnswer(answer: unknown, type: string): string {
 export default function TeacherDashboard() {
   const router = useRouter();
   const [students, setStudents] = useState<Student[]>([]);
+  const [lessonStarter, setLessonStarter] = useState(false);
   const [results, setResults] = useState<Result[]>([]);
   const [quizzes, setQuizzes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1374,12 +1376,12 @@ export default function TeacherDashboard() {
             <h1 className="text-2xl font-bold text-white drop-shadow">Lehrer-Dashboard</h1>
           </span>
           <span className="flex items-center gap-2">
-            <a
-              href="/lernreise"
+            <button
+              onClick={() => setLessonStarter(true)}
               className="okto-dark px-4 py-2 rounded-lg font-medium text-sm"
             >
               Stunde starten
-            </a>
+            </button>
           <button
             onClick={handleLogout}
             className="bg-white text-red-600 px-4 py-2 rounded-lg hover:bg-red-50 font-medium"
@@ -1389,6 +1391,7 @@ export default function TeacherDashboard() {
           </span>
         </div>
       </nav>
+      {lessonStarter && <LessonStarter students={students} onClose={() => setLessonStarter(false)} />}
 
       <div className="max-w-7xl mx-auto px-6 py-8 relative z-10">
         {/* Icon-Tab-Leiste */}

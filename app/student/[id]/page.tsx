@@ -9,6 +9,7 @@ import { accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionV
 import { GlassIconButton } from '@/app/components/GlassEffect';
 import RichContent from '@/app/components/RichContent';
 import { LogoMark } from '@/app/components/Logo';
+import { LiveLessonLink } from '@/app/components/LiveLessonLink';
 
 interface Quiz {
   id: number;
@@ -321,12 +322,7 @@ export default function StudentDashboard() {
             <h1 className="text-2xl font-bold text-white drop-shadow">Mein Dashboard</h1>
           </div>
           <div className="flex items-center gap-2">
-            <Link
-              href="/lernreise"
-              className="okto-dark px-4 py-2 rounded-lg font-medium text-sm"
-            >
-              Zur Stunde
-            </Link>
+            <LiveLessonLink />
             <button
               onClick={handleLogout}
               className="bg-white text-red-600 px-4 py-2 rounded-lg hover:bg-red-50 font-medium"
@@ -479,6 +475,11 @@ export default function StudentDashboard() {
               label="Dateien hochladen"
               isActive={openSection === 'uploadDocuments'}
               onClick={() => toggleSection('uploadDocuments')}
+            />
+            <GlassIconButton
+              emoji="✨"
+              label="Learn Some"
+              onClick={() => router.push(`/student/${params.id}/learnsome`)}
             />
             <GlassIconButton
               emoji="🃏"

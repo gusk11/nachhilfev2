@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildSteps } from './steps';
+import { LogoMark } from '@/app/components/Logo';
 import { Btn, Ctx } from './ui';
 import './okto.css';
 import { SharedProvider, resetRoom, useShared, useStore } from './shared';
@@ -17,17 +18,23 @@ const SCORED = STEPS.map((s) => !!s.scored);
 
 export default function Lernreise() {
   const [room, setRoom] = useState<string | null>(null);
+  const [info, setInfo] = useState<{ path: string; title: string } | null>(null);
 
   useEffect(() => {
     const r = new URLSearchParams(window.location.search).get('raum');
+    const rm = r && /^[a-zA-Z0-9_-]{1,40}$/.test(r) ? r : 'lebkuchen';
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Raumname nur im Browser lesbar
-    setRoom(r && /^[a-zA-Z0-9_-]{1,40}$/.test(r) ? r : 'lebkuchen');
+    setRoom(rm);
+    fetch(`/api/lernreise/lessons?room=${rm}`, { signal: AbortSignal.timeout(8000) })
+      .then((x) => x.json())
+      .then((j) => setInfo(j.path ? { path: j.path, title: j.title } : { path: 'lebkuchen', title: 'Weihnachtsstunde' }))
+      .catch(() => setInfo({ path: 'lebkuchen', title: 'Weihnachtsstunde' }));
   }, []);
 
-  if (!room) return <div className="okto min-h-screen" />;
+  if (!room || !info) return <div className="okto min-h-screen" />;
   return (
     <SharedProvider room={room}>
-      <Inner room={room} />
+      <Inner room={room} pathKey={info.path} title={info.title} />
     </SharedProvider>
   );
 }
@@ -35,12 +42,11 @@ export default function Lernreise() {
 const FONTS =
   'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap';
 
-function Inner({ room }: { room: string }) {
+function Inner({ room, pathKey, title }: { room: string; pathKey: string; title: string }) {
   const { data, set, online, loaded } = useStore();
-  // Tafel offen/zu ist für alle Teilnehmer gleich (live geteilt)
-  const [boardOpen, setBoardOpen] = useShared<boolean>('board:open', false);
-  const [boardMounted, setBoardMounted] = useState(false);
-  if (boardOpen && !boardMounted) setBoardMounted(true);
+  // Tafel ist immer offen; auf dem Handy wechselt man zwischen Lernpfad und Tafel
+  const [mobTab, setMobTab] = useState<'pfad' | 'tafel'>('pfad');
+  const hasPath = pathKey !== 'tafel';
   const [tip, setTip] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const [step] = useShared<number>('step', 0);
@@ -70,7 +76,7 @@ function Inner({ room }: { room: string }) {
     [idx, data, set],
   );
 
-  const openBoard = useCallback(() => setBoardOpen(true), [setBoardOpen]);
+  const openBoard = useCallback(() => setMobTab('tafel'), []);
 
   const ctx: Ctx = { sk: `s${idx}`, completed: isDone(idx), complete, openBoard };
 
@@ -84,16 +90,14 @@ function Inner({ room }: { room: string }) {
   const progress = (idx / (STEPS.length - 1)) * 100;
   const linkBtn = 'text-xs text-[var(--muted)] hover:text-[var(--ink)] underline underline-offset-2';
 
-  return (
-    <div className="okto min-h-screen flex relative">
-      <link rel="stylesheet" href={FONTS} />
-      <div className="relative z-10 flex-1 min-w-0 flex flex-col">
+  const panel = (
+    <div className="flex flex-col h-full min-h-0">
+      <div className="flex-1 overflow-y-auto min-h-0">
         <div ref={topRef} />
-        {/* Kopfzeile */}
-        <header className="px-4 sm:px-8 pt-5 pb-3">
+        <header className="px-4 pt-4 pb-3">
           <div className="flex items-center justify-between gap-3 text-sm text-[var(--muted)] mb-2">
-            <span className="text-lg text-[var(--steel)]" style={{ fontFamily: 'var(--f-head)' }}>
-              Learn Some <span className="text-[var(--muted)] text-sm">· Weihnachtsstunde</span>
+            <span className="text-base text-[var(--steel)] flex items-center gap-2" style={{ fontFamily: 'var(--f-head)' }}>
+              <LogoMark size={22} /> Learn Some
             </span>
             <span className="flex items-center gap-3">
               <span
@@ -118,13 +122,14 @@ function Inner({ room }: { room: string }) {
               </span>
             </span>
           </div>
+          <div className="text-xs text-[var(--muted)] mb-2 truncate">{title}</div>
           <div className="h-[3px] rounded-full bg-[var(--line)] overflow-hidden">
             <div className="h-full bg-[var(--ink)] transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-8 pb-28 pt-4">
-          <div className="mx-auto max-w-3xl okto-card p-5 sm:p-8">
+        <main className="px-3 pb-6 pt-2">
+          <div className="okto-card p-4 sm:p-5">
             {loaded ? (
               <div key={idx}>{cur.render(ctx, { score, total: scoredCount })}</div>
             ) : (
@@ -140,57 +145,54 @@ function Inner({ room }: { room: string }) {
             )}
           </div>
         </main>
-
-        {/* Navigation */}
-        <nav
-          className={`fixed bottom-0 left-0 right-0 z-20 bg-[var(--sky)] border-t border-[var(--line)] px-4 py-3 flex items-center justify-between gap-2 ${
-            boardOpen ? 'md:right-[55%]' : ''
-          }`}
-        >
-          <Btn variant="ghost" onClick={() => go(idx - 1)} disabled={idx === 0}>
-            ← Zurück
-          </Btn>
-          <div className="flex items-center gap-2">
-            {gated && (
-              <button onClick={() => go(idx + 1)} className={linkBtn}>
-                Überspringen
-              </button>
-            )}
-            <Btn onClick={() => go(idx + 1)} disabled={gated || idx === STEPS.length - 1}>
-              Weiter →
-            </Btn>
-          </div>
-        </nav>
-
-        {/* Tafel-Button */}
-        {!boardOpen && (
-          <button
-            onClick={openBoard}
-            className="okto-btn fixed right-4 bottom-20 z-30 rounded-full bg-[var(--prim)] text-[var(--prim-t)] text-sm font-medium px-5 py-3 shadow-lg hover:bg-[var(--prim-h)] inline-flex items-center gap-2"
-          >
-            <span className="oi oi-tafel" /> Tafel
-          </button>
-        )}
       </div>
 
-      {/* Tafel (bleibt nach dem ersten Öffnen im Speicher; Inhalt, Zoom und Ausschnitt werden live geteilt) */}
-      {boardMounted && (
-        <aside
-          className={
-            boardOpen
-              ? 'fixed inset-0 z-40 bg-[var(--card)] md:static md:inset-auto md:z-10 md:w-[55%] md:h-screen md:sticky md:top-0 md:border-l md:border-[var(--line)]'
-              : 'hidden'
-          }
-        >
-          <button
-            onClick={() => setBoardOpen(false)}
-            className="okto-btn absolute top-2 right-2 z-50 rounded-full bg-[var(--card)] text-[var(--ink)] border border-[var(--line)] text-sm font-medium px-3 py-1.5 inline-flex items-center gap-1.5 hover:border-[var(--steel)]"
-          >
-            <span className="oi oi-schliessen" /> Schließen
-          </button>
-          <Board room={room} />
-        </aside>
+      <nav className="shrink-0 bg-[var(--sky)] border-t border-[var(--line)] px-3 py-3 flex items-center justify-between gap-2">
+        <Btn variant="ghost" onClick={() => go(idx - 1)} disabled={idx === 0}>
+          ← Zurück
+        </Btn>
+        <div className="flex items-center gap-2">
+          {gated && (
+            <button onClick={() => go(idx + 1)} className={linkBtn}>
+              Überspringen
+            </button>
+          )}
+          <Btn onClick={() => go(idx + 1)} disabled={gated || idx === STEPS.length - 1}>
+            Weiter →
+          </Btn>
+        </div>
+      </nav>
+    </div>
+  );
+
+  return (
+    <div className="okto h-[100dvh] flex flex-col overflow-hidden">
+      <link rel="stylesheet" href={FONTS} />
+      {hasPath && (
+        <div className="md:hidden shrink-0 flex border-b border-[var(--line)] bg-[var(--sky)]">
+          {(['pfad', 'tafel'] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setMobTab(t)}
+              className={`flex-1 py-3 text-sm font-medium border-b-2 ${mobTab === t ? 'border-[var(--ink)] text-[var(--ink)]' : 'border-transparent text-[var(--muted)]'}`}
+            >
+              {t === 'pfad' ? 'Lernpfad' : 'Tafel'}
+            </button>
+          ))}
+        </div>
       )}
+      <div className="flex-1 min-h-0 flex">
+        <section className={`${hasPath && mobTab === 'pfad' ? 'hidden md:block' : 'block'} flex-1 min-w-0 relative bg-[var(--card)]`}>
+          <Board room={room} />
+        </section>
+        {hasPath && (
+          <aside
+            className={`${mobTab === 'tafel' ? 'hidden md:flex' : 'flex'} flex-col w-full md:w-[min(440px,38vw)] md:min-w-[340px] md:border-l md:border-[var(--line)] bg-[var(--sky)] min-h-0`}
+          >
+            {panel}
+          </aside>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,119 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { PATHS } from '@/app/lernreise/paths';
+
+type Lesson = { room: string; title: string; path: string; studentIds: number[]; status: string };
+
+export function LessonStarter({ students, onClose }: { students: { id: number; name: string }[]; onClose: () => void }) {
+  const [title, setTitle] = useState('');
+  const [path, setPath] = useState('tafel');
+  const [sel, setSel] = useState<number[]>([]);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const r = await fetch('/api/lernreise/lessons?list=1');
+    if (r.ok) setLessons((await r.json()).lessons);
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Liste beim Öffnen laden
+    void load();
+  }, [load]);
+
+  const create = async (status: 'prep' | 'live') => {
+    setBusy(true);
+    try {
+      const r = await fetch('/api/lernreise/lessons', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, path, studentIds: sel, status }),
+      });
+      const j = await r.json();
+      if (j.room) window.open(`/lernreise?raum=${j.room}`, '_blank');
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const setStatus = async (room: string, status: string) => {
+    await fetch('/api/lernreise/lessons', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room, status }),
+    });
+    await load();
+  };
+  const names = (ids: number[]) => ids.map((i) => students.find((s) => s.id === i)?.name).filter(Boolean).join(', ') || 'niemand zugeordnet';
+  const btn = 'px-3 py-1.5 rounded-lg text-sm border border-[var(--line)] hover:border-[var(--ink)] bg-white';
+
+  return (
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-2xl">Stunde starten</h2>
+          <button onClick={onClose} className="text-xl px-2" aria-label="Schließen">✕</button>
+        </div>
+
+        <div className="space-y-3 mb-5">
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titel (optional)" className="w-full px-3 py-2" />
+          <select value={path} onChange={(e) => setPath(e.target.value)} className="w-full px-3 py-2">
+            {Object.entries(PATHS).map(([k, v]) => (
+              <option key={k} value={k}>
+                Lernpfad: {v.title}
+              </option>
+            ))}
+          </select>
+          <div className="flex flex-wrap gap-2">
+            {students.map((s) => (
+              <label key={s.id} className={`${btn} cursor-pointer ${sel.includes(s.id) ? '!border-[var(--ink)] !bg-[var(--soft)]' : ''}`}>
+                <input
+                  type="checkbox"
+                  className="mr-2"
+                  checked={sel.includes(s.id)}
+                  onChange={() => setSel((a) => (a.includes(s.id) ? a.filter((x) => x !== s.id) : [...a, s.id]))}
+                />
+                {s.name}
+              </label>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <button disabled={busy} onClick={() => create('live')} className="okto-dark px-4 py-2 rounded-lg font-medium text-sm">
+              Jetzt starten (Schüler sehen sie)
+            </button>
+            <button disabled={busy} onClick={() => create('prep')} className={btn}>
+              Nur vorbereiten
+            </button>
+          </div>
+          <p className="text-xs text-[var(--muted)]">
+            „Vorbereiten“ legt den Raum an: Tafel zeichnen und PDFs/Bilder hochladen, ohne dass Schüler ihn sehen. Später auf „Live schalten“.
+          </p>
+        </div>
+
+        {lessons.length > 0 && (
+          <div className="border-t border-[var(--line)] pt-4 space-y-2">
+            {lessons.map((l) => (
+              <div key={l.room} className="flex items-center justify-between gap-2 text-sm border border-[var(--line)] rounded-xl p-3">
+                <div className="min-w-0">
+                  <div className="font-medium truncate">{l.title}</div>
+                  <div className="text-xs text-[var(--muted)]">
+                    {l.status === 'live' ? '● live' : '○ vorbereitet'} · {names(l.studentIds)}
+                  </div>
+                </div>
+                <div className="flex gap-1.5 shrink-0">
+                  <a href={`/lernreise?raum=${l.room}`} target="_blank" className={btn}>Öffnen</a>
+                  {l.status === 'live' ? (
+                    <button onClick={() => setStatus(l.room, 'prep')} className={btn}>Pausieren</button>
+                  ) : (
+                    <button onClick={() => setStatus(l.room, 'live')} className={btn}>Live schalten</button>
+                  )}
+                  <button onClick={() => setStatus(l.room, 'ended')} className={btn}>Beenden</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

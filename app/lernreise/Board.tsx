@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CaptureUpdateAction, Excalidraw, reconcileElements } from '@excalidraw/excalidraw';
-import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
+import { CaptureUpdateAction, Excalidraw, convertToExcalidrawElements, reconcileElements } from '@excalidraw/excalidraw';
+import type { BinaryFileData, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import '@excalidraw/excalidraw/index.css';
 import { useStore } from './shared';
 
@@ -28,6 +28,27 @@ export default function Board({ room }: { room: string }) {
   const pending = useRef(new Map<string, El>());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const since = useRef(0);
+
+  // Bilder anderer Teilnehmer (Dokumente auf der Tafel) nachladen
+  const loading = useRef(new Set<string>());
+  const loadMissingFiles = async (a: ExcalidrawImperativeAPI) => {
+    const have = a.getFiles();
+    const missing = (a.getSceneElementsIncludingDeleted() as unknown as { type: string; fileId?: string; isDeleted?: boolean }[])
+      .filter((e) => e.type === 'image' && e.fileId && !e.isDeleted && !have[e.fileId] && !loading.current.has(e.fileId))
+      .map((e) => e.fileId as string);
+    for (const id of new Set(missing)) {
+      loading.current.add(id);
+      try {
+        const r = await fetch(`/api/lernreise/file?room=${encodeURIComponent(room)}&id=${encodeURIComponent(id)}`);
+        if (r.ok) {
+          const j: { data: string } = await r.json();
+          a.addFiles([{ id, dataURL: j.data, mimeType: j.data.slice(5, j.data.indexOf(';')), created: Date.now() } as unknown as BinaryFileData]);
+        } else loading.current.delete(id);
+      } catch {
+        loading.current.delete(id);
+      }
+    }
+  };
 
   const flush = async () => {
     timer.current = null;
@@ -86,13 +107,18 @@ export default function Board({ room }: { room: string }) {
             api.getAppState(),
           );
           api.updateScene({ elements: merged, captureUpdate: CaptureUpdateAction.NEVER });
+          void loadMissingFiles(api);
         }
       } catch {
         /* offline: später erneut versuchen */
       }
     };
     tick();
-    const id = setInterval(tick, POLL_MS);
+    const id = setInterval(() => {
+      tick();
+      void loadMissingFiles(api);
+    }, POLL_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     return () => {
       stop = true;
       clearInterval(id);
@@ -121,9 +147,152 @@ export default function Board({ room }: { room: string }) {
     api.updateScene({ appState: { zoom: { value: z2 as never }, scrollX: sx, scrollY: sy } });
   };
 
+
+  // ---- Dokumente (Bild/PDF) auf die Tafel legen ----
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState('');
+  const newId = () => Array.from({ length: 24 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]).join('');
+
+  const toDataUrl = (src: CanvasImageSource, w: number, h: number, maxW = 1600) => {
+    const k = Math.min(1, maxW / w);
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k);
+    c.height = Math.round(h * k);
+    const x = c.getContext('2d')!;
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(src, 0, 0, c.width, c.height);
+    return { url: c.toDataURL('image/jpeg', 0.72), w: c.width, h: c.height };
+  };
+
+  const placeImages = async (imgs: { url: string; w: number; h: number }[]) => {
+    if (!api) return;
+    const st = api.getAppState();
+    // Spalte bei der Bildmitte der aktuellen Ansicht beginnen
+    const left = -st.scrollX + 40 / st.zoom.value;
+    let top = -st.scrollY + 40 / st.zoom.value;
+    const W = Math.min(900, (st.width / st.zoom.value) * 0.8);
+    const skeletons: Record<string, unknown>[] = [];
+    const files: BinaryFileData[] = [];
+    for (const im of imgs) {
+      const id = newId();
+      const res = await fetch('/api/lernreise/file', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room, id, data: im.url }),
+      });
+      if (!res.ok) throw new Error('upload');
+      files.push({ id, dataURL: im.url, mimeType: 'image/jpeg', created: Date.now() } as unknown as BinaryFileData);
+      const h = (W * im.h) / im.w;
+      skeletons.push({ type: 'image', fileId: id, x: left, y: top, width: W, height: h, status: 'saved' });
+      top += h + 30;
+    }
+    api.addFiles(files);
+    const els = convertToExcalidrawElements(skeletons as never);
+    api.updateScene({ elements: [...api.getSceneElementsIncludingDeleted(), ...els] });
+  };
+
+  const onPick = async (fl: FileList | null) => {
+    if (!fl || !fl.length || !api) return;
+    try {
+      const all: { url: string; w: number; h: number }[] = [];
+      for (const f of Array.from(fl)) {
+        if (f.type === 'application/pdf') {
+          setBusy('PDF wird geladen …');
+          const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+          pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/legacy/build/pdf.worker.min.mjs', import.meta.url).toString();
+          const doc = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise;
+          const pages: { url: string; w: number; h: number }[] = [];
+          for (let i = 1; i <= Math.min(doc.numPages, 20); i++) {
+            setBusy(`Seite ${i} von ${Math.min(doc.numPages, 20)} …`);
+            const pg = await doc.getPage(i);
+            const vp = pg.getViewport({ scale: 1.6 });
+            const c = document.createElement('canvas');
+            c.width = Math.round(vp.width);
+            c.height = Math.round(vp.height);
+            await pg.render({ canvasContext: c.getContext('2d')!, viewport: vp, canvas: c } as never).promise;
+            pages.push(toDataUrl(c, c.width, c.height));
+          }
+          all.push(...pages);
+        } else if (f.type.startsWith('image/')) {
+          setBusy('Bild wird geladen …');
+          const bmp = await createImageBitmap(f);
+          all.push(toDataUrl(bmp, bmp.width, bmp.height));
+        }
+      }
+      if (all.length) await placeImages(all);
+    } catch (e) {
+      console.error(e);
+      alert('Das Dokument konnte nicht geladen werden.');
+    } finally {
+      setBusy('');
+      if (fileInput.current) fileInput.current.value = '';
+    }
+  };
+
+  // ---- Laserpointer: für alle sichtbar ----
+  const [laserOn, setLaserOn] = useState(false);
+  const lastSend = useRef(0);
+  const sendLaser = (x: number, y: number, btn: string, force = false) => {
+    const now = Date.now();
+    if (!force && now - lastSend.current < 60) return;
+    lastSend.current = now;
+    fetch('/api/lernreise/laser', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room, who: me, x, y, btn }),
+      keepalive: true,
+    }).catch(() => {});
+  };
+  const lastBtn = useRef('up');
+  const onPointer = (p: { pointer: { x: number; y: number; tool: string }; button: string }) => {
+    if (!api || api.getAppState().activeTool.type !== 'laser') return;
+    const btn = p.button === 'down' ? 'down' : 'up';
+    const changed = btn !== lastBtn.current;
+    lastBtn.current = btn;
+    sendLaser(p.pointer.x, p.pointer.y, btn, changed);
+  };
+  const toggleLaser = () => {
+    if (!api) return;
+    if (laserOn) api.setActiveTool({ type: 'selection' });
+    else api.setActiveTool({ type: 'laser' });
+    setLaserOn(!laserOn);
+  };
+  useEffect(() => {
+    if (!api) return;
+    let stop = false;
+    const id = setInterval(async () => {
+      try {
+        const r = await fetch(`/api/lernreise/laser?room=${encodeURIComponent(room)}`, { cache: 'no-store' });
+        if (!r.ok || stop) return;
+        const j: { lasers: { who: string; name: string; x: number; y: number; btn: string }[] } = await r.json();
+        const m = new Map();
+        for (const l of j.lasers) {
+          if (l.who === me) continue;
+          m.set(l.who, { pointer: { x: l.x, y: l.y, tool: 'laser' }, button: l.btn, username: l.name || undefined });
+        }
+        api.updateScene({ collaborators: m as never });
+      } catch {
+        /* egal */
+      }
+    }, 350);
+    return () => {
+      stop = true;
+      clearInterval(id);
+    };
+  }, [api, room, me]);
+
   return (
     <div style={{ height: '100%', width: '100%', touchAction: 'none', position: 'relative' }}>
+      {busy && <div className="okto-busy">{busy}</div>}
+      <input ref={fileInput} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => onPick(e.target.files)} />
       <div className="okto-zoom">
+        <button aria-label="PDF oder Bild auf die Tafel legen" title="PDF oder Bild hinzufügen" onClick={() => fileInput.current?.click()}>
+          ⤒
+        </button>
+        <button className="karo" aria-pressed={laserOn} aria-label="Laserpointer" title="Laserpointer (für alle sichtbar)" onClick={toggleLaser}>
+          ◎
+        </button>
         <button
           className="karo"
           aria-pressed={grid}
@@ -146,7 +315,12 @@ export default function Board({ room }: { room: string }) {
       <Excalidraw
         initialData={{ appState: { viewBackgroundColor: '#ffffff' } }}
         excalidrawAPI={(a) => setApi(a)}
-        onChange={onChange}
+        onChange={(els, st) => {
+          onChange(els, st as never);
+          const lt = (st as { activeTool?: { type: string } }).activeTool?.type === 'laser';
+          setLaserOn((v) => (v === lt ? v : lt));
+        }}
+        onPointerUpdate={onPointer as never}
         langCode="de-DE"
         gridModeEnabled={grid}
         theme="light"

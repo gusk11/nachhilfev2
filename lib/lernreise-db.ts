@@ -24,6 +24,16 @@ function ensure() {
         room TEXT NOT NULL, id TEXT NOT NULL, el JSONB NOT NULL,
         version INTEGER NOT NULL, nonce BIGINT NOT NULL, t BIGINT NOT NULL,
         PRIMARY KEY (room, id))`;
+      await sql`CREATE TABLE IF NOT EXISTS lernreise_files (
+        room TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, t BIGINT NOT NULL,
+        PRIMARY KEY (room, id))`;
+      await sql`CREATE TABLE IF NOT EXISTS lernreise_laser (
+        room TEXT NOT NULL, who TEXT NOT NULL, name TEXT, x DOUBLE PRECISION, y DOUBLE PRECISION, btn TEXT, t BIGINT NOT NULL,
+        PRIMARY KEY (room, who))`;
+      await sql`CREATE TABLE IF NOT EXISTS lernreise_lessons (
+        room TEXT PRIMARY KEY, title TEXT NOT NULL, path TEXT NOT NULL DEFAULT 'tafel',
+        student_ids INTEGER[] NOT NULL DEFAULT '{}', status TEXT NOT NULL DEFAULT 'prep',
+        created_at BIGINT NOT NULL)`;
     })().catch((e) => {
       ready = null;
       throw e;
@@ -89,4 +99,85 @@ export async function resetRoom(room: string) {
   await sql`DELETE FROM lernreise_kv WHERE room = ${room}`;
   await sql`DELETE FROM lernreise_scene WHERE room = ${room}`;
   await sql`INSERT INTO lernreise_kv (room, key, v, t) VALUES (${room}, '__reset', ${sql.json({ at: NOW() })}, ${NOW()})`;
+}
+
+export async function putFile(room: string, id: string, data: string) {
+  await ensure();
+  const sql = db();
+  await sql`INSERT INTO lernreise_files (room, id, data, t) VALUES (${room}, ${id}, ${data}, ${NOW()})
+            ON CONFLICT (room, id) DO NOTHING`;
+}
+
+export async function getFile(room: string, id: string) {
+  await ensure();
+  const r = await db()`SELECT data FROM lernreise_files WHERE room = ${room} AND id = ${id}`;
+  return r.length ? (r[0].data as string) : null;
+}
+
+export async function putLaser(room: string, who: string, name: string, x: number, y: number, btn: string) {
+  await ensure();
+  await db()`INSERT INTO lernreise_laser (room, who, name, x, y, btn, t) VALUES (${room}, ${who}, ${name}, ${x}, ${y}, ${btn}, ${NOW()})
+             ON CONFLICT (room, who) DO UPDATE SET name = EXCLUDED.name, x = EXCLUDED.x, y = EXCLUDED.y, btn = EXCLUDED.btn, t = EXCLUDED.t`;
+}
+
+export async function readLasers(room: string) {
+  await ensure();
+  const r = await db()`SELECT who, name, x, y, btn, t FROM lernreise_laser WHERE room = ${room} AND t > ${NOW() - 2500}`;
+  return r.map((a) => ({ who: a.who as string, name: (a.name as string) ?? '', x: Number(a.x), y: Number(a.y), btn: (a.btn as string) === 'down' ? 'down' : 'up', t: Number(a.t) }));
+}
+
+export type Lesson = { room: string; title: string; path: string; studentIds: number[]; status: string; createdAt: number };
+const toLesson = (r: Record<string, unknown>): Lesson => ({
+  room: r.room as string,
+  title: r.title as string,
+  path: r.path as string,
+  studentIds: (r.student_ids as number[]) ?? [],
+  status: r.status as string,
+  createdAt: Number(r.created_at),
+});
+
+export async function createLesson(room: string, title: string, path: string, studentIds: number[], status: string) {
+  await ensure();
+  await db()`INSERT INTO lernreise_lessons (room, title, path, student_ids, status, created_at)
+             VALUES (${room}, ${title}, ${path}, ${studentIds}, ${status}, ${NOW()})`;
+}
+
+export async function setLessonStatus(room: string, status: string) {
+  await ensure();
+  await db()`UPDATE lernreise_lessons SET status = ${status} WHERE room = ${room}`;
+}
+
+export async function getLesson(room: string): Promise<Lesson | null> {
+  await ensure();
+  const r = await db()`SELECT * FROM lernreise_lessons WHERE room = ${room}`;
+  return r.length ? toLesson(r[0]) : null;
+}
+
+export async function listLessons(): Promise<Lesson[]> {
+  await ensure();
+  const r = await db()`SELECT * FROM lernreise_lessons WHERE status <> 'ended' ORDER BY created_at DESC LIMIT 30`;
+  return r.map(toLesson);
+}
+
+export async function liveLessonsFor(studentId: number): Promise<Lesson[]> {
+  await ensure();
+  const r = await db()`SELECT * FROM lernreise_lessons WHERE status = 'live' AND ${studentId} = ANY(student_ids) ORDER BY created_at DESC`;
+  return r.map(toLesson);
+}
+
+export async function getProgress(studentId: number) {
+  await ensure();
+  const sql = db();
+  await sql`CREATE TABLE IF NOT EXISTS learnsome_progress (
+    student_id INTEGER NOT NULL, deck TEXT NOT NULL, state JSONB NOT NULL, updated BIGINT NOT NULL,
+    PRIMARY KEY (student_id, deck))`;
+  const r = await sql`SELECT deck, state FROM learnsome_progress WHERE student_id = ${studentId}`;
+  return Object.fromEntries(r.map((x) => [x.deck as string, x.state]));
+}
+
+export async function putProgress(studentId: number, deck: string, state: unknown) {
+  await getProgress(studentId);
+  const sql = db();
+  await sql`INSERT INTO learnsome_progress (student_id, deck, state, updated) VALUES (${studentId}, ${deck}, ${sql.json(state as never)}, ${NOW()})
+            ON CONFLICT (student_id, deck) DO UPDATE SET state = EXCLUDED.state, updated = EXCLUDED.updated`;
 }

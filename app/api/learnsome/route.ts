@@ -1,0 +1,43 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { verifyToken } from '@/lib/auth';
+import { readDecks } from '@/lib/learnsome';
+import { getProgress, putProgress } from '@/lib/lernreise-db';
+import { getStudent } from '@/lib/db';
+
+export const dynamic = 'force-dynamic';
+
+async function studentFrom(req: NextRequest) {
+  const token = (await cookies()).get('auth_token')?.value;
+  const me = token ? verifyToken(token) : null;
+  if (!me) return null;
+  // Schüler sehen nur ihre eigenen Decks; der Lehrer darf ?student=<id> ansehen
+  const id = me.role === 'teacher' ? Number(req.nextUrl.searchParams.get('student')) : Number(me.studentId);
+  if (!Number.isInteger(id)) return null;
+  const st = await getStudent(id);
+  return st ? { id, name: st.name as string } : null;
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const st = await studentFrom(req);
+    if (!st) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json({ name: st.name, decks: readDecks(st.name), progress: await getProgress(st.id) });
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const st = await studentFrom(req);
+    if (!st) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const b = await req.json();
+    if (typeof b.deck !== 'string' || !/^[a-zA-Z0-9_-]{1,60}$/.test(b.deck) || JSON.stringify(b.state ?? {}).length > 20000)
+      return NextResponse.json({ error: 'bad' }, { status: 400 });
+    await putProgress(st.id, b.deck, b.state ?? {});
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 });
+  }
+}

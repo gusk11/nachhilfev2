@@ -353,7 +353,7 @@ export function buildSteps(): StepDef[] {
           <h1 className="text-4xl sm:text-5xl font-extrabold text-[var(--ink)] leading-tight">Die Chemie des Lebkuchens</h1>
           <p className="text-[var(--muted)] mt-4 text-lg max-w-xl mx-auto">
             Backpulver, Kerzenflammen und Wunderkerzen: Wir lösen kleine Rätsel aus Chemie, Physik und Mathe.
-            Ihr arbeitet euch Schritt für Schritt durch. Mit der Tafel (unten rechts) könnt ihr jederzeit
+            Ihr arbeitet euch Schritt für Schritt durch. Auf der Tafel (links) könnt ihr jederzeit
             skizzieren.
           </p>
           <div className="mt-6 text-sm text-[var(--muted)]">

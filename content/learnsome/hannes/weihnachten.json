@@ -1,0 +1,14 @@
+{
+  "title": "Die Chemie des Lebkuchens",
+  "subject": "Chemie · Physik · Mathe",
+  "date": "2026-12-18",
+  "items": [
+    { "type": "note", "kicker": "Backpulver", "title": "Warum geht der Teig auf?", "body": "Backpulver enthält Natron ($\\mathrm{NaHCO_3}$) und eine Säure. Im feuchten, warmen Teig reagieren sie und setzen Kohlenstoffdioxid frei – die Gasbläschen lockern den Teig." },
+    { "type": "mc", "q": "Welches Gas lässt den Lebkuchenteig aufgehen?", "options": ["Sauerstoff $\\mathrm{O_2}$", "Kohlenstoffdioxid $\\mathrm{CO_2}$", "Wasserstoff $\\mathrm{H_2}$"], "answer": 1, "explain": "Natron zerfällt bzw. reagiert mit Säure zu $\\mathrm{CO_2}$, Wasser und einem Salz." },
+    { "type": "card", "front": "Reaktionsgleichung: Natron beim Erhitzen", "back": "$2\\,\\mathrm{NaHCO_3} \\rightarrow \\mathrm{Na_2CO_3} + \\mathrm{H_2O} + \\mathrm{CO_2}$" },
+    { "type": "mc", "q": "Aus 2 mol $\\mathrm{NaHCO_3}$ entsteht wie viel $\\mathrm{CO_2}$?", "options": ["2 mol", "1 mol", "4 mol"], "answer": 1, "explain": "Verhältnis aus der Gleichung: 2 : 1. Also 1 mol $\\mathrm{CO_2}$." },
+    { "type": "note", "kicker": "Kerze", "title": "Die Flammenzonen", "body": "Innen ist es dunkel und kühl (Wachsdampf), in der Mitte leuchtet es (glühende Rußteilchen), außen ist die heißeste, fast unsichtbare Zone mit vollständiger Verbrennung." },
+    { "type": "mc", "q": "Wo ist eine Kerzenflamme am heißesten?", "options": ["Im dunklen Kern", "In der leuchtenden Mitte", "In der äußeren, kaum sichtbaren Zone"], "answer": 2, "explain": "Dort gibt es am meisten Sauerstoff, die Verbrennung ist vollständig." },
+    { "type": "card", "front": "Warum sprüht eine Wunderkerze Funken?", "back": "Metallpulver (z. B. Eisen) verbrennt und glüht. Die glühenden Metallteilchen fliegen als Funken weg." }
+  ]
+}
