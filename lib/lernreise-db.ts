@@ -7,7 +7,7 @@ function db() {
   if (!_sql) {
     const url = process.env.POSTGRES_URL!;
     const local = /localhost|127\.0\.0\.1/.test(url);
-    _sql = postgres(url, { ssl: local ? false : 'require', max: 1, idle_timeout: 20 });
+    _sql = postgres(url, { ssl: local ? false : 'require', max: 1, idle_timeout: 20, connect_timeout: 8, connection: { statement_timeout: 8000, lock_timeout: 3000 } });
   }
   return _sql;
 }
@@ -24,9 +24,6 @@ function ensure() {
         room TEXT NOT NULL, id TEXT NOT NULL, el JSONB NOT NULL,
         version INTEGER NOT NULL, nonce BIGINT NOT NULL, t BIGINT NOT NULL,
         PRIMARY KEY (room, id))`;
-      // Supabase: Tabellen nicht über die öffentliche API freigeben (Zugriff nur über unsere Server-Route)
-      await sql`ALTER TABLE lernreise_kv ENABLE ROW LEVEL SECURITY`;
-      await sql`ALTER TABLE lernreise_scene ENABLE ROW LEVEL SECURITY`;
     })().catch((e) => {
       ready = null;
       throw e;

@@ -36,6 +36,7 @@ export function SharedProvider({ room, children }: { room: string; children: Rea
       const res = await fetch('/api/lernreise', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({ room, kv: Object.fromEntries(batch) }),
       });
       if (!res.ok) throw new Error(String(res.status));
@@ -69,6 +70,7 @@ export function SharedProvider({ room, children }: { room: string; children: Rea
       try {
         const res = await fetch(`/api/lernreise?room=${encodeURIComponent(room)}&since=${since.current}`, {
           cache: 'no-store',
+          signal: AbortSignal.timeout(6000),
         });
         if (!res.ok) throw new Error(String(res.status));
         const j: { kv: { k: string; v: Json; t: number }[]; now: number } = await res.json();
