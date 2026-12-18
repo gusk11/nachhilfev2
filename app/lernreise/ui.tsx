@@ -1,0 +1,409 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import katex from 'katex';
+
+export type Ctx = {
+  completed: boolean;
+  complete: (points: 0 | 1) => void;
+  openBoard: () => void;
+};
+
+export function Tex({ t, block }: { t: string; block?: boolean }) {
+  const html = useMemo(
+    () => katex.renderToString(t, { throwOnError: false, displayMode: !!block }),
+    [t, block],
+  );
+  return <span dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+export function Card({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`rounded-2xl border border-white/15 bg-white/5 backdrop-blur-md p-5 sm:p-6 ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function Kicker({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-block rounded-full bg-amber-400/15 text-amber-300 text-xs font-semibold tracking-wide px-3 py-1 mb-3">
+      {children}
+    </span>
+  );
+}
+
+export function H({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-3">
+      {children}
+    </h2>
+  );
+}
+
+export function Btn({
+  children,
+  onClick,
+  disabled,
+  variant = 'primary',
+  className = '',
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  variant?: 'primary' | 'ghost';
+  className?: string;
+}) {
+  const base =
+    'rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed';
+  const v =
+    variant === 'primary'
+      ? 'bg-amber-400 text-slate-900 hover:bg-amber-300 hover:scale-[1.03]'
+      : 'bg-white/10 text-white border border-white/20 hover:bg-white/15';
+  return (
+    <button onClick={onClick} disabled={disabled} className={`${base} ${v} ${className}`}>
+      {children}
+    </button>
+  );
+}
+
+export function DrawChip({ text, ctx }: { text: string; ctx: Ctx }) {
+  return (
+    <button
+      onClick={ctx.openBoard}
+      className="mt-4 inline-flex items-center gap-2 rounded-full border border-dashed border-teal-300/60 text-teal-200 text-sm px-4 py-2 hover:bg-teal-300/10 transition"
+    >
+      ✏️ Zeichne: {text}
+    </button>
+  );
+}
+
+export function Explain({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mt-4 rounded-xl bg-teal-400/10 border border-teal-300/30 p-4 text-teal-50 text-sm sm:text-base leading-relaxed">
+      {children}
+    </div>
+  );
+}
+
+/* Multiple Choice: Klick = sofort prüfen. Erster Versuch zählt für die Punkte. */
+export function MC({
+  question,
+  options,
+  correct,
+  explain,
+  ctx,
+}: {
+  question: React.ReactNode;
+  options: string[];
+  correct: number;
+  explain: React.ReactNode;
+  ctx: Ctx;
+}) {
+  const [wrong, setWrong] = useState<number[]>([]);
+  const [right, setRight] = useState(ctx.completed);
+
+  const pick = (i: number) => {
+    if (right || wrong.includes(i)) return;
+    if (i === correct) {
+      setRight(true);
+      ctx.complete(wrong.length === 0 ? 1 : 0);
+    } else {
+      setWrong((w) => [...w, i]);
+    }
+  };
+
+  return (
+    <div>
+      <div className="text-lg sm:text-xl text-white mb-4 leading-snug">{question}</div>
+      <div className="grid gap-3">
+        {options.map((o, i) => {
+          const isWrong = wrong.includes(i);
+          const isRight = right && i === correct;
+          return (
+            <button
+              key={i}
+              onClick={() => pick(i)}
+              className={`text-left rounded-xl border px-4 py-3 text-base transition-all ${
+                isRight
+                  ? 'bg-emerald-400/20 border-emerald-300 text-emerald-50'
+                  : isWrong
+                    ? 'bg-rose-400/15 border-rose-300/60 text-rose-100 line-through opacity-70'
+                    : 'bg-white/5 border-white/20 text-white hover:bg-white/10 hover:border-white/40'
+              }`}
+            >
+              {o}
+            </button>
+          );
+        })}
+      </div>
+      {wrong.length > 0 && !right && (
+        <p className="mt-3 text-rose-200 text-sm">Nicht ganz – versuch es nochmal.</p>
+      )}
+      {right && <Explain>{explain}</Explain>}
+    </div>
+  );
+}
+
+export function parseNum(s: string): number {
+  return parseFloat(s.replace(',', '.').trim());
+}
+
+/* Rechenkette: mehrere Zeilen, jede mit Zahl-Eingabe, Tipp und Lösung. */
+export type Row = {
+  label: React.ReactNode;
+  answer: number;
+  unit: string;
+  tol?: number; // relative Toleranz
+  hint: React.ReactNode;
+};
+
+export function CalcChain({ rows, ctx }: { rows: Row[]; ctx: Ctx }) {
+  const [vals, setVals] = useState<string[]>(rows.map(() => ''));
+  const [ok, setOk] = useState<boolean[]>(rows.map(() => ctx.completed));
+  const [hint, setHint] = useState<boolean[]>(rows.map(() => false));
+  const [peek, setPeek] = useState(false);
+  const [bad, setBad] = useState<boolean[]>(rows.map(() => false));
+
+  const check = (i: number) => {
+    const v = parseNum(vals[i]);
+    const r = rows[i];
+    const good = !isNaN(v) && Math.abs(v - r.answer) <= Math.abs(r.answer) * (r.tol ?? 0.03);
+    const nb = [...bad];
+    nb[i] = !good;
+    setBad(nb);
+    if (good) {
+      const no = [...ok];
+      no[i] = true;
+      setOk(no);
+      if (no.every(Boolean)) ctx.complete(peek ? 0 : 1);
+    }
+  };
+
+  const reveal = (i: number) => {
+    setPeek(true);
+    const nv = [...vals];
+    nv[i] = String(r2(rows[i].answer));
+    setVals(nv);
+    const no = [...ok];
+    no[i] = true;
+    setOk(no);
+    if (no.every(Boolean)) ctx.complete(0);
+  };
+
+  return (
+    <div className="grid gap-4">
+      {rows.map((r, i) => {
+        const unlocked = i === 0 || ok[i - 1];
+        return (
+          <div
+            key={i}
+            className={`rounded-xl border p-4 transition ${
+              ok[i]
+                ? 'border-emerald-300/60 bg-emerald-400/10'
+                : unlocked
+                  ? 'border-white/25 bg-white/5'
+                  : 'border-white/10 bg-white/[0.02] opacity-40'
+            }`}
+          >
+            <div className="text-white mb-2">{r.label}</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                disabled={!unlocked || ok[i]}
+                inputMode="decimal"
+                value={vals[i]}
+                onChange={(e) => {
+                  const nv = [...vals];
+                  nv[i] = e.target.value;
+                  setVals(nv);
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && check(i)}
+                placeholder="Zahl"
+                className="w-28 rounded-lg bg-slate-900/60 border border-white/25 px-3 py-2 text-white outline-none focus:border-amber-300"
+              />
+              <span className="text-gray-300 text-sm">{r.unit}</span>
+              {!ok[i] && unlocked && (
+                <>
+                  <Btn onClick={() => check(i)} className="!py-2">
+                    Prüfen
+                  </Btn>
+                  <Btn
+                    variant="ghost"
+                    className="!py-2"
+                    onClick={() => {
+                      const nh = [...hint];
+                      nh[i] = true;
+                      setHint(nh);
+                    }}
+                  >
+                    Tipp
+                  </Btn>
+                  {bad[i] && (
+                    <Btn variant="ghost" className="!py-2" onClick={() => reveal(i)}>
+                      Lösung
+                    </Btn>
+                  )}
+                </>
+              )}
+              {ok[i] && <span className="text-emerald-300 text-sm font-semibold">✓ richtig</span>}
+            </div>
+            {bad[i] && !ok[i] && (
+              <p className="text-rose-200 text-sm mt-2">Das passt noch nicht – schau auf den Tipp.</p>
+            )}
+            {hint[i] && !ok[i] && (
+              <p className="text-amber-200 text-sm mt-2">💡 {r.hint}</p>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function r2(x: number) {
+  const a = Math.abs(x);
+  if (a >= 100) return Math.round(x * 10) / 10;
+  if (a >= 1) return Math.round(x * 100) / 100;
+  return Math.round(x * 10000) / 10000;
+}
+
+/* Reaktionsgleichung ausgleichen mit Atombilanz in Echtzeit */
+export type Species = { name: string; formula: React.ReactNode; atoms: Record<string, number> };
+
+export function Balancer({
+  left,
+  right,
+  solution,
+  elements,
+  ctx,
+}: {
+  left: Species[];
+  right: Species[];
+  solution: number[]; // left then right
+  elements: string[];
+  ctx: Ctx;
+}) {
+  const all = [...left, ...right];
+  const [coef, setCoef] = useState<number[]>(all.map(() => 1));
+  const [done, setDone] = useState(ctx.completed);
+  const [tries, setTries] = useState(0);
+  const [msg, setMsg] = useState('');
+
+  const sum = (side: Species[], offset: number, el: string) =>
+    side.reduce((s, sp, i) => s + coef[offset + i] * (sp.atoms[el] ?? 0), 0);
+
+  const balanced = elements.every((e) => sum(left, 0, e) === sum(right, left.length, e));
+  // Kleinstes ganzzahliges Verhältnis erkennen (z. B. 2 4 76 ... statt 1 19 ...)
+  const minimal = (() => {
+    const g = (a: number, b: number): number => (b ? g(b, a % b) : a);
+    return coef.reduce((a, b) => g(a, b), 0) === 1;
+  })();
+
+  const set = (i: number, d: number) => {
+    if (done) return;
+    const n = [...coef];
+    n[i] = Math.max(1, Math.min(60, n[i] + d));
+    setCoef(n);
+    setMsg('');
+  };
+
+  const check = () => {
+    if (balanced && minimal) {
+      setDone(true);
+      ctx.complete(tries === 0 ? 1 : 0);
+    } else {
+      setTries((t) => t + 1);
+      setMsg(
+        balanced
+          ? 'Die Bilanz stimmt, aber es geht kleiner: Kannst du alle Zahlen durch einen gemeinsamen Faktor teilen?'
+          : 'Die Atome links und rechts sind noch nicht gleich – schau auf die Bilanz unten.',
+      );
+    }
+  };
+
+  const showSolution = () => {
+    setCoef(solution);
+    setDone(true);
+    ctx.complete(0);
+  };
+
+  const renderSide = (side: Species[], offset: number) => (
+    <>
+      {side.map((sp, i) => (
+        <div key={i} className="flex items-center gap-1">
+          {i > 0 && <span className="text-white text-xl mx-1">+</span>}
+          <div className="flex flex-col items-center">
+            <button
+              onClick={() => set(offset + i, 1)}
+              className="text-gray-300 hover:text-white text-sm leading-none px-2"
+              aria-label="mehr"
+            >
+              ▲
+            </button>
+            <div className="w-10 text-center text-2xl font-bold text-amber-300">{coef[offset + i]}</div>
+            <button
+              onClick={() => set(offset + i, -1)}
+              className="text-gray-300 hover:text-white text-sm leading-none px-2"
+              aria-label="weniger"
+            >
+              ▼
+            </button>
+          </div>
+          <span className="text-white text-xl">{sp.formula}</span>
+        </div>
+      ))}
+    </>
+  );
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl bg-slate-900/50 border border-white/15 p-4">
+        {renderSide(left, 0)}
+        <span className="text-white text-2xl mx-2">→</span>
+        {renderSide(right, left.length)}
+      </div>
+
+      <div className="mt-4 grid gap-2">
+        {elements.map((e) => {
+          const l = sum(left, 0, e);
+          const r = sum(right, left.length, e);
+          return (
+            <div key={e} className="flex items-center gap-3 text-sm">
+              <span className="w-6 font-bold text-white">{e}</span>
+              <div className="flex-1 h-3 rounded-full bg-white/10 overflow-hidden relative">
+                <div
+                  className={`h-full ${l === r ? 'bg-emerald-400' : 'bg-rose-400'} transition-all`}
+                  style={{ width: `${Math.min(100, (Math.min(l, r) / Math.max(l, r, 1)) * 100)}%` }}
+                />
+              </div>
+              <span className={`w-28 text-right ${l === r ? 'text-emerald-300' : 'text-rose-200'}`}>
+                {l} = {r} {l === r ? '✓' : '✗'}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {!done && (
+        <div className="mt-4 flex flex-wrap gap-2 items-center">
+          <Btn onClick={check}>Prüfen</Btn>
+          {tries >= 2 && (
+            <Btn variant="ghost" onClick={showSolution}>
+              Lösung zeigen
+            </Btn>
+          )}
+          {msg && <span className="text-rose-200 text-sm">{msg}</span>}
+        </div>
+      )}
+      {done && <p className="mt-3 text-emerald-300 font-semibold">✓ Gleichung ausgeglichen!</p>}
+    </div>
+  );
+}
