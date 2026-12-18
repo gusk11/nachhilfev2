@@ -145,12 +145,17 @@ export function reviewItems(decks: Deck[]): ReviewItem[] {
   return out;
 }
 
-/** Was heute dran ist: fällige Karten (älteste zuerst) und neue bis zum Tageslimit. */
-export function todayPlan(items: ReviewItem[], states: Record<string, CardState>, now = Date.now()) {
+/**
+ * Was heute dran ist: zuerst neue Karten von Stationen, die in der Stunde nicht saßen (`weak`,
+ * ohne Tageslimit), dann fällige Karten (älteste zuerst), dann weitere neue bis zum Tageslimit.
+ */
+export function todayPlan(items: ReviewItem[], states: Record<string, CardState>, now = Date.now(), weak: string[] = []) {
   const end = dayEnd(now);
   const today = dayKey(now);
+  const weakSet = new Set(weak);
   const due = items.filter((i) => states[i.key] && states[i.key].due < end).sort((a, b) => states[a.key].due - states[b.key].due);
+  const lesson = items.filter((i) => !states[i.key] && weakSet.has(i.key));
   const newToday = Object.values(states).filter((s) => dayKey(s.first) === today).length;
-  const fresh = items.filter((i) => !states[i.key]).slice(0, Math.max(0, NEW_PER_DAY - newToday));
-  return { due, fresh, queue: [...due, ...fresh] };
+  const fresh = items.filter((i) => !states[i.key] && !weakSet.has(i.key)).slice(0, Math.max(0, NEW_PER_DAY - newToday));
+  return { due, lesson, fresh, queue: [...lesson, ...due, ...fresh] };
 }

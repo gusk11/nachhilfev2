@@ -3,9 +3,20 @@ import path from 'path';
 
 export type Item =
   | { type: 'note'; kicker?: string; title: string; body: string }
-  | { type: 'mc'; key?: string; q: string; options: string[]; answer: number; explain?: string }
-  | { type: 'card'; key?: string; front: string; back: string };
+  | { type: 'mc'; key?: string; step?: string; q: string; options: string[]; answer: number; explain?: string }
+  | { type: 'card'; key?: string; step?: string; front: string; back: string };
 export type Deck = { id: string; title: string; subject?: string; date?: string; items: Item[] };
+
+/** Karten zu einem Lernpfad der Lernreise: content/learnsome/_pfade/<pfad>.json (step = Stationstitel) */
+export function readPathDeck(pathKey: string): Omit<Deck, 'id'> | null {
+  if (!/^[a-z0-9_-]{1,40}$/.test(pathKey)) return null;
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'learnsome', '_pfade', `${pathKey}.json`), 'utf8'));
+    return Array.isArray(j.items) ? { title: j.title ?? pathKey, subject: j.subject, items: j.items } : null;
+  } catch {
+    return null;
+  }
+}
 
 export function slugOf(name: string) {
   return name

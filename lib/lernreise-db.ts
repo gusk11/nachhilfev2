@@ -230,3 +230,17 @@ export async function getReviewTimes(studentId: number): Promise<number[]> {
   const r = await db()`SELECT t FROM learnsome_reviews WHERE student_id = ${studentId} AND t > ${NOW() - 120 * 86400e3} ORDER BY t`;
   return r.map((x) => Number(x.t));
 }
+
+/** Stunden, an denen der Schüler teilgenommen hat (gestartet oder beendet), neueste zuerst. */
+export async function attendedLessons(studentId: number): Promise<Lesson[]> {
+  await ensure();
+  const r = await db()`SELECT * FROM lernreise_lessons WHERE status IN ('live', 'ended') AND ${studentId} = ANY(student_ids) ORDER BY created_at DESC LIMIT 50`;
+  return r.map(toLesson);
+}
+
+/** Ergebnisse pro Station (Titel → 0/1) einer Stunde. */
+export async function stationResults(room: string): Promise<Record<string, number>> {
+  await ensure();
+  const r = await db()`SELECT key, v FROM lernreise_kv WHERE room = ${room} AND key LIKE 'res:%'`;
+  return Object.fromEntries(r.map((x) => [(x.key as string).slice(4), Number(x.v)]));
+}

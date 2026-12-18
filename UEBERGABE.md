@@ -2,7 +2,13 @@
 
 Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_modules/next/dist/docs lesen) · Vercel-Deploy von `main` · Postgres · https://nachhilfev2.vercel.app
 
-## Zuletzt erledigt: Learn Some mit FSRS-Wiederholung
+## Zuletzt erledigt: Lernreise → Karten
+- Pro Lernpfad ein Kartendeck `content/learnsome/_pfade/<pfad>.json`, Items mit `step` = Stationstitel. Expo-Deck angelegt (23 Einträge).
+- Lernreise speichert pro Station zusätzlich `res:<Titel>` (0/1) im Raum.
+- `lib/learnsome-decks.ts`: Schüler bekommen das Pfad-Deck jeder Stunde, an der sie teilgenommen haben (Status live/ended); Karten von Stationen mit 0 Punkten = `weak` → in „Heute“ zuerst, außerhalb des Tageslimits („Aus der Stunde: nochmal üben“).
+- Achtung: Ergebnis ist pro Raum, nicht pro Schüler (Gruppe teilt sich die Punkte). Alte Stunden ohne `res:`-Keys liefern keine schwachen Stationen.
+
+## Davor: Learn Some mit FSRS-Wiederholung
 - `lib/srs.ts`: FSRS über `ts-fsrs` (wie Next Level Cards: keine Lernschritte, Retention 0,9, Fuzz, Tageswechsel 04:00), binär Nochmal/Gewusst, 15 neue Karten pro Tag, Serie (🔥), Karten-Keys `<deck>/<key>` (sonst Inhalts-Hash).
 - DB (`lib/lernreise-db.ts`): `learnsome_cards` (Stand pro Schüler und Karte) + `learnsome_reviews` (Protokoll, Basis für spätere Lehrer-Übersicht).
 - API: `GET /api/learnsome` liefert zusätzlich `cards` und `reviews`; `POST /api/learnsome/review {key, rating:1|3}` rechnet serverseitig, nur Schüler, nur Karten aus eigenen Decks.
@@ -19,7 +25,7 @@ Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_mod
 - Test-User hat das Analysis-Deck (`content/learnsome/test/analysis.json`). Nico/Tilman: Decks in `content/learnsome/{nico,tilman}/` (Learn-Some-Tab, nicht Stundenauswahl).
 
 ## Offen / nächste Schritte
-- Lernreise → Karten: Schritte sollen Karten mitbringen, falsche Schritte als sofort fällige Karten; Exponential-Deck für Hannes/Justus fehlt noch.
+- Wünsche Gustav (18.12.): Login-Seiten ohne Verrutschen des Logos, „© 2026 Learn Some“ weg, Zurück-Knopf nicht oben links, Anmelden-Knopf schwarze Schrift auf dunkel; Lernreise: Lernpfad links neben der Tafel, Pause als gespeicherte Session, Regeln/Stationen ohne Scrollen ins Fenster einpassen, Laserpointer über die ganze Seite, Tafelbild speichern + Archiv (Schüler/Lehrer, Filter nach Schüler/Thema/Datum).
 - Lehrer-Dashboard: pro Schüler fällig/überfällig, Wissensstand pro Thema, schwächste Karten als Warm-up (Daten liegen in `learnsome_reviews`).
 - Kartenformat an Next Level Cards angleichen (`key`, Gebiet), ein Generator für beide.
 - Exponential-Stunde in Produktion einmal live testen: Dashboard → "Stunde starten" → Pfad wählen → Hannes + Justus → "Jetzt starten".

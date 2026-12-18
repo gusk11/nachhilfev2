@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
-import { readDecks } from '@/lib/learnsome';
+import { decksForStudent } from '@/lib/learnsome-decks';
 import { getProgress, putProgress, getCardStates, getReviewTimes } from '@/lib/lernreise-db';
 import { getStudent } from '@/lib/db';
 
@@ -22,8 +22,13 @@ export async function GET(req: NextRequest) {
   try {
     const st = await studentFrom(req);
     if (!st) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    const [progress, cards, reviews] = await Promise.all([getProgress(st.id), getCardStates(st.id), getReviewTimes(st.id)]);
-    return NextResponse.json({ name: st.name, decks: readDecks(st.name), progress, cards, reviews });
+    const [{ decks, weak }, progress, cards, reviews] = await Promise.all([
+      decksForStudent(st.id, st.name),
+      getProgress(st.id),
+      getCardStates(st.id),
+      getReviewTimes(st.id),
+    ]);
+    return NextResponse.json({ name: st.name, decks, weak, progress, cards, reviews });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });
   }

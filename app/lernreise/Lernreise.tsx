@@ -117,11 +117,13 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
     (points: 0 | 1) => {
       if (typeof data[`score:${idx}`] !== 'number') {
         set(`score:${idx}`, points);
+        // Ergebnis zusätzlich unter dem Stationstitel: Learn Some holt Karten dieser Station dann zuerst
+        set(`res:${cur.title}`, points);
         reactLogo(points ? 'yes' : 'no');
       }
       if (data[`done:${idx}`] !== true) set(`done:${idx}`, true);
     },
-    [idx, data, set],
+    [idx, cur.title, data, set],
   );
 
   const openBoard = useCallback(() => setMobTab('tafel'), []);

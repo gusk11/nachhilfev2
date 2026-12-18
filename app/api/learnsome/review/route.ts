@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
-import { readDecks } from '@/lib/learnsome';
+import { decksForStudent } from '@/lib/learnsome-decks';
 import { getCardState, saveReview } from '@/lib/lernreise-db';
 import { getStudent } from '@/lib/db';
 import { KEY_RE, reviewItems, review, type CardState } from '@/lib/srs';
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     const rating = b.rating === 1 || b.rating === 3 ? (b.rating as 1 | 3) : null;
     if (typeof b.key !== 'string' || !KEY_RE.test(b.key) || !rating) return NextResponse.json({ error: 'bad' }, { status: 400 });
     // nur Karten, die es in den eigenen Decks wirklich gibt
-    if (!reviewItems(readDecks(st.name as string)).some((i) => i.key === b.key)) return NextResponse.json({ error: 'unknown card' }, { status: 404 });
+    if (!reviewItems((await decksForStudent(id, st.name as string)).decks).some((i) => i.key === b.key)) return NextResponse.json({ error: 'unknown card' }, { status: 404 });
 
     const now = Date.now();
     const next = review((await getCardState(id, b.key)) as CardState | null, rating, now);

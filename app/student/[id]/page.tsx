@@ -137,16 +137,16 @@ export default function StudentDashboard() {
   }, [studentId]);
 
   // Learn Some: was heute zu wiederholen ist (FSRS)
-  const [today, setToday] = useState<{ total: number; due: number; fresh: number; streak: number; cards: number } | null>(null);
+  const [today, setToday] = useState<{ total: number; due: number; fresh: number; lesson: number; streak: number; cards: number } | null>(null);
   useEffect(() => {
     fetch('/api/learnsome')
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[] } | null) => {
+      .then((j: { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[] } | null) => {
         if (!j) return;
         const items = reviewItems(j.decks);
         const now = Date.now();
-        const plan = todayPlan(items, j.cards ?? {}, now);
-        setToday({ total: plan.queue.length, due: plan.due.length, fresh: plan.fresh.length, streak: streak(j.reviews ?? [], now), cards: items.length });
+        const plan = todayPlan(items, j.cards ?? {}, now, j.weak);
+        setToday({ total: plan.queue.length, due: plan.due.length, fresh: plan.fresh.length + plan.lesson.length, lesson: plan.lesson.length, streak: streak(j.reviews ?? [], now), cards: items.length });
       })
       .catch(() => {});
   }, [studentId]);
@@ -432,7 +432,7 @@ export default function StudentDashboard() {
               <span className="block text-white text-lg leading-snug">
                 {today.total ? `${today.total} ${today.total === 1 ? 'Karte' : 'Karten'}` : 'Alles wiederholt ✓'}
               </span>
-              {today.fresh > 0 && <span className="block text-white/70 text-sm">davon {today.fresh} neu</span>}
+              {today.fresh > 0 && <span className="block text-white/70 text-sm">davon {today.fresh} neu{today.lesson ? `, ${today.lesson} aus der letzten Stunde` : ''}</span>}
             </span>
             {today.streak > 0 && <span className="text-white/90 text-sm whitespace-nowrap">🔥 {today.streak}</span>}
             {today.total > 0 && <span className="okto-dark px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap">Los</span>}

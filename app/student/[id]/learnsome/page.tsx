@@ -45,22 +45,24 @@ export default function LearnSomePage() {
   const [error, setError] = useState('');
   const [cards, setCards] = useState<Record<string, CardState>>({});
   const [reviews, setReviews] = useState<number[]>([]);
+  const [weak, setWeak] = useState<string[]>([]);
   const [session, setSession] = useState<ReviewItem[] | null>(null);
   const [now, setNow] = useState(0);
 
   useEffect(() => {
     fetch('/api/learnsome')
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((j: { decks: Deck[]; progress: Record<string, State>; cards?: Record<string, CardState>; reviews?: number[] }) => {
+      .then((j: { decks: Deck[]; progress: Record<string, State>; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[] }) => {
         setDecks(j.decks);
         setProgress(j.progress);
         setCards(j.cards ?? {});
         setReviews(j.reviews ?? []);
+        setWeak(j.weak ?? []);
         setDeckId(j.decks[0]?.id ?? '');
         setNow(Date.now());
         // ?heute=1 (Link von der Schülerseite) startet direkt die Wiederholung
         if (new URLSearchParams(window.location.search).get('heute')) {
-          const plan = todayPlan(reviewItems(j.decks), j.cards ?? {}, Date.now());
+          const plan = todayPlan(reviewItems(j.decks), j.cards ?? {}, Date.now(), j.weak);
           if (plan.queue.length) setSession(plan.queue);
         }
       })
@@ -69,7 +71,7 @@ export default function LearnSomePage() {
 
   const deck = decks?.find((d) => d.id === deckId);
   const items = useMemo(() => (decks ? reviewItems(decks) : []), [decks]);
-  const plan = useMemo(() => todayPlan(items, cards, now || 0), [items, cards, now]);
+  const plan = useMemo(() => todayPlan(items, cards, now || 0, weak), [items, cards, now, weak]);
 
   // Bewertung: sofort lokal rechnen (flüssig), dann den Stand vom Server übernehmen
   const rate = useCallback((key: string, grade: Grade) => {
@@ -115,7 +117,7 @@ export default function LearnSomePage() {
         </div>
       )}
       {decks && !session && items.length > 0 && <TodayBar plan={plan} cards={cards} streak={streak(reviews, now || 0)} now={now} onStart={() => setSession(plan.queue)} />}
-      {session && <ReviewSession key="session" queue0={session} cards={cards} rate={rate} streakDays={streak(reviews, now)} onClose={() => { setSession(null); setNow(Date.now()); }} />}
+      {session && <ReviewSession key="session" queue0={session} weak={weak} cards={cards} rate={rate} streakDays={streak(reviews, now)} onClose={() => { setSession(null); setNow(Date.now()); }} />}
       {decks && !session && decks.length > 1 && (
         <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-2 flex gap-2 overflow-x-auto">
           {decks.map((d) => (
@@ -351,7 +353,7 @@ function TodayBar({ plan, cards, streak, now, onStart }: { plan: ReturnType<type
           <div className="text-xs uppercase tracking-widest text-[var(--steel)]">Heute</div>
           <div className="text-[15px] text-[var(--ink)] truncate">
             {total
-              ? [plan.due.length && `${plan.due.length} fällig`, plan.fresh.length && `${plan.fresh.length} neu`].filter(Boolean).join(' · ')
+              ? [plan.lesson.length && `${plan.lesson.length} aus der Stunde`, plan.due.length && `${plan.due.length} fällig`, plan.fresh.length && `${plan.fresh.length} neu`].filter(Boolean).join(' · ')
               : `Alles wiederholt ✓${next ? ` · nächste in ${fmtInterval(next - now)}` : ''}`}
           </div>
         </div>
@@ -375,7 +377,7 @@ function order(n: number, seed: string) {
   return a;
 }
 
-function ReviewSession({ queue0, cards, rate, streakDays, onClose }: { queue0: ReviewItem[]; cards: Record<string, CardState>; rate: (key: string, g: Grade) => void; streakDays: number; onClose: () => void }) {
+function ReviewSession({ queue0, weak, cards, rate, streakDays, onClose }: { queue0: ReviewItem[]; weak: string[]; cards: Record<string, CardState>; rate: (key: string, g: Grade) => void; streakDays: number; onClose: () => void }) {
   const [queue, setQueue] = useState(queue0);
   const [pos, setPos] = useState(0);
   const [flip, setFlip] = useState(false);
@@ -417,7 +419,7 @@ function ReviewSession({ queue0, cards, rate, streakDays, onClose }: { queue0: R
     <>
       <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-3">
         <div className="flex items-center justify-between text-xs text-[var(--muted)] mb-1.5">
-          <span className="truncate">{cur.deckTitle}{!state ? ' · neu' : ''}</span>
+          <span className="truncate">{!state && weak.includes(cur.key) ? 'Aus der Stunde: nochmal üben · ' : ''}{cur.deckTitle}{!state ? ' · neu' : ''}</span>
           <span>{Math.min(pos + 1, queue.length)} / {queue.length}</span>
         </div>
         <div className="h-[3px] rounded-full bg-[var(--line)] overflow-hidden">
