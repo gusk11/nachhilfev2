@@ -15,6 +15,7 @@ import {
   Tex,
   parseNum,
 } from './ui';
+import { useShared } from './shared';
 import { DoughAnim, ELEMS, ElectronJump, Flame, Lebkuchen, ZoneKey } from './visuals';
 
 export type StepDef = {
@@ -28,8 +29,8 @@ export type StepDef = {
 /* ---------- 1: Schätzfrage Stunden bis Bescherung ---------- */
 function StundenSchaetzung({ ctx }: { ctx: Ctx }) {
   const [hours, setHours] = useState<number | null>(null);
-  const [guess, setGuess] = useState('');
-  const [shown, setShown] = useState(ctx.completed);
+  const [guess, setGuess] = useShared<string>(`${ctx.sk}:guess`, '');
+  const [shown, setShown] = useShared<boolean>(`${ctx.sk}:shown`, false);
 
   useEffect(() => {
     const now = new Date();
@@ -87,7 +88,7 @@ function StundenSchaetzung({ ctx }: { ctx: Ctx }) {
 
 /* ---------- 4: Teig-Animation ---------- */
 function TeigAnimation({ ctx }: { ctx: Ctx }) {
-  const [temp, setTemp] = useState(25);
+  const [temp, setTemp] = useShared<number>(`${ctx.sk}:temp`, 25);
   useEffect(() => {
     if (temp >= 120 && !ctx.completed) ctx.complete(1);
   }, [temp, ctx]);
@@ -141,7 +142,7 @@ const ZONES: Record<ZoneKey, { name: string; text: string }> = {
 };
 
 function KerzenFlamme({ ctx }: { ctx: Ctx }) {
-  const [active, setActive] = useState<ZoneKey | null>(null);
+  const [active, setActive] = useShared<ZoneKey | null>(`${ctx.sk}:zone`, null);
   return (
     <div>
       <Kicker>Kerze · Physik trifft Chemie</Kicker>
@@ -183,9 +184,9 @@ function KerzenFlamme({ ctx }: { ctx: Ctx }) {
 /* ---------- 13: Flammenfarben zuordnen ---------- */
 function FarbenZuordnen({ ctx }: { ctx: Ctx }) {
   const options = ['–', 'gelb-orange', 'rot', 'grün', 'violett'];
-  const [sel, setSel] = useState<string[]>(ELEMS.map(() => '–'));
-  const [checked, setChecked] = useState(ctx.completed);
-  const [tries, setTries] = useState(0);
+  const [sel, setSel] = useShared<string[]>(`${ctx.sk}:sel`, ELEMS.map(() => '–'));
+  const [checked, setChecked] = useShared<boolean>(`${ctx.sk}:checked`, false);
+  const [tries, setTries] = useShared<number>(`${ctx.sk}:tries`, 0);
   const allRight = ELEMS.every((e, i) => sel[i] === e.label);
 
   return (
@@ -212,9 +213,8 @@ function FarbenZuordnen({ ctx }: { ctx: Ctx }) {
                 value={sel[i]}
                 disabled={checked && allRight}
                 onChange={(ev) => {
-                  const n = [...sel];
-                  n[i] = ev.target.value;
-                  setSel(n);
+                  const val = ev.target.value;
+                  setSel((cur) => cur.map((x, j) => (j === i ? val : x)));
                   setChecked(false);
                 }}
                 style={{ colorScheme: "dark" }}
@@ -256,7 +256,7 @@ function FarbenZuordnen({ ctx }: { ctx: Ctx }) {
 
 /* ---------- 14: Elektronensprung ---------- */
 function ElektronenSprung({ ctx }: { ctx: Ctx }) {
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useShared<number>(`${ctx.sk}:el`, 0);
   const el = ELEMS[idx];
   return (
     <div>

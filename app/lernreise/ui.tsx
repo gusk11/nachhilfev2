@@ -1,9 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import katex from 'katex';
+import { useShared } from './shared';
 
 export type Ctx = {
+  sk: string; // Schlüssel-Präfix des Schritts (für geteilten Zustand)
   completed: boolean;
   complete: (points: 0 | 1) => void;
   openBoard: () => void;
@@ -101,15 +103,17 @@ export function MC({
   correct,
   explain,
   ctx,
+  id = 'mc',
 }: {
+  id?: string;
   question: React.ReactNode;
   options: string[];
   correct: number;
   explain: React.ReactNode;
   ctx: Ctx;
 }) {
-  const [wrong, setWrong] = useState<number[]>([]);
-  const [right, setRight] = useState(ctx.completed);
+  const [wrong, setWrong] = useShared<number[]>(`${ctx.sk}:${id}:wrong`, []);
+  const [right, setRight] = useShared<boolean>(`${ctx.sk}:${id}:right`, false);
 
   const pick = (i: number) => {
     if (right || wrong.includes(i)) return;
@@ -167,22 +171,20 @@ export type Row = {
 };
 
 export function CalcChain({ rows, ctx }: { rows: Row[]; ctx: Ctx }) {
-  const [vals, setVals] = useState<string[]>(rows.map(() => ''));
-  const [ok, setOk] = useState<boolean[]>(rows.map(() => ctx.completed));
-  const [hint, setHint] = useState<boolean[]>(rows.map(() => false));
-  const [peek, setPeek] = useState(false);
-  const [bad, setBad] = useState<boolean[]>(rows.map(() => false));
+  const k = `${ctx.sk}:calc`;
+  const [vals, setVals] = useShared<string[]>(`${k}:vals`, rows.map(() => ''));
+  const [ok, setOk] = useShared<boolean[]>(`${k}:ok`, rows.map(() => false));
+  const [hint, setHint] = useShared<boolean[]>(`${k}:hint`, rows.map(() => false));
+  const [peek, setPeek] = useShared<boolean>(`${k}:peek`, false);
+  const [bad, setBad] = useShared<boolean[]>(`${k}:bad`, rows.map(() => false));
 
   const check = (i: number) => {
-    const v = parseNum(vals[i]);
+    const v = parseNum(vals[i] ?? '');
     const r = rows[i];
     const good = !isNaN(v) && Math.abs(v - r.answer) <= Math.abs(r.answer) * (r.tol ?? 0.03);
-    const nb = [...bad];
-    nb[i] = !good;
-    setBad(nb);
+    setBad((b) => b.map((x, j) => (j === i ? !good : x)));
     if (good) {
-      const no = [...ok];
-      no[i] = true;
+      const no = ok.map((x, j) => (j === i ? true : x));
       setOk(no);
       if (no.every(Boolean)) ctx.complete(peek ? 0 : 1);
     }
@@ -190,11 +192,8 @@ export function CalcChain({ rows, ctx }: { rows: Row[]; ctx: Ctx }) {
 
   const reveal = (i: number) => {
     setPeek(true);
-    const nv = [...vals];
-    nv[i] = String(r2(rows[i].answer));
-    setVals(nv);
-    const no = [...ok];
-    no[i] = true;
+    setVals((vs) => vs.map((x, j) => (j === i ? String(r2(rows[i].answer)) : x)));
+    const no = ok.map((x, j) => (j === i ? true : x));
     setOk(no);
     if (no.every(Boolean)) ctx.complete(0);
   };
@@ -219,11 +218,10 @@ export function CalcChain({ rows, ctx }: { rows: Row[]; ctx: Ctx }) {
               <input
                 disabled={!unlocked || ok[i]}
                 inputMode="decimal"
-                value={vals[i]}
+                value={vals[i] ?? ''}
                 onChange={(e) => {
-                  const nv = [...vals];
-                  nv[i] = e.target.value;
-                  setVals(nv);
+                  const val = e.target.value;
+                  setVals((vs) => vs.map((x, j) => (j === i ? val : x)));
                 }}
                 onKeyDown={(e) => e.key === 'Enter' && check(i)}
                 placeholder="Zahl"
@@ -238,11 +236,7 @@ export function CalcChain({ rows, ctx }: { rows: Row[]; ctx: Ctx }) {
                   <Btn
                     variant="ghost"
                     className="!py-2"
-                    onClick={() => {
-                      const nh = [...hint];
-                      nh[i] = true;
-                      setHint(nh);
-                    }}
+                    onClick={() => setHint((h) => h.map((x, j) => (j === i ? true : x)))}
                   >
                     Tipp
                   </Btn>
@@ -292,10 +286,11 @@ export function Balancer({
   ctx: Ctx;
 }) {
   const all = [...left, ...right];
-  const [coef, setCoef] = useState<number[]>(all.map(() => 1));
-  const [done, setDone] = useState(ctx.completed);
-  const [tries, setTries] = useState(0);
-  const [msg, setMsg] = useState('');
+  const k = `${ctx.sk}:bal`;
+  const [coef, setCoef] = useShared<number[]>(`${k}:coef`, all.map(() => 1));
+  const [done, setDone] = useShared<boolean>(`${k}:done`, false);
+  const [tries, setTries] = useShared<number>(`${k}:tries`, 0);
+  const [msg, setMsg] = useShared<string>(`${k}:msg`, '');
 
   const sum = (side: Species[], offset: number, el: string) =>
     side.reduce((s, sp, i) => s + coef[offset + i] * (sp.atoms[el] ?? 0), 0);
@@ -309,9 +304,7 @@ export function Balancer({
 
   const set = (i: number, d: number) => {
     if (done) return;
-    const n = [...coef];
-    n[i] = Math.max(1, Math.min(60, n[i] + d));
-    setCoef(n);
+    setCoef((c) => c.map((x, j) => (j === i ? Math.max(1, Math.min(60, x + d)) : x)));
     setMsg('');
   };
 
