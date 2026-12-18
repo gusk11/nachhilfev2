@@ -2,7 +2,14 @@
 
 Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_modules/next/dist/docs lesen) · Vercel-Deploy von `main` · Postgres · https://nachhilfev2.vercel.app
 
-## Zuletzt erledigt (Commit c7d91c9)
+## Zuletzt erledigt: Learn Some mit FSRS-Wiederholung
+- `lib/srs.ts`: FSRS über `ts-fsrs` (wie Next Level Cards: keine Lernschritte, Retention 0,9, Fuzz, Tageswechsel 04:00), binär Nochmal/Gewusst, 15 neue Karten pro Tag, Serie (🔥), Karten-Keys `<deck>/<key>` (sonst Inhalts-Hash).
+- DB (`lib/lernreise-db.ts`): `learnsome_cards` (Stand pro Schüler und Karte) + `learnsome_reviews` (Protokoll, Basis für spätere Lehrer-Übersicht).
+- API: `GET /api/learnsome` liefert zusätzlich `cards` und `reviews`; `POST /api/learnsome/review {key, rating:1|3}` rechnet serverseitig, nur Schüler, nur Karten aus eigenen Decks.
+- Learn Some: „Heute“-Leiste + Wiederholsitzung über alle Decks (MC mit gemischten Antworten, Intervall-Vorschau, „Nochmal“ kommt in der Sitzung wieder). Feed/Karteikarten führen Karten nur ein (erste Bewertung), planen aber nicht neu.
+- Schülerseite: Kasten „Learn Some · Heute“ mit Anzahl, neu, Serie → `/learnsome?heute=1`.
+
+## Davor (Commit c7d91c9)
 - Lernreise "Exponentialfunktionen: vom Reel zum Zinseszins" (Pfad `expo`, 31 Schritte, ~60 Min, Sachkontext Reel-Views → Zinseszins): `app/lernreise/expo.tsx`, Bausteine in `expo-ui.tsx` (QuickSet mit Lösungsweg unter jeder Antwort, Plot, ParamExplorer, FitGame, SparPlot, RuleCards). Registriert in `paths.ts` + `BUILDERS` in `Lernreise.tsx`.
 - Lehrertipp entfernt (`StepDef.tip` → `solution`). Lehrer: Pause/Weiter (shared key `paused`, Schüler sehen Pausen-Overlay) und "Lösung"-Fenster (LaTeX, nur Lehrer; Erkennung via `GET /api/lernreise/lessons?me=1`).
 - Lehrer-Dashboard mobil neu: Icon-Tabs, "Stunde starten" rechts, Monatskalender (Tap-Chip → Bearbeiten/Verschieben/Löschen, Drag&Drop am Desktop), Abmelden-Icon, "+ Schüler" ganz unten, Abhaken/Rechnungs-Struktur und Erklärtexte raus.
@@ -12,6 +19,9 @@ Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_mod
 - Test-User hat das Analysis-Deck (`content/learnsome/test/analysis.json`). Nico/Tilman: Decks in `content/learnsome/{nico,tilman}/` (Learn-Some-Tab, nicht Stundenauswahl).
 
 ## Offen / nächste Schritte
+- Lernreise → Karten: Schritte sollen Karten mitbringen, falsche Schritte als sofort fällige Karten; Exponential-Deck für Hannes/Justus fehlt noch.
+- Lehrer-Dashboard: pro Schüler fällig/überfällig, Wissensstand pro Thema, schwächste Karten als Warm-up (Daten liegen in `learnsome_reviews`).
+- Kartenformat an Next Level Cards angleichen (`key`, Gebiet), ein Generator für beide.
 - Exponential-Stunde in Produktion einmal live testen: Dashboard → "Stunde starten" → Pfad wählen → Hannes + Justus → "Jetzt starten".
 - Dashboard-Tabs nach den `!text-white`-Fixes (Heute-Punkt, aktives Tab-Icon) auf echtem Handy prüfen; Namens-Chips bei 390 px.
 - Rechnungs-Tab bleibt; toter Code (`openSection==='schedule' && false`, Aktivitäts-/Anki-Modal) kann aufgeräumt werden.

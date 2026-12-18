@@ -11,6 +11,7 @@ import RichContent from '@/app/components/RichContent';
 import { LogoMark } from '@/app/components/Logo';
 import { LiveLessonLink } from '@/app/components/LiveLessonLink';
 import { Loading } from '@/app/components/Logo';
+import { reviewItems, streak, todayPlan, type CardState } from '@/lib/srs';
 
 interface Quiz {
   id: number;
@@ -133,6 +134,21 @@ export default function StudentDashboard() {
 
   useEffect(() => {
     fetchData();
+  }, [studentId]);
+
+  // Learn Some: was heute zu wiederholen ist (FSRS)
+  const [today, setToday] = useState<{ total: number; due: number; fresh: number; streak: number; cards: number } | null>(null);
+  useEffect(() => {
+    fetch('/api/learnsome')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[] } | null) => {
+        if (!j) return;
+        const items = reviewItems(j.decks);
+        const now = Date.now();
+        const plan = todayPlan(items, j.cards ?? {}, now);
+        setToday({ total: plan.queue.length, due: plan.due.length, fresh: plan.fresh.length, streak: streak(j.reviews ?? [], now), cards: items.length });
+      })
+      .catch(() => {});
   }, [studentId]);
 
   const fetchData = async () => {
@@ -401,6 +417,26 @@ export default function StudentDashboard() {
                 </div>
             </div>
           </div>
+        )}
+
+        {/* Learn Some: heute fällig */}
+        {today && today.cards > 0 && (
+          <button
+            onClick={() => router.push(`/student/${params.id}/learnsome${today.total ? '?heute=1' : ''}`)}
+            className="w-full text-left rounded-2xl shadow-2xl p-5 mb-8 flex items-center gap-4 border-l-4 border-emerald-300"
+            style={{ background: 'var(--okto-panel)', boxShadow: '0 10px 40px rgba(0,0,0,0.3)' }}
+          >
+            <span className="text-3xl">🧠</span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-xs font-semibold uppercase tracking-wide text-white/80">Learn Some · Heute</span>
+              <span className="block text-white text-lg leading-snug">
+                {today.total ? `${today.total} ${today.total === 1 ? 'Karte' : 'Karten'}` : 'Alles wiederholt ✓'}
+              </span>
+              {today.fresh > 0 && <span className="block text-white/70 text-sm">davon {today.fresh} neu</span>}
+            </span>
+            {today.streak > 0 && <span className="text-white/90 text-sm whitespace-nowrap">🔥 {today.streak}</span>}
+            {today.total > 0 && <span className="okto-dark px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap">Los</span>}
+          </button>
         )}
 
         {/* To-Do Liste */}

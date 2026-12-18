@@ -3,8 +3,8 @@ import path from 'path';
 
 export type Item =
   | { type: 'note'; kicker?: string; title: string; body: string }
-  | { type: 'mc'; q: string; options: string[]; answer: number; explain?: string }
-  | { type: 'card'; front: string; back: string };
+  | { type: 'mc'; key?: string; q: string; options: string[]; answer: number; explain?: string }
+  | { type: 'card'; key?: string; front: string; back: string };
 export type Deck = { id: string; title: string; subject?: string; date?: string; items: Item[] };
 
 export function slugOf(name: string) {

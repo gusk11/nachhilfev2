@@ -181,3 +181,52 @@ export async function putProgress(studentId: number, deck: string, state: unknow
   await sql`INSERT INTO learnsome_progress (student_id, deck, state, updated) VALUES (${studentId}, ${deck}, ${sql.json(state as never)}, ${NOW()})
             ON CONFLICT (student_id, deck) DO UPDATE SET state = EXCLUDED.state, updated = EXCLUDED.updated`;
 }
+
+// ---- Learn Some: Wiederholplan (FSRS-Stand pro Schüler und Karte, plus Protokoll) ----
+let srsReady: Promise<void> | null = null;
+function ensureSrs() {
+  if (!srsReady) {
+    srsReady = (async () => {
+      await ensure();
+      const sql = db();
+      await sql`CREATE TABLE IF NOT EXISTS learnsome_cards (
+        student_id INTEGER NOT NULL, key TEXT NOT NULL, state JSONB NOT NULL, due BIGINT NOT NULL, updated BIGINT NOT NULL,
+        PRIMARY KEY (student_id, key))`;
+      await sql`CREATE TABLE IF NOT EXISTS learnsome_reviews (
+        student_id INTEGER NOT NULL, key TEXT NOT NULL, rating SMALLINT NOT NULL, t BIGINT NOT NULL)`;
+      await sql`CREATE INDEX IF NOT EXISTS learnsome_reviews_st ON learnsome_reviews (student_id, t)`;
+    })().catch((e) => {
+      srsReady = null;
+      throw e;
+    });
+  }
+  return srsReady;
+}
+
+export async function getCardStates(studentId: number): Promise<Record<string, unknown>> {
+  await ensureSrs();
+  const r = await db()`SELECT key, state FROM learnsome_cards WHERE student_id = ${studentId}`;
+  return Object.fromEntries(r.map((x) => [x.key as string, x.state]));
+}
+
+export async function getCardState(studentId: number, key: string) {
+  await ensureSrs();
+  const r = await db()`SELECT state FROM learnsome_cards WHERE student_id = ${studentId} AND key = ${key}`;
+  return r.length ? r[0].state : null;
+}
+
+export async function saveReview(studentId: number, key: string, rating: number, state: { due: number }, now: number) {
+  await ensureSrs();
+  const sql = db();
+  await sql`INSERT INTO learnsome_cards (student_id, key, state, due, updated)
+            VALUES (${studentId}, ${key}, ${sql.json(state as never)}, ${state.due}, ${now})
+            ON CONFLICT (student_id, key) DO UPDATE SET state = EXCLUDED.state, due = EXCLUDED.due, updated = EXCLUDED.updated`;
+  await sql`INSERT INTO learnsome_reviews (student_id, key, rating, t) VALUES (${studentId}, ${key}, ${rating}, ${now})`;
+}
+
+/** Zeitpunkte der Wiederholungen der letzten 120 Tage (für die Serie). */
+export async function getReviewTimes(studentId: number): Promise<number[]> {
+  await ensureSrs();
+  const r = await db()`SELECT t FROM learnsome_reviews WHERE student_id = ${studentId} AND t > ${NOW() - 120 * 86400e3} ORDER BY t`;
+  return r.map((x) => Number(x.t));
+}
