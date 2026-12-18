@@ -28,7 +28,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-white/15 bg-white/5 backdrop-blur-md p-5 sm:p-6 ${className}`}
+      className={`okto-card p-5 sm:p-6 ${className}`}
     >
       {children}
     </div>
@@ -37,7 +37,7 @@ export function Card({
 
 export function Kicker({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-block rounded-full bg-amber-400/15 text-amber-300 text-xs font-semibold tracking-wide px-3 py-1 mb-3">
+    <span className="inline-block rounded-full border border-[var(--line)] bg-[var(--soft)] text-[var(--steel-dk)] text-xs font-semibold tracking-wide px-3 py-1 mb-3">
       {children}
     </span>
   );
@@ -45,7 +45,7 @@ export function Kicker({ children }: { children: React.ReactNode }) {
 
 export function H({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-2xl sm:text-3xl font-bold text-white leading-tight mb-3">
+    <h2 className="text-2xl sm:text-3xl font-bold text-[var(--ink)] leading-tight mb-3">
       {children}
     </h2>
   );
@@ -68,8 +68,8 @@ export function Btn({
     'rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed';
   const v =
     variant === 'primary'
-      ? 'bg-amber-400 text-slate-900 hover:bg-amber-300 hover:scale-[1.03]'
-      : 'bg-white/10 text-white border border-white/20 hover:bg-white/15';
+      ? 'okto-btn bg-[var(--prim)] text-[var(--prim-t)] hover:bg-[var(--prim-h)]'
+      : 'okto-btn bg-[var(--card)] text-[var(--ink)] border border-[var(--line)] hover:border-[var(--steel)]';
   return (
     <button onClick={onClick} disabled={disabled} className={`${base} ${v} ${className}`}>
       {children}
@@ -81,16 +81,16 @@ export function DrawChip({ text, ctx }: { text: string; ctx: Ctx }) {
   return (
     <button
       onClick={ctx.openBoard}
-      className="mt-4 inline-flex items-center gap-2 rounded-full border border-dashed border-teal-300/60 text-teal-200 text-sm px-4 py-2 hover:bg-teal-300/10 transition"
+      className="mt-4 inline-flex items-center gap-2 rounded-full border border-dashed border-[var(--steel)] text-[var(--steel-dk)] text-sm px-4 py-2 hover:bg-[var(--claude-soft)] transition"
     >
-      ✏️ Zeichne: {text}
+      <span className="oi oi-tafel" /> Zeichne: {text}
     </button>
   );
 }
 
 export function Explain({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-4 rounded-xl bg-teal-400/10 border border-teal-300/30 p-4 text-teal-50 text-sm sm:text-base leading-relaxed">
+    <div className="mt-4 rounded-xl bg-[var(--claude-soft)] border border-[var(--line)] p-4 text-[var(--ink)] text-sm sm:text-base leading-relaxed">
       {children}
     </div>
   );
@@ -127,7 +127,7 @@ export function MC({
 
   return (
     <div>
-      <div className="text-lg sm:text-xl text-white mb-4 leading-snug">{question}</div>
+      <div className="text-lg sm:text-xl text-[var(--ink)] mb-4 leading-snug">{question}</div>
       <div className="grid gap-3">
         {options.map((o, i) => {
           const isWrong = wrong.includes(i);
@@ -138,10 +138,10 @@ export function MC({
               onClick={() => pick(i)}
               className={`text-left rounded-xl border px-4 py-3 text-base transition-all ${
                 isRight
-                  ? 'bg-emerald-400/20 border-emerald-300 text-emerald-50'
+                  ? 'bg-[var(--ok-soft)] border-[var(--ok)] text-[var(--ok-t)]'
                   : isWrong
-                    ? 'bg-rose-400/15 border-rose-300/60 text-rose-100 line-through opacity-70'
-                    : 'bg-white/5 border-white/20 text-white hover:bg-white/10 hover:border-white/40'
+                    ? 'bg-[var(--err-soft)] border-[var(--err)] text-[var(--err)] line-through opacity-70'
+                    : 'bg-[var(--card)] border-[var(--line)] text-[var(--ink)] hover:border-[var(--steel)]'
               }`}
             >
               {o}
@@ -150,7 +150,7 @@ export function MC({
         })}
       </div>
       {wrong.length > 0 && !right && (
-        <p className="mt-3 text-rose-200 text-sm">Nicht ganz – versuch es nochmal.</p>
+        <p className="mt-3 text-[var(--err)] text-sm">Nicht ganz – versuch es nochmal.</p>
       )}
       {right && <Explain>{explain}</Explain>}
     </div>
@@ -207,13 +207,13 @@ export function CalcChain({ rows, ctx }: { rows: Row[]; ctx: Ctx }) {
             key={i}
             className={`rounded-xl border p-4 transition ${
               ok[i]
-                ? 'border-emerald-300/60 bg-emerald-400/10'
+                ? 'border-[var(--ok)] bg-[var(--ok-soft)]'
                 : unlocked
-                  ? 'border-white/25 bg-white/5'
-                  : 'border-white/10 bg-white/[0.02] opacity-40'
+                  ? 'border-[var(--line)] bg-[var(--card)]'
+                  : 'border-[var(--line)] bg-[var(--soft)] opacity-40'
             }`}
           >
-            <div className="text-white mb-2">{r.label}</div>
+            <div className="text-[var(--ink)] mb-2">{r.label}</div>
             <div className="flex flex-wrap items-center gap-2">
               <input
                 disabled={!unlocked || ok[i]}
@@ -225,9 +225,9 @@ export function CalcChain({ rows, ctx }: { rows: Row[]; ctx: Ctx }) {
                 }}
                 onKeyDown={(e) => e.key === 'Enter' && check(i)}
                 placeholder="Zahl"
-                className="w-28 rounded-lg bg-slate-900/60 border border-white/25 px-3 py-2 text-white outline-none focus:border-amber-300"
+                className="w-28 rounded-lg bg-[var(--card)] border border-[var(--line)] px-3 py-2 text-[var(--ink)] outline-none focus:border-[var(--steel)]"
               />
-              <span className="text-gray-300 text-sm">{r.unit}</span>
+              <span className="text-[var(--muted)] text-sm">{r.unit}</span>
               {!ok[i] && unlocked && (
                 <>
                   <Btn onClick={() => check(i)} className="!py-2">
@@ -247,13 +247,13 @@ export function CalcChain({ rows, ctx }: { rows: Row[]; ctx: Ctx }) {
                   )}
                 </>
               )}
-              {ok[i] && <span className="text-emerald-300 text-sm font-semibold">✓ richtig</span>}
+              {ok[i] && <span className="text-[var(--ok-t)] text-sm font-semibold">✓ richtig</span>}
             </div>
             {bad[i] && !ok[i] && (
-              <p className="text-rose-200 text-sm mt-2">Das passt noch nicht – schau auf den Tipp.</p>
+              <p className="text-[var(--err)] text-sm mt-2">Das passt noch nicht – schau auf den Tipp.</p>
             )}
             {hint[i] && !ok[i] && (
-              <p className="text-amber-200 text-sm mt-2">💡 {r.hint}</p>
+              <p className="text-[var(--steel-dk)] text-sm mt-2">💡 {r.hint}</p>
             )}
           </div>
         );
@@ -332,25 +332,25 @@ export function Balancer({
     <>
       {side.map((sp, i) => (
         <div key={i} className="flex items-center gap-1">
-          {i > 0 && <span className="text-white text-xl mx-1">+</span>}
+          {i > 0 && <span className="text-[var(--ink)] text-xl mx-1">+</span>}
           <div className="flex flex-col items-center">
             <button
               onClick={() => set(offset + i, 1)}
-              className="text-gray-300 hover:text-white text-sm leading-none px-2"
+              className="text-[var(--muted)] hover:text-[var(--ink)] text-sm leading-none px-2"
               aria-label="mehr"
             >
               ▲
             </button>
-            <div className="w-10 text-center text-2xl font-bold text-amber-300">{coef[offset + i]}</div>
+            <div className="w-10 text-center text-2xl font-bold text-[var(--steel-dk)]">{coef[offset + i]}</div>
             <button
               onClick={() => set(offset + i, -1)}
-              className="text-gray-300 hover:text-white text-sm leading-none px-2"
+              className="text-[var(--muted)] hover:text-[var(--ink)] text-sm leading-none px-2"
               aria-label="weniger"
             >
               ▼
             </button>
           </div>
-          <span className="text-white text-xl">{sp.formula}</span>
+          <span className="text-[var(--ink)] text-xl">{sp.formula}</span>
         </div>
       ))}
     </>
@@ -358,9 +358,9 @@ export function Balancer({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl bg-slate-900/50 border border-white/15 p-4">
+      <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl bg-[var(--soft)] border border-[var(--line)] p-4">
         {renderSide(left, 0)}
-        <span className="text-white text-2xl mx-2">→</span>
+        <span className="text-[var(--ink)] text-2xl mx-2">→</span>
         {renderSide(right, left.length)}
       </div>
 
@@ -370,14 +370,14 @@ export function Balancer({
           const r = sum(right, left.length, e);
           return (
             <div key={e} className="flex items-center gap-3 text-sm">
-              <span className="w-6 font-bold text-white">{e}</span>
-              <div className="flex-1 h-3 rounded-full bg-white/10 overflow-hidden relative">
+              <span className="w-6 font-bold text-[var(--ink)]">{e}</span>
+              <div className="flex-1 h-3 rounded-full bg-[var(--soft)] border border-[var(--line)] overflow-hidden relative">
                 <div
-                  className={`h-full ${l === r ? 'bg-emerald-400' : 'bg-rose-400'} transition-all`}
+                  className={`h-full ${l === r ? 'bg-[var(--ok)]' : 'bg-[var(--err)]'} transition-all`}
                   style={{ width: `${Math.min(100, (Math.min(l, r) / Math.max(l, r, 1)) * 100)}%` }}
                 />
               </div>
-              <span className={`w-28 text-right ${l === r ? 'text-emerald-300' : 'text-rose-200'}`}>
+              <span className={`w-28 text-right ${l === r ? 'text-[var(--ok-t)]' : 'text-[var(--err)]'}`}>
                 {l} = {r} {l === r ? '✓' : '✗'}
               </span>
             </div>
@@ -393,10 +393,10 @@ export function Balancer({
               Lösung zeigen
             </Btn>
           )}
-          {msg && <span className="text-rose-200 text-sm">{msg}</span>}
+          {msg && <span className="text-[var(--err)] text-sm">{msg}</span>}
         </div>
       )}
-      {done && <p className="mt-3 text-emerald-300 font-semibold">✓ Gleichung ausgeglichen!</p>}
+      {done && <p className="mt-3 text-[var(--ok-t)] font-semibold">✓ Gleichung ausgeglichen!</p>}
     </div>
   );
 }

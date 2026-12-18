@@ -1,0 +1,56 @@
+/* Okto-Stil: weiß bzw. schwarz, Haarlinien, Serifentitel, ein ruhiger Akzent (Designvariablen wie im Okto-Artefakt) */
+.okto {
+  --steel: #2f6f84; --steel-dk: #24586a; --sky: #ffffff; --card: #ffffff; --ink: #161719;
+  --muted: #5f5f5c; --line: #deddd8; --claude-soft: #eef5f7;
+  --ok: #3f8a5a; --ok-t: #1d5c34; --err: #b5483a; --ok-soft: #e8f5ea; --err-soft: #fbeae7; --teil: #8c5a10; --teil-soft: #fbf2e2;
+  --prim: #161719; --prim-t: #ffffff; --prim-h: #34363a;
+  --grid: #e8e7e3; --soft: #f6f5f2; --soft2: #faf9f7;
+  --f-head: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body: "DM Sans", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: light;
+  background-color: var(--sky);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.okto[data-okto="dark"] {
+  --steel: #88b8c8; --steel-dk: #a9ccd8; --sky: #000000; --card: #0b0b0b; --ink: #f6f5f2;
+  --muted: #b0b0b0; --line: #323232; --claude-soft: #0f1719;
+  --ok: #5ca575; --ok-t: #b7ebbc; --err: #e38678; --ok-soft: #11351f; --err-soft: #2a1512; --teil: #e2b678; --teil-soft: #2b2113;
+  --prim: #e5e5e3; --prim-t: #161719; --prim-h: #ffffff;
+  --grid: #1c1c1c; --soft: #161616; --soft2: #050505;
+  color-scheme: dark;
+}
+.okto h1, .okto h2, .okto h3 { font-family: var(--f-head); font-weight: 500; letter-spacing: -0.01em; }
+.okto :focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; }
+.okto input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.okto select,
+.okto textarea {
+  background-color: var(--card); color: var(--ink); border-color: var(--line);
+}
+.okto select option { background-color: var(--card); color: var(--ink); }
+.okto input::placeholder { color: var(--muted); opacity: 1; }
+.okto .okto-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.okto .okto-btn { transition: background-color .12s ease, border-color .12s ease; }
+
+/* Okto-Symbole: dünne Linien als Maske in Textfarbe */
+.okto .oi {
+  display: inline-block; width: 1.2em; height: 1.2em; flex: none; vertical-align: -0.22em;
+  background: currentColor; -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat;
+}
+.okto .oi-tafel { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16q1 0 1 1v10q0 1-1 1H4q-1 0-1-1V5q0-1 1-1ZM8 16l-2 5m10-5 2 5M7 12q2-5 4-2t5-2'/%3E%3C/svg%3E"); }
+.okto .oi-schliessen { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E"); }
+.okto .oi-mond { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z'/%3E%3C/svg%3E"); }
+.okto .oi-lehrer { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17.500q0-2-1.500-3.500a6.200 6.200 0 1 1 9 0q-1.500 1.500-1.500 3.500ZM10 21h4'/%3E%3C/svg%3E"); }
+
+/* Zeichenfläche: Zoom-Knöpfe im Okto-Look */
+.okto .okto-zoom { position: absolute; right: 10px; bottom: 76px; z-index: 5; display: flex; flex-direction: column; gap: 6px; }
+.okto .okto-zoom button {
+  width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-size: 22px; font-weight: 500; line-height: 1;
+}
+.okto .okto-zoom button:hover { border-color: var(--steel); }
+.okto .okto-zoom .z { height: auto; padding: 4px 0; font-size: 11px; font-weight: 600; color: var(--muted); }

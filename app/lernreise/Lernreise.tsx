@@ -4,11 +4,12 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildSteps } from './steps';
 import { Btn, Ctx } from './ui';
+import './okto.css';
 import { SharedProvider, resetRoom, useShared, useStore } from './shared';
 
 const Board = dynamic(() => import('./Board'), {
   ssr: false,
-  loading: () => <div className="p-6 text-gray-300">Zeichenfläche lädt …</div>,
+  loading: () => <div className="p-6 text-[var(--muted)]">Tafel lädt …</div>,
 });
 
 const STEPS = buildSteps();
@@ -23,7 +24,7 @@ export default function Lernreise() {
     setRoom(r && /^[a-zA-Z0-9_-]{1,40}$/.test(r) ? r : 'lebkuchen');
   }, []);
 
-  if (!room) return <div className="min-h-screen bg-[#010d20]" />;
+  if (!room) return <div className="okto min-h-screen" />;
   return (
     <SharedProvider room={room}>
       <Inner room={room} />
@@ -31,14 +32,41 @@ export default function Lernreise() {
   );
 }
 
+const FONTS =
+  'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap';
+
 function Inner({ room }: { room: string }) {
   const { data, set, online, loaded } = useStore();
-  const [boardOpen, setBoardOpen] = useState(false);
+  // Tafel offen/zu ist für alle Teilnehmer gleich (live geteilt)
+  const [boardOpen, setBoardOpen] = useShared<boolean>('board:open', false);
   const [boardMounted, setBoardMounted] = useState(false);
+  if (boardOpen && !boardMounted) setBoardMounted(true);
   const [tip, setTip] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const topRef = useRef<HTMLDivElement>(null);
   const [step] = useShared<number>('step', 0);
   const jumped = useRef(false);
+
+  // Hell/Dunkel nur für dieses Gerät merken
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('lr-theme') === 'dark') {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- gespeicherte Einstellung nur im Browser lesbar
+        setTheme('dark');
+      }
+    } catch {
+      /* Speicher nicht verfügbar */
+    }
+  }, []);
+  const toggleTheme = () => {
+    const n = theme === 'dark' ? 'light' : 'dark';
+    setTheme(n);
+    try {
+      localStorage.setItem('lr-theme', n);
+    } catch {
+      /* egal */
+    }
+  };
 
   // ?step=n springt (für alle) zu einer Station – praktisch für den Lehrer
   useEffect(() => {
@@ -64,10 +92,7 @@ function Inner({ room }: { room: string }) {
     [idx, data, set],
   );
 
-  const openBoard = useCallback(() => {
-    setBoardMounted(true);
-    setBoardOpen(true);
-  }, []);
+  const openBoard = useCallback(() => setBoardOpen(true), [setBoardOpen]);
 
   const ctx: Ctx = { sk: `s${idx}`, completed: isDone(idx), complete, openBoard };
 
@@ -79,85 +104,68 @@ function Inner({ room }: { room: string }) {
 
   const gated = !!cur.gate && !isDone(idx);
   const progress = (idx / (STEPS.length - 1)) * 100;
+  const linkBtn = 'text-xs text-[var(--muted)] hover:text-[var(--ink)] underline underline-offset-2';
 
   return (
-    <div
-      className="min-h-screen flex relative"
-      style={{ background: 'radial-gradient(ellipse at top, #0a3b80 0%, #021d40 60%, #010d20 100%)' }}
-    >
-      <style>{`
-        @keyframes lr-snow { 0% { transform: translateY(-10vh); opacity: 0 } 10% { opacity: .8 } 100% { transform: translateY(105vh); opacity: 0 } }
-      `}</style>
-      {/* Schnee */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
-        {Array.from({ length: 16 }).map((_, i) => (
-          <span
-            key={i}
-            className="absolute text-white/60"
-            style={{
-              left: `${(i * 61) % 100}%`,
-              fontSize: `${10 + (i % 4) * 4}px`,
-              animation: `lr-snow ${12 + (i % 6) * 3}s ${(i % 8) * 1.5}s linear infinite`,
-            }}
-          >
-            ❄
-          </span>
-        ))}
-      </div>
-
+    <div className="okto min-h-screen flex relative" data-okto={theme}>
+      <link rel="stylesheet" href={FONTS} />
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         <div ref={topRef} />
         {/* Kopfzeile */}
         <header className="px-4 sm:px-8 pt-5 pb-3">
-          <div className="flex items-center justify-between gap-3 text-sm text-gray-300 mb-2">
-            <span className="font-semibold text-white">Nachhilfe Next LVL · Weihnachtsstunde</span>
+          <div className="flex items-center justify-between gap-3 text-sm text-[var(--muted)] mb-2">
+            <span className="text-lg text-[var(--steel)]" style={{ fontFamily: 'var(--f-head)' }}>
+              Nachhilfe Next LVL <span className="text-[var(--muted)] text-sm">· Weihnachtsstunde</span>
+            </span>
             <span className="flex items-center gap-3">
               <span
                 title={online ? 'Alle Eingaben werden live geteilt' : 'Keine Verbindung – Eingaben werden noch nicht geteilt'}
-                className={online ? 'text-emerald-300' : 'text-amber-300'}
+                className={online ? 'text-[var(--ok)]' : 'text-[var(--teil)]'}
               >
                 {online ? '● live' : '○ offline'}
               </span>
               <button
                 onClick={async () => {
-                  if (confirm('Alles zurücksetzen (Antworten, Punkte, Zeichenfläche) – für alle Teilnehmer?')) {
+                  if (confirm('Alles zurücksetzen (Antworten, Punkte, Tafel) – für alle Teilnehmer?')) {
                     await resetRoom(room);
                     window.location.reload();
                   }
                 }}
-                className="text-xs text-gray-400 hover:text-gray-200 underline underline-offset-2"
+                className={linkBtn}
               >
                 Neu starten
+              </button>
+              <button
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Heller Modus' : 'Dunkler Modus'}
+                title={theme === 'dark' ? 'Heller Modus' : 'Dunkler Modus'}
+                className="text-[var(--muted)] hover:text-[var(--ink)]"
+              >
+                <span className="oi oi-mond" />
               </button>
               <span>
                 {idx + 1} / {STEPS.length}
               </span>
             </span>
           </div>
-          <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-amber-400 to-teal-300 transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
+          <div className="h-[3px] rounded-full bg-[var(--line)] overflow-hidden">
+            <div className="h-full bg-[var(--ink)] transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>
         </header>
 
         <main className="flex-1 px-4 sm:px-8 pb-28 pt-4">
-          <div className="mx-auto max-w-3xl rounded-3xl border border-white/15 bg-white/5 backdrop-blur-md p-5 sm:p-8 shadow-2xl">
+          <div className="mx-auto max-w-3xl okto-card p-5 sm:p-8">
             {loaded ? (
               <div key={idx}>{cur.render(ctx, { score, total: scoredCount })}</div>
             ) : (
-              <div className="py-16 text-center text-gray-300">Lädt …</div>
+              <div className="py-16 text-center text-[var(--muted)]">Lädt …</div>
             )}
             {cur.tip && (
               <div className="mt-6">
-                <button
-                  onClick={() => setTip((t) => !t)}
-                  className="text-xs text-gray-400 hover:text-gray-200 underline underline-offset-2"
-                >
-                  👨‍🏫 Hinweis für den Lehrer {tip ? 'ausblenden' : 'anzeigen'}
+                <button onClick={() => setTip((t) => !t)} className={linkBtn}>
+                  <span className="oi oi-lehrer" /> Hinweis für den Lehrer {tip ? 'ausblenden' : 'anzeigen'}
                 </button>
-                {tip && <p className="mt-2 text-sm text-gray-300 border-l-2 border-amber-300/50 pl-3">{cur.tip}</p>}
+                {tip && <p className="mt-2 text-sm text-[var(--muted)] border-l border-[var(--steel)] pl-3">{cur.tip}</p>}
               </div>
             )}
           </div>
@@ -165,7 +173,7 @@ function Inner({ room }: { room: string }) {
 
         {/* Navigation */}
         <nav
-          className={`fixed bottom-0 left-0 right-0 z-20 bg-[#010d20]/85 backdrop-blur border-t border-white/10 px-4 py-3 flex items-center justify-between gap-2 ${
+          className={`fixed bottom-0 left-0 right-0 z-20 bg-[var(--sky)] border-t border-[var(--line)] px-4 py-3 flex items-center justify-between gap-2 ${
             boardOpen ? 'md:right-[55%]' : ''
           }`}
         >
@@ -174,7 +182,7 @@ function Inner({ room }: { room: string }) {
           </Btn>
           <div className="flex items-center gap-2">
             {gated && (
-              <button onClick={() => go(idx + 1)} className="text-xs text-gray-400 hover:text-gray-200 underline">
+              <button onClick={() => go(idx + 1)} className={linkBtn}>
                 Überspringen
               </button>
             )}
@@ -184,33 +192,33 @@ function Inner({ room }: { room: string }) {
           </div>
         </nav>
 
-        {/* Zeichen-Button */}
+        {/* Tafel-Button */}
         {!boardOpen && (
           <button
             onClick={openBoard}
-            className="fixed right-4 bottom-20 z-30 rounded-full bg-teal-400 text-slate-900 font-semibold shadow-xl px-5 py-3 hover:scale-105 transition"
+            className="okto-btn fixed right-4 bottom-20 z-30 rounded-full bg-[var(--prim)] text-[var(--prim-t)] text-sm font-medium px-5 py-3 shadow-lg hover:bg-[var(--prim-h)] inline-flex items-center gap-2"
           >
-            ✏️ Zeichenfläche
+            <span className="oi oi-tafel" /> Tafel
           </button>
         )}
       </div>
 
-      {/* Zeichenfläche (bleibt nach dem ersten Öffnen im Speicher; Inhalt wird live geteilt) */}
+      {/* Tafel (bleibt nach dem ersten Öffnen im Speicher; Inhalt, Zoom und Ausschnitt werden live geteilt) */}
       {boardMounted && (
         <aside
           className={
             boardOpen
-              ? 'fixed inset-0 z-40 bg-[#1e1e1e] md:static md:inset-auto md:z-10 md:w-[55%] md:h-screen md:sticky md:top-0 md:border-l md:border-white/20'
+              ? 'fixed inset-0 z-40 bg-[var(--card)] md:static md:inset-auto md:z-10 md:w-[55%] md:h-screen md:sticky md:top-0 md:border-l md:border-[var(--line)]'
               : 'hidden'
           }
         >
           <button
             onClick={() => setBoardOpen(false)}
-            className="absolute top-2 right-2 z-50 rounded-full bg-white/90 text-slate-900 text-sm font-semibold px-3 py-1.5 shadow"
+            className="okto-btn absolute top-2 right-2 z-50 rounded-full bg-[var(--card)] text-[var(--ink)] border border-[var(--line)] text-sm font-medium px-3 py-1.5 inline-flex items-center gap-1.5 hover:border-[var(--steel)]"
           >
-            ✕ Schließen
+            <span className="oi oi-schliessen" /> Schließen
           </button>
-          <Board room={room} />
+          <Board room={room} dark={theme === 'dark'} />
         </aside>
       )}
     </div>

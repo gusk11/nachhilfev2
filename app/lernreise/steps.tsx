@@ -45,7 +45,7 @@ function StundenSchaetzung({ ctx }: { ctx: Ctx }) {
     <div>
       <Kicker>Warm-up · Schätzfrage</Kicker>
       <H>Wie viele Stunden sind es noch bis zur Bescherung?</H>
-      <p className="text-gray-300 mb-4">
+      <p className="text-[var(--muted)] mb-4">
         Bescherung = 24. Dezember, 18 Uhr. Schätze – ohne Taschenrechner, nur Bauchgefühl!
       </p>
       <div className="flex flex-wrap items-center gap-3">
@@ -54,7 +54,7 @@ function StundenSchaetzung({ ctx }: { ctx: Ctx }) {
           value={guess}
           onChange={(e) => setGuess(e.target.value)}
           placeholder="Stunden"
-          className="w-32 rounded-lg bg-slate-900/60 border border-white/25 px-3 py-2 text-white outline-none focus:border-amber-300"
+          className="w-32 rounded-lg bg-[var(--card)] border border-[var(--line)] px-3 py-2 text-[var(--ink)] outline-none focus:border-[var(--steel)]"
         />
         <Btn
           disabled={isNaN(g) || hours === null}
@@ -96,7 +96,7 @@ function TeigAnimation({ ctx }: { ctx: Ctx }) {
     <div>
       <Kicker>Experiment im Kopf</Kicker>
       <H>Der Lebkuchen im Backofen</H>
-      <p className="text-gray-300 mb-3">
+      <p className="text-[var(--muted)] mb-3">
         Schiebe die Temperatur hoch und beobachte den Teig. Was passiert – und ab wann?
       </p>
       <DoughAnim temp={temp} />
@@ -106,9 +106,9 @@ function TeigAnimation({ ctx }: { ctx: Ctx }) {
         max={200}
         value={temp}
         onChange={(e) => setTemp(Number(e.target.value))}
-        className="w-full max-w-md mx-auto block mt-4 accent-amber-400"
+        className="w-full max-w-md mx-auto block mt-4 accent-[var(--steel)]"
       />
-      <p className="text-center text-sm text-gray-400 mt-1">Backofen-Temperatur: 20 … 200 °C</p>
+      <p className="text-center text-sm text-[var(--muted)] mt-1">Backofen-Temperatur: 20 … 200 °C</p>
       {temp >= 120 && (
         <Explain>
           Im heißen Teig <b>zerfällt das Triebmittel</b> und setzt Gas frei. Die Gasbläschen blähen den zähen Teig auf –
@@ -147,17 +147,17 @@ function KerzenFlamme({ ctx }: { ctx: Ctx }) {
     <div>
       <Kicker>Kerze · Physik trifft Chemie</Kicker>
       <H>Die Flamme hat Zonen</H>
-      <p className="text-gray-300 mb-3">Tippe die Zonen an und lies nach. Dann beantworte die Frage darunter.</p>
+      <p className="text-[var(--muted)] mb-3">Tippe die Zonen an und lies nach. Dann beantworte die Frage darunter.</p>
       <div className="grid md:grid-cols-2 gap-5 items-center">
         <Flame active={active} onPick={setActive} />
         <div className="min-h-[7rem]">
           {active ? (
-            <div className="rounded-xl bg-white/5 border border-white/20 p-4">
-              <div className="text-amber-300 font-bold mb-1">{ZONES[active].name}</div>
-              <div className="text-white">{ZONES[active].text}</div>
+            <div className="rounded-xl bg-[var(--soft)] border border-[var(--line)] p-4">
+              <div className="text-[var(--steel-dk)] font-bold mb-1">{ZONES[active].name}</div>
+              <div className="text-[var(--ink)]">{ZONES[active].text}</div>
             </div>
           ) : (
-            <div className="text-gray-400">👆 Tippe eine Zone an.</div>
+            <div className="text-[var(--muted)]">👆 Tippe eine Zone an.</div>
           )}
         </div>
       </div>
@@ -193,7 +193,7 @@ function FarbenZuordnen({ ctx }: { ctx: Ctx }) {
     <div>
       <Kicker>Wunderkerze · Feuerwerk</Kicker>
       <H>Welches Metall – welche Farbe?</H>
-      <p className="text-gray-300 mb-4">
+      <p className="text-[var(--muted)] mb-4">
         Metallsalze färben die Flamme. Ordne zu – falls du es nicht weißt, rate und lerne aus dem Feedback.
       </p>
       <div className="grid gap-3">
@@ -204,11 +204,11 @@ function FarbenZuordnen({ ctx }: { ctx: Ctx }) {
             <div
               key={e.sym}
               className={`flex flex-wrap items-center gap-3 rounded-xl border p-3 ${
-                ok ? 'border-emerald-300/60 bg-emerald-400/10' : bad ? 'border-rose-300/50 bg-rose-400/10' : 'border-white/20 bg-white/5'
+                ok ? 'border-[var(--ok)] bg-[var(--ok-soft)]' : bad ? 'border-[var(--err)] bg-[var(--err-soft)]' : 'border-[var(--line)] bg-[var(--card)]'
               }`}
             >
-              <span className="w-12 text-2xl font-bold text-white">{e.sym}</span>
-              <span className="text-white w-28">{e.name}</span>
+              <span className="w-12 text-2xl font-bold text-[var(--ink)]">{e.sym}</span>
+              <span className="text-[var(--ink)] w-28">{e.name}</span>
               <select
                 value={sel[i]}
                 disabled={checked && allRight}
@@ -218,7 +218,7 @@ function FarbenZuordnen({ ctx }: { ctx: Ctx }) {
                   setChecked(false);
                 }}
                 style={{ colorScheme: "dark" }}
-                className="rounded-lg bg-slate-900/70 border border-white/25 text-white px-3 py-2"
+                className="rounded-lg bg-[var(--card)] border border-[var(--line)] text-[var(--ink)] px-3 py-2"
               >
                 {options.map((o) => (
                   <option key={o} value={o}>
@@ -226,7 +226,7 @@ function FarbenZuordnen({ ctx }: { ctx: Ctx }) {
                   </option>
                 ))}
               </select>
-              {ok && <span className="text-emerald-300">✓</span>}
+              {ok && <span className="text-[var(--ok-t)]">✓</span>}
             </div>
           );
         })}
@@ -268,7 +268,7 @@ function ElektronenSprung({ ctx }: { ctx: Ctx }) {
             key={e.sym}
             onClick={() => setIdx(i)}
             className={`rounded-full px-4 py-1.5 text-sm font-semibold border transition ${
-              i === idx ? 'bg-white text-slate-900 border-white' : 'bg-white/5 text-white border-white/25'
+              i === idx ? 'bg-[var(--prim)] text-[var(--prim-t)] border-[var(--prim)]' : 'bg-[var(--card)] text-[var(--ink)] border-[var(--line)]'
             }`}
           >
             {e.sym}
@@ -276,7 +276,7 @@ function ElektronenSprung({ ctx }: { ctx: Ctx }) {
         ))}
       </div>
       <ElectronJump key={el.sym} el={el} />
-      <p className="text-gray-300 text-sm mt-3">
+      <p className="text-[var(--muted)] text-sm mt-3">
         Das Elektron nimmt Energie auf und springt auf eine höhere Bahn. Beim Zurückfallen gibt es genau diese Energie als{' '}
         <b>Lichtteilchen (Photon)</b> wieder ab. Die Energiestufen sind bei jedem Element anders → andere Farbe.
       </p>
@@ -317,21 +317,21 @@ function Finale({ score, total }: { score: number; total: number }) {
       <div className="flex justify-center my-4">
         <Lebkuchen size={140} />
       </div>
-      <div className="text-5xl font-extrabold text-amber-300">
+      <div className="text-5xl font-extrabold text-[var(--steel-dk)]">
         {score} / {total}
       </div>
-      <div className="text-xl text-white mt-1">{level}</div>
-      <p className="text-gray-300 mt-4 max-w-md mx-auto">Punkte gibt es nur für Antworten beim ersten Versuch.</p>
+      <div className="text-xl text-[var(--ink)] mt-1">{level}</div>
+      <p className="text-[var(--muted)] mt-4 max-w-md mx-auto">Punkte gibt es nur für Antworten beim ersten Versuch.</p>
       <Card className="text-left mt-6 max-w-lg mx-auto">
-        <div className="text-amber-300 font-bold mb-2">Das nehmen wir mit</div>
-        <ul className="text-white space-y-2 list-disc pl-5">
+        <div className="text-[var(--steel-dk)] font-bold mb-2">Das nehmen wir mit</div>
+        <ul className="text-[var(--ink)] space-y-2 list-disc pl-5">
           <li>Gase lassen Teig aufgehen – <Tex t="\text{NaHCO}_3" /> liefert <Tex t="\text{CO}_2" />.</li>
           <li>Stöchiometrie: <b>m → n → n(Produkt) → V oder m</b>, immer mit dem Verhältnis der Gleichung.</li>
           <li>Eine Kerze verbrennt <b>Wachsdampf</b>; die Flamme hat 3 Zonen, außen ist es am heißesten.</li>
           <li>Flammenfarben = Elektronensprünge: kurze Wellenlänge → viel Energie.</li>
         </ul>
       </Card>
-      <p className="text-gray-300 mt-6">
+      <p className="text-[var(--muted)] mt-6">
         Hausaufgabe (freiwillig, mit Lebkuchen-Belohnung): Berechne, wie viel Wachs eine Kerze verliert, wenn bei einer
         Brennstunde ca. 6 g Wachs verbrannt werden – wie viel Gramm CO₂ entstehen?
       </p>
@@ -351,13 +351,13 @@ export function buildSteps(): StepDef[] {
           <div className="flex justify-center my-4">
             <Lebkuchen size={190} />
           </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white leading-tight">Die Chemie des Lebkuchens</h1>
-          <p className="text-gray-300 mt-4 text-lg max-w-xl mx-auto">
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-[var(--ink)] leading-tight">Die Chemie des Lebkuchens</h1>
+          <p className="text-[var(--muted)] mt-4 text-lg max-w-xl mx-auto">
             Backpulver, Kerzenflammen und Wunderkerzen: Wir lösen kleine Rätsel aus Chemie, Physik und Mathe.
-            Ihr arbeitet euch Schritt für Schritt durch. Mit der Zeichenfläche (✏️ unten rechts) könnt ihr jederzeit
+            Ihr arbeitet euch Schritt für Schritt durch. Mit der Tafel (unten rechts) könnt ihr jederzeit
             skizzieren.
           </p>
-          <div className="mt-6 text-sm text-gray-400">
+          <div className="mt-6 text-sm text-[var(--muted)]">
             ca. 60 Minuten · 16 Stationen · Punkte für richtige Antworten im ersten Versuch
           </div>
         </div>
@@ -438,7 +438,7 @@ export function buildSteps(): StepDef[] {
         <div>
           <Kicker>Reaktionsgleichung</Kicker>
           <H>Wie zerfällt Natron?</H>
-          <p className="text-gray-300 mb-4">
+          <p className="text-[var(--muted)] mb-4">
             Natron (Natriumhydrogencarbonat) zerfällt in Natriumcarbonat, Wasser und CO₂. Gleiche aus, bis rechts und
             links gleich viele Atome stehen.
           </p>
@@ -461,16 +461,16 @@ export function buildSteps(): StepDef[] {
       title: 'Rechnung Natron',
       scored: true,
       gate: true,
-      tip: 'Rechenweg an der Zeichenfläche mitschreiben lassen: m → n → n(CO₂) → V. Verhältnis aus der Gleichung: 2 : 1.',
+      tip: 'Rechenweg an der Tafel mitschreiben lassen: m → n → n(CO₂) → V. Verhältnis aus der Gleichung: 2 : 1.',
       render: (ctx) => (
         <div>
           <Kicker>Stöchiometrie</Kicker>
           <H>Wie viel CO₂ steckt in einem Teelöffel Natron?</H>
-          <p className="text-gray-300 mb-2">
+          <p className="text-[var(--muted)] mb-2">
             Gegeben: <b>m(NaHCO₃) = 5,0 g</b>, <Tex t="M(\text{NaHCO}_3) = 84{,}0\ \text{g/mol}" />, Molvolumen{' '}
             <Tex t="V_m \approx 24\ \text{L/mol}" /> (Raumtemperatur, vereinfacht).
           </p>
-          <div className="my-3 text-white">
+          <div className="my-3 text-[var(--ink)]">
             <Tex block t="2\,\text{NaHCO}_3 \longrightarrow \text{Na}_2\text{CO}_3 + \text{H}_2\text{O} + \text{CO}_2" />
           </div>
           <CalcChain
@@ -520,10 +520,10 @@ export function buildSteps(): StepDef[] {
         <div>
           <Kicker>Transfer</Kicker>
           <H>Hirschhornsalz oder Natron?</H>
-          <div className="text-white my-3">
+          <div className="text-[var(--ink)] my-3">
             <Tex block t="\text{NH}_4\text{HCO}_3 \longrightarrow \text{NH}_3 + \text{CO}_2 + \text{H}_2\text{O}" />
           </div>
-          <p className="text-gray-300 mb-4">
+          <p className="text-[var(--muted)] mb-4">
             Hirschhornsalz: <Tex t="M \approx 79\ \text{g/mol}" />. Es zerfällt komplett in drei Gase (NH₃, CO₂, Wasserdampf).
             Natron: <Tex t="M = 84\ \text{g/mol}" />, aber 2 NaHCO₃ liefern nur CO₂ und Wasserdampf.
           </p>
@@ -608,7 +608,7 @@ export function buildSteps(): StepDef[] {
         <div>
           <Kicker>Verbrennung</Kicker>
           <H>Die Wachsgleichung</H>
-          <p className="text-gray-300 mb-4">
+          <p className="text-[var(--muted)] mb-4">
             Kerzenwachs ist vereinfacht Paraffin <Tex t="\text{C}_{25}\text{H}_{52}" />. Bei vollständiger Verbrennung
             entstehen CO₂ und Wasser. Gleiche aus!
           </p>
@@ -637,11 +637,11 @@ export function buildSteps(): StepDef[] {
         <div>
           <Kicker>Stöchiometrie</Kicker>
           <H>10 g Wachs verbrennen – wie viel CO₂?</H>
-          <p className="text-gray-300 mb-2">
+          <p className="text-[var(--muted)] mb-2">
             Gegeben: <Tex t="M(\text{C}_{25}\text{H}_{52}) \approx 352{,}7\ \text{g/mol}" />,{' '}
             <Tex t="M(\text{CO}_2) = 44{,}0\ \text{g/mol}" />.
           </p>
-          <div className="my-3 text-white">
+          <div className="my-3 text-[var(--ink)]">
             <Tex block t="\text{C}_{25}\text{H}_{52} + 38\,\text{O}_2 \longrightarrow 25\,\text{CO}_2 + 26\,\text{H}_2\text{O}" />
           </div>
           <CalcChain

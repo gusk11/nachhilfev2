@@ -34,7 +34,7 @@ export function DoughAnim({ temp }: { temp: number }) {
       <style>{`
         @keyframes lr-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-95px); opacity: 0; } }
       `}</style>
-      <rect x="0" y="0" width="320" height="200" rx="16" fill="#0b1f3f" />
+      <rect x="0" y="0" width="320" height="200" rx="16" fill="#111214" />
       {/* Backblech */}
       <rect x="20" y="170" width="280" height="10" rx="3" fill="#94a3b8" />
       {/* Teig */}
@@ -85,7 +85,7 @@ export function Flame({
         @keyframes lr-flicker { 0%,100% { transform: scale(1,1) skewX(0deg);} 25% { transform: scale(1.03,0.97) skewX(1.5deg);} 50% { transform: scale(0.97,1.04) skewX(-1.5deg);} 75% { transform: scale(1.02,0.99) skewX(1deg);} }
         .lr-flame { transform-origin: 110px 215px; animation: lr-flicker 1.4s infinite ease-in-out; }
       `}</style>
-      <rect x="0" y="0" width="220" height="340" rx="16" fill="#071a38" />
+      <rect x="0" y="0" width="220" height="340" rx="16" fill="#111214" />
       {/* Kerze */}
       <rect x="80" y="225" width="60" height="105" rx="6" fill="#fff4dc" />
       <ellipse cx="110" cy="225" rx="30" ry="6" fill="#ffe9b8" />
@@ -155,7 +155,7 @@ export function ElectronJump({ el }: { el: Elem }) {
   const ex = phase === 1 ? 85 : 45; // Abstand des Elektrons vom Kern (= Bahnradius)
   return (
     <div>
-      <svg viewBox="0 0 360 200" className="w-full max-w-lg mx-auto rounded-xl bg-[#071a38]">
+      <svg viewBox="0 0 360 200" className="w-full max-w-lg mx-auto rounded-xl bg-[#111214]">
         <circle cx="70" cy="100" r="12" fill="#ef4444" />
         <text x="70" y="104" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="700">
           Kern

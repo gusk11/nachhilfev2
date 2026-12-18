@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CaptureUpdateAction, Excalidraw, reconcileElements } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import '@excalidraw/excalidraw/index.css';
+import { useStore } from './shared';
 
 type El = { id: string; version: number; versionNonce: number } & Record<string, unknown>;
 const sig = (e: El) => `${e.version}:${e.versionNonce}`;
@@ -12,7 +13,15 @@ const POLL_MS = 1500;
 const PUSH_MS = 300;
 
 /* Zeichenfläche, deren Inhalt live mit allen Teilnehmern (Lehrer und Schüler) geteilt wird. */
-export default function Board({ room }: { room: string }) {
+type View = { sx: number; sy: number; z: number; by: string };
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const r3 = (n: number) => Math.round(n * 1000) / 1000;
+
+export default function Board({ room, dark = false }: { room: string; dark?: boolean }) {
+  const { data, set } = useStore();
+  const [me] = useState(() => Math.random().toString(36).slice(2, 10));
+  const lastView = useRef('');
+  const viewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const sent = useRef(new Map<string, string>()); // id -> Signatur, die der Server schon kennt
   const pending = useRef(new Map<string, El>());
@@ -38,7 +47,16 @@ export default function Board({ room }: { room: string }) {
     }
   };
 
-  const onChange = (elements: readonly unknown[]) => {
+  const onChange = (elements: readonly unknown[], appState?: { scrollX: number; scrollY: number; zoom: { value: number } }) => {
+    if (appState) {
+      const v = { sx: r1(appState.scrollX), sy: r1(appState.scrollY), z: r3(appState.zoom.value) };
+      const key = `${v.sx}|${v.sy}|${v.z}`;
+      if (key !== lastView.current) {
+        lastView.current = key;
+        if (viewTimer.current) clearTimeout(viewTimer.current);
+        viewTimer.current = setTimeout(() => set('board:view', { ...v, by: me }), 120);
+      }
+    }
     for (const raw of elements) {
       const e = raw as El;
       if (sent.current.get(e.id) !== sig(e)) pending.current.set(e.id, e);
@@ -80,31 +98,47 @@ export default function Board({ room }: { room: string }) {
     };
   }, [api, room]);
 
+  // Zoom und Ausschnitt der anderen übernehmen (gemeinsame Ansicht)
+  const view = data['board:view'] as View | undefined;
+  useEffect(() => {
+    if (!api || !view || view.by === me) return;
+    lastView.current = `${view.sx}|${view.sy}|${view.z}`;
+    api.updateScene({
+      appState: { scrollX: view.sx, scrollY: view.sy, zoom: { value: view.z as never } },
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+  }, [api, view, me]);
+
+  const zoomBy = (f: number) => {
+    if (!api) return;
+    const st = api.getAppState();
+    const z1 = st.zoom.value;
+    const z2 = Math.min(8, Math.max(0.2, z1 * f));
+    // Mittelpunkt der Ansicht bleibt stehen
+    const sx = st.width / 2 / z2 - (st.width / 2 / z1 - st.scrollX);
+    const sy = st.height / 2 / z2 - (st.height / 2 / z1 - st.scrollY);
+    api.updateScene({ appState: { zoom: { value: z2 as never }, scrollX: sx, scrollY: sy } });
+  };
+
   return (
     <div style={{ height: '100%', width: '100%', touchAction: 'none', position: 'relative' }}>
-      <div style={{ position: 'absolute', right: 8, bottom: 70, zIndex: 5, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {[['+', 1.25], ['−', 0.8]].map(([l, f]) => (
-          <button
-            key={l as string}
-            aria-label={l === '+' ? 'Vergrößern' : 'Verkleinern'}
-            onClick={() => {
-              if (!api) return;
-              const st = api.getAppState();
-              const z = Math.min(8, Math.max(0.2, st.zoom.value * (f as number)));
-              api.updateScene({ appState: { zoom: { value: z as never } } });
-            }}
-            style={{ width: 40, height: 40, borderRadius: 10, border: '1px solid #ccc', background: '#fff', color: '#111', fontSize: 22, fontWeight: 700 }}
-          >
-            {l}
-          </button>
-        ))}
+      <div className="okto-zoom">
+        <button aria-label="Vergrößern" onClick={() => zoomBy(1.25)}>
+          +
+        </button>
+        <button aria-label="Verkleinern" onClick={() => zoomBy(0.8)}>
+          −
+        </button>
+        <button className="z" aria-label="Ansicht zurücksetzen" onClick={() => api?.updateScene({ appState: { zoom: { value: 1 as never }, scrollX: 0, scrollY: 0 } })}>
+          1:1
+        </button>
       </div>
       <Excalidraw
-        initialData={{ appState: { viewBackgroundColor: '#ffffff' } }}
+        initialData={{ appState: { viewBackgroundColor: dark ? '#000000' : '#ffffff' } }}
         excalidrawAPI={(a) => setApi(a)}
         onChange={onChange}
         langCode="de-DE"
-        theme="light"
+        theme={dark ? 'dark' : 'light'}
         UIOptions={{
           canvasActions: {
             loadScene: false,
