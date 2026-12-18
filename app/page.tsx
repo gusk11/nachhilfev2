@@ -1,14 +1,37 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { AuthShell } from '@/app/components/AuthShell';
 
 export default function Landing() {
+  const router = useRouter();
+  // Bearbeitungsmodus (nur Vorschau): Knöpfe statt Logins
+  const [edit, setEdit] = useState<{ enabled: boolean; student: string | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    fetch('/api/auth/edit').then((r) => r.json()).then(setEdit).catch(() => setEdit({ enabled: false, student: null }));
+  }, []);
+  const enter = async (role: 'teacher' | 'student') => {
+    setBusy(true);
+    const r = await fetch('/api/auth/edit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.to) router.push(d.to);
+    else setBusy(false);
+  };
   const card =
     'flex items-center justify-between w-full bg-white border border-[var(--line)] hover:border-[var(--ink)] rounded-xl px-5 py-4 transition-colors';
   return (
-    <AuthShell title="LearnSum" subtitle="Anmelden als" back={false}>
-      <div className="space-y-3">
+    <AuthShell title="LearnSum" subtitle={edit?.enabled ? 'Bearbeitungsmodus' : 'Anmelden als'} back={false}>
+      {edit?.enabled ? (
+        <div className="space-y-3">
+          <button disabled={busy} onClick={() => enter('teacher')} className="okto-dark w-full py-3 rounded-xl font-medium disabled:opacity-50">Als Lehrer rein</button>
+          <button disabled={busy} onClick={() => enter('student')} className={card + ' justify-center font-medium disabled:opacity-50'}>Als Schüler rein ({edit.student})</button>
+          <p className="text-xs text-center text-[var(--muted)] pt-1">Nur in der Vorschau, ohne Passwort. Auf der Live-Seite gibt es das nicht.</p>
+        </div>
+      ) : (
+      <div className="space-y-3" style={{ visibility: edit ? 'visible' : 'hidden' }}>
         <Link href="/schueler" className={card}>
           <span className="flex items-center gap-3 font-medium"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4 2 9l10 5 10-5-10-5ZM6 11.500V16q0 2 6 2t6-2v-4.500" /></svg> Schüler</span>
           <span aria-hidden>→</span>
@@ -18,6 +41,7 @@ export default function Landing() {
           <span aria-hidden>→</span>
         </Link>
       </div>
+      )}
     </AuthShell>
   );
 }

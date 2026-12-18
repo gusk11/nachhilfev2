@@ -39,13 +39,13 @@ export default function TafelArchiv({ teacher = false }: { teacher?: boolean }) 
   const [showDates, setShowDates] = useState(false);
 
   useEffect(() => {
-    fetch('/api/tafelbilder')
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    fetch('/api/tafelbilder', { signal: AbortSignal.timeout(20000) })
+      .then(async (r) => (r.ok ? r.json() : Promise.reject(`${r.status} ${(await r.json().catch(() => ({}))).error ?? ''}`)))
       .then((j: { items: Item[]; students?: { id: number; name: string }[] }) => {
         setItems(j.items);
         setStudents(j.students ?? []);
       })
-      .catch(() => setError('Tafelbilder konnten nicht geladen werden.'));
+      .catch((e) => setError(`Tafelbilder konnten nicht geladen werden (${e instanceof Error ? e.name : String(e).slice(0, 160)}).`));
   }, []);
 
   const nameOf = useCallback((id: number) => students.find((s) => s.id === id)?.name ?? `Schüler ${id}`, [students]);

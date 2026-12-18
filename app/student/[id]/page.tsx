@@ -12,6 +12,7 @@ import { LogoMark } from '@/app/components/Logo';
 import { LiveLessonLink } from '@/app/components/LiveLessonLink';
 import { Loading } from '@/app/components/Logo';
 import TafelArchiv from '@/app/components/TafelArchiv';
+import { Icon } from '@/app/components/Icons';
 import { reviewItems, streak, todayPlan, type CardState } from '@/lib/srs';
 
 interface Quiz {
@@ -356,7 +357,7 @@ export default function StudentDashboard() {
           >
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-white/80 mb-1">📅 Nächste Stunde</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-white/80 mb-1 flex items-center gap-1.5"><Icon name="cal" size={14} /> Nächste Stunde</p>
                 <p className={`text-2xl font-bold ${nextLesson.is_changed ? 'text-red-100' : 'text-white'}`}>
                   {new Date(nextLesson.date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}
                 </p>
@@ -379,7 +380,7 @@ export default function StudentDashboard() {
             )}
             {nextLesson.notes && (
               <div className="mt-3 pt-3 border-t border-white/30">
-                <p className="text-sm font-semibold text-white/80 mb-1">📝 Bis dahin erledigen:</p>
+                <p className="text-sm font-semibold text-white/80 mb-1 flex items-center gap-1.5"><Icon name="note" size={15} /> Bis dahin erledigen:</p>
                 <p className="text-sm text-white whitespace-pre-wrap">{nextLesson.notes}</p>
               </div>
             )}
@@ -427,7 +428,7 @@ export default function StudentDashboard() {
             className="w-full text-left rounded-2xl shadow-2xl p-5 mb-8 flex items-center gap-4 border-l-4 border-emerald-300"
             style={{ background: 'var(--okto-panel)', boxShadow: '0 10px 40px rgba(0,0,0,0.3)' }}
           >
-            <span className="text-3xl">🧠</span>
+            <span className="text-white/90"><Icon name="brain" size={32} stroke={1.6} /></span>
             <span className="flex-1 min-w-0">
               <span className="block text-xs font-semibold uppercase tracking-wide text-white/80">LearnSum · Heute</span>
               <span className="block text-white text-lg leading-snug">
@@ -435,7 +436,7 @@ export default function StudentDashboard() {
               </span>
               {today.fresh > 0 && <span className="block text-white/70 text-sm">davon {today.fresh} neu{today.lesson ? `, ${today.lesson} aus der letzten Stunde` : ''}</span>}
             </span>
-            {today.streak > 0 && <span className="text-white/90 text-sm whitespace-nowrap">🔥 {today.streak}</span>}
+            {today.streak > 0 && <span className="text-white/90 text-sm whitespace-nowrap inline-flex items-center gap-1"><Icon name="flame" size={15} /> {today.streak}</span>}
             {today.total > 0 && <span className="okto-dark px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap">Los</span>}
           </button>
         )}
@@ -477,31 +478,31 @@ export default function StudentDashboard() {
         {/* Icon-Tab-Leiste */}
         <div className="mb-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <GlassIconButton
-              emoji="📅"
+              icon={<Icon name="cal" size={30} stroke={1.6} />}
               label="Mein Stundenplan"
               isActive={openSection === 'schedule'}
               onClick={() => toggleSection('schedule')}
             />
             <GlassIconButton
-              emoji="📚"
+              icon={<Icon name="books" size={30} stroke={1.6} />}
               label="Verfügbare Dokumente"
               isActive={openSection === 'availableDocuments'}
               onClick={() => toggleSection('availableDocuments')}
             />
             <GlassIconButton
-              emoji="📤"
+              icon={<Icon name="upload" size={30} stroke={1.6} />}
               label="Dateien hochladen"
               isActive={openSection === 'uploadDocuments'}
               onClick={() => toggleSection('uploadDocuments')}
             />
             <GlassIconButton
-              emoji="🖼️"
+              icon={<Icon name="image" size={30} stroke={1.6} />}
               label="Tafelbilder"
               isActive={openSection === 'tafelbilder'}
               onClick={() => toggleSection('tafelbilder')}
             />
             <GlassIconButton
-              emoji="✨"
+              icon={<Icon name="sparkle" size={30} stroke={1.6} />}
               label="LearnSum"
               onClick={() => router.push(`/student/${params.id}/learnsome`)}
             />
@@ -532,7 +533,7 @@ export default function StudentDashboard() {
                 style={{ overflow: 'hidden', background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
-                <h2 className="text-2xl font-bold mb-6 text-white">📅 Mein Stundenplan</h2>
+                <h2 className="text-2xl font-bold mb-6 text-white"><span className="inline-flex items-center gap-2.5"><Icon name="cal" size={24} />Mein Stundenplan</span></h2>
                 {upcomingLessons.length === 0 ? (
                   <p className="text-center py-8 text-white/80">Keine bevorstehenden Termine</p>
                 ) : (
@@ -556,10 +557,10 @@ export default function StudentDashboard() {
                               {lesson.start_time} Uhr &middot; {lesson.duration_minutes} Min.
                             </p>
                             {lesson.theme && (
-                              <p className="text-xs text-white/70 mt-1">📚 {lesson.theme}</p>
+                              <p className="text-xs text-white/70 mt-1 flex items-center gap-1"><Icon name="books" size={13} /> {lesson.theme}</p>
                             )}
                             {lesson.notes && (
-                              <p className="text-xs text-white/60 mt-1 italic">📝 {lesson.notes}</p>
+                              <p className="text-xs text-white/60 mt-1 italic flex items-start gap-1"><Icon name="note" size={13} className="mt-px" /> {lesson.notes}</p>
                             )}
                           </div>
                           <div className="flex flex-col gap-1 items-end">
@@ -594,7 +595,7 @@ export default function StudentDashboard() {
                 style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
-              <h2 className="text-2xl font-bold mb-4 text-white">📚 Verfügbare Dokumente (Probetests, Übersichten)</h2>
+              <h2 className="text-2xl font-bold mb-4 text-white"><span className="inline-flex items-center gap-2.5"><Icon name="books" size={24} />Verfügbare Dokumente (Probetests, Übersichten)</span></h2>
             <div className="space-y-3">
               {files.length === 0 ? (
                 <p className="text-gray-500 text-sm">Noch keine Dokumente vorhanden</p>
@@ -606,7 +607,7 @@ export default function StudentDashboard() {
                       className="bg-white rounded-lg shadow p-4 border-l-4 border-blue-500"
                     >
                       <div className="flex items-start gap-3 mb-2">
-                        <span className="text-2xl flex-shrink-0">📄</span>
+                        <span className="flex-shrink-0 text-[#2f6f84]"><Icon name="file" size={26} stroke={1.6} /></span>
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-gray-900 text-sm leading-tight break-words">
                             {f.display_name || f.filename}
@@ -679,7 +680,7 @@ export default function StudentDashboard() {
                 style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
-              <h2 className="text-2xl font-bold mb-6 text-white">📤 Dokumente hochladen (Tests, ...)</h2>
+              <h2 className="text-2xl font-bold mb-6 text-white"><span className="inline-flex items-center gap-2.5"><Icon name="upload" size={24} />Dokumente hochladen (Tests, ...)</span></h2>
               <form onSubmit={handleUpload} className="space-y-4">
                 <div>
                   <input

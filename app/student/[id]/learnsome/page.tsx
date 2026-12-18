@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import { LogoMark, Loading, reactLogo } from '@/app/components/Logo';
 import { dayEnd, fmtInterval, itemKey, previews, review, reviewItems, streak, todayPlan, type CardState, type Grade, type ReviewItem } from '@/lib/srs';
+import { Icon } from '@/app/components/Icons';
 
 type Item =
   | { type: 'note'; kicker?: string; title: string; body: string }
@@ -50,8 +51,8 @@ export default function LearnSumPage() {
   const [now, setNow] = useState(0);
 
   useEffect(() => {
-    fetch('/api/learnsome')
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    fetch('/api/learnsome', { signal: AbortSignal.timeout(20000) })
+      .then(async (r) => (r.ok ? r.json() : Promise.reject(`${r.status} ${(await r.json().catch(() => ({}))).error ?? ''}`)))
       .then((j: { decks: Deck[]; progress: Record<string, State>; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[] }) => {
         setDecks(j.decks);
         setProgress(j.progress);
@@ -66,7 +67,7 @@ export default function LearnSumPage() {
           if (plan.queue.length) setSession(plan.queue);
         }
       })
-      .catch(() => setError('Konnte nicht geladen werden. Bitte neu anmelden.'));
+      .catch((e) => setError(`Konnte nicht geladen werden (${e instanceof Error ? e.name : String(e).slice(0, 160)}).`));
   }, []);
 
   const deck = decks?.find((d) => d.id === deckId);
@@ -357,7 +358,7 @@ function TodayBar({ plan, cards, streak, now, onStart }: { plan: ReturnType<type
               : `Alles wiederholt ✓${next ? ` · nächste in ${fmtInterval(next - now)}` : ''}`}
           </div>
         </div>
-        {streak > 0 && <span className="text-sm text-[var(--muted)] whitespace-nowrap" title="Tage in Folge gelernt">🔥 {streak}</span>}
+        {streak > 0 && <span className="text-sm text-[var(--muted)] whitespace-nowrap" title="Tage in Folge gelernt"><span className="inline-flex items-center gap-1"><Icon name="flame" size={15} /> {streak}</span></span>}
         {total > 0 && <button onClick={onStart} className="okto-dark px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap">Wiederholen</button>}
       </div>
     </div>
@@ -406,7 +407,7 @@ function ReviewSession({ queue0, weak, cards, rate, streakDays, onClose }: { que
         <LogoMark size={64} />
         <h2 className="text-3xl" style={{ fontFamily: 'var(--f-head)' }}>Für heute geschafft</h2>
         <p className="text-[var(--muted)]">
-          {right} {right === 1 ? 'Karte' : 'Karten'} sitzen{streakDays > 0 ? ` · 🔥 ${streakDays} ${streakDays === 1 ? 'Tag' : 'Tage'} in Folge` : ''}
+          {right} {right === 1 ? 'Karte' : 'Karten'} sitzen{streakDays > 0 && <> · <Icon name="flame" size={15} className="-mt-0.5" /> {streakDays} {streakDays === 1 ? 'Tag' : 'Tage'} in Folge</>}
         </p>
         <p className="text-sm text-[var(--muted)] max-w-sm">Die Karten kommen genau dann wieder, wenn du sie fast vergessen hättest. So bleibt es mit wenig Aufwand im Kopf.</p>
         <button onClick={onClose} className="mt-2 okto-dark px-5 py-2.5 rounded-xl font-medium">Zurück zum Feed</button>

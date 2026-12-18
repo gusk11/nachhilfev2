@@ -56,3 +56,9 @@ Commits als Claude mit Co-Authored-By-Trailer; Passwörter nie eintragen; LearnS
 - Lehrer kann eine Live-Stunde „Unterbrechen“ (Lernreise oder LessonStarter): Status `paused`, Tafelbild wird automatisch gesichert, Station gemerkt (`pausedAt`). „Fortsetzen“ schaltet wieder live, Schüler sehen solange eine Pause-Seite.
 - Laserpointer wirkt auch über dem Lernpfad-Panel (Punkte relativ zu `[data-station]`, Kennung `<id>_p`).
 - Noch nicht im Browser durchgetestet.
+
+## Icons, Bearbeitungsmodus, Supabase (18.12.)
+- Schülerseite: Emojis durch Strich-Icons ersetzt (`app/components/Icons.tsx`, `GlassIconButton` nimmt `icon`).
+- Bearbeitungsmodus: In Vercel-Vorschauen (oder lokal mit `EDIT_MODE=1`) zeigt die Startseite „Als Lehrer rein“ / „Als Schüler rein“ ohne Passwort. Schüler = `EDIT_MODE_STUDENT` (Standard „Test“, wird bei Bedarf angelegt). Auf Production nie aktiv; in der Vorschau abschalten mit `EDIT_MODE=0`. Vor dem Merge auf main wieder entfernen.
+- `supabase/learnsum-tabellen.sql`: alle neuen Tabellen zum einmaligen Ausführen im Supabase SQL Editor.
+- `/api/learnsome/review` liefert jetzt die Kartendateien mit (outputFileTracingIncludes); Archiv und LearnSum zeigen Fehler statt endlos zu laden.

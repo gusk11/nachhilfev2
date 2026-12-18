@@ -78,12 +78,13 @@ export const GlassButton: React.FC<{
  * Zeigt nur das Emoji. Tooltip mit Label erscheint beim Hover.
  */
 export const GlassIconButton: React.FC<{
-  emoji: string;
+  emoji?: string;
+  icon?: React.ReactNode;
   label: string;
   onClick?: () => void;
   isActive?: boolean;
-}> = ({ emoji, label, onClick, isActive }) => (
-  <div onClick={onClick} className="group relative">
+}> = ({ emoji, icon, label, onClick, isActive }) => (
+  <div onClick={onClick} className="group relative cursor-pointer" role="button" aria-label={label}>
     <GlassEffect
       className={`rounded-2xl h-16 w-16 sm:h-20 sm:w-20 flex items-center justify-center transition-all duration-300 ${
         isActive
@@ -92,8 +93,11 @@ export const GlassIconButton: React.FC<{
       }`}
     >
       <div className="flex items-center justify-center w-full h-full">
-        <span className="text-3xl sm:text-4xl transition-transform duration-300 group-hover:scale-110">
-          {emoji}
+        <span
+          className={`${icon ? '' : 'text-3xl sm:text-4xl '}transition-transform duration-300 group-hover:scale-110`}
+          style={icon ? { color: isActive ? '#2f6f84' : 'var(--ink, #161719)' } : undefined}
+        >
+          {icon ?? emoji}
         </span>
       </div>
     </GlassEffect>
