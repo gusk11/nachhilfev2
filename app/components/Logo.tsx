@@ -47,28 +47,28 @@ export function LogoMark({ size = 36, className = '' }: { size?: number; classNa
   return (
     <svg
       ref={ref}
-      width={size}
+      width={(size * 52) / 54}
       height={size}
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      viewBox="0 0 52 54"
       className={`ls-mark ${className}`}
       onClick={() => reactLogo('hop')}
       aria-hidden
     >
-      <rect x="4" y="4" width="40" height="40" rx="12" />
-      <g className="ls-eyes" stroke="none">
-        <ellipse cx="18" cy="17" rx="4.4" ry="5.2" fill="#fff" stroke="currentColor" strokeWidth="2" />
-        <ellipse cx="30" cy="17" rx="4.4" ry="5.2" fill="#fff" stroke="currentColor" strokeWidth="2" />
-        <g className="ls-pupils" fill="currentColor">
-          <circle cx="18" cy="18" r="2.2" />
-          <circle cx="30" cy="18" r="2.2" />
+      <path
+        fill="#4f95aa"
+        d="M5 5Q24 6 44 4L46 17H43Q41 10 34 10H16L30 26 13 43H36Q43 43 46 34H49L46 49H4V46L22 28 5 8Z"
+      />
+      <g className="ls-eyes">
+        <g stroke="#161719" strokeWidth="1.6" fill="#fff">
+          <ellipse cx="22" cy="16" rx="6.1" ry="7.5" />
+          <ellipse cx="33.500" cy="15.500" rx="6.1" ry="7.5" />
+        </g>
+        <g className="ls-pupils">
+          <circle cx="23.700" cy="17" r="3.600" fill="#11354b" />
+          <circle cx="34.500" cy="16.500" r="3.600" fill="#71462b" />
+          <path d="M23 15h.2m10.500-.5h.2" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
         </g>
       </g>
-      <path d="M30 27.500H19l5.500 6.500L19 40.500h11" strokeWidth="2.4" />
     </svg>
   );
 }

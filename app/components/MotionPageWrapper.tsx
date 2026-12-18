@@ -1,28 +1,19 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
-import { pageEnterVariants, pageExitVariants } from '@/app/lib/motionVariants';
 
-interface MotionPageWrapperProps {
-  children: React.ReactNode;
-}
-
-export default function MotionPageWrapper({ children }: MotionPageWrapperProps) {
+// Seitenwechsel: neue Seite blendet kurz und weich ein (kein Warten auf eine Ausblendung davor).
+export default function MotionPageWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={pathname}
-        variants={pageEnterVariants}
-        initial="hidden"
-        animate="visible"
-        exit="exit"
-        transition={{ duration: 0.25 }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={pathname}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+    >
+      {children}
+    </motion.div>
   );
 }

@@ -89,12 +89,32 @@ button:active:not(:disabled) { transform: scale(.97); }
 
 /* ---------- Maskottchen ---------- */
 .ls-mark { cursor: pointer; overflow: visible; }
-.ls-mark .ls-pupils { transform: translate(calc(var(--px, 0) * 1.6px), calc(var(--py, 0) * 1.4px)); transition: transform .25s ease-out; }
+.ls-mark .ls-pupils { transform: translate(calc(var(--px, 0) * 2px), calc(var(--py, 0) * 2px)); transition: transform .25s ease-out; }
 @keyframes ls-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
-.ls-mark .ls-eyes { transform-origin: 24px 17px; animation: ls-blink 6.5s 1s infinite; }
+.ls-mark .ls-eyes { transform-origin: 28px 16px; animation: ls-blink 6.5s 1s infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   body, body::before, body::after, .ls-mark .ls-eyes { animation: none !important; }
   .ls-enter, .ls-pop { animation: none !important; }
   .ls-seen { opacity: 1; transform: none; transition: none; }
 }
+
+/* ---------- Tippgefühl (Handy): sofortiges, federndes Feedback statt träger Klicks ---------- */
+:root { --ease-out: cubic-bezier(.23, 1, .32, 1); --spring: cubic-bezier(.34, 1.56, .64, 1); }
+html { -webkit-tap-highlight-color: transparent; }
+button, a, [role="button"], label, summary, select, input[type="checkbox"], input[type="radio"] { touch-action: manipulation; }
+button, [role="button"], a.okto-dark, .okto-skin .group { -webkit-user-select: none; user-select: none; }
+button:not(:disabled):not(.excalidraw *), [role="button"]:not(.excalidraw *) {
+  transition: transform .22s var(--spring), background-color .16s var(--ease-out), border-color .16s var(--ease-out),
+              color .16s var(--ease-out), box-shadow .2s var(--ease-out), opacity .16s var(--ease-out);
+}
+button:not(:disabled):not(.excalidraw *):active, [role="button"]:not(.excalidraw *):active, a.okto-dark:active {
+  transform: scale(.94); transition-duration: .08s, .08s, .08s, .08s, .08s, .08s;
+}
+.okto-skin .group:active { transform: scale(.94); }
+.okto-skin .group { transition: transform .22s var(--spring); }
+/* Aufklappbereiche, Modale und Seiten: weich ein-, nicht hart eingeblendet */
+.okto-skin .fixed.inset-0 { animation: ls-fade .2s var(--ease-out) both; }
+.okto-skin .fixed.inset-0 > div { animation: ls-sheet .3s var(--ease-out) both; }
+@keyframes ls-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ls-sheet { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }

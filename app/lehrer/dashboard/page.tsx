@@ -154,10 +154,6 @@ export default function TeacherDashboard() {
   const [studentTodos, setStudentTodos] = useState<Todo[]>([]);
   const [newTodoText, setNewTodoText] = useState('');
   const [todoSaving, setTodoSaving] = useState(false);
-  const [ankiUsername, setAnkiUsername] = useState('');
-  const [ankiPassword, setAnkiPassword] = useState('');
-  const [showAnkiPasswordEdit, setShowAnkiPasswordEdit] = useState(false);
-  const [ankiSaving, setAnkiSaving] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
 
   // Profil-Modal: Stammdaten (Name, PIN, Stunde)
@@ -495,7 +491,6 @@ export default function TeacherDashboard() {
   const openProfileModal = async (student: Student) => {
     setProfileModal({ id: student.id, name: student.name });
     setNewTodoText('');
-    setShowAnkiPasswordEdit(false);
     setProfileNextLesson(null);
     setProfileNewName(student.name);
     setProfileNewPin('');
@@ -511,20 +506,14 @@ export default function TeacherDashboard() {
     setProfileHourlyRateEuro('');
     setProfileLoading(true);
     try {
-      const [todosRes, ankiRes, nlRes, prepRes, rateRes, billRes] = await Promise.all([
+      const [todosRes, nlRes, prepRes, rateRes, billRes] = await Promise.all([
         fetch(`/api/students/${student.id}/todos`, { credentials: 'include' }),
-        fetch(`/api/students/${student.id}/anki`, { credentials: 'include' }),
         fetch(`/api/students/${student.id}/next-lesson`, { credentials: 'include' }),
         fetch(`/api/students/${student.id}/prep-options`, { credentials: 'include' }),
         fetch(`/api/students/${student.id}/hourly-rate`, { credentials: 'include' }),
         fetch(`/api/students/${student.id}/billing-info`, { credentials: 'include' }),
       ]);
       if (todosRes.ok) setStudentTodos(await todosRes.json());
-      if (ankiRes.ok) {
-        const data = await ankiRes.json();
-        setAnkiUsername(data.anki_username || '');
-        setAnkiPassword(data.anki_password || '');
-      }
       if (nlRes.ok) {
         const nl = await nlRes.json();
         if (nl.next_lesson) setProfileNextLesson(nl.next_lesson);
@@ -594,30 +583,6 @@ export default function TeacherDashboard() {
     }
   };
 
-  const handleSaveAnki = async () => {
-    if (!profileModal) return;
-    setAnkiSaving(true);
-    try {
-      const res = await fetch(`/api/students/${profileModal.id}/anki`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          anki_username: ankiUsername || null,
-          anki_password: ankiPassword || null,
-        }),
-      });
-      if (res.ok) {
-        alert('Anki-Zugangsdaten gespeichert');
-      } else {
-        alert('Fehler beim Speichern');
-      }
-    } catch {
-      alert('Netzwerkfehler');
-    } finally {
-      setAnkiSaving(false);
-    }
-  };
 
   const handleProfileSaveName = async () => {
     if (!profileModal || !profileNewName.trim()) return;
@@ -881,6 +846,31 @@ export default function TeacherDashboard() {
     if (!confirm('Grundstunde für diesen Schüler löschen?')) return;
     await fetch(`/api/lesson-schedules/${studentId}`, { method: 'DELETE', credentials: 'include' });
     fetchData();
+  };
+
+  // Drag & Drop: Stunde auf einen anderen Tag ziehen
+  const [dragLesson, setDragLesson] = useState<any | null>(null);
+  const [dragOver, setDragOver] = useState<string | null>(null);
+  const moveLesson = async (lesson: any, targetDate: string) => {
+    if (!lesson || lesson.dateStr === targetDate) return;
+    const body = {
+      lesson_date: targetDate,
+      start_time: lesson.startTime || lesson.standardTime || null,
+      duration_minutes: lesson.durationMinutes || lesson.standardDuration || null,
+      notes: lesson.notes || null,
+      theme: lesson.theme || null,
+    };
+    try {
+      if (lesson.sessionId) {
+        const r = await fetch(`/api/lesson-sessions/${lesson.sessionId}`, { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error('move');
+      } else {
+        const r = await fetch('/api/lesson-sessions', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ student_id: lesson.studentId, ...body }) });
+        if (!r.ok) throw new Error('create');
+        await fetch('/api/lesson-sessions/cancel', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ student_id: lesson.studentId, lesson_date: lesson.dateStr }) });
+      }
+      fetchData();
+    } catch { alert('Verschieben fehlgeschlagen'); }
   };
 
   const openSessionModal = (lesson: any) => {
@@ -1397,12 +1387,6 @@ export default function TeacherDashboard() {
         {/* Icon-Tab-Leiste */}
         <div className="mb-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <GlassIconButton
-              emoji="🎓"
-              label="Quizze"
-              isActive={openSection === 'quizze'}
-              onClick={() => toggleSection('quizze')}
-            />
-            <GlassIconButton
               emoji="👥"
               label="Schüler verwalten"
               isActive={openSection === 'students'}
@@ -1424,191 +1408,6 @@ export default function TeacherDashboard() {
 
         {/* Content Area */}
         <div className="space-y-8">
-          <AnimatePresence>
-            {openSection === 'quizze' && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
-                className="rounded-2xl shadow-2xl p-6"
-              >
-              {/* Sub-Tab-Navigation */}
-              <div className="flex gap-3 mb-6">
-                <button
-                  onClick={() => setQuizSubTab('manage')}
-                  className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
-                    quizSubTab === 'manage'
-                      ? 'bg-white text-[#032e65] shadow'
-                      : 'bg-white/20 text-white hover:bg-white/30'
-                  }`}
-                >
-                  📝 Quizze verwalten
-                </button>
-                <button
-                  onClick={() => setQuizSubTab('results')}
-                  className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
-                    quizSubTab === 'results'
-                      ? 'bg-white text-[#032e65] shadow'
-                      : 'bg-white/20 text-white hover:bg-white/30'
-                  }`}
-                >
-                  📊 Ergebnisse anzeigen
-                </button>
-              </div>
-
-              {/* Quizze verwalten */}
-              {quizSubTab === 'manage' && (
-                <>
-                  <h2 className="text-2xl font-bold mb-6 text-white">📤 Quiz hochladen</h2>
-                  <form onSubmit={handleFileUpload} className="space-y-4 mb-8">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Quiz-Titel
-                      </label>
-                      <input
-                        type="text"
-                        value={quizTitle}
-                        onChange={(e) => setQuizTitle(e.target.value)}
-                        placeholder="z.B. Mathematik - Kapitel 3"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#032e65]"
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        HTML-Datei auswählen
-                      </label>
-                      <input
-                        type="file"
-                        accept=".html,.htm"
-                        onChange={(e) => setFile(e.target.files?.[0] || null)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                        required
-                      />
-                      <p className="text-xs text-gray-500 mt-1">
-                        HTML-Datei mit eingebettetem &lt;script id="quiz-data" type="application/json"&gt; Block.
-                        Unterstützt LaTeX (\( … \) und $$ … $$) für schöne Mathe-Formeln.
-                      </p>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Für Schüler (optional, Mehrfachauswahl)
-                      </label>
-                      <div className="flex flex-wrap gap-2">
-                        {students.map((s) => {
-                          const selected = selectedStudents.includes(String(s.id));
-                          return (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() =>
-                                setSelectedStudents((prev) =>
-                                  selected
-                                    ? prev.filter((id) => id !== String(s.id))
-                                    : [...prev, String(s.id)]
-                                )
-                              }
-                              className={`px-3 py-1.5 rounded-full text-sm font-medium border transition ${
-                                selected
-                                  ? 'bg-[#032e65] text-white border-[#032e65]'
-                                  : 'bg-white text-gray-700 border-gray-300 hover:border-[#032e65]'
-                              }`}
-                            >
-                              {s.name}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {selectedStudents.length === 0 && (
-                        <p className="text-xs text-gray-500 mt-1">Kein Schüler ausgewählt → für alle sichtbar</p>
-                      )}
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={uploading || !file || !quizTitle}
-                      className="w-full bg-[#032e65] text-white py-2 rounded-lg font-medium hover:bg-[#021d40] transition disabled:opacity-50"
-                    >
-                      {uploading ? 'Wird hochgeladen...' : 'Quiz hochladen'}
-                    </button>
-                  </form>
-
-                  <h2 className="text-2xl font-bold mb-4 text-white">📝 Vorhandene Quizze</h2>
-                  {quizzes.length === 0 ? (
-                    <p className="text-center py-8 text-white/80">Noch keine Quizzes hochgeladen</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {quizzes.map((q) => (
-                        <div key={q.id} className="flex items-center justify-between bg-white/15 backdrop-blur-sm border border-white/25 p-4 rounded-lg">
-                          <div>
-                            <p className="font-semibold text-white">{q.title}</p>
-                            <p className="text-xs text-white/70">
-                              {q.student_id
-                                ? `Für: ${students.find((s) => s.id === q.student_id)?.name ?? 'Kein Schüler zugeordnet'}`
-                                : 'Für alle Schüler'} • {new Date(q.uploaded_at).toLocaleDateString('de-DE')}
-                            </p>
-                          </div>
-                          <button
-                            onClick={() => handleDeleteQuiz(q.id, q.title)}
-                            className="ml-4 px-3 py-1 bg-red-500 text-white rounded-lg text-sm hover:bg-red-600 transition"
-                          >
-                            Löschen
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-
-              {/* Ergebnisse anzeigen */}
-              {quizSubTab === 'results' && (
-                <>
-                  <h2 className="text-2xl font-bold mb-6 text-white">📊 Ergebnisse</h2>
-                  <p className="text-sm text-white/80 mb-3">Zeile anklicken für Einzelauswertung</p>
-                  <div className="overflow-x-auto rounded-lg bg-white/10 backdrop-blur-sm border border-white/20">
-                    <table className="w-full text-sm">
-                      <thead className="bg-white/20 border-b border-white/30">
-                        <tr>
-                          <th className="px-4 py-2 text-left font-semibold text-white">Schüler</th>
-                          <th className="px-4 py-2 text-left font-semibold text-white">Quiz</th>
-                          <th className="px-4 py-2 text-left font-semibold text-white">Punktzahl</th>
-                          <th className="px-4 py-2 text-left font-semibold text-white">Datum</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {results.map((r) => (
-                          <tr
-                            key={r.id}
-                            className="border-b border-white/15 hover:bg-white/15 cursor-pointer transition"
-                            onClick={() => fetchResultDetail(r.id)}
-                          >
-                            <td className="px-4 py-2 text-white">{r.name}</td>
-                            <td className="px-4 py-2 text-white">{r.title}</td>
-                            <td className="px-4 py-2 text-green-200 font-semibold">
-                              {Number(r.score).toFixed(1)}%
-                            </td>
-                            <td className="px-4 py-2 text-white/80">
-                              {new Date(r.completed_at).toLocaleDateString('de-DE')}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    {results.length === 0 && (
-                      <p className="text-center py-8 text-white/80">Noch keine Ergebnisse</p>
-                    )}
-                  </div>
-                </>
-              )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
           <AnimatePresence>
             {openSection === 'students' && (
               <motion.div
@@ -1658,7 +1457,7 @@ export default function TeacherDashboard() {
                     <button
                       onClick={() => openProfileModal(s)}
                       className="flex-1 text-xs bg-rose-600 text-white px-2 py-1 rounded hover:bg-rose-700 transition"
-                      title="Profil: Name, PIN, Stunde, To-Dos, Anki"
+                      title="Profil: Name, PIN, Stunde, To-Dos"
                     >
                       📋 Profil
                     </button>
@@ -1697,6 +1496,7 @@ export default function TeacherDashboard() {
                 className="rounded-2xl shadow-2xl p-6"
               >
               <h2 className="text-2xl font-bold mb-6 text-white">📅 Stundenplan – Kalender-Übersicht</h2>
+              <p className="text-sm mb-4 text-white/70">Stunde auf einen anderen Tag ziehen zum Verschieben · „+“ oder Rechtsklick auf einen Tag zum Hinzufügen · Klick auf eine Stunde zum Bearbeiten</p>
 
               {/* Kalender-Grid */}
               <div className="space-y-3">
@@ -1706,7 +1506,11 @@ export default function TeacherDashboard() {
                   return (
                     <div
                       key={day.dateStr}
-                      className={`rounded-lg border-2 p-4 ${
+                      onContextMenu={(e) => { e.preventDefault(); setExtraSessionModal({ studentIds: [], date: day.dateStr }); }}
+                      onDragOver={(e) => { if (dragLesson) { e.preventDefault(); setDragOver(day.dateStr); } }}
+                      onDragLeave={() => setDragOver((d) => (d === day.dateStr ? null : d))}
+                      onDrop={(e) => { e.preventDefault(); const l = dragLesson; setDragLesson(null); setDragOver(null); moveLesson(l, day.dateStr); }}
+                      className={`rounded-lg border-2 p-4 transition ${dragOver === day.dateStr ? 'ring-2 ring-[#2f6f84] scale-[1.01] ' : ''}${
                         day.isToday
                           ? 'border-blue-500 bg-blue-50'
                           : hasLessons
@@ -1715,12 +1519,18 @@ export default function TeacherDashboard() {
                       }`}
                     >
                       {/* Datum-Header */}
-                      <div className="pb-2 border-b border-gray-300 mb-3">
+                      <div className="pb-2 border-b border-gray-300 mb-3 flex items-center justify-between">
                         <p className={`text-sm font-bold ${
                           day.isToday ? 'text-blue-600' : 'text-gray-800'
                         }`}>
                           {day.label}
                         </p>
+                        <button
+                          onClick={() => setExtraSessionModal({ studentIds: [], date: day.dateStr })}
+                          className="okto-dark w-8 h-8 rounded-full text-lg leading-none flex items-center justify-center" style={{ color: "#fff" }}
+                          title="Stunde hinzufügen (oder Rechtsklick auf den Tag)"
+                          aria-label="Stunde hinzufügen"
+                        >+</button>
                       </div>
 
                       {/* Lektionen */}
@@ -1733,7 +1543,7 @@ export default function TeacherDashboard() {
                             const isPartial = actCount > 0 && actCount < ACTIVITY_TYPES.length;
 
                             return (
-                              <div key={idx} className="flex gap-2 items-center text-sm group p-2 rounded hover:bg-white/50 transition">
+                              <div key={idx} draggable onDragStart={() => setDragLesson(lesson)} onDragEnd={() => { setDragLesson(null); setDragOver(null); }} className="flex gap-2 items-center text-sm group p-2 rounded hover:bg-white/50 transition cursor-grab active:cursor-grabbing">
                                 <button
                                   onClick={() => openSessionModal(lesson)}
                                   className="flex-1 text-left p-2 rounded font-medium transition hover:shadow-md bg-blue-100 text-blue-700 border border-blue-300"
@@ -1802,7 +1612,7 @@ export default function TeacherDashboard() {
                         onClick={() => setExtraSessionModal({ studentIds: [], date: day.dateStr })}
                         className="mt-3 text-sm w-full text-indigo-600 hover:bg-indigo-100 px-2 py-2 rounded border border-indigo-300 transition font-medium"
                       >
-                        ➕ Extrastunde
+                        ➕ Stunde hinzufügen
                       </button>
                     </div>
                   );
@@ -2063,7 +1873,7 @@ export default function TeacherDashboard() {
                     onClick={() => setExtraSessionModal({ studentIds: [], date: dateStr })}
                     className="w-full text-xs bg-indigo-100 text-indigo-700 px-3 py-2 rounded-lg border border-indigo-300 hover:bg-indigo-200 transition font-medium"
                   >
-                    ➕ Extrastunde hinzufügen
+                    ➕ Stunde hinzufügen
                   </button>
                 </div>
               </div>
@@ -2220,7 +2030,7 @@ export default function TeacherDashboard() {
                     <div className="mb-6">
                       <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-3">✓ Vorbereitungs-Aufgaben</h3>
                       {profilePrepOptions.length === 0 && (
-                        <p className="text-xs text-white/50 mb-2 italic">Keine eigenen Optionen – Standard wird angezeigt (Anki, Arbeitsblätter, Materialien).</p>
+                        <p className="text-xs text-white/50 mb-2 italic">Keine eigenen Optionen – Standard wird angezeigt (Arbeitsblätter, Materialien).</p>
                       )}
                       <div className="space-y-1 mb-3">
                         {profilePrepOptions.map((opt) => (
@@ -2299,8 +2109,7 @@ export default function TeacherDashboard() {
                             {(profilePrepOptions.length > 0
                               ? profilePrepOptions.map((o) => ({ key: String(o.id), label: o.label }))
                               : [
-                                  { key: 'anki', label: 'Anki' },
-                                  { key: 'worksheets', label: 'Arbeitsblätter' },
+                                                                    { key: 'worksheets', label: 'Arbeitsblätter' },
                                   { key: 'prepare', label: 'Materialien' },
                                 ]
                             ).map((t) => {
@@ -2444,59 +2253,6 @@ export default function TeacherDashboard() {
                       <p className="text-xs text-white/60 mt-1">Wird in Rechnungen als Vorschlag für den Betrag verwendet.</p>
                     </div>
 
-                    {/* Anki-Credentials */}
-                    <div className="pt-5 border-t border-white/30">
-                      <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-3 flex items-center gap-2">
-                        <span className="text-lg">🃏</span> Anki-Zugangsdaten
-                      </h3>
-                      <div className="space-y-3">
-                        <div>
-                          <label className="block text-xs text-white/80 mb-1">Benutzername / E-Mail</label>
-                          <input
-                            type="text"
-                            value={ankiUsername}
-                            onChange={(e) => setAnkiUsername(e.target.value)}
-                            placeholder="anki@example.com"
-                            className="dark-bg-input w-full px-3 py-2 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs text-white/80 mb-1">Passwort</label>
-                          <div className="flex gap-2">
-                            <input
-                              type={showAnkiPasswordEdit ? 'text' : 'password'}
-                              value={ankiPassword}
-                              onChange={(e) => setAnkiPassword(e.target.value)}
-                              placeholder="••••••••"
-                              className="dark-bg-input flex-1 px-3 py-2 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60 font-mono"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowAnkiPasswordEdit((v) => !v)}
-                              className="px-3 bg-white/20 hover:bg-white/30 text-white rounded-lg text-lg transition"
-                              title={showAnkiPasswordEdit ? 'Verbergen' : 'Anzeigen'}
-                            >
-                              {showAnkiPasswordEdit ? '🙈' : '👁'}
-                            </button>
-                          </div>
-                        </div>
-                        <button
-                          onClick={handleSaveAnki}
-                          disabled={ankiSaving}
-                          className="w-full bg-white text-[#032e65] py-2 rounded-lg font-semibold hover:bg-gray-100 disabled:opacity-50 transition"
-                        >
-                          {ankiSaving ? 'Speichert...' : '💾 Anki-Daten speichern'}
-                        </button>
-                        <a
-                          href="https://ankiweb.net/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="block text-center text-sm text-white/90 hover:text-white underline"
-                        >
-                          🔗 ankiweb.net
-                        </a>
-                      </div>
-                    </div>
                   </>
                 )}
               </div>
@@ -3156,7 +2912,7 @@ export default function TeacherDashboard() {
             <motion.div className="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" variants={modalContentVariants} initial="hidden" animate="visible" exit="exit" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-white border-b border-gray-200 p-6">
               <div className="flex justify-between items-center mb-1">
-                <h2 className="text-lg font-bold text-gray-800">➕ Extrastunde hinzufügen</h2>
+                <h2 className="text-lg font-bold text-gray-800">➕ Stunde hinzufügen</h2>
                 <button onClick={() => setExtraSessionModal(null)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
               </div>
             </div>

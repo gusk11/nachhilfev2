@@ -54,10 +54,6 @@ interface Todo {
   created_at: string;
 }
 
-interface AnkiCreds {
-  anki_username: string | null;
-  anki_password: string | null;
-}
 
 interface UpcomingLesson {
   date: string;
@@ -122,10 +118,6 @@ export default function StudentDashboard() {
 
   const [upcomingLessons, setUpcomingLessons] = useState<UpcomingLesson[]>([]);
 
-  // Anki-Modal
-  const [ankiOpen, setAnkiOpen] = useState(false);
-  const [ankiCreds, setAnkiCreds] = useState<AnkiCreds>({ anki_username: null, anki_password: null });
-  const [showAnkiPassword, setShowAnkiPassword] = useState(false);
 
   const [studentClass, setStudentClass] = useState('');
   const [studentSubject, setStudentSubject] = useState('');
@@ -144,13 +136,12 @@ export default function StudentDashboard() {
 
   const fetchData = async () => {
     try {
-      const [quizzesRes, resultsRes, filesRes, nextLessonRes, todosRes, ankiRes, lessonsRes, prepRes] = await Promise.all([
+      const [quizzesRes, resultsRes, filesRes, nextLessonRes, todosRes, lessonsRes, prepRes] = await Promise.all([
         fetch(`/api/quizzes/student/${studentId}`),
         fetch('/api/results'),
         fetch(`/api/students/${studentId}/files`),
         fetch(`/api/students/${studentId}/next-lesson`),
         fetch(`/api/students/${studentId}/todos`),
-        fetch(`/api/students/${studentId}/anki`),
         fetch(`/api/students/${studentId}/lessons`),
         fetch(`/api/students/${studentId}/prep-options`),
       ]);
@@ -176,7 +167,6 @@ export default function StudentDashboard() {
         }
       }
       if (todosRes.ok) setTodos(await todosRes.json());
-      if (ankiRes.ok) setAnkiCreds(await ankiRes.json());
       if (lessonsRes.ok) setUpcomingLessons(await lessonsRes.json());
       if (prepRes.ok) setPrepOptions(await prepRes.json());
     } catch (err) {
@@ -453,18 +443,6 @@ export default function StudentDashboard() {
               onClick={() => toggleSection('schedule')}
             />
             <GlassIconButton
-              emoji="📝"
-              label="Verfügbare Quizzes"
-              isActive={openSection === 'quizzes'}
-              onClick={() => toggleSection('quizzes')}
-            />
-            <GlassIconButton
-              emoji="📈"
-              label="Meine Ergebnisse"
-              isActive={openSection === 'results'}
-              onClick={() => toggleSection('results')}
-            />
-            <GlassIconButton
               emoji="📚"
               label="Verfügbare Dokumente"
               isActive={openSection === 'availableDocuments'}
@@ -480,12 +458,6 @@ export default function StudentDashboard() {
               emoji="✨"
               label="Learn Some"
               onClick={() => router.push(`/student/${params.id}/learnsome`)}
-            />
-            <GlassIconButton
-              emoji="🃏"
-              label="Anki-Zugang"
-              isActive={ankiOpen}
-              onClick={() => setAnkiOpen(true)}
             />
         </div>
 
@@ -552,77 +524,6 @@ export default function StudentDashboard() {
             )}
           </AnimatePresence>
 
-          <AnimatePresence>
-            {openSection === 'quizzes' && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
-                className="rounded-2xl shadow-2xl p-6"
-              >
-              <h2 className="text-2xl font-bold mb-4 text-white">📝 Verfügbare Quizzes</h2>
-            <div className="space-y-3">
-              {quizzes.length > 0 ? (
-                quizzes.map((quiz) => (
-                  <Link
-                    key={quiz.id}
-                    href={`/student/${studentId}/quiz/${quiz.id}`}
-                    className="block p-4 bg-white rounded-lg shadow hover:shadow-md transition border-l-4 border-[#032e65]"
-                  >
-                    <h3 className="font-semibold text-gray-800">{quiz.title}</h3>
-                    <p className="text-sm text-gray-500">
-                      Hochgeladen: {new Date(quiz.uploaded_at).toLocaleDateString('de-DE')}
-                    </p>
-                  </Link>
-                ))
-              ) : (
-                <p className="text-gray-500">Noch keine Quizzes verfügbar</p>
-              )}
-              </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <AnimatePresence>
-            {openSection === 'results' && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
-                className="rounded-2xl shadow-2xl p-6"
-              >
-              <h2 className="text-2xl font-bold mb-4 text-white">📈 Ergebnisse</h2>
-            <p className="text-sm text-gray-500 mb-3">Karte anklicken für Einzelauswertung</p>
-            <div className="space-y-3">
-              {results.length > 0 ? (
-                results.map((result) => (
-                  <div
-                    key={result.id}
-                    className="p-4 bg-white rounded-lg shadow border-l-4 border-green-500 cursor-pointer hover:shadow-md transition"
-                    onClick={() => fetchResultDetail(result.id)}
-                  >
-                    <h3 className="font-semibold text-gray-800">{result.title}</h3>
-                    <div className="flex justify-between items-center mt-2">
-                      <span className="text-2xl font-bold text-green-600">
-                        {Number(result.score).toFixed(1)}%
-                      </span>
-                      <span className="text-sm text-gray-500">
-                        {new Date(result.completed_at).toLocaleDateString('de-DE')}
-                      </span>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="text-gray-500">Noch keine Ergebnisse</p>
-              )}
-              </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
 
           <AnimatePresence>
             {openSection === 'availableDocuments' && (
@@ -763,90 +664,6 @@ export default function StudentDashboard() {
         </div>
       </div>
 
-      {/* Anki-Modal */}
-      <AnimatePresence>
-        {ankiOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
-            onClick={() => { setAnkiOpen(false); setShowAnkiPassword(false); }}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 40 }}
-              className="rounded-2xl shadow-2xl w-full max-w-sm p-6"
-              style={{ background: 'var(--okto-panel)' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                  <span className="text-2xl">🃏</span> Anki-Zugang
-                </h2>
-                <button
-                  onClick={() => { setAnkiOpen(false); setShowAnkiPassword(false); }}
-                  className="text-white/70 hover:text-white text-2xl leading-none"
-                >
-                  ×
-                </button>
-              </div>
-
-              {!ankiCreds.anki_username && !ankiCreds.anki_password ? (
-                <p className="text-sm text-white/90 bg-white/10 p-4 rounded-lg mb-4">
-                  Es sind noch keine Anki-Zugangsdaten hinterlegt. Bitte sprich deinen Lehrer an.
-                </p>
-              ) : (
-                <div className="space-y-3 mb-5">
-                  <div>
-                    <label className="block text-xs font-semibold text-white/80 mb-1 uppercase tracking-wide">
-                      Benutzername / E-Mail
-                    </label>
-                    <div className="bg-white/15 border border-white/30 rounded-lg px-3 py-2 text-white text-sm break-all">
-                      {ankiCreds.anki_username || '—'}
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-white/80 mb-1 uppercase tracking-wide">
-                      Passwort
-                    </label>
-                    <div className="flex gap-2 items-center">
-                      <div className="flex-1 bg-white/15 border border-white/30 rounded-lg px-3 py-2 text-white text-sm font-mono break-all">
-                        {ankiCreds.anki_password
-                          ? showAnkiPassword
-                            ? ankiCreds.anki_password
-                            : '•'.repeat(Math.min(ankiCreds.anki_password.length, 12))
-                          : '—'}
-                      </div>
-                      {ankiCreds.anki_password && (
-                        <button
-                          onClick={() => setShowAnkiPassword((v) => !v)}
-                          className="px-3 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg text-lg transition"
-                          title={showAnkiPassword ? 'Verbergen' : 'Anzeigen'}
-                        >
-                          {showAnkiPassword ? '🙈' : '👁'}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <a
-                href="https://ankiweb.net/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block w-full text-center bg-white text-[#032e65] font-semibold py-2.5 rounded-lg hover:bg-gray-100 transition shadow"
-              >
-                🔗 Zu AnkiWeb
-              </a>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Detail-Modal */}
       <AnimatePresence>
