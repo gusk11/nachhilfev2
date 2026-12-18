@@ -19,6 +19,7 @@ const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
 export default function Board({ room, dark = false }: { room: string; dark?: boolean }) {
   const { data, set } = useStore();
+  const grid = data['board:grid'] === true; // Karo-Hintergrund, für alle gleich
   const [me] = useState(() => Math.random().toString(36).slice(2, 10));
   const lastView = useRef('');
   const viewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -123,6 +124,15 @@ export default function Board({ room, dark = false }: { room: string; dark?: boo
   return (
     <div style={{ height: '100%', width: '100%', touchAction: 'none', position: 'relative' }}>
       <div className="okto-zoom">
+        <button
+          className="karo"
+          aria-pressed={grid}
+          aria-label="Karierten Hintergrund umschalten"
+          title="Karierter Hintergrund"
+          onClick={() => set('board:grid', !grid)}
+        >
+          ▦
+        </button>
         <button aria-label="Vergrößern" onClick={() => zoomBy(1.25)}>
           +
         </button>
@@ -138,6 +148,7 @@ export default function Board({ room, dark = false }: { room: string; dark?: boo
         excalidrawAPI={(a) => setApi(a)}
         onChange={onChange}
         langCode="de-DE"
+        gridModeEnabled={grid}
         theme={dark ? 'dark' : 'light'}
         UIOptions={{
           canvasActions: {

@@ -50,6 +50,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  // Zurücksetzen nur mit festem Code
+  if (req.nextUrl.searchParams.get('code') !== '4321') {
+    return NextResponse.json({ error: 'code' }, { status: 403 });
+  }
   try {
     await resetRoom(roomOf(req.nextUrl.searchParams.get('room')));
     return NextResponse.json({ ok: true });

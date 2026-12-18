@@ -126,10 +126,10 @@ function Inner({ room }: { room: string }) {
               </span>
               <button
                 onClick={async () => {
-                  if (confirm('Alles zurücksetzen (Antworten, Punkte, Tafel) – für alle Teilnehmer?')) {
-                    await resetRoom(room);
-                    window.location.reload();
-                  }
+                  const code = prompt('Neu starten setzt Antworten, Punkte und Tafel für ALLE zurück.\nCode eingeben:');
+                  if (code === null) return;
+                  if (await resetRoom(room, code.trim())) window.location.reload();
+                  else alert('Falscher Code.');
                 }}
                 className={linkBtn}
               >

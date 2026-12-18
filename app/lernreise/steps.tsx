@@ -13,8 +13,7 @@ import {
   Kicker,
   MC,
   Tex,
-  parseNum,
-} from './ui';
+  parseNum } from './ui';
 import { useShared } from './shared';
 import { DoughAnim, ELEMS, ElectronJump, Flame, Lebkuchen, ZoneKey } from './visuals';
 

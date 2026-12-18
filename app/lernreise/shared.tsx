@@ -145,6 +145,7 @@ export function useShared<T>(key: string, init: T): [T, (v: T | ((p: T) => T)) =
   return [val, setter];
 }
 
-export async function resetRoom(room: string) {
-  await fetch(`/api/lernreise?room=${encodeURIComponent(room)}`, { method: 'DELETE' });
+export async function resetRoom(room: string, code: string) {
+  const r = await fetch(`/api/lernreise?room=${encodeURIComponent(room)}&code=${encodeURIComponent(code)}`, { method: 'DELETE' });
+  return r.ok;
 }

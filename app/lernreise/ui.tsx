@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import { useShared } from './shared';
 
@@ -10,6 +10,40 @@ export type Ctx = {
   complete: (points: 0 | 1) => void;
   openBoard: () => void;
 };
+
+/* Skaliert Inhalt, der nicht umbrechen soll (Gleichungen, Grafiken), proportional herunter, damit er auf jedem Bildschirm
+   in gleicher Anordnung zu sehen ist (nebeneinander statt untereinander). */
+export function FitBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [m, setM] = useState({ scale: 1, h: 0 });
+  useEffect(() => {
+    const o = outer.current;
+    const i = inner.current;
+    if (!o || !i) return;
+    const measure = () => {
+      const w = i.scrollWidth;
+      const h = i.offsetHeight;
+      const sc = w > 0 ? Math.min(1, o.clientWidth / w) : 1;
+      setM((p) => (Math.abs(p.scale - sc) < 0.002 && p.h === h * sc ? p : { scale: sc, h: h * sc }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(o);
+    ro.observe(i);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={outer} className={className} style={{ width: '100%', height: m.h || undefined, overflow: 'hidden' }}>
+      <div
+        ref={inner}
+        style={{ width: 'max-content', transform: `scale(${m.scale})`, transformOrigin: 'top left', marginInline: m.scale < 1 ? 0 : 'auto' }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export function Tex({ t, block }: { t: string; block?: boolean }) {
   const html = useMemo(
@@ -358,10 +392,14 @@ export function Balancer({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl bg-[var(--soft)] border border-[var(--line)] p-4">
-        {renderSide(left, 0)}
-        <span className="text-[var(--ink)] text-2xl mx-2">→</span>
-        {renderSide(right, left.length)}
+      <div className="rounded-xl bg-[var(--soft)] border border-[var(--line)] p-4">
+        <FitBox>
+          <div className="flex flex-nowrap items-center justify-center gap-3 whitespace-nowrap">
+            {renderSide(left, 0)}
+            <span className="text-[var(--ink)] text-2xl mx-2">→</span>
+            {renderSide(right, left.length)}
+          </div>
+        </FitBox>
       </div>
 
       <div className="mt-4 grid gap-2">
