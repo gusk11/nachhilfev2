@@ -1,0 +1,205 @@
+{
+ "title": "Analysis Oberstufe Grundkurs: Ableiten, Kurven, Integrale",
+ "subject": "Mathe · Analysis",
+ "date": "2026-12-18",
+ "items": [
+  {
+   "type": "note",
+   "kicker": "Überblick",
+   "title": "Der Weg einer Kurvendiskussion",
+   "body": "1. Definitionsbereich, Symmetrie\n2. Nullstellen und $y$-Achsenabschnitt\n3. Ableitungen $f'$, $f''$, $f'''$\n4. Extrema: $f'(x)=0$\n5. Wendepunkte: $f''(x)=0$\n6. Verhalten für $x\\to\\pm\\infty$\n\nAm Ende: Skizze. Jeder Schritt ist ein eigenes Werkzeug, das wir jetzt üben."
+  },
+  {
+   "type": "card",
+   "front": "Potenzregel",
+   "back": "$f(x)=x^n \\;\\Rightarrow\\; f'(x)=n\\,x^{n-1}$\n\nKonstanten fallen weg, Faktoren bleiben: $(c\\,x^n)'=c\\,n\\,x^{n-1}$"
+  },
+  {
+   "type": "mc",
+   "q": "Leite ab: $f(x)=3x^4-2x^2+5$",
+   "options": [
+    "$f'(x)=12x^3-4x$",
+    "$f'(x)=12x^3-4x+5$",
+    "$f'(x)=3x^3-2x$"
+   ],
+   "answer": 0,
+   "explain": "Jeden Summand einzeln: $3\\cdot4x^3-2\\cdot2x+0$. Die Konstante $5$ fällt weg."
+  },
+  {
+   "type": "note",
+   "kicker": "Kettenregel",
+   "title": "Außen mal innen",
+   "body": "$f(x)=g(h(x)) \\;\\Rightarrow\\; f'(x)=g'(h(x))\\cdot h'(x)$\n\nBeispiel: $f(x)=(2x+1)^3$\nAußen: $u^3 \\to 3u^2$, innen: $2x+1\\to 2$\n$f'(x)=3(2x+1)^2\\cdot 2=6(2x+1)^2$"
+  },
+  {
+   "type": "mc",
+   "q": "Leite ab: $f(x)=(5x-4)^2$",
+   "options": [
+    "$f'(x)=2(5x-4)$",
+    "$f'(x)=10(5x-4)$",
+    "$f'(x)=10x$"
+   ],
+   "answer": 1,
+   "explain": "Außen $2u$, innen $5$: $2(5x-4)\\cdot5=10(5x-4)$. Die innere Ableitung nicht vergessen!"
+  },
+  {
+   "type": "card",
+   "front": "Produktregel",
+   "back": "$f(x)=u(x)\\cdot v(x) \\;\\Rightarrow\\; f'(x)=u'v+uv'$"
+  },
+  {
+   "type": "card",
+   "front": "Ableitung der e-Funktion",
+   "back": "$(e^{x})'=e^{x}$\n$(e^{kx})'=k\\,e^{kx}$ (Kettenregel: innere Ableitung $k$)"
+  },
+  {
+   "type": "mc",
+   "q": "Leite ab: $f(x)=x\\cdot e^{x}$",
+   "options": [
+    "$f'(x)=e^{x}$",
+    "$f'(x)=x\\,e^{x}$",
+    "$f'(x)=e^{x}(1+x)$"
+   ],
+   "answer": 2,
+   "explain": "Produktregel mit $u=x$, $v=e^x$: $1\\cdot e^x+x\\cdot e^x=e^x(1+x)$."
+  },
+  {
+   "type": "card",
+   "front": "Was bedeutet $f'(x_0)$ geometrisch?",
+   "back": "Die Steigung der Tangente an den Graphen bei $x_0$, also die momentane Änderungsrate.\n\n$f'>0$: Graph steigt, $f'<0$: Graph fällt."
+  },
+  {
+   "type": "card",
+   "front": "Tangentengleichung",
+   "back": "$t(x)=f'(x_0)\\,(x-x_0)+f(x_0)$"
+  },
+  {
+   "type": "mc",
+   "q": "Tangente an $f(x)=x^2$ im Punkt $x_0=1$?",
+   "options": [
+    "$t(x)=2x-1$",
+    "$t(x)=2x+1$",
+    "$t(x)=x-1$"
+   ],
+   "answer": 0,
+   "explain": "$f'(1)=2$, $f(1)=1$. Also $t(x)=2(x-1)+1=2x-1$."
+  },
+  {
+   "type": "note",
+   "kicker": "Extrempunkte",
+   "title": "Zwei Bedingungen",
+   "body": "Notwendig: $f'(x_0)=0$ (waagerechte Tangente)\nHinreichend: $f''(x_0)\\neq0$\n\n$f''(x_0)<0$: Hochpunkt\n$f''(x_0)>0$: Tiefpunkt\n\nMerkhilfe: $f''<0$ ist eine Kurve wie ein Frowny, also oben ein Gipfel."
+  },
+  {
+   "type": "mc",
+   "q": "$f(x)=x^3-3x$ hat bei $x=1$ …",
+   "options": [
+    "einen Hochpunkt",
+    "einen Tiefpunkt",
+    "einen Sattelpunkt"
+   ],
+   "answer": 1,
+   "explain": "$f'(x)=3x^2-3=0\\Rightarrow x=\\pm1$. $f''(x)=6x$, also $f''(1)=6>0$: Tiefpunkt. (Bei $x=-1$: $f''=-6<0$, Hochpunkt.)"
+  },
+  {
+   "type": "note",
+   "kicker": "Wendepunkte",
+   "title": "Wo die Krümmung wechselt",
+   "body": "Notwendig: $f''(x_0)=0$\nHinreichend: $f'''(x_0)\\neq0$\n\nAm Wendepunkt ist die Steigung extremal: größte oder kleinste Steigung des Graphen in der Umgebung."
+  },
+  {
+   "type": "mc",
+   "q": "Wendestelle von $f(x)=x^3-3x$?",
+   "options": [
+    "$x=0$",
+    "$x=1$",
+    "$x=-1$"
+   ],
+   "answer": 0,
+   "explain": "$f''(x)=6x=0\\Rightarrow x=0$ und $f'''(0)=6\\neq0$. Der Wendepunkt ist $W(0\\,|\\,0)$."
+  },
+  {
+   "type": "mc",
+   "q": "$f'(x)>0$ auf einem ganzen Intervall bedeutet für $f$ …",
+   "options": [
+    "$f$ ist dort streng monoton wachsend",
+    "$f$ hat dort einen Hochpunkt",
+    "$f$ ist dort positiv"
+   ],
+   "answer": 0,
+   "explain": "Positive Steigung heißt: der Graph geht nach oben. Über den Funktionswert selbst sagt $f'>0$ nichts."
+  },
+  {
+   "type": "note",
+   "kicker": "Integral",
+   "title": "Stammfunktion und bestimmtes Integral",
+   "body": "$F$ ist Stammfunktion von $f$, wenn $F'=f$.\n\n$\\int x^n\\,dx=\\dfrac{x^{n+1}}{n+1}+C \\quad (n\\neq-1)$\n$\\int e^{kx}\\,dx=\\dfrac1k\\,e^{kx}+C$\n\nHauptsatz: $\\displaystyle\\int_a^b f(x)\\,dx=F(b)-F(a)$"
+  },
+  {
+   "type": "mc",
+   "q": "Stammfunktion von $f(x)=e^{2x}$?",
+   "options": [
+    "$F(x)=2e^{2x}$",
+    "$F(x)=\\tfrac12 e^{2x}$",
+    "$F(x)=e^{2x}$"
+   ],
+   "answer": 1,
+   "explain": "Probe durch Ableiten: $\\left(\\tfrac12e^{2x}\\right)'=\\tfrac12\\cdot2e^{2x}=e^{2x}$."
+  },
+  {
+   "type": "mc",
+   "q": "Berechne $\\displaystyle\\int_0^2 3x^2\\,dx$",
+   "options": [
+    "$6$",
+    "$8$",
+    "$12$"
+   ],
+   "answer": 1,
+   "explain": "$F(x)=x^3$, also $F(2)-F(0)=8-0=8$."
+  },
+  {
+   "type": "note",
+   "kicker": "Flächen",
+   "title": "Integral ist nicht gleich Fläche",
+   "body": "Das bestimmte Integral zählt Flächen unter der $x$-Achse negativ.\n\nFläche zwischen Graph und $x$-Achse: bei Vorzeichenwechsel an den Nullstellen teilen und Beträge addieren.\n\nFläche zwischen zwei Graphen: $\\displaystyle A=\\int_a^b \\bigl(f(x)-g(x)\\bigr)\\,dx$, wobei $f$ oberhalb von $g$ liegt."
+  },
+  {
+   "type": "mc",
+   "q": "Was liefert $\\displaystyle\\int_{-1}^{1} x\\,dx$?",
+   "options": [
+    "$0$, die Flächen heben sich auf",
+    "$1$",
+    "$2$"
+   ],
+   "answer": 0,
+   "explain": "$F(x)=\\tfrac12x^2$, also $\\tfrac12-\\tfrac12=0$. Der echte Flächeninhalt wäre $2\\cdot\\tfrac12=1$."
+  },
+  {
+   "type": "mc",
+   "q": "Fläche zwischen $f(x)=x^2$ und der $x$-Achse von $0$ bis $3$?",
+   "options": [
+    "$6$",
+    "$9$",
+    "$27$"
+   ],
+   "answer": 1,
+   "explain": "$\\int_0^3x^2\\,dx=\\left[\\tfrac13x^3\\right]_0^3=9$. $27$ wäre nur $F(3)\\cdot3$, ein typischer Fehler."
+  },
+  {
+   "type": "mc",
+   "q": "Wachstum: $N(t)=100\\,e^{0{,}05t}$. Wie groß ist die Wachstumsrate $N'(0)$?",
+   "options": [
+    "$0{,}05$",
+    "$5$",
+    "$100$"
+   ],
+   "answer": 1,
+   "explain": "$N'(t)=100\\cdot0{,}05\\,e^{0{,}05t}=5\\,e^{0{,}05t}$, also $N'(0)=5$. Die Ableitung ist die momentane Änderungsrate."
+  },
+  {
+   "type": "card",
+   "front": "Typische Fehler",
+   "back": "• Kettenregel: innere Ableitung vergessen\n• $f'(x_0)=0$ allein reicht nicht für ein Extremum, $f''$ prüfen\n• Integral ist nicht gleich Fläche (Vorzeichen!)\n• Bei $F(b)-F(a)$ die Konstante $C$ weglassen"
+  }
+ ]
+}

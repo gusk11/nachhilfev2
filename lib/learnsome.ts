@@ -14,8 +14,12 @@ export function slugOf(name: string) {
     .replace(/[^a-z0-9]+/g, '');
 }
 
+// Schreibvarianten von Namen auf den Ordnernamen abbilden
+const ALIAS: Record<string, string> = { tilmann: 'tilman', tillmann: 'tilman', tillman: 'tilman' };
+
 export function readDecks(name: string): Deck[] {
-  const slug = slugOf(name);
+  const raw = slugOf(name);
+  const slug = ALIAS[raw] ?? raw;
   if (!slug) return [];
   const dir = path.join(process.cwd(), 'content', 'learnsome', slug);
   let files: string[] = [];
