@@ -62,3 +62,5 @@ Commits als Claude mit Co-Authored-By-Trailer; Passwörter nie eintragen; LearnS
 - Bearbeitungsmodus: In Vercel-Vorschauen (oder lokal mit `EDIT_MODE=1`) zeigt die Startseite „Als Lehrer rein“ / „Als Schüler rein“ ohne Passwort. Schüler = `EDIT_MODE_STUDENT` (Standard „Test“, wird bei Bedarf angelegt). Auf Production nie aktiv; in der Vorschau abschalten mit `EDIT_MODE=0`. Vor dem Merge auf main wieder entfernen.
 - `supabase/learnsum-tabellen.sql`: alle neuen Tabellen zum einmaligen Ausführen im Supabase SQL Editor.
 - `/api/learnsome/review` liefert jetzt die Kartendateien mit (outputFileTracingIncludes); Archiv und LearnSum zeigen Fehler statt endlos zu laden.
+- Datenbank: eine gemeinsame Verbindung für die ganze App (`lib/pg.ts`, max 3, Leerlauf 20 s, prepare aus), statt eigener Pools in `lib/db.ts` und `lib/lernreise-db.ts`. Vermutete Ursache der langen Ladezeiten auf Vercel: zu viele dauerhaft offene Verbindungen zum Supabase-Pooler. Tabellen-DDL läuft nur noch, wenn eine Tabelle fehlt.
+- Stunden-Starter: Tab öffnet sofort beim Klick (kein Popup-Block mehr), Fehler werden angezeigt. Bearbeitungsmodus nimmt den vorhandenen Schüler „TEST“.

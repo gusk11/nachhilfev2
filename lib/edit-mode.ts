@@ -7,4 +7,4 @@ export function editModeOn(): boolean {
   return process.env.EDIT_MODE === '1' || process.env.VERCEL_ENV === 'preview';
 }
 
-export const EDIT_STUDENT = process.env.EDIT_MODE_STUDENT || 'Test';
+export const EDIT_STUDENT = process.env.EDIT_MODE_STUDENT || 'TEST';

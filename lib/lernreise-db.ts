@@ -1,15 +1,21 @@
-import postgres from 'postgres';
+import { pg } from './pg';
 
 // Eigene, kleine Verbindung nur für die Lernreise (geteilter Zustand für Lehrer und Schüler).
 // Die Verbindung wird erst beim ersten Zugriff aufgebaut, nicht beim Build.
-let _sql: ReturnType<typeof postgres> | null = null;
 function db() {
-  if (!_sql) {
-    const url = process.env.POSTGRES_URL!;
-    const local = /localhost|127\.0\.0\.1/.test(url);
-    _sql = postgres(url, { ssl: local ? false : 'require', max: 1, idle_timeout: 20, connect_timeout: 8, prepare: false });
-  }
-  return _sql;
+  return pg();
+}
+
+// Sind alle Tabellen schon da (supabase/learnsum-tabellen.sql), wird kein DDL ausgeführt.
+const TABLES = ['lernreise_kv', 'lernreise_scene', 'lernreise_files', 'lernreise_laser', 'lernreise_lessons',
+  'learnsome_progress', 'learnsome_cards', 'learnsome_reviews', 'tafelbilder'];
+let haveAll: Promise<boolean> | null = null;
+function allTables() {
+  if (!haveAll)
+    haveAll = db()`SELECT count(*)::int AS n FROM pg_tables WHERE schemaname = 'public' AND tablename = ANY(${TABLES})`
+      .then((r) => r[0].n === TABLES.length)
+      .catch(() => false);
+  return haveAll;
 }
 
 let ready: Promise<void> | null = null;
@@ -17,6 +23,7 @@ function ensure() {
   if (!ready) {
     ready = (async () => {
       const sql = db();
+      if (await allTables()) return;
       await sql`CREATE TABLE IF NOT EXISTS lernreise_kv (
         room TEXT NOT NULL, key TEXT NOT NULL, v JSONB, t BIGINT NOT NULL,
         PRIMARY KEY (room, key))`;
@@ -168,9 +175,10 @@ export async function liveLessonsFor(studentId: number): Promise<Lesson[]> {
 export async function getProgress(studentId: number) {
   await ensure();
   const sql = db();
-  await sql`CREATE TABLE IF NOT EXISTS learnsome_progress (
-    student_id INTEGER NOT NULL, deck TEXT NOT NULL, state JSONB NOT NULL, updated BIGINT NOT NULL,
-    PRIMARY KEY (student_id, deck))`;
+  if (!(await allTables()))
+    await sql`CREATE TABLE IF NOT EXISTS learnsome_progress (
+      student_id INTEGER NOT NULL, deck TEXT NOT NULL, state JSONB NOT NULL, updated BIGINT NOT NULL,
+      PRIMARY KEY (student_id, deck))`;
   const r = await sql`SELECT deck, state FROM learnsome_progress WHERE student_id = ${studentId}`;
   return Object.fromEntries(r.map((x) => [x.deck as string, x.state]));
 }
@@ -188,6 +196,7 @@ function ensureSrs() {
   if (!srsReady) {
     srsReady = (async () => {
       await ensure();
+      if (await allTables()) return;
       const sql = db();
       await sql`CREATE TABLE IF NOT EXISTS learnsome_cards (
         student_id INTEGER NOT NULL, key TEXT NOT NULL, state JSONB NOT NULL, due BIGINT NOT NULL, updated BIGINT NOT NULL,
@@ -251,6 +260,7 @@ function ensureTb() {
   if (!tbReady) {
     tbReady = (async () => {
       await ensure();
+      if (await allTables()) return;
       const sql = db();
       await sql`CREATE TABLE IF NOT EXISTS tafelbilder (
         id SERIAL PRIMARY KEY, room TEXT NOT NULL, lesson_title TEXT NOT NULL, path TEXT NOT NULL,

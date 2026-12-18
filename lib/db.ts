@@ -1,6 +1,6 @@
-import postgres from 'postgres';
+import { pg } from './pg';
 
-const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+const sql = pg();
 
 async function columnExists(table: string, column: string): Promise<boolean> {
   try {

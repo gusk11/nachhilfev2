@@ -11,6 +11,7 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
   const [sel, setSel] = useState<number[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
 
   const load = useCallback(async () => {
     const r = await fetch('/api/lernreise/lessons?list=1');
@@ -23,25 +24,38 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
 
   const create = async (status: 'prep' | 'live') => {
     setBusy(true);
+    setErr('');
+    // Tab sofort beim Klick öffnen (sonst blockt der Browser ihn als Popup, wenn der Server länger braucht)
+    const win = window.open('', '_blank');
+    if (win) win.document.write('<p style="font-family:sans-serif;padding:2rem;color:#555">Stunde wird angelegt …</p>');
     try {
       const r = await fetch('/api/lernreise/lessons', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title, path, studentIds: sel, status }),
+        signal: AbortSignal.timeout(25000),
       });
-      const j = await r.json();
-      if (j.room) window.open(`/lernreise?raum=${j.room}`, '_blank');
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.room) throw new Error(`${r.status} ${j.error ?? ''}`.trim());
+      const url = `/lernreise?raum=${j.room}`;
+      if (win) win.location.href = url;
+      else window.location.href = url;
       await load();
+    } catch (e) {
+      win?.close();
+      setErr(`Stunde konnte nicht angelegt werden (${e instanceof Error ? (e.name === 'TimeoutError' ? 'Server antwortet nicht' : e.message) : String(e)}).`);
     } finally {
       setBusy(false);
     }
   };
   const setStatus = async (room: string, status: string) => {
-    await fetch('/api/lernreise/lessons', {
+    setErr('');
+    const r = await fetch('/api/lernreise/lessons', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ room, status }),
-    });
+    }).catch(() => null);
+    if (!r?.ok) setErr(`Status konnte nicht geändert werden (${r?.status ?? 'keine Verbindung'}).`);
     await load();
   };
   const names = (ids: number[]) => ids.map((i) => students.find((s) => s.id === i)?.name).filter(Boolean).join(', ') || 'niemand zugeordnet';
@@ -78,13 +92,14 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
             ))}
           </div>
           <div className="flex gap-2">
-            <button disabled={busy} onClick={() => create('live')} className="okto-dark px-4 py-2 rounded-lg font-medium text-sm">
-              Jetzt starten (Schüler sehen sie)
+            <button disabled={busy} onClick={() => create('live')} className="okto-dark px-4 py-2 rounded-lg font-medium text-sm disabled:opacity-60">
+              {busy ? 'Wird angelegt …' : 'Jetzt starten (Schüler sehen sie)'}
             </button>
             <button disabled={busy} onClick={() => create('prep')} className={btn}>
               Nur vorbereiten
             </button>
           </div>
+          {err && <p className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
           <p className="text-xs text-[var(--muted)]">
             „Vorbereiten“ legt den Raum an: Tafel zeichnen und PDFs/Bilder hochladen, ohne dass Schüler ihn sehen. Später auf „Live schalten“.
           </p>
