@@ -120,7 +120,9 @@ Server läuft auf `http://localhost:3000`
 ## Routen
 
 ### Öffentlich
-- `/` - Schüler-Login
+- `/` - Weihnachts-Lernreise "Die Chemie des Lebkuchens" (Rewrite auf `/lernreise`, siehe `next.config.ts`)
+- `/start` - Auswahl Schüler-/Lehrer-Login (alte Startseite)
+- `/schueler` - Schüler-Login
 - `/lehrer` - Lehrer-Login
 
 ### Schüler-Bereich (authentifiziert)
