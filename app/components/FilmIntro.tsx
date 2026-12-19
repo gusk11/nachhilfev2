@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 // LearnSum-Film (30 s, public/film). Öffnet sich beim ersten Besuch des Schüler-Dashboards von selbst
 // (gemerkt pro Browser in localStorage) und lässt sich über den Knopf jederzeit erneut abspielen.
@@ -24,8 +25,9 @@ export function FilmPlayer({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener('keydown', esc);
   }, [onClose]);
 
-  return (
-    <div className="fixed inset-0 z-[80] bg-black/75 grid place-items-center p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label="LearnSum-Film">
+  // Per Portal direkt an <body>: so liegt der Film über allem, auch über Karten mit eigener Stapelebene
+  return createPortal((
+    <div className="fixed inset-0 z-[2147483000] bg-black/75 grid place-items-center p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label="LearnSum-Film">
       <div className="relative w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
         <video
           ref={video}
@@ -54,7 +56,7 @@ export function FilmPlayer({ onClose }: { onClose: () => void }) {
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }
 
 /** Knopf „LearnSum-Film“ für die Kopfzeile, öffnet den Film beim ersten Besuch automatisch. */
