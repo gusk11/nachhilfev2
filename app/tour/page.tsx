@@ -319,6 +319,8 @@ export default function TourPage() {
   const [expr, setExpr] = useState<Expression>(STEPS[0].e);
   const [replay, setReplay] = useState(0);
   const [scale, setScale] = useState(1);
+  // Direktlink /video bzw. /tour?film=1: erst Startbild mit Film, danach die Tour
+  const [intro, setIntro] = useState<'aus' | 'start' | 'film'>('aus');
   const stage = useRef<HTMLDivElement>(null);
 
   const go = useCallback((n: number) => {
@@ -328,12 +330,22 @@ export default function TourPage() {
     setExpr(STEPS[s].e);
     setReplay((r) => r + 1);
   }, []);
+  const endFilm = useCallback(() => {
+    setIntro('aus');
+    go(0);
+  }, [go]);
   const say: Say = useCallback((t, e) => {
     setText(t);
     if (e) setExpr(e);
     setReplay((r) => r + 1);
   }, []);
 
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (new URLSearchParams(window.location.search).has('film')) setIntro('start');
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {
     const fit = () => setScale(Math.min(window.innerWidth / W, window.innerHeight / H));
     fit();
@@ -342,13 +354,13 @@ export default function TourPage() {
   }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if ((e.target as HTMLElement)?.tagName === 'INPUT' || intro !== 'aus') return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown') go(step + 1);
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(step - 1);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [step, go]);
+  }, [step, go, intro]);
 
   const View = STEPS[step].View;
   return (
@@ -409,6 +421,25 @@ export default function TourPage() {
           </div>
         )}
       </div>
+      {intro === 'start' && (
+        <div className="fixed inset-0 z-[2147482000] grid place-items-center" style={{ background: '#faf8f3', backgroundImage: 'linear-gradient(#ebe7de 1px,transparent 1px),linear-gradient(90deg,#ebe7de 1px,transparent 1px)', backgroundSize: '40px 40px' }}>
+          <div className="text-center px-6">
+            <div className="flex justify-center">
+              <Mascot size={150} expression="wink" />
+            </div>
+            <h1 className="text-6xl mt-5" style={{ fontFamily: 'var(--f-head)' }}>LearnSum.</h1>
+            <p className="text-xl mt-3 text-[var(--muted)]">Erst ein 30-Sekunden-Film, danach klickst du dich selbst durch die Tour.</p>
+            <button onClick={() => setIntro('film')} className="okto-dark mt-9 inline-flex items-center gap-3 px-8 py-4 rounded-2xl text-xl font-medium">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg>
+              Film ansehen
+            </button>
+            <div className="mt-5">
+              <button onClick={() => setIntro('aus')} className="text-[var(--muted)] underline underline-offset-4">Gleich zur Tour</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {intro === 'film' && <FilmPlayer onClose={endFilm} />}
     </div>
   );
 }
