@@ -5,6 +5,7 @@ import { CaptureUpdateAction, Excalidraw, convertToExcalidrawElements, exportToB
 import type { BinaryFileData, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import '@excalidraw/excalidraw/index.css';
 import { useStore } from './shared';
+import { Rechner } from './Rechner';
 
 type El = { id: string; version: number; versionNonce: number } & Record<string, unknown>;
 const sig = (e: El) => `${e.version}:${e.versionNonce}`;
@@ -147,16 +148,6 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
     });
   }, [api, view, me]);
 
-  const zoomBy = (f: number) => {
-    if (!api) return;
-    const st = api.getAppState();
-    const z1 = st.zoom.value;
-    const z2 = Math.min(8, Math.max(0.2, z1 * f));
-    // Mittelpunkt der Ansicht bleibt stehen
-    const sx = st.width / 2 / z2 - (st.width / 2 / z1 - st.scrollX);
-    const sy = st.height / 2 / z2 - (st.height / 2 / z1 - st.scrollY);
-    api.updateScene({ appState: { zoom: { value: z2 as never }, scrollX: sx, scrollY: sy } });
-  };
 
 
   // ---- Dokumente (Bild/PDF) auf die Tafel legen ----
@@ -243,6 +234,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
 
   // ---- Laserpointer: für alle sichtbar ----
   const [laserOn, setLaserOn] = useState(false);
+  const [calc, setCalc] = useState(false);
   const lastSend = useRef(0);
   const sendLaser = (x: number, y: number, btn: string, force = false) => {
     const now = Date.now();
@@ -358,6 +350,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
       )}
       {busy && <div className="okto-busy">{busy}</div>}
       <input ref={fileInput} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => onPick(e.target.files)} />
+      {calc && <Rechner onClose={() => setCalc(false)} />}
       <div className="okto-zoom">
         {save && (
           <button aria-label="Tafelbild speichern" title="Tafelbild im Archiv speichern" onClick={saveSnapshot} disabled={snap === 'busy'}>
@@ -382,11 +375,11 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
         >
           ▦
         </button>
-        <button aria-label="Vergrößern" onClick={() => zoomBy(1.25)}>
-          +
-        </button>
-        <button aria-label="Verkleinern" onClick={() => zoomBy(0.8)}>
-          −
+        <button className="karo" aria-pressed={calc} aria-label="Taschenrechner" title="Taschenrechner" onClick={() => setCalc((c) => !c)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <rect x="5" y="3" width="14" height="18" rx="2" />
+            <path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" />
+          </svg>
         </button>
         <button className="z" aria-label="Ansicht zurücksetzen" onClick={() => api?.updateScene({ appState: { zoom: { value: 1 as never }, scrollX: 0, scrollY: 0 } })}>
           1:1

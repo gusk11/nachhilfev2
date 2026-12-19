@@ -11,7 +11,7 @@ declare module 'react' {
   }
 }
 
-// Maskottchen mit Mimik (Sigma mit Augen). Die Grafik und die zwölf Ausdrücke kommen aus
+// Sumi, das LearnSum-Maskottchen (Sigma mit Augen) mit Mimik. Die Grafik und die zwölf Ausdrücke kommen aus
 // public/learnsum-mark.js (Web Component <learnsome-mark>).
 // Reaktionen überall in der App: mascot('joy') oder das ältere reactLogo('yes' | 'no' | 'wink' | 'hop').
 
@@ -138,7 +138,19 @@ export function Mascot({
   );
 }
 
-/** Maskottchen mit Sprechblase: ersetzt Hinweistexte auf den Seiten. */
+/** Sprechblase mit Spitze nach links unten (zu Sumi hin). */
+export function Bubble({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div
+      role="note"
+      className={`relative bg-white border border-[var(--line)] rounded-2xl rounded-bl-md px-3.5 py-2 text-sm text-[var(--ink)] shadow-sm animate-[ls-pop_.35s_ease-out] ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Sumi mit Sprechblase: ersetzt Hinweistexte auf den Seiten. */
 export function MascotSay({
   children,
   expression = 'wink',
@@ -155,12 +167,7 @@ export function MascotSay({
   return (
     <div className={`flex items-end gap-2 ${className}`}>
       <Mascot size={size} expression={expression} replay={replay} />
-      <div
-        role="note"
-        className="relative bg-white border border-[var(--line)] rounded-2xl rounded-bl-md px-3.5 py-2 text-sm text-[var(--ink)] shadow-sm max-w-prose animate-[ls-pop_.35s_ease-out]"
-      >
-        {children}
-      </div>
+      <Bubble className="max-w-prose">{children}</Bubble>
     </div>
   );
 }

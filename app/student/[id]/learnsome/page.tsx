@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import { Loading, reactLogo } from '@/app/components/Logo';
-import { Mascot } from '@/app/components/Mascot';
+import { Bubble, Mascot, MascotSay } from '@/app/components/Mascot';
 import { dayEnd, fmtInterval, itemKey, previews, review, reviewItems, streak, todayPlan, type CardState, type Grade, type ReviewItem } from '@/lib/srs';
 import { Icon } from '@/app/components/Icons';
 
@@ -300,7 +300,12 @@ function FeedItem({ it, chosen, onChoose, onRate }: { it: Item; chosen?: number;
           );
         })}
       </div>
-      {answered && it.explain && <p className="mt-4 text-sm text-[var(--muted)] border-l-2 border-[var(--steel)] pl-3"><Rich text={it.explain} /></p>}
+      {answered && (
+        <MascotSay expression={chosen === it.answer ? 'joy' : 'unsure'} size={58} className="mt-5">
+          {chosen === it.answer ? 'Genau richtig!' : <>Nicht ganz. Richtig ist <b><Rich text={it.options[it.answer]} /></b>.</>}
+          {it.explain && <> <Rich text={it.explain} /></>}
+        </MascotSay>
+      )}
     </>
   );
 }
@@ -423,9 +428,8 @@ function ReviewSession({ queue0, weak, cards, rate, streakDays, onClose }: { que
   const answered = chosen !== null;
   return (
     <>
-      <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-3 flex items-end gap-3">
-        <Mascot size={46} listen />
-        <div className="flex-1 min-w-0">
+      <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-3">
+        <div>
         <div className="flex items-center justify-between text-xs text-[var(--muted)] mb-1.5">
           <span className="truncate">{!state && weak.includes(cur.key) ? 'Aus der Stunde: nochmal üben · ' : ''}{cur.deckTitle}{!state ? ' · neu' : ''}</span>
           <span>{Math.min(pos + 1, queue.length)} / {queue.length}</span>
@@ -435,8 +439,8 @@ function ReviewSession({ queue0, weak, cards, rate, streakDays, onClose }: { que
         </div>
         </div>
       </div>
-      <div key={pos} className="ls-pop flex-1 min-h-0 flex flex-col items-center justify-center px-4 py-4 gap-4">
-        <div className="w-full max-w-2xl flex-1 max-h-[64dvh] overflow-y-auto bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 flex flex-col justify-center">
+      <div key={pos} className="ls-pop flex-1 min-h-0 flex flex-col items-center justify-center px-4 pt-4 pb-1">
+        <div className="w-full max-w-2xl flex-1 max-h-[54dvh] overflow-y-auto bg-white border border-[var(--line)] rounded-2xl p-6 sm:p-8 flex flex-col justify-center">
           {it.type === 'card' ? (
             <button onClick={() => setFlip(true)} className="text-center w-full">
               <Rich text={it.front} className="text-2xl" />
@@ -465,11 +469,30 @@ function ReviewSession({ queue0, weak, cards, rate, streakDays, onClose }: { que
                   );
                 })}
               </div>
-              {answered && it.explain && <p className="mt-4 text-sm text-[var(--muted)] border-l-2 border-[var(--steel)] pl-3"><Rich text={it.explain} /></p>}
             </>
           )}
         </div>
-        <div className="w-full max-w-2xl flex gap-2" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+      </div>
+      {/* Sumi unter der Karte: reagiert auf Antworten und sagt Tipps und Lösungen */}
+      <div className="shrink-0 w-full max-w-2xl mx-auto px-4 flex items-end gap-2.5 min-h-[76px]">
+        <Mascot size={72} listen className="shrink-0" />
+        <Bubble key={`${pos}-${flip}-${chosen}`} className="flex-1 mb-2 text-[15px] leading-snug max-h-[22dvh] overflow-y-auto">
+          {it.type === 'mc' ? (
+            !answered ? (
+              'Welche Antwort passt? Lies jede einmal ganz durch.'
+            ) : chosen === it.answer ? (
+              <>Genau richtig!{it.explain && <> <Rich text={it.explain} /></>}</>
+            ) : (
+              <>Nicht ganz. Richtig ist <b><Rich text={it.options[it.answer]} /></b>.{it.explain && <> <Rich text={it.explain} /></>}</>
+            )
+          ) : !flip ? (
+            'Erst im Kopf beantworten, dann umdrehen.'
+          ) : (
+            'Und, wusstest du es? Sei ehrlich, dann kommt die Karte genau zum richtigen Zeitpunkt wieder.'
+          )}
+        </Bubble>
+      </div>
+      <div key={`b${pos}`} className="shrink-0 w-full max-w-2xl mx-auto px-4 pt-2 flex gap-2" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
           {it.type === 'card' && !flip && (
             <button onClick={() => setFlip(true)} className="flex-1 py-3 rounded-xl okto-dark font-medium">Antwort zeigen</button>
           )}
@@ -488,7 +511,6 @@ function ReviewSession({ queue0, weak, cards, rate, streakDays, onClose }: { que
               Weiter<span className="block text-[11px] opacity-70">{chosen === it.answer ? `wieder in ${pv?.[3]}` : 'kommt gleich nochmal'}</span>
             </button>
           )}
-        </div>
       </div>
     </>
   );
