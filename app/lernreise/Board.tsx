@@ -5,7 +5,7 @@ import { CaptureUpdateAction, Excalidraw, convertToExcalidrawElements, exportToB
 import type { BinaryFileData, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import '@excalidraw/excalidraw/index.css';
 import { useStore } from './shared';
-import { Rechner } from './Rechner';
+import { Rechner, type CalcEntry } from './Rechner';
 
 type El = { id: string; version: number; versionNonce: number } & Record<string, unknown>;
 const sig = (e: El) => `${e.version}:${e.versionNonce}`;
@@ -30,8 +30,10 @@ const toDataURL = (b: Blob) =>
 export type SaveInfo = { station?: string; lessonTitle: string };
 
 export default function Board({ room, save }: { room: string; save?: SaveInfo }) {
-  const { data, set } = useStore();
+  const { data, set, get } = useStore();
   const grid = data['board:grid'] === true; // Karo-Hintergrund, für alle gleich
+  const calc = data['calc:open'] === true; // Taschenrechner offen, für alle gleich
+  const calcLog = (Array.isArray(data['calc:log']) ? data['calc:log'] : []) as CalcEntry[];
   const [me] = useState(() => Math.random().toString(36).slice(2, 10));
   const lastView = useRef('');
   const viewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -234,7 +236,6 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
 
   // ---- Laserpointer: für alle sichtbar ----
   const [laserOn, setLaserOn] = useState(false);
-  const [calc, setCalc] = useState(false);
   const lastSend = useRef(0);
   const sendLaser = (x: number, y: number, btn: string, force = false) => {
     const now = Date.now();
@@ -350,7 +351,18 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
       )}
       {busy && <div className="okto-busy">{busy}</div>}
       <input ref={fileInput} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => onPick(e.target.files)} />
-      {calc && <Rechner onClose={() => setCalc(false)} />}
+      {calc && (
+        <Rechner
+          log={calcLog}
+          onClose={() => set('calc:open', false)}
+          onRun={(raw) => {
+            const id = `${me}-${Date.now().toString(36)}`;
+            const cur = (Array.isArray(get('calc:log')) ? get('calc:log') : []) as CalcEntry[];
+            set('calc:log', [...cur, { id, raw: raw.slice(0, 500), by: me }].slice(-60));
+            return id;
+          }}
+        />
+      )}
       <div className="okto-zoom">
         {save && (
           <button aria-label="Tafelbild speichern" title="Tafelbild im Archiv speichern" onClick={saveSnapshot} disabled={snap === 'busy'}>
@@ -375,7 +387,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
         >
           ▦
         </button>
-        <button className="karo" aria-pressed={calc} aria-label="Taschenrechner" title="Taschenrechner" onClick={() => setCalc((c) => !c)}>
+        <button className="karo" aria-pressed={calc} aria-label="Taschenrechner" title="Taschenrechner" onClick={() => set('calc:open', !calc)}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <rect x="5" y="3" width="14" height="18" rx="2" />
             <path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" />

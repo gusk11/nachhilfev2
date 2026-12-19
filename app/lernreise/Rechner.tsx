@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-// LearnPad (Gustavs Schulrechner, public/learn-pad.js, Web Component <learn-pad>) als
-// schwebendes Fenster über der Tafel: oben am Balken ziehen, unten rechts an der Ecke
-// größer/kleiner ziehen. Lage und Größe merkt sich das Gerät.
+// LearnPad (Schulrechner, public/learn-pad.js, Web Component <learn-pad>) als schwebendes
+// Fenster über der Tafel: oben am Balken ziehen, unten rechts an der Ecke größer/kleiner ziehen.
+// Lage und Größe merkt sich das Gerät. Geteilt: Jede in Main eingegebene Rechnung landet im
+// gemeinsamen Verlauf (`log`) und wird bei allen anderen im Raum genauso ausgerechnet.
 
 declare module 'react' {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -38,8 +39,88 @@ function initial(): Win {
   return { x: window.innerWidth - w - 70, y: 64, w };
 }
 
-export function Rechner({ onClose }: { onClose: () => void }) {
+export type CalcEntry = { id: string; raw: string; by: string };
+
+export function Rechner({ onClose, log, onRun }: { onClose: () => void; log: CalcEntry[]; onRun: (raw: string) => string }) {
   const [win, setWin] = useState<Win>(initial);
+  const pad = useRef<HTMLElement>(null);
+  const [root, setRoot] = useState<ShadowRoot | null>(null);
+  const applied = useRef(new Set<string>());
+  const skip = useRef(0);
+  const onRunRef = useRef(onRun);
+  useEffect(() => {
+    onRunRef.current = onRun;
+  });
+
+  // Warten, bis der Rechner geladen ist und sein Inneres (Shadow DOM) steht
+  useEffect(() => {
+    let live = true;
+    customElements.whenDefined('learn-pad').then(() => {
+      const t = setInterval(() => {
+        const r = pad.current?.shadowRoot;
+        if (!live) return clearInterval(t);
+        if (r?.querySelector('#tape')) {
+          clearInterval(t);
+          setRoot(r);
+        }
+      }, 50);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // Eigene Rechnungen erkennen und teilen
+  useEffect(() => {
+    if (!root) return;
+    const line = root.querySelector<HTMLInputElement>('#line')!;
+    const tape = root.querySelector('#tape')!;
+    let pending = '';
+    const popupOpen = () => !(root.querySelector('#popup') as HTMLElement).hidden;
+    const onKey = (e: Event) => {
+      if ((e as KeyboardEvent).key === 'Enter' && e.target === line && e.isTrusted) pending = line.value.trim();
+    };
+    const onDown = (e: Event) => {
+      const b = (e.target as HTMLElement).closest?.('button');
+      if (b && e.isTrusted && !popupOpen() && ['EXE', '━', 'Simp'].includes((b.textContent ?? '').trim())) pending = line.value.trim();
+    };
+    const mo = new MutationObserver((ms) => {
+      for (const m of ms)
+        for (let i = 0; i < m.addedNodes.length; i++) {
+          if (skip.current > 0) {
+            skip.current--;
+            continue;
+          }
+          if (pending) applied.current.add(onRunRef.current(pending));
+          pending = '';
+        }
+    });
+    root.addEventListener('keydown', onKey, true);
+    root.addEventListener('pointerdown', onDown, true);
+    mo.observe(tape, { childList: true });
+    return () => {
+      root.removeEventListener('keydown', onKey, true);
+      root.removeEventListener('pointerdown', onDown, true);
+      mo.disconnect();
+    };
+  }, [root]);
+
+  // Rechnungen der anderen hier nachrechnen
+  useEffect(() => {
+    if (!root) return;
+    const line = root.querySelector<HTMLInputElement>('#line')!;
+    const tape = root.querySelector('#tape')!;
+    for (const e of log) {
+      if (applied.current.has(e.id)) continue;
+      applied.current.add(e.id);
+      const keep = line.value;
+      const before = tape.children.length;
+      line.value = e.raw;
+      line.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }));
+      if (tape.children.length > before) skip.current++;
+      line.value = keep;
+    }
+  }, [root, log]);
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ mode: 'move' | 'size'; px: number; py: number; start: Win } | null>(null);
 
@@ -110,7 +191,7 @@ export function Rechner({ onClose }: { onClose: () => void }) {
       </div>
       <div className="overflow-hidden rounded-b-2xl" style={{ maxHeight: `calc(100dvh - ${win.y + 48}px)`, overflowY: 'auto' }}>
         <div style={{ width: BASE, zoom: scale }}>
-          <learn-pad start="main" style={{ display: 'block', width: '100%', maxWidth: 'none' }} />
+          <learn-pad ref={pad} start="main" style={{ display: 'block', width: '100%', maxWidth: 'none' }} />
         </div>
       </div>
       <div
