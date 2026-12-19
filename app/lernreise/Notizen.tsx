@@ -9,7 +9,8 @@ import { FloatWin } from './FloatWin';
 // Kopieren / Exportieren gibt eine Checkliste als Text (Markdown) aus.
 
 type Note = { id: number; room: string; lessonTitle: string | null; station: string | null; text: string; done: boolean; createdAt: number };
-type Data = { here: Note[]; earlier: Note[] };
+type Data = { here: Note[]; earlier: Note[]; students?: { id: number; name: string }[] };
+type Todo = { id: number; text: string; sid: number };
 
 const day = (t: number) => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -43,6 +44,9 @@ export function Notizen({ room, title, station, onClose }: { room: string; title
   const [err, setErr] = useState('');
   const [text, setText] = useState('');
   const [copied, setCopied] = useState(false);
+  // „Vertiefen“ = Notiz nur für mich, „Aufgabe“ = offene Aufgabe, die der Schüler in seinem Tab sieht
+  const [mode, setMode] = useState<'note' | 'task'>('note');
+  const [todos, setTodos] = useState<Todo[]>([]);
 
   const load = useCallback(() => {
     fetch(`/api/lernreise/notes?room=${room}`)
@@ -58,6 +62,23 @@ export function Notizen({ room, title, station, onClose }: { room: string; title
     load();
   }, [load]);
 
+  const studs = d?.students ?? [];
+  const sKey = studs.map((x) => x.id).join(',');
+  const loadTodos = useCallback(() => {
+    const list = sKey ? sKey.split(',').map(Number) : [];
+    Promise.all(
+      list.map((sid) =>
+        fetch(`/api/students/${sid}/todos`)
+          .then((r) => (r.ok ? r.json() : []))
+          .then((a: { id: number; text: string }[]) => a.map((t) => ({ id: t.id, text: t.text, sid }))),
+      ),
+    ).then((all) => setTodos(all.flat()));
+  }, [sKey]);
+  useEffect(() => {
+    loadTodos();
+  }, [loadTodos]);
+  const nameOf = (sid: number) => studs.find((x) => x.id === sid)?.name ?? '';
+
   const changed = () => window.dispatchEvent(new Event('notes-changed'));
   const call = async (method: string, body?: unknown, q = '') => {
     const r = await fetch(`/api/lernreise/notes${q}`, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -69,6 +90,19 @@ export function Notizen({ room, title, station, onClose }: { room: string; title
     const t = text.trim();
     if (!t) return;
     setText('');
+    if (mode === 'task') {
+      const made = await Promise.all(
+        studs.map((st) =>
+          fetch(`/api/students/${st.id}/todos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t }) })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((x) => (x ? { id: Number(x.id), text: String(x.text), sid: st.id } : null)),
+        ),
+      );
+      const ok = made.filter((x): x is Todo => !!x);
+      if (ok.length < studs.length) setErr('Aufgabe konnte nicht für alle gespeichert werden.');
+      setTodos((o) => [...ok, ...o]);
+      return;
+    }
     const r = await call('POST', { room, text: t, station });
     if (r.ok) {
       const { note } = await r.json();
@@ -83,6 +117,11 @@ export function Notizen({ room, title, station, onClose }: { room: string; title
   const remove = (n: Note) => {
     setD((o) => (o ? { here: o.here.filter((x) => x.id !== n.id), earlier: o.earlier.filter((x) => x.id !== n.id) } : o));
     void call('DELETE', undefined, `?id=${n.id}`).then(changed);
+  };
+
+  const removeTodo = (t: Todo) => {
+    setTodos((o) => o.filter((x) => !(x.id === t.id && x.sid === t.sid)));
+    void fetch(`/api/students/${t.sid}/todos/${t.id}`, { method: 'DELETE' });
   };
 
   const copy = async () => {
@@ -129,6 +168,25 @@ export function Notizen({ room, title, station, onClose }: { room: string; title
         return { x: window.innerWidth - w - 80, y: 70, w, h };
       }}
     >
+      {studs.length > 0 && (
+        <div className="inline-flex rounded-lg border border-[var(--line)] p-0.5 mb-2 text-sm">
+          {(
+            [
+              ['note', 'Vertiefen (für mich)'],
+              ['task', 'Aufgabe für Schüler'],
+            ] as const
+          ).map(([k, l]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setMode(k)}
+              className={`px-3 h-8 rounded-md font-medium ${mode === k ? 'bg-[var(--ink)] !text-white' : 'text-[var(--ink)] hover:bg-[var(--soft)]'}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -139,7 +197,7 @@ export function Notizen({ room, title, station, onClose }: { room: string; title
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Was muss ich vertiefen?"
+          placeholder={mode === 'task' ? `Aufgabe für ${studs.map((x) => x.name).join(', ')}` : 'Was muss ich vertiefen?'}
           className="flex-1 min-w-0 h-10 px-3 rounded-xl border border-[var(--line)] bg-white outline-none focus:border-[var(--ink)]"
           autoFocus
         />
@@ -147,13 +205,37 @@ export function Notizen({ room, title, station, onClose }: { room: string; title
           +
         </button>
       </form>
-      {station && <div className="text-[0.75em] text-[var(--muted)] -mt-2 mb-2">wird der Station „{station}“ zugeordnet</div>}
+      {mode === 'task' && <div className="text-[0.75em] text-[var(--muted)] -mt-2 mb-2">erscheint sofort unter „Meine Aufgaben“ im Schüler-Tab</div>}
+      {mode === 'note' && station && <div className="text-[0.75em] text-[var(--muted)] -mt-2 mb-2">wird der Station „{station}“ zugeordnet</div>}
       {err && <div className="text-sm text-[var(--teil)] mb-2">{err}</div>}
       {!d && !err && <div className="text-sm text-[var(--muted)]">Wird geladen …</div>}
       {d && (
         <>
           <div className={head}>Diese Stunde</div>
           {d.here.length ? <ul>{d.here.map((n) => item(n))}</ul> : <div className="text-sm text-[var(--muted)] py-1">Noch nichts notiert.</div>}
+          {studs.length > 0 && (
+            <>
+              <div className={`${head} mt-4`}>Offene Aufgaben der Schüler</div>
+              {todos.length ? (
+                <ul>
+                  {todos.map((t) => (
+                    <li key={`${t.sid}-${t.id}`} className="group flex items-start gap-2.5 py-1.5">
+                      <span className="mt-[0.45em] w-1.5 h-1.5 rounded-full bg-[var(--ink)] shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div>{t.text}</div>
+                        {studs.length > 1 && <div className="text-[0.75em] text-[var(--muted)]">{nameOf(t.sid)}</div>}
+                      </div>
+                      <button onClick={() => removeTodo(t)} className="opacity-40 group-hover:opacity-100 w-7 h-7 grid place-items-center rounded-full hover:bg-[var(--soft)] shrink-0" aria-label="Aufgabe löschen" title="Löschen">
+                        <span className="oi oi-schliessen" style={{ transform: 'scale(.75)' }} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="text-sm text-[var(--muted)] py-1">Keine offenen Aufgaben.</div>
+              )}
+            </>
+          )}
           {d.earlier.length > 0 && (
             <>
               <div className={`${head} mt-4`}>Aus früheren Stunden</div>

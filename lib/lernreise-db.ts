@@ -403,7 +403,12 @@ export async function listNotes(room: string) {
     ? await sql`SELECT * FROM lesson_notes WHERE room <> ${room} AND student_ids && ${ids}
                 AND (done = false OR done_at > ${NOW() - 7 * 86400e3}) ORDER BY created_at DESC LIMIT 100`
     : [];
-  return { here: here.map(toNote), earlier: earlier.map(toNote) };
+  const students = ids.length ? await sql`SELECT id, name FROM students WHERE id = ANY(${ids}) ORDER BY name` : [];
+  return {
+    here: here.map(toNote),
+    earlier: earlier.map(toNote),
+    students: students.map((r) => ({ id: Number(r.id), name: r.name as string })),
+  };
 }
 
 export async function addNote(room: string, text: string, station: string | null) {

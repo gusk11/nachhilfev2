@@ -208,10 +208,12 @@ export default function TeacherDashboard() {
   } | null>(null);
 
   // Profil-Modal: Vorbereitungs-Optionen
-  const [profilePrepOptions, setProfilePrepOptions] = useState<Array<{ id: number; label: string; sort_order: number }>>([]);
-  const [newPrepLabel, setNewPrepLabel] = useState('');
-  const [prepOptionSaving, setPrepOptionSaving] = useState(false);
-  const [editingPrepOption, setEditingPrepOption] = useState<{ id: number; label: string } | null>(null);
+  // Autosave im Profil: kurz „Gespeichert“ neben dem Feld zeigen
+  const [savedFlash, setSavedFlash] = useState<string | null>(null);
+  const flash = (k: string) => {
+    setSavedFlash(k);
+    setTimeout(() => setSavedFlash((c) => (c === k ? null : c)), 1600);
+  };
 
   // Anzahl offene Todos pro Schüler (für Anzeige in der Liste)
   const [todoCounts, setTodoCounts] = useState<Record<number, number>>({});
@@ -520,22 +522,17 @@ export default function TeacherDashboard() {
     setProfileSchedDay(existingSched?.day_of_week ?? 1);
     setProfileSchedTime(existingSched?.start_time ?? '15:00');
     setProfileSchedDuration(existingSched?.duration_minutes ?? 60);
-    setNewPrepLabel('');
-    setEditingPrepOption(null);
-    setProfilePrepOptions([]);
     setProfileLoading(true);
     try {
-      const [todosRes, nlRes, prepRes] = await Promise.all([
+      const [todosRes, nlRes] = await Promise.all([
         fetch(`/api/students/${student.id}/todos`, { credentials: 'include' }),
         fetch(`/api/students/${student.id}/next-lesson`, { credentials: 'include' }),
-        fetch(`/api/students/${student.id}/prep-options`, { credentials: 'include' }),
       ]);
       if (todosRes.ok) setStudentTodos(await todosRes.json());
       if (nlRes.ok) {
         const nl = await nlRes.json();
         if (nl.next_lesson) setProfileNextLesson(nl.next_lesson);
       }
-      if (prepRes.ok) setProfilePrepOptions(await prepRes.json());
     } catch (err) {
       console.error('Profile fetch error:', err);
     } finally {
@@ -597,6 +594,7 @@ export default function TeacherDashboard() {
       });
       if (res.ok) {
         setProfileModal({ id: profileModal.id, name: profileNewName.trim() });
+        flash('name');
         fetchData();
       } else {
         const data = await res.json();
@@ -621,7 +619,7 @@ export default function TeacherDashboard() {
       });
       if (res.ok) {
         setProfileNewPin('');
-        alert(`PIN für "${profileModal.name}" erfolgreich geändert`);
+        flash('pin');
       } else {
         const data = await res.json();
         alert('Fehler: ' + (data.error || 'Unbekannt'));
@@ -652,6 +650,7 @@ export default function TeacherDashboard() {
         fetchData();
         const updated = schedules.find((x: any) => x.student_id === profileModal.id);
         setProfileSchedule(updated || { day_of_week: profileSchedDay, start_time: profileSchedTime, duration_minutes: profileSchedDuration });
+        flash('sched');
       } else {
         const d = await res.json();
         alert('Fehler: ' + (d.error || res.status));
@@ -670,61 +669,25 @@ export default function TeacherDashboard() {
     fetchData();
   };
 
-  const handleAddPrepOption = async () => {
-    if (!profileModal || !newPrepLabel.trim()) return;
-    setPrepOptionSaving(true);
-    try {
-      const res = await fetch(`/api/students/${profileModal.id}/prep-options`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ label: newPrepLabel.trim() }),
-      });
-      if (res.ok) {
-        const opt = await res.json();
-        setProfilePrepOptions((prev) => [...prev, opt]);
-        setNewPrepLabel('');
-      } else {
-        alert('Fehler beim Hinzufügen');
-      }
-    } catch { alert('Netzwerkfehler'); }
-    finally { setPrepOptionSaving(false); }
-  };
-
-  const handleRenamePrepOption = async () => {
-    if (!profileModal || !editingPrepOption || !editingPrepOption.label.trim()) return;
-    try {
-      const res = await fetch(`/api/students/${profileModal.id}/prep-options/${editingPrepOption.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ label: editingPrepOption.label.trim() }),
-      });
-      if (res.ok) {
-        setProfilePrepOptions((prev) =>
-          prev.map((o) => o.id === editingPrepOption.id ? { ...o, label: editingPrepOption.label.trim() } : o)
-        );
-        setEditingPrepOption(null);
-      } else {
-        alert('Fehler beim Umbenennen');
-      }
-    } catch { alert('Netzwerkfehler'); }
-  };
-
-  const handleDeletePrepOption = async (optionId: number) => {
-    if (!profileModal) return;
-    try {
-      const res = await fetch(`/api/students/${profileModal.id}/prep-options/${optionId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      if (res.ok) {
-        setProfilePrepOptions((prev) => prev.filter((o) => o.id !== optionId));
-      } else {
-        alert('Fehler beim Löschen');
-      }
-    } catch { alert('Netzwerkfehler'); }
-  };
+  // Autosave: Name und Grundstunde speichern sich kurz nach dem Tippen selbst
+  useEffect(() => {
+    if (!profileModal || profileLoading) return;
+    const n = profileNewName.trim();
+    if (!n || n === profileModal.name) return;
+    const t = setTimeout(handleProfileSaveName, 800);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileNewName]);
+  useEffect(() => {
+    if (!profileModal || profileLoading) return;
+    const cur = profileSchedule;
+    if (cur && cur.day_of_week === profileSchedDay && cur.start_time === profileSchedTime && cur.duration_minutes === profileSchedDuration) return;
+    if (!cur && profileSchedDay === 1 && profileSchedTime === '15:00' && profileSchedDuration === 60) return; // unverändert geöffnet
+    if (!profileSchedTime || !(profileSchedDuration >= 15)) return;
+    const t = setTimeout(handleProfileSaveSchedule, 800);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileSchedDay, profileSchedTime, profileSchedDuration]);
 
   // Lädt Todo-Counts für alle Schüler (für Badge in Schülerliste)
   const fetchTodoCounts = async () => {
@@ -1841,16 +1804,9 @@ export default function TeacherDashboard() {
                             type="text"
                             value={profileNewName}
                             onChange={(e) => setProfileNewName(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleProfileSaveName()}
                             className="dark-bg-input flex-1 px-3 py-2 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60"
                           />
-                          <button
-                            onClick={handleProfileSaveName}
-                            disabled={profileNameSaving || !profileNewName.trim()}
-                            className="bg-white text-[#032e65] px-3 py-2 rounded-lg font-medium hover:bg-gray-100 disabled:opacity-50 transition text-sm"
-                          >
-                            {profileNameSaving ? '...' : <Icon name="save" size={18} />}
-                          </button>
+                          <span className={`text-xs w-20 shrink-0 self-center ${savedFlash === 'name' ? 'text-green-200' : 'text-white/40'}`}>{profileNameSaving ? 'Speichert…' : savedFlash === 'name' ? 'Gespeichert ✓' : ''}</span>
                         </div>
                       </div>
 
@@ -1863,16 +1819,11 @@ export default function TeacherDashboard() {
                             value={profileNewPin}
                             onChange={(e) => setProfileNewPin(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleProfileSavePin()}
-                            placeholder="Neuer PIN"
+                            onBlur={() => profileNewPin.trim() && handleProfileSavePin()}
+                            placeholder="Neuer PIN (speichert beim Verlassen des Felds)"
                             className="dark-bg-input flex-1 px-3 py-2 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60"
                           />
-                          <button
-                            onClick={handleProfileSavePin}
-                            disabled={profilePinSaving || !profileNewPin.trim()}
-                            className="bg-white text-[#032e65] px-3 py-2 rounded-lg font-medium hover:bg-gray-100 disabled:opacity-50 transition text-sm"
-                          >
-                            {profilePinSaving ? '...' : <Icon name="save" size={18} />}
-                          </button>
+                          <span className={`text-xs w-20 shrink-0 self-center ${savedFlash === 'pin' ? 'text-green-200' : 'text-white/40'}`}>{profilePinSaving ? 'Speichert…' : savedFlash === 'pin' ? 'Gespeichert ✓' : ''}</span>
                         </div>
                       </div>
 
@@ -1911,13 +1862,7 @@ export default function TeacherDashboard() {
                             className="dark-bg-input w-20 px-2 py-2 bg-white/15 border border-white/30 rounded-lg text-white focus:outline-none focus:border-white/60 text-sm"
                             title="Minuten"
                           />
-                          <button
-                            onClick={handleProfileSaveSchedule}
-                            disabled={profileSchedSaving}
-                            className="bg-white text-[#032e65] px-3 py-2 rounded-lg font-medium hover:bg-gray-100 disabled:opacity-50 transition text-sm"
-                          >
-                            {profileSchedSaving ? '...' : <Icon name="save" size={18} />}
-                          </button>
+                          <span className={`text-xs w-20 shrink-0 self-center ${savedFlash === 'sched' ? 'text-green-200' : 'text-white/40'}`}>{profileSchedSaving ? 'Speichert…' : savedFlash === 'sched' ? 'Gespeichert ✓' : ''}</span>
                           {profileSchedule && (
                             <button
                               onClick={handleProfileDeleteSchedule}
@@ -1933,65 +1878,6 @@ export default function TeacherDashboard() {
                     </div>
                     <div className="border-t border-white/30 mb-6 md:hidden" />
                     <div>
-
-                    {/* Vorbereitungs-Optionen verwalten */}
-                    <div className="mb-6">
-                      <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-3">✓ Vorbereitungs-Aufgaben</h3>
-                      {profilePrepOptions.length === 0 && (
-                        <p className="text-xs text-white/50 mb-2 italic">Keine eigenen Optionen – Standard wird angezeigt (Arbeitsblätter, Materialien).</p>
-                      )}
-                      <div className="space-y-1 mb-3">
-                        {profilePrepOptions.map((opt) => (
-                          <div key={opt.id} className="flex items-center gap-2">
-                            {editingPrepOption?.id === opt.id ? (
-                              <>
-                                <input
-                                  type="text"
-                                  value={editingPrepOption.label}
-                                  onChange={(e) => setEditingPrepOption({ id: opt.id, label: e.target.value })}
-                                  onKeyDown={(e) => e.key === 'Enter' && handleRenamePrepOption()}
-                                  className="dark-bg-input flex-1 px-2 py-1 bg-white/15 border border-white/40 rounded text-white text-sm focus:outline-none"
-                                  autoFocus
-                                />
-                                <button onClick={handleRenamePrepOption} className="text-green-300 hover:text-green-100 text-sm px-1">✓</button>
-                                <button onClick={() => setEditingPrepOption(null)} className="text-white/50 hover:text-white text-sm px-1">✕</button>
-                              </>
-                            ) : (
-                              <>
-                                <span className="text-sm text-white flex-1">{opt.label}</span>
-                                <button
-                                  onClick={() => setEditingPrepOption({ id: opt.id, label: opt.label })}
-                                  className="text-white/50 hover:text-white text-xs px-1"
-                                  title="Umbenennen"
-                                ><Icon name="note" size={16} /></button>
-                                <button
-                                  onClick={() => handleDeletePrepOption(opt.id)}
-                                  className="text-red-400/70 hover:text-red-300 text-xs px-1"
-                                  title="Löschen"
-                                ><Icon name="trash" size={16} /></button>
-                              </>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={newPrepLabel}
-                          onChange={(e) => setNewPrepLabel(e.target.value)}
-                          onKeyDown={(e) => e.key === 'Enter' && handleAddPrepOption()}
-                          placeholder="Neue Aufgabe hinzufügen..."
-                          className="dark-bg-input flex-1 px-3 py-1.5 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/40 focus:outline-none focus:border-white/60 text-sm"
-                        />
-                        <button
-                          onClick={handleAddPrepOption}
-                          disabled={prepOptionSaving || !newPrepLabel.trim()}
-                          className="bg-white text-[#032e65] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-100 disabled:opacity-50 transition"
-                        >
-                          {prepOptionSaving ? '...' : '+ Hinzufügen'}
-                        </button>
-                      </div>
-                    </div>
 
                     {/* Nächste Stunde + Vorbereitungs-Status */}
                     {profileNextLesson && (
@@ -2011,32 +1897,6 @@ export default function TeacherDashboard() {
                         {profileNextLesson.theme && (
                           <p className="text-sm text-white/90 mt-2"><span className="font-semibold"><Icon name="cap" size={16} /></span>{profileNextLesson.theme}</p>
                         )}
-                        <div className="mt-3 pt-3 border-t border-white/30">
-                          <p className="text-xs font-semibold text-white/80 mb-2">Vorbereitung des Schülers:</p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {(profilePrepOptions.length > 0
-                              ? profilePrepOptions.map((o) => ({ key: String(o.id), label: o.label }))
-                              : [
-                                                                    { key: 'worksheets', label: 'Arbeitsblätter' },
-                                  { key: 'prepare', label: 'Materialien' },
-                                ]
-                            ).map((t) => {
-                              const done = !!profileNextLesson.completed_tasks?.[t.key];
-                              return (
-                                <span
-                                  key={t.key}
-                                  className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium ${
-                                    done
-                                      ? 'bg-green-500/80 text-white'
-                                      : 'bg-white/15 text-white/50'
-                                  }`}
-                                >
-                                  {done ? <Icon name="checked" size={18} /> : <Icon name="unchecked" size={18} />} {t.label}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </div>
                       </div>
                     )}
 
