@@ -31,18 +31,13 @@ export function AuthShell({
         });
     });
     mo.observe(el, { childList: true, subtree: true });
-    // PIN-Feld: Maskottchen schaut nach unten und hält sich beim Tippen die Augen zu.
+    // PIN-Feld: Sobald es aktiv ist, hält sich das Maskottchen die Augen zu, bis man es verlässt.
     const isPin = (t: EventTarget | null): t is HTMLInputElement => t instanceof HTMLInputElement && t.type === 'password';
     let closed = false;
     const onIn = (e: Event) => {
-      if (!isPin(e.target)) return;
-      if (e.target.value && !closed) {
-        closed = true;
-        mascot('privacy', { hold: true });
-      } else if (!e.target.value) {
-        closed = false;
-        window.dispatchEvent(new CustomEvent('mascot', { detail: { e: 'reset' } }));
-      }
+      if (!isPin(e.target) || closed) return;
+      closed = true;
+      mascot('privacy', { hold: true });
     };
     const onOut = (e: Event) => {
       if (isPin(e.target) && closed) {
@@ -50,10 +45,12 @@ export function AuthShell({
         window.dispatchEvent(new CustomEvent('mascot', { detail: { e: 'reset' } }));
       }
     };
+    el.addEventListener('focusin', onIn);
     el.addEventListener('input', onIn);
     el.addEventListener('focusout', onOut);
     return () => {
       mo.disconnect();
+      el.removeEventListener('focusin', onIn);
       el.removeEventListener('input', onIn);
       el.removeEventListener('focusout', onOut);
     };
