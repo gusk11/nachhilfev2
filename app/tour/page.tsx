@@ -410,6 +410,8 @@ export default function TourPage() {
         @keyframes tdr{0%,25%{transform:rotate(0)}50%,75%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
         @media (prefers-reduced-motion: reduce){.tour-drehen{animation:none}.tour-pulse,.tour-wurf,.tour-shake{animation:none}}
       `}</style>
+      {/* eigener Rahmen: globale Einblend-Animationen (.fixed.inset-0 > div) erreichen die Bühne nicht */}
+      <div className="absolute inset-0">
       <div ref={stage} className="absolute" style={{ animation: 'none', left: '50%', top: '50%', width: W, height: H, transform: `translate(-50%, -50%) scale(${scale})`, transformOrigin: 'center', backgroundImage: 'linear-gradient(#ebe7de 1px,transparent 1px),linear-gradient(90deg,#ebe7de 1px,transparent 1px)', backgroundSize: '40px 40px' }}>
         {/* Kopfzeile */}
         <div className="absolute inset-x-0 top-0 h-[70px] flex items-center justify-between px-8 bg-white/85 border-b border-[var(--line)]">
@@ -450,6 +452,30 @@ export default function TourPage() {
           </div>
         )}
       </div>
+      </div>
+      {/* Pfeile am Bildschirmrand: immer sichtbar, unabhängig von der Skalierung */}
+      {step > 0 && (
+        <button
+          onClick={() => go(step - 1)}
+          aria-label="Zurück"
+          title="Zurück"
+          className="fixed top-1/2 -translate-y-1/2 z-[100] w-14 h-14 rounded-full bg-white/95 border border-[var(--line)] shadow-lg grid place-items-center text-[var(--ink)] hover:bg-white"
+          style={{ left: 14 }}
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+      )}
+      {step < STEPS.length - 1 && (
+        <button
+          onClick={() => go(step + 1)}
+          aria-label="Weiter"
+          title="Weiter"
+          className="fixed top-1/2 -translate-y-1/2 z-[100] w-14 h-14 rounded-full bg-white/95 border border-[var(--line)] shadow-lg grid place-items-center text-[var(--ink)] hover:bg-white"
+          style={{ right: 14 }}
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      )}
       {hoch && !hochOk && intro === 'aus' && (
         <div className="fixed inset-0 z-[2147481000] grid place-items-center bg-[#faf8f3]/95 backdrop-blur-sm px-8 text-center">
           <div>
