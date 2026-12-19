@@ -10,6 +10,7 @@ import { LogoMark } from '@/app/components/Logo';
 import { LessonStarter } from '@/app/components/LessonStarter';
 import RichContent from '@/app/components/RichContent';
 import { Loading } from '@/app/components/Logo';
+import { Icon, type IconName } from '@/app/components/Icons';
 
 interface Student {
   id: number;
@@ -248,23 +249,14 @@ export default function TeacherDashboard() {
   const [newInvFile, setNewInvFile] = useState<File | null>(null);
   const [newInvSaving, setNewInvSaving] = useState(false);
   // Stundensatz pro Schüler (nur für Vorschlag im Modal)
-  const [hourlyRates, setHourlyRates] = useState<Record<number, number | null>>({});
+
 
   // Stundensatz im Profil-Modal
-  const [profileHourlyRateEuro, setProfileHourlyRateEuro] = useState('');
-  const [profileHourlyRateSaving, setProfileHourlyRateSaving] = useState(false);
-
-  // Rechnungs-Stammdaten
-  const [profileRecipientName, setProfileRecipientName] = useState('');
-  const [profileRecipientAddress, setProfileRecipientAddress] = useState('');
-  const [profileGrade, setProfileGrade] = useState('');
-  const [profileBillingSaving, setProfileBillingSaving] = useState(false);
-
   const ACTIVITY_TYPES = [
-    { id: 'homework', label: 'Rechnung', emoji: '📝' },
-    { id: 'quiz', label: 'Quiz', emoji: '✏️' },
-    { id: 'exercises-tests', label: 'Übungsblätter und Tests', emoji: '📋' },
-    { id: 'rescheduled', label: 'Neue Stunde', emoji: '🔄' },
+    { id: 'homework', label: 'Rechnung', icon: 'receipt' as IconName },
+    { id: 'quiz', label: 'Quiz', icon: 'note' as IconName },
+    { id: 'exercises-tests', label: 'Übungsblätter und Tests', icon: 'clipboard' as IconName },
+    { id: 'rescheduled', label: 'Neue Stunde', icon: 'refresh' as IconName },
   ];
 
   useEffect(() => {
@@ -531,15 +523,12 @@ export default function TeacherDashboard() {
     setNewPrepLabel('');
     setEditingPrepOption(null);
     setProfilePrepOptions([]);
-    setProfileHourlyRateEuro('');
     setProfileLoading(true);
     try {
-      const [todosRes, nlRes, prepRes, rateRes, billRes] = await Promise.all([
+      const [todosRes, nlRes, prepRes] = await Promise.all([
         fetch(`/api/students/${student.id}/todos`, { credentials: 'include' }),
         fetch(`/api/students/${student.id}/next-lesson`, { credentials: 'include' }),
         fetch(`/api/students/${student.id}/prep-options`, { credentials: 'include' }),
-        fetch(`/api/students/${student.id}/hourly-rate`, { credentials: 'include' }),
-        fetch(`/api/students/${student.id}/billing-info`, { credentials: 'include' }),
       ]);
       if (todosRes.ok) setStudentTodos(await todosRes.json());
       if (nlRes.ok) {
@@ -547,22 +536,6 @@ export default function TeacherDashboard() {
         if (nl.next_lesson) setProfileNextLesson(nl.next_lesson);
       }
       if (prepRes.ok) setProfilePrepOptions(await prepRes.json());
-      if (rateRes.ok) {
-        const data = await rateRes.json();
-        const cents = data.hourly_rate_cents == null ? null : Number(data.hourly_rate_cents);
-        setHourlyRates((prev) => ({ ...prev, [student.id]: cents }));
-        setProfileHourlyRateEuro(cents == null ? '' : (cents / 100).toFixed(2).replace('.', ','));
-      }
-      if (billRes.ok) {
-        const bi = await billRes.json();
-        setProfileRecipientName(bi.recipient_name || '');
-        setProfileRecipientAddress(bi.recipient_address || '');
-        setProfileGrade(bi.grade || '');
-      } else {
-        setProfileRecipientName('');
-        setProfileRecipientAddress('');
-        setProfileGrade('');
-      }
     } catch (err) {
       console.error('Profile fetch error:', err);
     } finally {
@@ -947,7 +920,7 @@ export default function TeacherDashboard() {
   };
 
   const openSessionModal = (lesson: any) => {
-    console.log('📋 Modal öffnen für Lektion:', {
+    console.log('Modal öffnen für Lektion:', {
       studentName: lesson.studentName,
       dateStr: lesson.dateStr,
       sessionId: lesson.sessionId,
@@ -972,7 +945,7 @@ export default function TeacherDashboard() {
     setSessNotes(lesson.notes || '');
     setSessTheme(lesson.theme || '');
 
-    console.log('✅ Modal State gesetzt mit Zeit:', lesson.startTime || lesson.standardTime);
+    console.log('Modal State gesetzt mit Zeit:', lesson.startTime || lesson.standardTime);
   };
 
   const handleSaveSession = async () => {
@@ -987,7 +960,7 @@ export default function TeacherDashboard() {
         theme: sessTheme || null,
       };
 
-      console.log('📤 Session Update:', {
+      console.log('Session Update:', {
         id: sessionModal.sessionId,
         payload,
         dateChanged: sessionModal.date !== sessionModal.originalDate,
@@ -1004,12 +977,12 @@ export default function TeacherDashboard() {
 
         if (res.ok) {
           const data = await res.json();
-          console.log('✅ Session erfolgreich aktualisiert:', data);
+          console.log('Session erfolgreich aktualisiert:', data);
           setSessionModal(null);
           fetchData();
         } else {
           const d = await res.json();
-          console.error('❌ Fehler beim Aktualisieren:', d);
+          console.error('Fehler beim Aktualisieren:', d);
           alert('Fehler: ' + (d.error || res.status));
         }
       } else {
@@ -1023,12 +996,12 @@ export default function TeacherDashboard() {
 
         if (res.ok) {
           const data = await res.json();
-          console.log('✅ Neue Session erstellt:', data);
+          console.log('Neue Session erstellt:', data);
           setSessionModal(null);
           fetchData();
         } else {
           const d = await res.json();
-          console.error('❌ Fehler beim Erstellen:', d);
+          console.error('Fehler beim Erstellen:', d);
           alert('Fehler: ' + (d.error || res.status));
         }
       }
@@ -1094,7 +1067,7 @@ export default function TeacherDashboard() {
       }
 
       if (errors.length > 0) {
-        alert(`⚠ Fehler:\n${errors.join('\n')}`);
+        alert(`Fehler:\n${errors.join('\n')}`);
       }
     } catch (err) {
       alert('Netzwerkfehler: ' + String(err));
@@ -1287,20 +1260,6 @@ export default function TeacherDashboard() {
     } catch {}
   };
 
-  const getStudentRate = async (studentId: number): Promise<number | null> => {
-    if (studentId in hourlyRates) return hourlyRates[studentId];
-    try {
-      const res = await fetch(`/api/students/${studentId}/hourly-rate`, { credentials: 'include' });
-      if (!res.ok) return null;
-      const data = await res.json();
-      const v = data.hourly_rate_cents == null ? null : Number(data.hourly_rate_cents);
-      setHourlyRates((prev) => ({ ...prev, [studentId]: v }));
-      return v;
-    } catch {
-      return null;
-    }
-  };
-
   const currentNewInvoiceHours = (): number => {
     if (newInvHoursPreset === 'custom') {
       const n = Number(newInvHoursCustom.replace(',', '.'));
@@ -1308,21 +1267,6 @@ export default function TeacherDashboard() {
     }
     return Number(newInvHoursPreset);
   };
-
-  // Vorschlag für Betrag aktualisieren, wenn Schüler oder Stunden sich ändern
-  useEffect(() => {
-    if (newInvAmountTouched) return;
-    if (!newInvoiceModal) return;
-    if (newInvStudentId === '') return;
-    const h = currentNewInvoiceHours();
-    (async () => {
-      const rate = await getStudentRate(Number(newInvStudentId));
-      if (rate == null) return;
-      const euro = ((rate * h) / 100).toFixed(2).replace('.', ',');
-      setNewInvAmountEuro(euro);
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [newInvStudentId, newInvHoursPreset, newInvHoursCustom, newInvoiceModal]);
 
   const submitNewInvoice = async () => {
     if (newInvStudentId === '' || !newInvDate) {
@@ -1359,54 +1303,6 @@ export default function TeacherDashboard() {
       alert('Rechnung konnte nicht erstellt werden');
     } finally {
       setNewInvSaving(false);
-    }
-  };
-
-  const handleSaveBillingInfo = async () => {
-    if (!profileModal) return;
-    setProfileBillingSaving(true);
-    try {
-      const res = await fetch(`/api/students/${profileModal.id}/billing-info`, {
-        method: 'PATCH', credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          recipient_name: profileRecipientName.trim() || null,
-          recipient_address: profileRecipientAddress.trim() || null,
-          grade: profileGrade.trim() || null,
-        }),
-      });
-      if (!res.ok) throw new Error();
-      alert('Rechnungs-Daten gespeichert');
-    } catch {
-      alert('Fehler beim Speichern');
-    } finally {
-      setProfileBillingSaving(false);
-    }
-  };
-
-  const handleSaveHourlyRate = async () => {
-    if (!profileModal) return;
-    setProfileHourlyRateSaving(true);
-    try {
-      const euro = profileHourlyRateEuro.trim();
-      let cents: number | null = null;
-      if (euro !== '') {
-        const n = Number(euro.replace(',', '.'));
-        if (!Number.isFinite(n) || n < 0) { alert('Ungültiger Stundensatz'); return; }
-        cents = Math.round(n * 100);
-      }
-      const res = await fetch(`/api/students/${profileModal.id}/hourly-rate`, {
-        method: 'PATCH', credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hourly_rate_cents: cents }),
-      });
-      if (!res.ok) throw new Error();
-      setHourlyRates((prev) => ({ ...prev, [profileModal.id]: cents }));
-      alert('Stundensatz gespeichert');
-    } catch {
-      alert('Fehler beim Speichern');
-    } finally {
-      setProfileHourlyRateSaving(false);
     }
   };
 
@@ -1700,7 +1596,7 @@ export default function TeacherDashboard() {
                                 className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-white/20 hover:bg-red-500/70 text-white transition"
                                 title="Rechnung löschen"
                               >
-                                🗑
+                                <Icon name="trash" size={16} />
                               </button>
                             </div>
 
@@ -1723,7 +1619,7 @@ export default function TeacherDashboard() {
                                     className="text-sm px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white transition"
                                     title={inv.file_name || 'PDF öffnen'}
                                   >
-                                    📎 PDF
+                                    <Icon name="clip" size={16} className="align-[-3px] mr-1" />PDF
                                   </a>
                                   <button
                                     onClick={() => handleInvoiceFileDelete(inv.id)}
@@ -1735,7 +1631,7 @@ export default function TeacherDashboard() {
                                 </>
                               ) : (
                                 <label className="text-sm px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white cursor-pointer transition">
-                                  📎 PDF hochladen
+                                  <Icon name="clip" size={16} className="align-[-3px] mr-1" />PDF hochladen
                                   <input
                                     type="file"
                                     accept=".pdf"
@@ -1799,9 +1695,9 @@ export default function TeacherDashboard() {
                 style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
                 className="rounded-2xl shadow-2xl p-6"
               >
-              <h2 className="text-2xl font-bold mb-6 text-[#032e65]">📅 Stundenplan – nächste 2 Wochen (Zeilen-Ansicht)</h2>
+              <h2 className="text-2xl font-bold mb-6 text-[#032e65]"><Icon name="cal" size={22} className="align-[-4px] mr-2" />Stundenplan – nächste 2 Wochen (Zeilen-Ansicht)</h2>
         {calendarDays.length === 0 ? (
-          <p className="text-gray-500 text-sm">Noch keine Grundstunden eingetragen. Klicke bei einem Schüler auf <strong>⏰ Stunde</strong>.</p>
+          <p className="text-gray-500 text-sm">Noch keine Grundstunden eingetragen. Klicke bei einem Schüler auf <strong><Icon name="clock" size={16} className="align-[-3px] mr-1" />Stunde</strong>.</p>
         ) : (
           <div className="space-y-4">
             {calendarDays.map(({ dateStr, label, lessons }) => (
@@ -1845,7 +1741,7 @@ export default function TeacherDashboard() {
                                 {lesson.isChanged && <span className="ml-1 text-xs">(Standard: {lesson.standardTime})</span>}
                               </p>
                               {lesson.notes && (
-                                <p className="text-xs text-gray-600 mt-0.5 italic">📝 {lesson.notes.slice(0, 60)}{lesson.notes.length > 60 ? '…' : ''}</p>
+                                <p className="text-xs text-gray-600 mt-0.5 italic"><Icon name="note" size={16} className="align-[-3px] mr-1" />{lesson.notes.slice(0, 60)}{lesson.notes.length > 60 ? '…' : ''}</p>
                               )}
                             </div>
                             <div className="flex gap-2 flex-shrink-0 ml-3">
@@ -1853,7 +1749,7 @@ export default function TeacherDashboard() {
                                 onClick={() => openSessionModal(lesson)}
                                 className="text-xs bg-[#032e65] text-white px-3 py-1.5 rounded-lg hover:bg-[#021d40] transition"
                               >
-                                ✏️ Bearbeiten
+                                <Icon name="note" size={16} className="align-[-3px] mr-1" />Bearbeiten
                               </button>
                               <button
                                 onClick={() => {
@@ -1882,7 +1778,7 @@ export default function TeacherDashboard() {
                     onClick={() => setExtraSessionModal({ studentIds: [], date: dateStr })}
                     className="w-full text-xs bg-indigo-100 text-indigo-700 px-3 py-2 rounded-lg border border-indigo-300 hover:bg-indigo-200 transition font-medium"
                   >
-                    ➕ Stunde hinzufügen
+                    <Icon name="plus" size={16} className="align-[-3px] mr-1" />Stunde hinzufügen
                   </button>
                 </div>
               </div>
@@ -1911,14 +1807,14 @@ export default function TeacherDashboard() {
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+              className="rounded-2xl shadow-2xl w-full max-w-lg md:max-w-4xl max-h-[90vh] overflow-y-auto"
               style={{ background: 'var(--okto-panel)' }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6">
                 <div className="flex justify-between items-center mb-5">
                   <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                    <span className="text-2xl">📋</span> {profileModal.name}
+                    <Icon name="clipboard" size={20} /> {profileModal.name}
                   </h2>
                   <button
                     onClick={() => setProfileModal(null)}
@@ -1931,7 +1827,8 @@ export default function TeacherDashboard() {
                 {profileLoading ? (
                   <Loading size={44} />
                 ) : (
-                  <>
+                  <div className="md:grid md:grid-cols-2 md:gap-8">
+                    <div>
                     {/* Stammdaten: Name, PIN, Grundstunde */}
                     <div className="mb-6 space-y-4">
                       <h3 className="text-sm font-semibold text-white uppercase tracking-wide">Stammdaten</h3>
@@ -1952,7 +1849,7 @@ export default function TeacherDashboard() {
                             disabled={profileNameSaving || !profileNewName.trim()}
                             className="bg-white text-[#032e65] px-3 py-2 rounded-lg font-medium hover:bg-gray-100 disabled:opacity-50 transition text-sm"
                           >
-                            {profileNameSaving ? '...' : '💾'}
+                            {profileNameSaving ? '...' : <Icon name="save" size={18} />}
                           </button>
                         </div>
                       </div>
@@ -1974,7 +1871,7 @@ export default function TeacherDashboard() {
                             disabled={profilePinSaving || !profileNewPin.trim()}
                             className="bg-white text-[#032e65] px-3 py-2 rounded-lg font-medium hover:bg-gray-100 disabled:opacity-50 transition text-sm"
                           >
-                            {profilePinSaving ? '...' : '💾'}
+                            {profilePinSaving ? '...' : <Icon name="save" size={18} />}
                           </button>
                         </div>
                       </div>
@@ -1982,7 +1879,7 @@ export default function TeacherDashboard() {
                       {/* Grundstunde */}
                       <div>
                         <label className="block text-xs text-white/80 mb-1">
-                          ⏰ Grundstunde
+                          <Icon name="clock" size={16} className="align-[-3px] mr-1" />Grundstunde
                           {profileSchedule && (
                             <span className="ml-2 text-white/60 font-normal">
                               (aktuell: {['So','Mo','Di','Mi','Do','Fr','Sa'][profileSchedule.day_of_week]} · {profileSchedule.start_time} · {profileSchedule.duration_minutes} Min.)
@@ -2019,7 +1916,7 @@ export default function TeacherDashboard() {
                             disabled={profileSchedSaving}
                             className="bg-white text-[#032e65] px-3 py-2 rounded-lg font-medium hover:bg-gray-100 disabled:opacity-50 transition text-sm"
                           >
-                            {profileSchedSaving ? '...' : '💾'}
+                            {profileSchedSaving ? '...' : <Icon name="save" size={18} />}
                           </button>
                           {profileSchedule && (
                             <button
@@ -2027,13 +1924,15 @@ export default function TeacherDashboard() {
                               className="bg-red-500/30 text-white px-3 py-2 rounded-lg hover:bg-red-500/50 transition text-sm"
                               title="Grundstunde löschen"
                             >
-                              🗑
+                              <Icon name="trash" size={16} />
                             </button>
                           )}
                         </div>
                       </div>
                     </div>
-                    <div className="border-t border-white/30 mb-6" />
+                    </div>
+                    <div className="border-t border-white/30 mb-6 md:hidden" />
+                    <div>
 
                     {/* Vorbereitungs-Optionen verwalten */}
                     <div className="mb-6">
@@ -2064,12 +1963,12 @@ export default function TeacherDashboard() {
                                   onClick={() => setEditingPrepOption({ id: opt.id, label: opt.label })}
                                   className="text-white/50 hover:text-white text-xs px-1"
                                   title="Umbenennen"
-                                >✏</button>
+                                ><Icon name="note" size={16} /></button>
                                 <button
                                   onClick={() => handleDeletePrepOption(opt.id)}
                                   className="text-red-400/70 hover:text-red-300 text-xs px-1"
                                   title="Löschen"
-                                >🗑</button>
+                                ><Icon name="trash" size={16} /></button>
                               </>
                             )}
                           </div>
@@ -2099,7 +1998,7 @@ export default function TeacherDashboard() {
                       <div
                         className={`rounded-xl p-4 mb-6 border-l-4 ${profileNextLesson.is_changed ? 'border-red-300' : 'border-white/50'} bg-white/10`}
                       >
-                        <p className="text-xs font-semibold uppercase tracking-wide text-white/80 mb-1">📅 Nächste Stunde</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-white/80 mb-1"><Icon name="cal" size={16} className="align-[-3px] mr-1" />Nächste Stunde</p>
                         <p className="text-lg font-bold text-white">
                           {new Date(profileNextLesson.date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}
                         </p>
@@ -2110,7 +2009,7 @@ export default function TeacherDashboard() {
                           )}
                         </p>
                         {profileNextLesson.theme && (
-                          <p className="text-sm text-white/90 mt-2"><span className="font-semibold">🎓 </span>{profileNextLesson.theme}</p>
+                          <p className="text-sm text-white/90 mt-2"><span className="font-semibold"><Icon name="cap" size={16} /></span>{profileNextLesson.theme}</p>
                         )}
                         <div className="mt-3 pt-3 border-t border-white/30">
                           <p className="text-xs font-semibold text-white/80 mb-2">Vorbereitung des Schülers:</p>
@@ -2132,7 +2031,7 @@ export default function TeacherDashboard() {
                                       : 'bg-white/15 text-white/50'
                                   }`}
                                 >
-                                  {done ? '✅' : '⬜'} {t.label}
+                                  {done ? <Icon name="checked" size={18} /> : <Icon name="unchecked" size={18} />} {t.label}
                                 </span>
                               );
                             })}
@@ -2163,7 +2062,7 @@ export default function TeacherDashboard() {
                                 className="text-white/80 hover:text-white text-sm"
                                 title="Löschen"
                               >
-                                🗑
+                                <Icon name="trash" size={16} />
                               </button>
                             </div>
                           ))
@@ -2188,81 +2087,8 @@ export default function TeacherDashboard() {
                       </div>
                     </div>
 
-                    {/* Rechnungs-Stammdaten */}
-                    <div className="pt-5 border-t border-white/30">
-                      <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-3 flex items-center gap-2">
-                        <span className="text-lg">📇</span> Rechnungs-Stammdaten
-                      </h3>
-                      <div className="space-y-3">
-                        <div>
-                          <label className="block text-xs text-white/80 mb-1">Empfänger</label>
-                          <input
-                            type="text"
-                            value={profileRecipientName}
-                            onChange={(e) => setProfileRecipientName(e.target.value)}
-                            placeholder="Frau Mustermann"
-                            className="dark-bg-input w-full px-3 py-2 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs text-white/80 mb-1">Adresse</label>
-                          <textarea
-                            value={profileRecipientAddress}
-                            onChange={(e) => setProfileRecipientAddress(e.target.value)}
-                            placeholder="Straße, PLZ Ort"
-                            rows={2}
-                            className="dark-bg-input w-full px-3 py-2 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60 resize-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs text-white/80 mb-1">Klasse</label>
-                          <input
-                            type="text"
-                            value={profileGrade}
-                            onChange={(e) => setProfileGrade(e.target.value)}
-                            placeholder="z. B. Kl. 10"
-                            className="dark-bg-input w-full px-3 py-2 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60"
-                          />
-                        </div>
-                        <button
-                          onClick={handleSaveBillingInfo}
-                          disabled={profileBillingSaving}
-                          className="w-full bg-white text-[#032e65] py-2 rounded-lg font-semibold hover:bg-gray-100 disabled:opacity-50 transition"
-                        >
-                          {profileBillingSaving ? 'Speichert…' : '💾 Rechnungs-Daten speichern'}
-                        </button>
-                      </div>
                     </div>
-
-                    {/* Stundensatz */}
-                    <div className="pt-5 border-t border-white/30">
-                      <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-3 flex items-center gap-2">
-                        <span className="text-lg">💶</span> Stundensatz
-                      </h3>
-                      <div className="flex gap-2">
-                        <div className="relative flex-1">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={profileHourlyRateEuro}
-                            onChange={(e) => setProfileHourlyRateEuro(e.target.value)}
-                            placeholder="z. B. 25,00"
-                            className="dark-bg-input w-full px-3 py-2 pr-12 bg-white/15 border border-white/30 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-white/60"
-                          />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 text-sm">€/h</span>
-                        </div>
-                        <button
-                          onClick={handleSaveHourlyRate}
-                          disabled={profileHourlyRateSaving}
-                          className="bg-white text-[#032e65] px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 disabled:opacity-50 transition"
-                        >
-                          {profileHourlyRateSaving ? '...' : '💾'}
-                        </button>
-                      </div>
-                      <p className="text-xs text-white/60 mt-1">Wird in Rechnungen als Vorschlag für den Betrag verwendet.</p>
-                    </div>
-
-                  </>
+                  </div>
                 )}
               </div>
             </motion.div>
@@ -2286,12 +2112,12 @@ export default function TeacherDashboard() {
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+              className="bg-white rounded-xl shadow-2xl w-full max-w-md md:max-w-xl max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6">
                 <div className="flex justify-between items-center mb-5">
-                  <h2 className="text-xl font-bold text-[#032e65]">🧾 Neue Rechnung</h2>
+                  <h2 className="text-xl font-bold text-[#032e65]"><Icon name="receipt" size={22} className="align-[-4px] mr-2" />Neue Rechnung</h2>
                   <button onClick={() => !newInvSaving && setNewInvoiceModal(false)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
                 </div>
                 <div className="space-y-4">
@@ -2381,7 +2207,7 @@ export default function TeacherDashboard() {
                       onChange={(e) => setNewInvFile(e.target.files?.[0] || null)}
                       className="w-full text-sm"
                     />
-                    {newInvFile && <p className="text-xs text-gray-500 mt-1">📎 {newInvFile.name}</p>}
+                    {newInvFile && <p className="text-xs text-gray-500 mt-1"><Icon name="clip" size={16} className="align-[-3px] mr-1" />{newInvFile.name}</p>}
                   </div>
                   <div className="flex gap-2 pt-2">
                     <button
@@ -2422,13 +2248,13 @@ export default function TeacherDashboard() {
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+              className="bg-white rounded-xl shadow-2xl w-full max-w-lg md:max-w-2xl max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
             <div className="p-6">
               <div className="flex justify-between items-center mb-5">
                 <h2 className="text-xl font-bold text-[#032e65]">
-                  📎 Dateien für {filesModal.name}
+                  <Icon name="clip" size={16} className="align-[-3px] mr-1" />Dateien für {filesModal.name}
                 </h2>
                 <button onClick={() => setFilesModal(null)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
               </div>
@@ -2461,7 +2287,7 @@ export default function TeacherDashboard() {
                   {studentFiles.map((f) => (
                     <div key={f.id} className="p-3 bg-[#eef3fb] rounded-lg border border-[#dce8f7]">
                       <div className="flex items-start gap-3">
-                        <span className="text-red-500 text-lg flex-shrink-0 mt-0.5">📄</span>
+                        <span className="text-red-500 text-lg flex-shrink-0 mt-0.5"><Icon name="file" size={16} /></span>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-gray-800 break-words">
                             {f.display_name || f.filename}
@@ -2475,7 +2301,7 @@ export default function TeacherDashboard() {
                                 ? 'bg-blue-100 text-blue-700'
                                 : 'bg-green-100 text-green-700'
                             }`}>
-                              {f.uploaded_by === 'teacher' ? '🎓 Lehrer' : '👤 Schüler'}
+                              {f.uploaded_by === 'teacher' ? <><Icon name="cap" size={14} className="align-[-2px] mr-1" />Lehrer</> : <><Icon name="user" size={14} className="align-[-2px] mr-1" />Schüler</>}
                             </span>
                             <span className="text-xs text-gray-400">
                               {new Date(f.uploaded_at).toLocaleDateString('de-DE')}
@@ -2483,7 +2309,7 @@ export default function TeacherDashboard() {
                             <span
                               className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${f.seen ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-400'}`}
                             >
-                              {f.seen ? '👁 Gesehen' : '👁 –'}
+                              {f.seen ? <><Icon name="eye" size={14} className="align-[-2px] mr-1" />Gesehen</> : <><Icon name="eye" size={14} className="align-[-2px] mr-1" />–</>}
                             </span>
                             <span
                               className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${f.completed ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-400'}`}
@@ -2500,14 +2326,14 @@ export default function TeacherDashboard() {
                             className="text-blue-500 hover:text-blue-700 text-sm"
                             title="Öffnen / Herunterladen"
                           >
-                            📥
+                            <Icon name="download" size={16} />
                           </a>
                           <button
                             onClick={() => handleDeleteFile(f.id)}
                             className="text-red-400 hover:text-red-600 text-sm"
                             title="Löschen"
                           >
-                            🗑
+                            <Icon name="trash" size={16} />
                           </button>
                         </div>
                       </div>
@@ -2580,9 +2406,9 @@ export default function TeacherDashboard() {
       <AnimatePresence>
         {scheduleModal && (
           <motion.div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" variants={modalVariants} initial="hidden" animate="visible" exit="exit" onClick={() => setScheduleModal(null)}>
-            <motion.div className="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6" variants={modalContentVariants} initial="hidden" animate="visible" exit="exit" onClick={(e) => e.stopPropagation()}>
+            <motion.div className="bg-white rounded-xl shadow-2xl w-full max-w-sm md:max-w-md p-6" variants={modalContentVariants} initial="hidden" animate="visible" exit="exit" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-gray-800">⏰ Grundstunde – {scheduleModal.student.name}</h2>
+              <h2 className="text-lg font-bold text-gray-800"><Icon name="clock" size={22} className="align-[-4px] mr-2" />Grundstunde – {scheduleModal.student.name}</h2>
               <button onClick={() => setScheduleModal(null)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
             </div>
             <div className="space-y-3 mb-4">
@@ -2628,10 +2454,10 @@ export default function TeacherDashboard() {
       <AnimatePresence>
         {sessionModal && (
           <motion.div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" variants={modalVariants} initial="hidden" animate="visible" exit="exit" onClick={() => setSessionModal(null)}>
-            <motion.div className="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" variants={modalContentVariants} initial="hidden" animate="visible" exit="exit" onClick={(e) => e.stopPropagation()}>
+            <motion.div className="bg-white rounded-xl shadow-2xl w-full max-w-md md:max-w-3xl max-h-[90vh] overflow-y-auto" variants={modalContentVariants} initial="hidden" animate="visible" exit="exit" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-white border-b border-gray-200 p-6">
               <div className="flex justify-between items-center mb-1">
-                <h2 className="text-lg font-bold text-gray-800">✏️ Stunde bearbeiten</h2>
+                <h2 className="text-lg font-bold text-gray-800"><Icon name="note" size={22} className="align-[-4px] mr-2" />Stunde bearbeiten</h2>
                 <button onClick={() => setSessionModal(null)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
               </div>
               <p className="text-sm text-gray-500">
@@ -2639,10 +2465,12 @@ export default function TeacherDashboard() {
               </p>
             </div>
 
-            <div className="p-6 space-y-4">
+            <div className="p-6 space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-4">
+              {/* Datum links, Felder rechts */}
+              <div className="md:row-span-3">
               {/* Datums-Kalender – flexibles Fenster für vergangene & zukünftige Stunden */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">📅 Datum wählen</label>
+                <label className="block text-sm font-medium text-gray-700 mb-3"><Icon name="cal" size={16} className="align-[-3px] mr-1" />Datum wählen</label>
                 <div className="grid grid-cols-7 gap-1">
                   {(() => {
                     const pad = (n: number) => String(n).padStart(2, '0');
@@ -2704,6 +2532,7 @@ export default function TeacherDashboard() {
                 </p>
               </div>
 
+              </div>
               {/* Uhrzeit */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -2727,15 +2556,15 @@ export default function TeacherDashboard() {
 
               {/* Thema */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">📚 Thema / Kapitel</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1"><Icon name="books" size={16} className="align-[-3px] mr-1" />Thema / Kapitel</label>
                 <input type="text" value={sessTheme} onChange={(e) => setSessTheme(e.target.value)}
                   placeholder="z.B. Pythagoras, Quadratische Gleichungen"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#032e65]" />
               </div>
 
               {/* Notizen */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">📝 Notizen / Aufgaben für den Schüler</label>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1"><Icon name="note" size={16} className="align-[-3px] mr-1" />Notizen / Aufgaben für den Schüler</label>
                 <textarea value={sessNotes} onChange={(e) => setSessNotes(e.target.value)} rows={3}
                   placeholder="Was soll bis zur nächsten Stunde erledigt werden?"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#032e65] text-sm resize-none" />
@@ -2759,7 +2588,7 @@ export default function TeacherDashboard() {
                 setSessionModal(null);
                 fetchData();
               }} className="flex-1 min-w-[120px] bg-red-100 text-red-700 py-2 rounded-lg hover:bg-red-200 text-sm font-medium">
-                🗑 Grundstunde löschen
+                <Icon name="trash" size={16} className="align-[-3px] mr-1" />Grundstunde löschen
               </button>
               <button onClick={() => setSessionModal(null)} className="flex-1 min-w-[100px] bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 font-medium">Abbrechen</button>
               <button onClick={handleSaveSession} disabled={sessSaving}
@@ -2819,7 +2648,7 @@ export default function TeacherDashboard() {
                         : 'border-gray-300 bg-white text-gray-800 hover:border-gray-400'
                     }`}
                   >
-                    <span className="text-lg mr-2">{activity.emoji}</span>
+                    <Icon name={activity.icon} size={18} className="mr-2 align-[-3px]" />
                     {activity.label}
                     {isSelected && <span className="ml-2 float-right">✓</span>}
                   </button>
@@ -2918,19 +2747,19 @@ export default function TeacherDashboard() {
       <AnimatePresence>
         {extraSessionModal && (
           <motion.div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" variants={modalVariants} initial="hidden" animate="visible" exit="exit" onClick={() => setExtraSessionModal(null)}>
-            <motion.div className="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" variants={modalContentVariants} initial="hidden" animate="visible" exit="exit" onClick={(e) => e.stopPropagation()}>
+            <motion.div className="bg-white rounded-xl shadow-2xl w-full max-w-md md:max-w-3xl max-h-[90vh] overflow-y-auto" variants={modalContentVariants} initial="hidden" animate="visible" exit="exit" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-white border-b border-gray-200 p-6">
               <div className="flex justify-between items-center mb-1">
-                <h2 className="text-lg font-bold text-gray-800">➕ Stunde hinzufügen</h2>
+                <h2 className="text-lg font-bold text-gray-800"><Icon name="plus" size={22} className="align-[-4px] mr-2" />Stunde hinzufügen</h2>
                 <button onClick={() => setExtraSessionModal(null)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
               </div>
             </div>
 
-            <div className="p-6 space-y-4">
+            <div className="p-6 space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-4">
               {/* Schüler-Auswahl (Multi-Select) */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">👤 Schüler (mehrfach wählbar)</label>
-                <div className="space-y-2 border border-gray-300 rounded-lg p-3 max-h-40 overflow-y-auto">
+              <div className="md:row-span-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2"><Icon name="user" size={16} className="align-[-3px] mr-1" />Schüler (mehrfach wählbar)</label>
+                <div className="space-y-2 border border-gray-300 rounded-lg p-3 max-h-40 md:max-h-72 overflow-y-auto">
                   {students.length === 0 ? (
                     <p className="text-sm text-gray-500">Keine Schüler vorhanden</p>
                   ) : (
@@ -2960,35 +2789,35 @@ export default function TeacherDashboard() {
 
               {/* Datum */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">📅 Datum</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2"><Icon name="cal" size={16} className="align-[-3px] mr-1" />Datum</label>
                 <p className="text-sm text-gray-600 font-medium">{new Date(extraSessionModal.date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</p>
               </div>
 
               {/* Uhrzeit */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">🕐 Uhrzeit</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1"><Icon name="clock" size={16} className="align-[-3px] mr-1" />Uhrzeit</label>
                 <input type="time" value={extraTime} onChange={(e) => setExtraTime(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#032e65]" />
               </div>
 
               {/* Dauer */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">⏱️ Dauer in Min.</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1"><Icon name="timer" size={16} className="align-[-3px] mr-1" />Dauer in Min.</label>
                 <input type="number" min={15} max={240} step={5} value={extraDuration} onChange={(e) => setExtraDuration(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#032e65]" />
               </div>
 
               {/* Thema */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">📚 Thema / Kapitel (optional)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1"><Icon name="books" size={16} className="align-[-3px] mr-1" />Thema / Kapitel (optional)</label>
                 <input type="text" value={extraTheme} onChange={(e) => setExtraTheme(e.target.value)}
                   placeholder="z.B. Quadratische Gleichungen"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#032e65]" />
               </div>
 
               {/* Notizen */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">📝 Notizen / Grund</label>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1"><Icon name="note" size={16} className="align-[-3px] mr-1" />Notizen / Grund</label>
                 <textarea value={extraNotes} onChange={(e) => setExtraNotes(e.target.value)} rows={2}
                   placeholder="z.B. Nachholstunde, Vertiefung, etc."
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#032e65] text-sm resize-none" />
@@ -3042,7 +2871,7 @@ export default function TeacherDashboard() {
                         className="text-red-500 hover:text-red-700 text-lg"
                         title="Ergebnis löschen"
                       >
-                        🗑
+                        <Icon name="trash" size={16} />
                       </button>
                       <button
                         onClick={() => setDetailResult(null)}
@@ -3088,7 +2917,7 @@ export default function TeacherDashboard() {
                                 </p>
                                 {q.explanation && (
                                   <div className="text-sm text-gray-500 mt-1.5 pl-1 border-l-2 border-gray-300">
-                                    <RichContent html={`💡 ${q.explanation}`} />
+                                    <RichContent html={`${q.explanation}`} />
                                   </div>
                                 )}
                               </>
@@ -3126,7 +2955,7 @@ export default function TeacherDashboard() {
             >
               <div className="p-6">
                 <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-xl font-bold text-[#032e65]">➕ Neuer Schüler</h2>
+                  <h2 className="text-xl font-bold text-[#032e65]"><Icon name="plus" size={22} className="align-[-4px] mr-2" />Neuer Schüler</h2>
                   <button onClick={() => setNewStudentModal(false)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
                 </div>
 

@@ -369,12 +369,12 @@ export default function StudentDashboard() {
                 </p>
               </div>
               {nextLesson.is_changed && (
-                <span className="text-xs bg-red-500 text-white px-2 py-1 rounded-full font-semibold self-start">⚠ Geänderter Termin</span>
+                <span className="text-xs bg-red-500 text-white px-2 py-1 rounded-full font-semibold self-start"><Icon name="alert" size={16} className="align-[-3px] mr-1" />Geänderter Termin</span>
               )}
             </div>
             {nextLesson.theme && (
               <div className="mt-3 pt-3 border-t border-white/30">
-                <p className="text-sm font-semibold text-white/80 mb-1">🎓 Thema:</p>
+                <p className="text-sm font-semibold text-white/80 mb-1"><Icon name="cap" size={16} className="align-[-3px] mr-1" />Thema:</p>
                 <p className="text-sm text-white">{nextLesson.theme}</p>
               </div>
             )}
@@ -451,7 +451,7 @@ export default function StudentDashboard() {
             }}
           >
             <p className="text-xs font-semibold uppercase tracking-wide text-white/80 mb-3">
-              📋 Meine Aufgaben ({todos.length})
+              <Icon name="clipboard" size={16} className="align-[-3px] mr-1" />Meine Aufgaben ({todos.length})
             </p>
             <div className="space-y-2">
               {todos.map((todo) => (
@@ -577,7 +577,7 @@ export default function StudentDashboard() {
                             )}
                             {lesson.is_changed && (
                               <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full">
-                                ⚠ Geändert
+                                <Icon name="alert" size={16} className="align-[-3px] mr-1" />Geändert
                               </span>
                             )}
                           </div>
@@ -628,7 +628,7 @@ export default function StudentDashboard() {
                                 ? 'bg-blue-100 text-blue-700'
                                 : 'bg-green-100 text-green-700'
                             }`}>
-                              {f.uploaded_by === 'teacher' ? '🎓 Lehrer' : '👤 Schüler'}
+                              {f.uploaded_by === 'teacher' ? <><Icon name="cap" size={14} className="align-[-2px] mr-1" />Lehrer</> : <><Icon name="user" size={14} className="align-[-2px] mr-1" />Schüler</>}
                             </span>
                             <span className="text-xs text-gray-400">
                               {new Date(f.uploaded_at).toLocaleDateString('de-DE')}
@@ -655,7 +655,7 @@ export default function StudentDashboard() {
                               : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-blue-50'
                           }`}
                         >
-                          {f.seen ? '👁 Gesehen ✓' : '👁 Gesehen'}
+                          {f.seen ? <><Icon name="eye" size={14} className="align-[-2px] mr-1" />Gesehen ✓</> : <><Icon name="eye" size={14} className="align-[-2px] mr-1" />Gesehen</>}
                         </button>
                         <button
                           onClick={() => updateFileStatus(f.id, f.seen || true, !f.completed)}

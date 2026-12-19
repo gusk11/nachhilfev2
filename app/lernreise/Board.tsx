@@ -367,8 +367,8 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
         {save && (
           <button aria-label="Tafelbild speichern" title="Tafelbild im Archiv speichern" onClick={saveSnapshot} disabled={snap === 'busy'}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-              <circle cx="12" cy="13" r="3.5" />
+              <path d="M3.5 8.5h3.5l2-3h6l2 3h3.5v10h-17z" />
+              <circle cx="12" cy="13" r="3.25" />
             </svg>
           </button>
         )}

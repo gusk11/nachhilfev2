@@ -5,7 +5,6 @@ import {
   listInvoices,
   createInvoice,
   ensureInvoiceDraftsForPastLessons,
-  getStudentHourlyRate,
 } from '@/lib/db';
 
 async function requireTeacher() {
@@ -43,13 +42,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'student_id, lesson_date und hours erforderlich' }, { status: 400 });
     }
 
-    let amountCents: number;
-    if (body.amount_cents != null && Number.isFinite(Number(body.amount_cents))) {
-      amountCents = Math.round(Number(body.amount_cents));
-    } else {
-      const rate = (await getStudentHourlyRate(studentId)) ?? 0;
-      amountCents = Math.round(rate * hours);
-    }
+    const amountCents =
+      body.amount_cents != null && Number.isFinite(Number(body.amount_cents)) ? Math.round(Number(body.amount_cents)) : 0;
 
     const row = await createInvoice({
       studentId,

@@ -199,45 +199,6 @@ export async function initializeDB() {
       await sql`DROP TABLE IF EXISTS invoice_entries`;
     } catch {}
 
-    // Stundensatz pro Schüler (in Cent, nullable = kein Satz hinterlegt)
-    if (!(await columnExists('students', 'hourly_rate_cents'))) {
-      try {
-        await sql`ALTER TABLE students ADD COLUMN hourly_rate_cents INTEGER`;
-      } catch {}
-    }
-    if (!(await columnExists('students', 'recipient_name'))) {
-      try { await sql`ALTER TABLE students ADD COLUMN recipient_name VARCHAR(255)`; } catch {}
-    }
-    if (!(await columnExists('students', 'recipient_address'))) {
-      try { await sql`ALTER TABLE students ADD COLUMN recipient_address TEXT`; } catch {}
-    }
-    if (!(await columnExists('students', 'grade'))) {
-      try { await sql`ALTER TABLE students ADD COLUMN grade VARCHAR(50)`; } catch {}
-    }
-
-    // Seed für bekannte Schüler — füllt NUR NULL-Felder, überschreibt keine Edits.
-    try {
-      const seed: Array<{ name: string; recipient: string; address: string; rate: number; grade: string }> = [
-        { name: 'Hannes',  recipient: 'Frau Urte Brandt',         address: 'Achter de Kark 9, 25491 Hetlingen',    rate: 2500, grade: 'Kl. 10' },
-        { name: 'Justus',  recipient: 'Frau Urte Brandt',         address: 'Achter de Kark 9, 25491 Hetlingen',    rate: 2500, grade: 'Kl. 10' },
-        { name: 'Nico',    recipient: 'Frau Mandy Nitsche',       address: 'Westendstraße 13, 01187 Dresden',      rate: 2000, grade: 'Kl. 12' },
-        { name: 'Tilman',  recipient: 'Frau Andrea Helga Sachs',  address: 'Hohe Straße 36, 01187 Dresden',        rate: 2000, grade: 'Kl. 12' },
-        { name: 'Bastian', recipient: 'Frau Sabine Fahle',        address: 'Rehefelder Straße 51, 01099 Dresden',  rate: 2000, grade: 'Kl. 12' },
-      ];
-      for (const s of seed) {
-        await sql`
-          UPDATE students SET
-            recipient_name    = COALESCE(recipient_name,    ${s.recipient}),
-            recipient_address = COALESCE(recipient_address, ${s.address}),
-            hourly_rate_cents = COALESCE(hourly_rate_cents, ${s.rate}),
-            grade             = COALESCE(grade,             ${s.grade})
-          WHERE name = ${s.name}
-        `;
-      }
-    } catch (e) {
-      console.error('Seed billing info failed:', e);
-    }
-
     // Verwerfen-Flag an lesson_sessions, damit gelöschte Auto-Draft-Rechnungen
     // nicht beim nächsten Load wieder erzeugt werden.
     if (!(await columnExists('lesson_sessions', 'invoice_dismissed'))) {
@@ -711,59 +672,15 @@ export async function getAllLessonSessionsAll() {
 
 // ── Invoices (neu) ────────────────────────────────────────────────────────────
 
-export async function getStudentHourlyRate(studentId: number): Promise<number | null> {
-  await ensureSchema();
-  const rows = await sql`SELECT hourly_rate_cents FROM students WHERE id = ${studentId}`;
-  const v = rows[0]?.hourly_rate_cents;
-  return typeof v === 'number' ? v : v == null ? null : parseInt(String(v), 10);
-}
-
-export async function updateStudentHourlyRate(studentId: number, rateCents: number | null) {
-  await ensureSchema();
-  await sql`UPDATE students SET hourly_rate_cents = ${rateCents} WHERE id = ${studentId}`;
-}
-
-export async function getStudentBillingInfo(studentId: number) {
-  await ensureSchema();
-  const rows = await sql`
-    SELECT recipient_name, recipient_address, grade, hourly_rate_cents
-    FROM students WHERE id = ${studentId}
-  `;
-  return rows[0] || null;
-}
-
-export async function updateStudentBillingInfo(
-  studentId: number,
-  patch: Partial<{ recipient_name: string | null; recipient_address: string | null; grade: string | null }>
-) {
-  await ensureSchema();
-  const cur = await getStudentBillingInfo(studentId);
-  if (!cur) return null;
-  const next = {
-    recipient_name: patch.recipient_name === undefined ? cur.recipient_name : patch.recipient_name,
-    recipient_address: patch.recipient_address === undefined ? cur.recipient_address : patch.recipient_address,
-    grade: patch.grade === undefined ? cur.grade : patch.grade,
-  };
-  await sql`
-    UPDATE students SET
-      recipient_name = ${next.recipient_name},
-      recipient_address = ${next.recipient_address},
-      grade = ${next.grade}
-    WHERE id = ${studentId}
-  `;
-  return next;
-}
-
 /**
  * Für jede vergangene, nicht abgesagte und nicht verworfene lesson_session ohne
  * verknüpfte Rechnung legt dies einen Draft-Invoice an (Status alle false,
- * Stundenzahl aus duration, Betrag aus hourly_rate × Stunden sofern vorhanden).
+ * Stundenzahl aus duration, Betrag 0, er wird extern bestimmt).
  */
 export async function ensureInvoiceDraftsForPastLessons() {
   await ensureSchema();
   const sessions = await sql`
-    SELECT ls.id, ls.student_id, ls.lesson_date, ls.start_time, ls.duration_minutes,
-           s.hourly_rate_cents
+    SELECT ls.id, ls.student_id, ls.lesson_date, ls.start_time, ls.duration_minutes
     FROM lesson_sessions ls
     JOIN students s ON ls.student_id = s.id
     WHERE COALESCE(ls.cancelled, false) = false
@@ -777,8 +694,7 @@ export async function ensureInvoiceDraftsForPastLessons() {
   for (const s of sessions) {
     const minutes = typeof s.duration_minutes === 'number' ? s.duration_minutes : 60;
     const hours = Math.round((minutes / 60) * 100) / 100;
-    const rate = s.hourly_rate_cents == null ? 0 : parseInt(String(s.hourly_rate_cents), 10);
-    const amountCents = Math.round(rate * hours);
+    const amountCents = 0; // Beträge rechnet Claude extern, auf der Webseite liegen keine Stundensätze
     try {
       await sql`
         INSERT INTO invoices (student_id, lesson_session_id, lesson_date, hours, amount_cents)
