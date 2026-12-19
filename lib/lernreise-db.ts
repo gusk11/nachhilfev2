@@ -344,3 +344,85 @@ export async function getKvValue(room: string, key: string): Promise<unknown> {
   const r = await db()`SELECT v FROM lernreise_kv WHERE room = ${room} AND key = ${key}`;
   return r.length ? r[0].v : null;
 }
+
+// ---- Notizen des Lehrers während der Stunde ("Was muss ich vertiefen?") ----
+// Nur für den Lehrer, deshalb nicht im geteilten Raumzustand (den lesen auch Schüler).
+let notesReady: Promise<void> | null = null;
+function ensureNotes() {
+  if (!notesReady) {
+    notesReady = (async () => {
+      await ensure();
+      const sql = db();
+      const r = await sql`SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'lesson_notes'`;
+      if (r.length) return;
+      await sql`CREATE TABLE IF NOT EXISTS lesson_notes (
+        id SERIAL PRIMARY KEY, room TEXT NOT NULL, student_ids INTEGER[] NOT NULL DEFAULT '{}',
+        lesson_title TEXT, station TEXT, text TEXT NOT NULL, done BOOLEAN NOT NULL DEFAULT false,
+        created_at BIGINT NOT NULL, done_at BIGINT)`;
+      await sql`CREATE INDEX IF NOT EXISTS lesson_notes_room ON lesson_notes (room)`;
+    })().catch((e) => {
+      notesReady = null;
+      throw e;
+    });
+  }
+  return notesReady;
+}
+
+export type LessonNote = {
+  id: number;
+  room: string;
+  studentIds: number[];
+  lessonTitle: string | null;
+  station: string | null;
+  text: string;
+  done: boolean;
+  createdAt: number;
+};
+const toNote = (r: Record<string, unknown>): LessonNote => ({
+  id: Number(r.id),
+  room: r.room as string,
+  studentIds: (r.student_ids as number[]) ?? [],
+  lessonTitle: (r.lesson_title as string) ?? null,
+  station: (r.station as string) ?? null,
+  text: r.text as string,
+  done: !!r.done,
+  createdAt: Number(r.created_at),
+});
+
+/**
+ * Notizen dieser Stunde plus offene (und kürzlich abgehakte) Notizen aus früheren Stunden
+ * mit denselben Schülern – so sieht man in der nächsten Stunde, was zu vertiefen ist.
+ */
+export async function listNotes(room: string) {
+  await ensureNotes();
+  const sql = db();
+  const lesson = await getLesson(room);
+  const ids = lesson?.studentIds ?? [];
+  const here = await sql`SELECT * FROM lesson_notes WHERE room = ${room} ORDER BY created_at`;
+  const earlier = ids.length
+    ? await sql`SELECT * FROM lesson_notes WHERE room <> ${room} AND student_ids && ${ids}
+                AND (done = false OR done_at > ${NOW() - 7 * 86400e3}) ORDER BY created_at DESC LIMIT 100`
+    : [];
+  return { here: here.map(toNote), earlier: earlier.map(toNote) };
+}
+
+export async function addNote(room: string, text: string, station: string | null) {
+  await ensureNotes();
+  const lesson = await getLesson(room);
+  const r = await db()`INSERT INTO lesson_notes (room, student_ids, lesson_title, station, text, created_at)
+    VALUES (${room}, ${lesson?.studentIds ?? []}, ${lesson?.title ?? null}, ${station}, ${text}, ${NOW()}) RETURNING *`;
+  return toNote(r[0]);
+}
+
+export async function updateNote(id: number, patch: { done?: boolean; text?: string }) {
+  await ensureNotes();
+  const sql = db();
+  if (typeof patch.done === 'boolean')
+    await sql`UPDATE lesson_notes SET done = ${patch.done}, done_at = ${patch.done ? NOW() : null} WHERE id = ${id}`;
+  if (typeof patch.text === 'string') await sql`UPDATE lesson_notes SET text = ${patch.text} WHERE id = ${id}`;
+}
+
+export async function deleteNote(id: number) {
+  await ensureNotes();
+  await db()`DELETE FROM lesson_notes WHERE id = ${id}`;
+}

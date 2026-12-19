@@ -7,6 +7,8 @@ import { buildExpoSteps } from './expo';
 import { Loading, reactLogo } from '@/app/components/Logo';
 import { Mascot } from '@/app/components/Mascot';
 import { Btn, Ctx } from './ui';
+import { FloatWin } from './FloatWin';
+import { Notizen, useOpenEarlier } from './Notizen';
 import './okto.css';
 import { SharedProvider, resetRoom, useShared, useStore } from './shared';
 
@@ -43,35 +45,20 @@ export default function Lernreise() {
 }
 
 function SolutionWindow({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  const drag = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
   return (
-    <div
-      className="fixed z-[70] left-2 right-2 bottom-2 md:left-4 md:right-auto md:bottom-4 md:w-[520px] max-h-[55vh] flex flex-col rounded-2xl border border-[var(--line)] bg-white shadow-2xl"
-      style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
+    <FloatWin
+      storageKey="ls:win:solution"
+      kicker="Lösung · nur für dich sichtbar"
+      title={title}
+      onClose={onClose}
+      defaults={() => {
+        const w = Math.min(520, window.innerWidth - 16);
+        const h = Math.min(Math.round(window.innerHeight * 0.55), window.innerHeight - 32);
+        return { x: 16, y: window.innerHeight - h - 16, w, h };
+      }}
     >
-      <div
-        className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--line)] cursor-grab active:cursor-grabbing select-none touch-none"
-        onPointerDown={(e) => {
-          drag.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y };
-          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          const d = drag.current;
-          if (d) setPos({ x: d.ox + e.clientX - d.sx, y: d.oy + e.clientY - d.sy });
-        }}
-        onPointerUp={() => (drag.current = null)}
-      >
-        <div className="min-w-0">
-          <div className="text-xs text-[var(--muted)]">Lösung · nur für dich sichtbar</div>
-          <div className="font-semibold text-[var(--ink)] truncate">{title}</div>
-        </div>
-        <button onClick={onClose} className="w-9 h-9 grid place-items-center rounded-full hover:bg-[var(--soft)]" aria-label="Schließen" onPointerDown={(e) => e.stopPropagation()}>
-          <span className="oi oi-schliessen" />
-        </button>
-      </div>
-      <div className="overflow-y-auto p-4 text-[var(--ink)] text-[15px] leading-relaxed">{children}</div>
-    </div>
+      {children}
+    </FloatWin>
   );
 }
 
@@ -219,6 +206,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
   const SCORED = STEPS.map((s) => !!s.scored);
   const [isTeacher, setIsTeacher] = useState(false);
   const [showSol, setShowSol] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
   const [paused, setPaused] = useShared<boolean>('paused', false);
   // Stunde unterbrochen (Session gespeichert), wird über /api/lernreise/lessons gesetzt
   const [session] = useShared<string>('session', 'live');
@@ -278,6 +266,8 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
     topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const openEarlier = useOpenEarlier(room, isTeacher);
+
   const gated = !!cur.gate && !isDone(idx);
   const progress = (idx / (STEPS.length - 1)) * 100;
   const linkBtn = 'text-xs text-[var(--muted)] hover:text-[var(--ink)] underline underline-offset-2';
@@ -316,7 +306,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
           </div>
           <div className="text-xs text-[var(--muted)] mb-2 truncate">{title}</div>
           {isTeacher && (
-            <div className="flex items-center gap-2 mb-2">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
               <button
                 onClick={() => setPaused(!paused)}
                 className={`h-9 px-3 rounded-lg border text-sm font-medium flex items-center gap-1.5 ${paused ? 'bg-[var(--ink)] !text-white border-[var(--ink)]' : 'bg-white border-[var(--line)] text-[var(--ink)]'}`}
@@ -333,6 +323,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
               >
                 Unterbrechen
               </button>
+              <NotesButton open={showNotes} count={openEarlier} onClick={() => setShowNotes((s) => !s)} />
               {cur.solution && (
                 <button
                   onClick={() => setShowSol((s) => !s)}
@@ -426,6 +417,12 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
         <div className="shrink-0 bg-[var(--ink)] !text-white text-sm text-center py-1.5">Pause läuft – Schüler sehen einen Pausenbildschirm</div>
       )}
       {isTeacher && showSol && cur.solution && <SolutionWindow title={cur.title} onClose={() => setShowSol(false)}>{cur.solution}</SolutionWindow>}
+      {isTeacher && showNotes && <Notizen room={room} title={title} station={hasPath ? cur.title : null} onClose={() => setShowNotes(false)} />}
+      {isTeacher && !hasPath && (
+        <div className="fixed z-[60] left-3 bottom-3">
+          <NotesButton open={showNotes} count={openEarlier} onClick={() => setShowNotes((s) => !s)} />
+        </div>
+      )}
       <div className="flex-1 min-h-0 flex">
         <section className={`${hasPath && mobTab === 'pfad' ? 'hidden md:block' : 'block'} flex-1 min-w-0 relative bg-[var(--card)]`}>
           <Board room={room} save={isTeacher ? { station: hasPath ? cur.title : undefined, lessonTitle: title } : undefined} />
@@ -439,5 +436,20 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
         )}
       </div>
     </div>
+  );
+}
+
+function NotesButton({ open, count, onClick }: { open: boolean; count: number; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      title={count ? `${count} offene Punkte aus früheren Stunden` : 'Notizen: Was muss ich vertiefen?'}
+      className={`relative h-9 px-3 rounded-lg border text-sm font-medium ${open ? 'bg-[var(--claude-soft)] border-[var(--steel)] text-[var(--steel-dk)]' : 'bg-white border-[var(--line)] text-[var(--ink)]'}`}
+    >
+      Notizen
+      {count > 0 && (
+        <span className="absolute -top-1.5 -right-1.5 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full bg-[var(--ink)] !text-white text-[10px] leading-[1.15rem] text-center">{count}</span>
+      )}
+    </button>
   );
 }
