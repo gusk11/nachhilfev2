@@ -9,6 +9,7 @@ import { accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionV
 import { GlassIconButton } from '@/app/components/GlassEffect';
 import RichContent from '@/app/components/RichContent';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
+import { FilmIntro } from '@/app/components/FilmIntro';
 import { LiveLessonLink } from '@/app/components/LiveLessonLink';
 import { Loading } from '@/app/components/Logo';
 import TafelArchiv from '@/app/components/TafelArchiv';
@@ -291,6 +292,7 @@ export default function StudentDashboard() {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <LiveLessonLink />
+            <FilmIntro />
             <button
               onClick={handleLogout}
               aria-label="Abmelden"
