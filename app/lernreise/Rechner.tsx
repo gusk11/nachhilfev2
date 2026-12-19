@@ -35,8 +35,9 @@ function initial(): Win {
     if (typeof w.x === 'number' && typeof w.y === 'number' && typeof w.w === 'number') return w;
   } catch {}
   // Der Rechner ist etwa 2,5-mal so hoch wie breit: so wählen, dass er ganz aufs Fenster passt
-  const w = Math.max(240, Math.min(340, window.innerWidth - 24, (window.innerHeight - 110) / 2.5));
-  return { x: window.innerWidth - w - 70, y: 64, w };
+  // Fenster ist etwa 2,45-mal so hoch wie breit (plus Titelleiste): so groß wie möglich, aber ganz sichtbar
+  const w = Math.round(Math.max(240, Math.min(440, window.innerWidth - 24, (window.innerHeight - 16 - 40 - 16) / 2.45)));
+  return { x: Math.max(8, window.innerWidth - w - 70), y: 16, w };
 }
 
 export type CalcEntry = { id: string; raw: string; by: string };
@@ -163,7 +164,9 @@ export function Rechner({ onClose, log, onRun }: { onClose: () => void; log: Cal
     drag.current = null;
   };
 
-  const scale = win.w / BASE;
+  // Gehäuse-Schatten und Rand reichen über den Rechner hinaus: Luft lassen, sonst werden die Kanten abgeschnitten
+  const side = Math.round(win.w * 0.03);
+  const scale = (win.w - 2 * side) / BASE;
   return (
     <div
       ref={box}
@@ -189,7 +192,7 @@ export function Rechner({ onClose, log, onRun }: { onClose: () => void; log: Cal
           </svg>
         </button>
       </div>
-      <div className="overflow-hidden rounded-b-2xl" style={{ maxHeight: `calc(100dvh - ${win.y + 48}px)`, overflowY: 'auto' }}>
+      <div className="rounded-b-2xl" style={{ maxHeight: `calc(100dvh - ${win.y + 44}px)`, overflowY: 'auto', overflowX: 'hidden', padding: `${side}px ${side}px ${Math.round(win.w * 0.07)}px` }}>
         <div style={{ width: BASE, zoom: scale }}>
           <learn-pad ref={pad} start="main" style={{ display: 'block', width: '100%', maxWidth: 'none' }} />
         </div>
