@@ -146,7 +146,7 @@ export function LogoMark({
         </g>
         <g className="ls-pupils">
           <circle cx="23.7" cy="17" r="3.6" fill="#11354b" />
-          <circle cx="34.5" cy="16.5" r="3.6" fill="#71462b" />
+          <circle cx="34.5" cy="16.5" r="3.6" fill="#11354b" />
           <path d="M23 15h.2m10.5-.5h.2" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
         </g>
       </g>

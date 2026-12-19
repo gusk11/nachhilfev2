@@ -286,7 +286,7 @@ ${[0, 1]
 <defs><clipPath id="crop${i}"><path/></clipPath></defs>
 <ellipse cx="${i ? 4.8 : -4.8}" cy="7.5" rx="2.85" ry="1.22" fill="#ef9983"/>
 <path class="white" fill="white"/>
-<g clip-path="url(#crop${i})"><g class="iris"><circle r="3.6" fill="${i ? '#71462b' : '#11354b'}"/><circle cx="-1" cy="-1.8" r=".95" fill="white"/></g>
+<g clip-path="url(#crop${i})"><g class="iris"><circle r="3.6" fill="${i ? '#11354b' : '#11354b'}"/><circle cx="-1" cy="-1.8" r=".95" fill="white"/></g>
 <path class="star" d="M0 -5.2 L1.6 -1.8 5 -1.4 2.4 1.1 3.1 4.7 0 3 -3.1 4.7 -2.4 1.1 -5 -1.4 -1.6 -1.8Z" fill="#ffbf3d" stroke="#9e570e" stroke-width=".58" stroke-linejoin="round"/></g>
 <path class="outline" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
 <path class="brow" stroke="${ink}" fill="none" stroke-width="1.35" stroke-linecap="round"/>
