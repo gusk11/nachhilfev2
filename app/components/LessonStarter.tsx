@@ -9,6 +9,7 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
   const [title, setTitle] = useState('');
   const [path, setPath] = useState('tafel');
   const [sel, setSel] = useState<number[]>([]);
+  const [minuten, setMinuten] = useState(60); // Dauer für die Abrechnung
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -32,7 +33,7 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
       const r = await fetch('/api/lernreise/lessons', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, path, studentIds: sel, status }),
+        body: JSON.stringify({ title, path, studentIds: sel, status, durationMin: minuten }),
         signal: AbortSignal.timeout(25000),
       });
       const j = await r.json().catch(() => ({}));
@@ -90,6 +91,27 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
                 {s.name}
               </label>
             ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-[var(--muted)] mr-1">Dauer</span>
+            {[45, 60, 90, 120].map((m) => (
+              <button key={m} type="button" onClick={() => setMinuten(m)} className={`${btn} ${minuten === m ? '!border-[var(--ink)] !bg-[var(--soft)] font-medium' : ''}`}>
+                {m === 60 ? '1 Std.' : m === 90 ? '1,5 Std.' : m === 120 ? '2 Std.' : `${m} Min.`}
+              </button>
+            ))}
+            <label className="flex items-center gap-1 text-sm">
+              <input
+                type="number"
+                min={5}
+                max={600}
+                step={5}
+                value={minuten}
+                onChange={(e) => setMinuten(Math.max(5, Math.min(600, Number(e.target.value) || 60)))}
+                className="w-20 px-2 py-1.5"
+                aria-label="Dauer in Minuten"
+              />
+              Min.
+            </label>
           </div>
           <div className="flex gap-2">
             <button disabled={busy} onClick={() => create('live')} className="okto-dark px-4 py-2 rounded-lg font-medium text-sm disabled:opacity-60">

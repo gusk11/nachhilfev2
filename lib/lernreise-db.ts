@@ -467,3 +467,76 @@ export async function deleteTafelbilder(ids: number[]) {
   const r = await db()`DELETE FROM tafelbilder WHERE id = ANY(${ids}) RETURNING id`;
   return r.length;
 }
+
+// ── Gehaltene Stunden pro Tag (Grundlage für die Abrechnung durch Claude) ────────────────
+// Ein Eintrag je Stunde und Kalendertag (Europe/Berlin), angelegt beim Live-Schalten.
+// Schüler und Titel werden mitkopiert, damit der Eintrag auch nach dem Löschen der Stunde bleibt.
+// Keine Geldbeträge, keine Adressen: die Rechnungsdaten liegen nur bei Claude.
+let daysReady: Promise<void> | null = null;
+function ensureDays() {
+  if (!daysReady) {
+    daysReady = (async () => {
+      await ensure();
+      const sql = db();
+      const t = await sql`SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'lesson_days'`;
+      if (!t.length)
+        await sql`CREATE TABLE IF NOT EXISTS lesson_days (
+          room TEXT NOT NULL, day DATE NOT NULL, minutes INTEGER NOT NULL, student_ids INTEGER[] NOT NULL DEFAULT '{}',
+          title TEXT, created_at BIGINT NOT NULL, PRIMARY KEY (room, day))`;
+      const c = await sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'lernreise_lessons' AND column_name = 'duration_min'`;
+      if (!c.length) await sql`ALTER TABLE lernreise_lessons ADD COLUMN IF NOT EXISTS duration_min INTEGER`;
+    })().catch((e) => {
+      daysReady = null;
+      throw e;
+    });
+  }
+  return daysReady;
+}
+
+/** Heutiges Datum in Deutschland als YYYY-MM-DD. */
+export function berlinDay(t = Date.now()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date(t));
+}
+
+export async function setLessonDuration(room: string, minutes: number) {
+  await ensureDays();
+  await db()`UPDATE lernreise_lessons SET duration_min = ${minutes} WHERE room = ${room}`;
+}
+
+/** Stunde ist heute live gegangen: Tageseintrag anlegen (bleibt unverändert, wenn es ihn schon gibt). */
+export async function markLessonHeld(room: string) {
+  await ensureDays();
+  const sql = db();
+  const r = await sql`SELECT title, student_ids, duration_min FROM lernreise_lessons WHERE room = ${room}`;
+  if (!r.length) return;
+  const l = r[0];
+  await sql`INSERT INTO lesson_days (room, day, minutes, student_ids, title, created_at)
+            VALUES (${room}, ${berlinDay()}, ${Number(l.duration_min) || 60}, ${(l.student_ids as number[]) ?? []}, ${l.title as string}, ${NOW()})
+            ON CONFLICT (room, day) DO NOTHING`;
+}
+
+export type LessonDay = { room: string; day: string; minutes: number; studentIds: number[]; title: string | null };
+const toDay = (r: Record<string, unknown>): LessonDay => ({
+  room: r.room as string,
+  day: typeof r.day === 'string' ? r.day.slice(0, 10) : berlinDay(new Date(r.day as Date).getTime() + 12 * 3600e3),
+  minutes: Number(r.minutes),
+  studentIds: (r.student_ids as number[]) ?? [],
+  title: (r.title as string) ?? null,
+});
+
+export async function listLessonDays(from: string, to: string): Promise<LessonDay[]> {
+  await ensureDays();
+  const r = await db()`SELECT room, to_char(day, 'YYYY-MM-DD') AS day, minutes, student_ids, title FROM lesson_days
+                       WHERE day BETWEEN ${from}::date AND ${to}::date ORDER BY day DESC, created_at DESC`;
+  return r.map(toDay);
+}
+
+export async function updateLessonDay(room: string, day: string, minutes: number) {
+  await ensureDays();
+  await db()`UPDATE lesson_days SET minutes = ${minutes} WHERE room = ${room} AND day = ${day}::date`;
+}
+
+export async function deleteLessonDay(room: string, day: string) {
+  await ensureDays();
+  await db()`DELETE FROM lesson_days WHERE room = ${room} AND day = ${day}::date`;
+}

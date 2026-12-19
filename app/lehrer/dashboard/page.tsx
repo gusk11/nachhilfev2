@@ -1,6 +1,7 @@
 'use client';
 
 import TafelArchiv from '@/app/components/TafelArchiv';
+import GehalteneStunden from '@/app/components/GehalteneStunden';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -90,6 +91,7 @@ const IC = {
   right: 'm9 6 6 6-6 6',
   plus: 'M12 5v14M5 12h14',
   edit: 'M4 20h4L19 9l-4-4L4 16ZM13 7l4 4',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',
   move: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
   close: 'M6 6l12 12M18 6 6 18',
 };
@@ -1308,7 +1310,7 @@ export default function TeacherDashboard() {
         {/* Tab-Leiste: Bereiche links, Stunde starten rechts */}
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex gap-1.5">
-            {([['schedule', IC.cal, 'Kalender'], ['students', IC.users, 'Schüler'], ['invoices', IC.receipt, 'Rechnungen'], ['tafel', IC.image, 'Tafelbilder']] as const).map(([k, d, l]) => (
+            {([['schedule', IC.cal, 'Kalender'], ['stunden', IC.clock, 'Stunden'], ['students', IC.users, 'Schüler'], ['invoices', IC.receipt, 'Rechnungen'], ['tafel', IC.image, 'Tafelbilder']] as const).map(([k, d, l]) => (
               <button
                 key={k}
                 onClick={() => toggleSection(k)}
@@ -1337,6 +1339,18 @@ export default function TeacherDashboard() {
         {/* Content Area */}
         <div className="space-y-4">
           <AnimatePresence>
+            {openSection === 'stunden' && (
+              <motion.div
+                key="stunden"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="rounded-2xl bg-white border border-[var(--line)]"
+              >
+                <GehalteneStunden students={students.map((s) => ({ id: Number(s.id), name: String(s.name) }))} />
+              </motion.div>
+            )}
             {openSection === 'tafel' && (
               <motion.div
                 key="tafel"

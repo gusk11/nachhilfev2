@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
-import { createLesson, deleteLesson, getKvValue, getLesson, lessonHistory, listLessons, liveLessonsFor, setLessonStatus, writeKv } from '@/lib/lernreise-db';
+import { createLesson, deleteLesson, getKvValue, getLesson, lessonHistory, listLessons, liveLessonsFor, markLessonHeld, setLessonDuration, setLessonStatus, writeKv } from '@/lib/lernreise-db';
 import { PATHS } from '@/app/lernreise/paths';
 
 export const dynamic = 'force-dynamic';
@@ -53,6 +53,10 @@ export async function POST(req: NextRequest) {
     const title = String(b.title || PATHS[path].title).slice(0, 80);
     const room = `l${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
     await createLesson(room, title, path, ids, b.status === 'live' ? 'live' : 'prep');
+    // Dauer für die Abrechnung (Minuten), später pro Tag in der Stundenübersicht änderbar
+    const minutes = Math.round(Number(b.durationMin));
+    await setLessonDuration(room, minutes >= 5 && minutes <= 600 ? minutes : 60);
+    if (b.status === 'live') await markLessonHeld(room);
     return NextResponse.json({ room });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });
@@ -74,6 +78,7 @@ export async function PATCH(req: NextRequest) {
     await writeKv(b.room, { session: 'paused', paused: false, pausedAt: { step, station, t: Date.now() } });
   } else if (b.status === 'live') {
     await writeKv(b.room, { session: 'live' });
+    await markLessonHeld(b.room);
   }
   return NextResponse.json({ ok: true });
 }
