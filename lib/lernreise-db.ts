@@ -431,3 +431,39 @@ export async function deleteNote(id: number) {
   await ensureNotes();
   await db()`DELETE FROM lesson_notes WHERE id = ${id}`;
 }
+
+// ---- Übersicht vergangener Stunden (Lehrer) ----
+export type LessonOverview = Lesson & { tafelbilder: number; notes: number; notesOpen: number; pausedAt: unknown };
+
+/** Alle Stunden (auch beendete), neueste zuerst, mit Anzahl Tafelbilder und Notizen. */
+export async function lessonHistory(limit = 300): Promise<LessonOverview[]> {
+  await ensureTb();
+  await ensureNotes();
+  const r = await db()`
+    SELECT l.*,
+      (SELECT count(*)::int FROM tafelbilder t WHERE t.room = l.room) AS tb,
+      (SELECT count(*)::int FROM lesson_notes n WHERE n.room = l.room) AS nn,
+      (SELECT count(*)::int FROM lesson_notes n WHERE n.room = l.room AND n.done = false) AS no,
+      (SELECT v FROM lernreise_kv k WHERE k.room = l.room AND k.key = 'pausedAt') AS pa
+    FROM lernreise_lessons l ORDER BY l.created_at DESC LIMIT ${limit}`;
+  return r.map((x) => ({ ...toLesson(x), tafelbilder: Number(x.tb), notes: Number(x.nn), notesOpen: Number(x.no), pausedAt: x.pa ?? null }));
+}
+
+/** Stunde samt geteiltem Zustand, Tafel, Dateien und Notizen löschen. Tafelbilder bleiben im Archiv. */
+export async function deleteLesson(room: string) {
+  await ensureNotes();
+  const sql = db();
+  await sql`DELETE FROM lernreise_kv WHERE room = ${room}`;
+  await sql`DELETE FROM lernreise_scene WHERE room = ${room}`;
+  await sql`DELETE FROM lernreise_files WHERE room = ${room}`;
+  await sql`DELETE FROM lernreise_laser WHERE room = ${room}`;
+  await sql`DELETE FROM lesson_notes WHERE room = ${room}`;
+  await sql`DELETE FROM lernreise_lessons WHERE room = ${room}`;
+}
+
+export async function deleteTafelbilder(ids: number[]) {
+  await ensureTb();
+  if (!ids.length) return 0;
+  const r = await db()`DELETE FROM tafelbilder WHERE id = ANY(${ids}) RETURNING id`;
+  return r.length;
+}

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
 import { getStudents } from '@/lib/db';
-import { getLesson, listTafelbilder, saveTafelbild } from '@/lib/lernreise-db';
+import { deleteTafelbilder, getLesson, listTafelbilder, saveTafelbild } from '@/lib/lernreise-db';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,6 +52,20 @@ export async function POST(req: NextRequest) {
       image: b.image,
     });
     return NextResponse.json({ item: saved });
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 });
+  }
+}
+
+// DELETE { ids: number[] }: mehrere Tafelbilder auf einmal löschen (nur Lehrer)
+export async function DELETE(req: NextRequest) {
+  const me = await who();
+  if (me?.role !== 'teacher') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const b = await req.json().catch(() => ({}));
+  const ids: number[] = Array.isArray(b.ids) ? b.ids.map(Number).filter(Number.isInteger).slice(0, 1000) : [];
+  if (!ids.length) return NextResponse.json({ error: 'bad' }, { status: 400 });
+  try {
+    return NextResponse.json({ deleted: await deleteTafelbilder(ids) });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });
   }

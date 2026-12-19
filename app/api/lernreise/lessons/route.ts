@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
-import { createLesson, getKvValue, getLesson, listLessons, liveLessonsFor, setLessonStatus, writeKv } from '@/lib/lernreise-db';
+import { createLesson, deleteLesson, getKvValue, getLesson, lessonHistory, listLessons, liveLessonsFor, setLessonStatus, writeKv } from '@/lib/lernreise-db';
 import { PATHS } from '@/app/lernreise/paths';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +14,7 @@ async function who() {
 // GET ?room=x            -> Stundeninfo (öffentlich, nur Titel/Pfad)
 // GET ?live=1            -> laufende Stunden des angemeldeten Schülers
 // GET ?list=1            -> Stunden des Lehrers
+// GET ?history=1         -> alle Stunden mit Zählern (Übersicht)
 export async function GET(req: NextRequest) {
   try {
     const sp = req.nextUrl.searchParams;
@@ -27,6 +28,7 @@ export async function GET(req: NextRequest) {
     if (sp.get('live') && me?.role === 'student') {
       return NextResponse.json({ lessons: await liveLessonsFor(Number(me.studentId)) });
     }
+    if (sp.get('history') && me?.role === 'teacher') return NextResponse.json({ lessons: await lessonHistory() });
     if (sp.get('list') && me?.role === 'teacher') {
       // unterbrochene Stunden: wo es weitergeht
       const lessons = await Promise.all(
@@ -73,5 +75,15 @@ export async function PATCH(req: NextRequest) {
   } else if (b.status === 'live') {
     await writeKv(b.room, { session: 'live' });
   }
+  return NextResponse.json({ ok: true });
+}
+
+// DELETE ?room=x: Stunde ganz entfernen (nur Lehrer). Tafelbilder im Archiv bleiben.
+export async function DELETE(req: NextRequest) {
+  const me = await who();
+  if (me?.role !== 'teacher') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const room = req.nextUrl.searchParams.get('room');
+  if (!room || !/^[a-zA-Z0-9_-]{1,40}$/.test(room)) return NextResponse.json({ error: 'bad' }, { status: 400 });
+  await deleteLesson(room);
   return NextResponse.json({ ok: true });
 }

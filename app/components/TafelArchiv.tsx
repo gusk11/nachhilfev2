@@ -9,6 +9,7 @@ import { Loading } from './Logo';
 
 type Item = {
   id: number;
+  room: string;
   lessonTitle: string;
   path: string;
   station: string | null;
@@ -25,7 +26,7 @@ const dayEndOf = (s: string) => (s ? new Date(s + 'T23:59:59').getTime() : Infin
 
 const field = 'h-10 px-3 rounded-xl border border-[var(--line)] bg-white text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--steel)]';
 
-export default function TafelArchiv({ teacher = false }: { teacher?: boolean }) {
+export default function TafelArchiv({ teacher = false, room }: { teacher?: boolean; room?: string }) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [students, setStudents] = useState<{ id: number; name: string }[]>([]);
   const [error, setError] = useState('');
@@ -37,6 +38,9 @@ export default function TafelArchiv({ teacher = false }: { teacher?: boolean }) 
   const [group, setGroup] = useState<Group>('datum');
   const [open, setOpen] = useState<number | null>(null);
   const [showDates, setShowDates] = useState(false);
+  // Auswahlmodus: mehrere Bilder ankreuzen und auf einmal löschen (null = aus)
+  const [sel, setSel] = useState<Set<number> | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     fetch('/api/tafelbilder', { signal: AbortSignal.timeout(20000) })
@@ -55,13 +59,14 @@ export default function TafelArchiv({ teacher = false }: { teacher?: boolean }) 
     const needle = q.trim().toLowerCase();
     return (items ?? []).filter(
       (i) =>
+        (!room || i.room === room) &&
         (!student || i.studentIds.includes(Number(student))) &&
         (!topic || i.lessonTitle === topic) &&
         i.createdAt >= dayStart(from) &&
         i.createdAt <= dayEndOf(to) &&
         (!needle || [i.lessonTitle, i.station, i.note, ...i.studentIds.map(nameOf)].some((x) => x?.toLowerCase().includes(needle))),
     );
-  }, [items, student, topic, from, to, q, nameOf]);
+  }, [items, room, student, topic, from, to, q, nameOf]);
 
   // Gruppen in Anzeige-Reihenfolge. Ein Bild mit mehreren Schülern steht bei jedem von ihnen.
   const groups = useMemo(() => {
@@ -110,8 +115,26 @@ export default function TafelArchiv({ teacher = false }: { teacher?: boolean }) 
     setItems((xs) => (xs ?? []).map((x) => (x.id === id ? { ...x, note: note.trim() || null } : x)));
   };
 
+  const toggle = (id: number) =>
+    setSel((s) => {
+      const n = new Set(s ?? []);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const removeMany = async () => {
+    if (!sel?.size || !confirm(`${sel.size} ${sel.size === 1 ? 'Tafelbild' : 'Tafelbilder'} endgültig löschen?`)) return;
+    setBusy(true);
+    const r = await fetch('/api/tafelbilder', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [...sel] }) });
+    setBusy(false);
+    if (!r.ok) return alert('Löschen hat nicht geklappt.');
+    setItems((xs) => (xs ?? []).filter((x) => !sel.has(x.id)));
+    setSel(null);
+  };
+
   if (error) return <p className="p-4 text-sm text-[var(--muted)]">{error}</p>;
   if (!items) return <Loading label="Tafelbilder werden geladen …" />;
+  if (room && !filtered.length) return <p className="text-sm text-[var(--muted)] py-2">In dieser Stunde wurde kein Tafelbild gespeichert.</p>;
   if (!items.length)
     return (
       <div className="p-6 text-center text-[var(--muted)]">
@@ -136,6 +159,7 @@ export default function TafelArchiv({ teacher = false }: { teacher?: boolean }) 
   return (
     <div className="p-3 sm:p-4">
       {/* Filter */}
+      {!room && (<>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 mb-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Suchen (Station, Notiz, Thema …)" className={`${field} lg:col-span-2`} />
         {teacher && (
@@ -176,6 +200,11 @@ export default function TafelArchiv({ teacher = false }: { teacher?: boolean }) 
           </button>
         )}
         <span className="text-xs text-[var(--muted)]">
+          {teacher && !sel && (
+            <button onClick={() => setSel(new Set())} className="mr-3 h-9 px-3 rounded-full border border-[var(--line)] bg-white text-sm text-[var(--ink)]">
+              Auswählen
+            </button>
+          )}
           {filtered.length} von {items.length} Tafelbildern
           {anyFilter && (
             <button onClick={() => { setStudent(''); setTopic(''); setFrom(''); setTo(''); setQ(''); }} className="ml-2 underline underline-offset-2">
@@ -185,6 +214,27 @@ export default function TafelArchiv({ teacher = false }: { teacher?: boolean }) 
         </span>
       </div>
 
+      </>)}
+      {teacher && room && !sel && (
+        <div className="mb-2 text-right">
+          <button onClick={() => setSel(new Set())} className="h-8 px-3 rounded-full border border-[var(--line)] bg-white text-sm text-[var(--ink)]">Auswählen</button>
+        </div>
+      )}
+      {sel && (
+        <div className="sticky top-2 z-20 mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--ink)] bg-white px-3 py-2 shadow-sm">
+          <span className="text-sm font-medium text-[var(--ink)] mr-auto">{sel.size} ausgewählt</span>
+          <button onClick={() => setSel(new Set(filtered.map((i) => i.id)))} className="h-9 px-3 rounded-lg border border-[var(--line)] text-sm">
+            Alle {filtered.length} auswählen
+          </button>
+          {sel.size > 0 && (
+            <button onClick={() => setSel(new Set())} className="h-9 px-3 rounded-lg border border-[var(--line)] text-sm">Keine</button>
+          )}
+          <button onClick={removeMany} disabled={!sel.size || busy} className="h-9 px-3 rounded-lg text-sm font-medium text-white bg-[#b5483a] disabled:opacity-40">
+            {busy ? 'Löscht …' : 'Löschen'}
+          </button>
+          <button onClick={() => setSel(null)} className="h-9 px-3 rounded-lg text-sm text-[var(--muted)]">Fertig</button>
+        </div>
+      )}
       {/* Gruppen */}
       {!filtered.length && <p className="text-sm text-[var(--muted)] py-6 text-center">Keine Tafelbilder für diese Filter.</p>}
       <div className="space-y-6">
@@ -197,9 +247,15 @@ export default function TafelArchiv({ teacher = false }: { teacher?: boolean }) 
               {its.map((it) => (
                 <button
                   key={`${label}-${it.id}`}
-                  onClick={() => setOpen(it.id)}
-                  className="text-left rounded-xl border border-[var(--line)] bg-white overflow-hidden hover:border-[var(--ink)] transition-colors"
+                  onClick={() => (sel ? toggle(it.id) : setOpen(it.id))}
+                  aria-pressed={sel ? sel.has(it.id) : undefined}
+                  className={`relative text-left rounded-xl border bg-white overflow-hidden transition-colors ${sel?.has(it.id) ? 'border-[var(--ink)] ring-2 ring-[var(--ink)]' : 'border-[var(--line)] hover:border-[var(--ink)]'}`}
                 >
+                  {sel && (
+                    <span className={`absolute top-2 left-2 z-10 w-6 h-6 rounded-md border-2 grid place-items-center text-sm ${sel.has(it.id) ? 'bg-[var(--ink)] border-[var(--ink)] !text-white' : 'bg-white/90 border-[var(--muted)]'}`}>
+                      {sel.has(it.id) ? '✓' : ''}
+                    </span>
+                  )}
                   {/* eslint-disable-next-line @next/next/no-img-element -- geschütztes Bild aus der eigenen API */}
                   <img src={`/api/tafelbilder/${it.id}?size=thumb`} alt={it.station ?? it.lessonTitle} loading="lazy" className="w-full aspect-[4/3] object-contain bg-white border-b border-[var(--line)]" />
                   <div className="p-2.5">
