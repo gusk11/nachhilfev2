@@ -28,7 +28,7 @@ export function FilmPlayer({ onClose }: { onClose: () => void }) {
   // Per Portal direkt an <body>: so liegt der Film über allem, auch über Karten mit eigener Stapelebene
   return createPortal((
     <div className="fixed inset-0 z-[2147483000] bg-black/75 grid place-items-center p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label="LearnSum-Film">
-      <div className="relative w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full" style={{ maxWidth: 'min(64rem, calc((100dvh - 7rem) * 16 / 9))' }} onClick={(e) => e.stopPropagation()}>
         <video
           ref={video}
           src="/film/LearnSum-30s.mp4"
@@ -38,6 +38,10 @@ export function FilmPlayer({ onClose }: { onClose: () => void }) {
           className="w-full aspect-video rounded-2xl bg-black shadow-2xl"
           onEnded={onClose}
         />
+        <p className="hidden max-md:portrait:flex items-center justify-center gap-2 mt-4 text-sm text-white/85">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-90 12 12)" /></svg>
+          Tipp: Handy quer drehen, dann wird der Film größer.
+        </p>
         <div className="absolute -top-12 right-0 flex gap-2">
           {muted && (
             <button

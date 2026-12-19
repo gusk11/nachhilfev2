@@ -321,6 +321,9 @@ export default function TourPage() {
   const [scale, setScale] = useState(1);
   // Direktlink /video bzw. /tour?film=1: erst Startbild mit Film, danach die Tour
   const [intro, setIntro] = useState<'aus' | 'start' | 'film'>('aus');
+  const [hoch, setHoch] = useState(false); // Handy hochkant
+  const [hochOk, setHochOk] = useState(false); // „trotzdem hochkant“ gewählt
+  const wisch = useRef<{ x: number; y: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
 
   const go = useCallback((n: number) => {
@@ -347,10 +350,19 @@ export default function TourPage() {
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / W, window.innerHeight / H));
+    const fit = () => {
+      const vw = window.visualViewport?.width ?? window.innerWidth;
+      const vh = window.visualViewport?.height ?? window.innerHeight;
+      setScale(Math.min(vw / W, vh / H));
+      setHoch(vh > vw && vw < 900);
+    };
     fit();
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('resize', fit);
+      window.visualViewport?.removeEventListener('resize', fit);
+    };
   }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -364,7 +376,22 @@ export default function TourPage() {
 
   const View = STEPS[step].View;
   return (
-    <div className="okto-ls fixed inset-0 overflow-hidden grid place-items-center" style={{ background: '#faf8f3' }}>
+    <div
+      className="okto-ls fixed inset-0 overflow-hidden"
+      style={{ background: '#faf8f3', touchAction: 'pan-y pinch-zoom' }}
+      onTouchStart={(e) => {
+        const t = e.touches[0];
+        wisch.current = (e.target as HTMLElement).tagName === 'INPUT' ? null : { x: t.clientX, y: t.clientY };
+      }}
+      onTouchEnd={(e) => {
+        const a = wisch.current;
+        wisch.current = null;
+        if (!a || intro !== 'aus') return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - a.x, dy = t.clientY - a.y;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(step + (dx < 0 ? 1 : -1));
+      }}
+    >
       <style>{`
         .tour-pulse{animation:tp 1.4s ease-in-out infinite}
         @keyframes tp{0%,100%{box-shadow:0 0 0 0 rgba(79,149,170,.45)}50%{box-shadow:0 0 0 14px rgba(79,149,170,0)}}
@@ -379,9 +406,11 @@ export default function TourPage() {
         @keyframes ts{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
         .tour-cover{opacity:0;animation:tg .5s .6s forwards}
         @keyframes tg{to{opacity:1}}
-        @media (prefers-reduced-motion: reduce){.tour-pulse,.tour-wurf,.tour-shake{animation:none}}
+        .tour-drehen{animation:tdr 2.4s ease-in-out infinite}
+        @keyframes tdr{0%,25%{transform:rotate(0)}50%,75%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+        @media (prefers-reduced-motion: reduce){.tour-drehen{animation:none}.tour-pulse,.tour-wurf,.tour-shake{animation:none}}
       `}</style>
-      <div ref={stage} className="relative" style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'center', backgroundImage: 'linear-gradient(#ebe7de 1px,transparent 1px),linear-gradient(90deg,#ebe7de 1px,transparent 1px)', backgroundSize: '40px 40px' }}>
+      <div ref={stage} className="absolute" style={{ animation: 'none', left: '50%', top: '50%', width: W, height: H, transform: `translate(-50%, -50%) scale(${scale})`, transformOrigin: 'center', backgroundImage: 'linear-gradient(#ebe7de 1px,transparent 1px),linear-gradient(90deg,#ebe7de 1px,transparent 1px)', backgroundSize: '40px 40px' }}>
         {/* Kopfzeile */}
         <div className="absolute inset-x-0 top-0 h-[70px] flex items-center justify-between px-8 bg-white/85 border-b border-[var(--line)]">
           <div className="flex items-center gap-3">
@@ -421,6 +450,19 @@ export default function TourPage() {
           </div>
         )}
       </div>
+      {hoch && !hochOk && intro === 'aus' && (
+        <div className="fixed inset-0 z-[2147481000] grid place-items-center bg-[#faf8f3]/95 backdrop-blur-sm px-8 text-center">
+          <div>
+            <svg className="tour-drehen mx-auto" width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="var(--steel)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <rect x="7" y="3" width="10" height="18" rx="2" />
+              <path d="M11 18h2" />
+            </svg>
+            <p className="text-2xl mt-6" style={{ fontFamily: 'var(--f-head)' }}>Bitte dreh dein Handy quer.</p>
+            <p className="text-[var(--muted)] mt-2">Dann passt die Tour aufs ganze Display. Weiter geht’s mit Wischen oder den Knöpfen unten.</p>
+            <button onClick={() => setHochOk(true)} className="mt-6 text-[var(--muted)] underline underline-offset-4">Trotzdem hochkant ansehen</button>
+          </div>
+        </div>
+      )}
       {intro === 'start' && (
         <div className="fixed inset-0 z-[2147482000] grid place-items-center" style={{ background: '#faf8f3', backgroundImage: 'linear-gradient(#ebe7de 1px,transparent 1px),linear-gradient(90deg,#ebe7de 1px,transparent 1px)', backgroundSize: '40px 40px' }}>
           <div className="text-center px-6">
