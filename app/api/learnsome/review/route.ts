@@ -4,7 +4,7 @@ import { verifyToken } from '@/lib/auth';
 import { decksForStudent } from '@/lib/learnsome-decks';
 import { getCardState, saveReview } from '@/lib/lernreise-db';
 import { getStudent } from '@/lib/db';
-import { KEY_RE, reviewItems, review, type CardState } from '@/lib/srs';
+import { KEY_RE, isGrade, reviewItems, review, type CardState } from '@/lib/srs';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     if (!st) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const b = await req.json();
-    const rating = b.rating === 1 || b.rating === 3 ? (b.rating as 1 | 3) : null;
+    const rating = isGrade(b.rating) ? b.rating : null;
     if (typeof b.key !== 'string' || !KEY_RE.test(b.key) || !rating) return NextResponse.json({ error: 'bad' }, { status: 400 });
     // nur Karten, die es in den eigenen Decks wirklich gibt
     if (!reviewItems((await decksForStudent(id, st.name as string)).decks).some((i) => i.key === b.key)) return NextResponse.json({ error: 'unknown card' }, { status: 404 });

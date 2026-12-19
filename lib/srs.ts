@@ -26,7 +26,10 @@ export type CardState = {
   last_review: number | null;
   first: number; // erste Bewertung überhaupt (für das Tageslimit neuer Karten)
 };
-export type Grade = 1 | 3; // Schüler bewerten binär: Nochmal (1) oder Gewusst (3)
+export type Grade = 1 | 2 | 3 | 4; // wie Anki: Nochmal (1), Schwer (2), Gut (3), Leicht (4)
+const RATING = { 1: Rating.Again, 2: Rating.Hard, 3: Rating.Good, 4: Rating.Easy } as const;
+export const GRADES: Grade[] = [1, 2, 3, 4];
+export const isGrade = (v: unknown): v is Grade => v === 1 || v === 2 || v === 3 || v === 4;
 
 const toFsrs = (s: CardState): Card =>
   ({
@@ -58,15 +61,15 @@ const fromFsrs = (c: Card, first: number): CardState => ({
 /** Bewertung verbuchen. „Nochmal" bleibt sofort fällig und kommt in derselben Sitzung wieder. */
 export function review(old: CardState | null | undefined, grade: Grade, now = Date.now()): CardState {
   const base = old ? toFsrs(old) : createEmptyCard(new Date(now));
-  const next = fromFsrs(algo.next(base, new Date(now), grade === 1 ? Rating.Again : Rating.Good).card, old?.first ?? now);
+  const next = fromFsrs(algo.next(base, new Date(now), RATING[grade]).card, old?.first ?? now);
   if (grade === 1) next.due = now;
   return next;
 }
 
-/** Intervall-Vorschau für die beiden Knöpfe, z. B. { 1: 'gleich', 3: '3 T' } */
+/** Intervall-Vorschau für die vier Knöpfe, z. B. { 1: 'gleich', 2: '1 Tag', 3: '3 Tagen', 4: '8 Tagen' } */
 export function previews(old: CardState | null | undefined, now = Date.now()): Record<Grade, string> {
-  const good = review(old, 3, now);
-  return { 1: 'gleich nochmal', 3: fmtInterval(good.due - now) };
+  const at = (g: Grade) => fmtInterval(review(old, g, now).due - now);
+  return { 1: 'gleich', 2: at(2), 3: at(3), 4: at(4) };
 }
 
 export function fmtInterval(ms: number) {
