@@ -78,6 +78,7 @@ Commits als Claude mit Co-Authored-By-Trailer; Passwörter nie eintragen; LearnS
 
 ## Landingpage (21.12., Branch `claude/landingpage`)
 - Statische Seiten in `public/landing/`: `index.html` (unter `/landing`, Rewrite in `next.config.ts`), `impressum.html`, `datenschutz.html`. Bilder `duo/desk/avatar.webp`, Schriften selbst gehostet (`fonts.css`, `fonts/`), nutzt `/learnsum-mark.js` und `/film/*`.
+- Kundenmeinungen (`#stimmen`): Kristian echt und wörtlich, weitere Karten als Platzhalter markiert.
 - Aufbau: Sale-Leiste + Pop-up „Abi New Year Sale“ (Countdown bis 31.01.2027, einmal pro Sitzung), Hero Gustav × Sumi, Idee mit Vergessenskurve (FSRS/Anki), LearnSum (3 Kernaspekte + Film), Demo-Karten mit Sumi, Stationenpfad mit hüpfendem Sumi, Über mich, FAQ, Calendly-Erstgespräch (Fallback-Knopf, falls das Widget nicht lädt).
 - Rechtstexte aus gustavkaufmannwebsite übernommen und auf Nachhilfe angepasst (Qualifikationen/Gewerbe, Kontaktformular, Linkseite, Social entfernt).
 - Platzhalter: Rabatt −20 % und Bedingungen des Sales.

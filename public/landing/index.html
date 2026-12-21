@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gustav Kaufmann – Nachhilfe mit Sumi</title>
-<meta name="claude:search" content="Landingpage für Nachhilfe in Mathe und Chemie in kleinen Online-Gruppen mit Abi-Sale-Angebot, mit der Lernplattform LearnSum und dem Maskottchen Sumi. Man kann Lernkarten im Browser ausprobieren, den Ablauf als Stationenpfad mit hüpfendem Maskottchen ansehen und einen Termin für ein Erstgespräch buchen. Heller, beiger Stil mit kariertem Papier, Porträt Rücken an Rücken mit einem blauen Sigma-Maskottchen.">
+<meta name="claude:search" content="Landingpage für Nachhilfe in Mathe und Chemie in kleinen Online-Gruppen mit Abi-Sale-Angebot, mit der Lernplattform LearnSum und dem Maskottchen Sumi. Man kann Lernkarten im Browser ausprobieren, den Ablauf als Stationenpfad mit hüpfendem Maskottchen ansehen, durchlaufende Karten mit Schülerstimmen lesen und einen Termin für ein Erstgespräch buchen. Heller, beiger Stil mit kariertem Papier, Porträt Rücken an Rücken mit einem blauen Sigma-Maskottchen.">
 <link rel="stylesheet" href="/landing/fonts.css">
 <style>
 :root{color-scheme:light;--bg:#f8f6f1;--grid:#ebe7de;--card:#fff;--ink:#161719;--muted:#5f5f5c;--line:#e2ded5;--steel:#2f6f84;--steel-d:#24586a;--sigma:#4f95aa;--tint:#e9f1f3;--ok:#3f8a5a;
@@ -188,6 +188,25 @@ dialog#offer::backdrop{background:rgba(22,23,25,.55);backdrop-filter:blur(3px)}
 @media(max-width:860px){.me .wrap{grid-template-columns:minmax(0,1fr)}.photo{max-width:480px}}
 @media(max-width:480px){.facts{grid-template-columns:minmax(0,1fr)}}
 
+/* Stimmen */
+.voices .head{margin-inline:auto;text-align:center}.voices .head .lead{margin-inline:auto}
+.rail{display:flex;align-items:flex-start;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px clamp(16px,6vw,80px) 18px;scrollbar-width:none;
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.rail::-webkit-scrollbar{display:none}
+.vc{flex:0 0 min(380px,82vw);scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 28px rgba(17,53,75,.06)}
+.vc.big{flex-basis:min(620px,88vw)}
+.vp{display:flex;align-items:center;gap:14px}
+.ini{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:600 22px var(--f-head);color:#fff;background:var(--steel);flex:none}
+.vc.ph .ini{background:#cfd8db;color:var(--ink)}
+.vp b{display:block;font-size:18px}.vp div span{color:var(--muted);font-size:14px}
+.vc blockquote{margin:0;color:#2b2c2e;font-size:16px}
+.vc.big blockquote{font-size:16.5px}
+.res{align-self:flex-start;background:var(--tint);color:var(--steel);font-weight:700;font-size:14px;border-radius:999px;padding:6px 12px}
+.tagph{align-self:flex-start;border:1px dashed #b9c3c6;color:var(--muted);font-size:12px;border-radius:999px;padding:3px 10px}
+.rnav{display:flex;justify-content:center;gap:12px;margin-top:14px}
+.rnav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer;color:var(--ink)}
+.rnav button:hover{border-color:var(--ink)}
+
 /* FAQ */
 .faq{background:var(--card);border-block:1px solid var(--line)}
 .faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,88px)}
@@ -262,7 +281,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <a class="logo" href="#top"><learnsome-mark></learnsome-mark>Gustav Kaufmann</a>
     <nav class="links" aria-label="Hauptnavigation">
-      <a href="#idee">Idee</a><a href="#learnsum">LearnSum</a><a href="#ausprobieren">Ausprobieren</a><a href="#ablauf">So funktioniert es</a><a href="#ueber-mich">Über mich</a><a href="#faq">FAQ</a>
+      <a href="#idee">Idee</a><a href="#learnsum">LearnSum</a><a href="#ausprobieren">Ausprobieren</a><a href="#ablauf">So funktioniert es</a><a href="#ueber-mich">Über mich</a><a href="#stimmen">Stimmen</a><a href="#faq">FAQ</a>
     </nav>
     <a class="btn cta" href="#kontakt">Nachhilfe anfragen</a>
   </div>
@@ -392,6 +411,18 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div class="ctarow" style="margin-top:28px"><a class="btn cta big" href="#kontakt">Lass uns kennenlernen →</a></div>
     </div>
   </div>
+</section>
+
+<section class="voices" id="stimmen" aria-label="Kundenmeinungen">
+  <div class="wrap">
+    <div class="head">
+      <h2>Das sagen meine Schüler</h2>
+      <p class="lead">Was Schüler mir nach der Nachhilfe schreiben.</p>
+    </div>
+  </div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Kundenmeinungen, mit Pfeiltasten blättern"></div>
+  <div class="rnav"><button type="button" id="rprev" aria-label="Vorherige Meinung">←</button><button type="button" id="rnext" aria-label="Nächste Meinung">→</button></div>
+  <div class="wrap"><div class="ctarow" style="justify-content:center"><a class="btn cta big" href="#kontakt">Das will ich auch →</a></div></div>
 </section>
 
 <section class="faq" id="faq">
@@ -612,6 +643,32 @@ customElements.whenDefined('learnsome-mark').then(() => {
 const fl = $('float'), seen = new Map();
 const fio = new IntersectionObserver(es => { es.forEach(x => seen.set(x.target.id, x.isIntersecting)); fl.classList.toggle('on', !seen.get('hero-cta') && !seen.get('kontakt')); });
 fio.observe($('hero-cta')); fio.observe($('kontakt'));
+
+/* Kundenmeinungen */
+const voices = [
+  { n: 'Kristian', r: 'Abitur Mathe', res: 'Von 2 auf 10 Punkte in einem Jahr', big: 1,
+    t: 'Von 2 Punkten in einer Klausur auf 10 Punkte im Mathe Abi innerhalb von einem Jahr. Dieser krasse Sprung war nur mit der richtigen Hilfe von Gustav möglich. Mit seinem strukturierten Plan und seinen individuell angepassten Lernmethoden hat er mir das Fach Mathematik einfach zugänglich gemacht. Mit seiner ruhigen Art und Weise hat er es geschafft ein produktives Umfeld zu schaffen und durch viel Wiederholung den gelernten Stoff über Wochen hinweg zu festigen. Der Unterschied zwischen ihm und einer großen Nachhilfeagentur ist der persönliche Bezug. Gustav ist immer auf mich und meine Schwächen spezifisch eingegangen. Dadurch konnten Lerndefizite schnell und effizient geschlossen werden. Die Nachhilfe bei Gustav war die beste Entscheidung und ich kann es jedem nur ans Herz legen.' },
+  { n: 'Name folgt', r: 'Klasse 10, Mathe', ph: 1, t: 'Endlich verstehe ich, was ich da eigentlich rechne. Und mit Sumi bleibt es auch hängen.' },
+  { n: 'Name folgt', r: 'Oberstufe, Chemie', ph: 1, t: 'Die Gruppe hat richtig geholfen. Man merkt, dass andere die gleichen Fragen haben.' },
+  { n: 'Name folgt', r: 'Elternteil', ph: 1, t: 'Klare Struktur, ehrliche Rückmeldung und mein Kind geht wieder gern in Mathe.' },
+  { n: 'Name folgt', r: 'Abitur Mathe', ph: 1, t: 'Die Karten zwischen den Stunden waren mein Gamechanger vor der Prüfung.' }
+];
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rail = $('rail');
+rail.innerHTML = voices.map(v => `<figure class="vc${v.big ? ' big' : ''}${v.ph ? ' ph' : ''}"><div class="vp"><span class="ini" aria-hidden="true">${v.ph ? '?' : esc(v.n[0])}</span><div><b>${esc(v.n)}</b><span>${esc(v.r)}</span></div></div>${v.res ? `<span class="res">${esc(v.res)}</span>` : ''}<blockquote>${esc(v.t)}</blockquote>${v.ph ? '<span class="tagph">Platzhalter, wird durch eine echte Stimme ersetzt</span>' : ''}</figure>`).join('');
+const cards = [...rail.children];
+let ri = 0, hold = false;
+const showV = i => { ri = (i + cards.length) % cards.length; const c = cards[ri]; rail.scrollTo({ left: c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
+$('rprev').addEventListener('click', () => { hold = true; showV(ri - 1); });
+$('rnext').addEventListener('click', () => { hold = true; showV(ri + 1); });
+rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); hold = true; showV(ri + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); hold = true; showV(ri - 1); } });
+for (const ev of ['pointerenter', 'focusin', 'touchstart']) rail.addEventListener(ev, () => hold = true, { passive: true });
+rail.addEventListener('pointerleave', () => hold = false);
+rail.addEventListener('scroll', () => { const mid = rail.scrollLeft + rail.clientWidth / 2; let b = 0, d = 1e9; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; b = i; } }); ri = b; }, { passive: true });
+let inView = false;
+new IntersectionObserver(es => inView = es[0].isIntersecting).observe(rail);
+if (!reduce) setInterval(() => { if (inView && !hold && !document.hidden) showV(ri + 1); }, 4500);
+addEventListener('claude:export', e => e.detail?.setRows?.('#rail', voices.map(v => ({ Name: v.n, Rolle: v.r, Ergebnis: v.res || '', Text: v.t, Hinweis: v.ph ? 'Platzhalter' : '' }))));
 
 /* Abi New Year Sale */
 const end = new Date(2027, 0, 31, 23, 59, 59);
