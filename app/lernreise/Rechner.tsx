@@ -40,18 +40,46 @@ function initial(): Win {
   return { x: Math.max(8, window.innerWidth - w - 70), y: 16, w };
 }
 
-export type CalcEntry = { id: string; raw: string; by: string };
+export type CalcEntry = { id: string; raw: string; by: string; at: number };
+/** Was außer den Rechnungen für alle gleich sein soll: Bildschirm, Grafikfunktion, Deg/Rad, Standard/Decimal. */
+export type CalcUi = { screen: 'main' | 'grafik' | 'dual' | 'menu'; formula: string; angle: string; dec: string; by: string; at: number };
+type UiState = Omit<CalcUi, 'by' | 'at'>;
+const uiKey = (u: UiState) => [u.screen, u.formula, u.angle, u.dec].join('\u0001');
 
-export function Rechner({ onClose, log, onRun }: { onClose: () => void; log: CalcEntry[]; onRun: (raw: string) => string }) {
+function readUi(r: ShadowRoot): UiState {
+  const q = (s: string) => r.querySelector<HTMLElement>(s)!;
+  const screen = !q('#home').hidden ? 'menu' : q('#chart').hidden ? 'main' : q('#sheet').hidden ? 'grafik' : 'dual';
+  return { screen, formula: (q('#formula') as HTMLInputElement).value, angle: q('#angle').textContent ?? '', dec: q('#mode').textContent ?? '' };
+}
+
+export function Rechner({
+  onClose, log, onRun, ui, clear, me, onUi, onClear,
+}: {
+  onClose: () => void;
+  log: CalcEntry[];
+  onRun: (raw: string) => string;
+  ui?: CalcUi;
+  clear?: { at: number; by: string };
+  me: string;
+  onUi: (u: CalcUi) => void;
+  onClear: () => void;
+}) {
   const [win, setWin] = useState<Win>(initial);
   const pad = useRef<HTMLElement>(null);
   const [root, setRoot] = useState<ShadowRoot | null>(null);
   const applied = useRef(new Set<string>());
   const skip = useRef(0);
   const onRunRef = useRef(onRun);
+  const onUiRef = useRef(onUi);
+  const onClearRef = useRef(onClear);
   useEffect(() => {
     onRunRef.current = onRun;
+    onUiRef.current = onUi;
+    onClearRef.current = onClear;
   });
+  const lastUi = useRef('');
+  const applying = useRef(false);
+  const clearSeen = useRef<number | null>(null);
 
   // Warten, bis der Rechner geladen ist und sein Inneres (Shadow DOM) steht
   useEffect(() => {
@@ -85,7 +113,27 @@ export function Rechner({ onClose, log, onRun }: { onClose: () => void; log: Cal
       const b = (e.target as HTMLElement).closest?.('button');
       if (b && e.isTrusted && !popupOpen() && ['EXE', '━', 'Simp'].includes((b.textContent ?? '').trim())) pending = line.value.trim();
     };
+    // Bildschirm, Grafikfunktion und Einstellungen nach eigener Bedienung teilen
+    let lastTouch = 0;
+    let uiTimer: ReturnType<typeof setTimeout> | null = null;
+    const onTouch = (e: Event) => {
+      if (!e.isTrusted || applying.current) return;
+      lastTouch = Date.now();
+      if (uiTimer) clearTimeout(uiTimer);
+      uiTimer = setTimeout(() => {
+        const st = readUi(root);
+        const k = uiKey(st);
+        if (k === lastUi.current) return;
+        lastUi.current = k;
+        onUiRef.current({ ...st, by: me, at: Date.now() });
+      }, 80);
+    };
     const mo = new MutationObserver((ms) => {
+      // Verlauf gelöscht (Edit → Verlauf löschen): für alle löschen
+      if (!applying.current && tape.children.length === 0 && Date.now() - lastTouch < 2000 && ms.some((m) => m.removedNodes.length)) {
+        onClearRef.current();
+        return;
+      }
       for (const m of ms)
         for (let i = 0; i < m.addedNodes.length; i++) {
           if (skip.current > 0) {
@@ -98,13 +146,68 @@ export function Rechner({ onClose, log, onRun }: { onClose: () => void; log: Cal
     });
     root.addEventListener('keydown', onKey, true);
     root.addEventListener('pointerdown', onDown, true);
+    for (const t of ['pointerup', 'keyup', 'input']) root.addEventListener(t, onTouch, true);
     mo.observe(tape, { childList: true });
     return () => {
       root.removeEventListener('keydown', onKey, true);
       root.removeEventListener('pointerdown', onDown, true);
+      for (const t of ['pointerup', 'keyup', 'input']) root.removeEventListener(t, onTouch, true);
       mo.disconnect();
+      if (uiTimer) clearTimeout(uiTimer);
     };
-  }, [root]);
+  }, [root, me]);
+
+  // Verlauf löschen, wenn jemand anderes ihn gelöscht hat
+  useEffect(() => {
+    if (!root) return;
+    if (clearSeen.current === null) {
+      clearSeen.current = clear?.at ?? 0; // beim Öffnen: der geteilte Verlauf ist schon bereinigt
+      return;
+    }
+    if (!clear || clear.at === clearSeen.current) return;
+    clearSeen.current = clear.at;
+    if (clear.by === me) return;
+    const tape = root.querySelector('#tape')!;
+    if (!tape.children.length) return;
+    applying.current = true;
+    try {
+      root.querySelector<HTMLElement>('#edit')?.click();
+      const b = [...root.querySelectorAll<HTMLElement>('#popup button')].find((x) => x.textContent?.includes('Verlauf l'));
+      b?.click();
+    } finally {
+      applying.current = false;
+    }
+  }, [root, clear, me]);
+
+  // Bildschirm, Grafikfunktion, Deg/Rad und Standard/Decimal der anderen übernehmen
+  useEffect(() => {
+    if (!root || !ui || ui.by === me) return;
+    const want = uiKey(ui);
+    lastUi.current = want;
+    const cur = readUi(root);
+    if (uiKey(cur) === want) return;
+    const click = (id: string) => root.querySelector<HTMLElement>(id)?.click();
+    applying.current = true;
+    try {
+      if (cur.angle !== ui.angle) click('#angle');
+      if (cur.dec !== ui.dec) click('#mode');
+      if (cur.formula !== ui.formula) {
+        const f = root.querySelector<HTMLInputElement>('#formula')!;
+        f.value = ui.formula;
+        f.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      }
+      if (cur.screen !== ui.screen) {
+        if (ui.screen === 'main') click('#Main');
+        else if (ui.screen === 'menu') click('#Menu');
+        else {
+          click('#Grafik'); // geteilte Ansicht
+          if (ui.screen === 'grafik') click('#Resize');
+        }
+      }
+    } finally {
+      applying.current = false;
+    }
+  }, [root, ui, me]);
 
   // Rechnungen der anderen hier nachrechnen
   useEffect(() => {

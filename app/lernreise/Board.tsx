@@ -5,7 +5,8 @@ import { CaptureUpdateAction, Excalidraw, convertToExcalidrawElements, exportToB
 import type { BinaryFileData, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import '@excalidraw/excalidraw/index.css';
 import { useStore } from './shared';
-import { Rechner, type CalcEntry } from './Rechner';
+import { Rechner, type CalcEntry, type CalcUi } from './Rechner';
+import { axes2d, axes3d } from './koordinaten';
 
 type El = { id: string; version: number; versionNonce: number } & Record<string, unknown>;
 const sig = (e: El) => `${e.version}:${e.versionNonce}`;
@@ -13,10 +14,9 @@ const sig = (e: El) => `${e.version}:${e.versionNonce}`;
 const POLL_MS = 1500;
 const PUSH_MS = 300;
 
-/* Zeichenfläche, deren Inhalt live mit allen Teilnehmern (Lehrer und Schüler) geteilt wird. */
-type View = { sx: number; sy: number; z: number; by: string };
-const r1 = (n: number) => Math.round(n * 10) / 10;
-const r3 = (n: number) => Math.round(n * 1000) / 1000;
+/* Zeichenfläche, deren Inhalt live mit allen Teilnehmern (Lehrer und Schüler) geteilt wird.
+   Zoom und Ausschnitt sind lokal; nur der Lehrer kann mit „Alle zu mir“ alle auf seinen Ausschnitt holen. */
+type Focus = { cx: number; cy: number; vw: number; vh: number; at: number };
 
 const toDataURL = (b: Blob) =>
   new Promise<string>((res, rej) => {
@@ -30,13 +30,19 @@ const toDataURL = (b: Blob) =>
 export type SaveInfo = { station?: string; lessonTitle: string };
 
 export default function Board({ room, save }: { room: string; save?: SaveInfo }) {
-  const { data, set, get } = useStore();
+  const { data, set } = useStore();
   const grid = data['board:grid'] === true; // Karo-Hintergrund, für alle gleich
   const calc = data['calc:open'] === true; // Taschenrechner offen, für alle gleich
-  const calcLog = (Array.isArray(data['calc:log']) ? data['calc:log'] : []) as CalcEntry[];
+  // Rechnungen liegen je einzeln unter calc:e:<id> (gleichzeitige Eingaben überschreiben sich nicht)
+  const calcClear = data['calc:clear'] as { at: number; by: string } | undefined;
+  const calcLog = Object.entries(data)
+    .filter(([k, v]) => k.startsWith('calc:e:') && v && typeof v === 'object')
+    .map(([, v]) => v as CalcEntry)
+    .filter((e) => !calcClear || e.at > calcClear.at)
+    .sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  const calcUi = data['calc:ui'] as CalcUi | undefined;
+  const teacher = !!save;
   const [me] = useState(() => Math.random().toString(36).slice(2, 10));
-  const lastView = useRef('');
-  const viewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const sent = useRef(new Map<string, string>()); // id -> Signatur, die der Server schon kennt
   const pending = useRef(new Map<string, El>());
@@ -83,16 +89,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
     }
   };
 
-  const onChange = (elements: readonly unknown[], appState?: { scrollX: number; scrollY: number; zoom: { value: number } }) => {
-    if (appState) {
-      const v = { sx: r1(appState.scrollX), sy: r1(appState.scrollY), z: r3(appState.zoom.value) };
-      const key = `${v.sx}|${v.sy}|${v.z}`;
-      if (key !== lastView.current) {
-        lastView.current = key;
-        if (viewTimer.current) clearTimeout(viewTimer.current);
-        viewTimer.current = setTimeout(() => set('board:view', { ...v, by: me }), 120);
-      }
-    }
+  const onChange = (elements: readonly unknown[]) => {
     for (const raw of elements) {
       const e = raw as El;
       if (sent.current.get(e.id) !== sig(e)) pending.current.set(e.id, e);
@@ -139,17 +136,49 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
     };
   }, [api, room]);
 
-  // Zoom und Ausschnitt der anderen übernehmen (gemeinsame Ansicht)
-  const view = data['board:view'] as View | undefined;
+  // „Alle zu mir“: Der Lehrer schickt seinen Ausschnitt einmalig; jeder passt ihn an seine Bildschirmgröße an.
+  const focus = data['board:focus'] as Focus | undefined;
+  const focusSeen = useRef(0);
+  const [focusMsg, setFocusMsg] = useState(false);
+  const sendFocus = () => {
+    if (!api) return;
+    const st = api.getAppState();
+    const z = st.zoom.value;
+    const vw = st.width / z;
+    const vh = st.height / z;
+    const f: Focus = { cx: -st.scrollX + vw / 2, cy: -st.scrollY + vh / 2, vw, vh, at: Date.now() };
+    focusSeen.current = f.at;
+    set('board:focus', f);
+    setFocusMsg(true);
+    setTimeout(() => setFocusMsg(false), 1800);
+  };
   useEffect(() => {
-    if (!api || !view || view.by === me) return;
-    lastView.current = `${view.sx}|${view.sy}|${view.z}`;
+    if (!api || !focus || teacher || focus.at === focusSeen.current) return;
+    focusSeen.current = focus.at;
+    const st = api.getAppState();
+    const z = Math.max(0.1, Math.min(30, Math.min(st.width / focus.vw, st.height / focus.vh)));
     api.updateScene({
-      appState: { scrollX: view.sx, scrollY: view.sy, zoom: { value: view.z as never } },
+      appState: { zoom: { value: z as never }, scrollX: -(focus.cx - st.width / z / 2), scrollY: -(focus.cy - st.height / z / 2) },
       captureUpdate: CaptureUpdateAction.NEVER,
     });
-  }, [api, view, me]);
+  }, [api, focus, teacher]);
 
+  // ---- Koordinatensystem (2D/3D) in die Mitte der eigenen Ansicht legen ----
+  const [koOpen, setKoOpen] = useState(false);
+  const addAxes = (kind: '2d' | '3d') => {
+    setKoOpen(false);
+    if (!api) return;
+    const st = api.getAppState();
+    const z = st.zoom.value;
+    // Ursprung auf das Karo legen (20 px), damit die Einheiten auf den Kästchen liegen
+    const snap = (n: number) => Math.round(n / 20) * 20;
+    const ox = snap(-st.scrollX + st.width / z / 2 - (kind === '3d' ? 40 : 0));
+    const oy = snap(-st.scrollY + st.height / z / 2 + (kind === '3d' ? 60 : 0));
+    const els = convertToExcalidrawElements((kind === '2d' ? axes2d(ox, oy) : axes3d(ox, oy)) as never);
+    const gid = newId();
+    const grouped = els.map((e) => ({ ...e, groupIds: [gid] }));
+    api.updateScene({ elements: [...api.getSceneElementsIncludingDeleted(), ...grouped] as never });
+  };
 
 
   // ---- Dokumente (Bild/PDF) auf die Tafel legen ----
@@ -350,17 +379,23 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
         </div>
       )}
       {busy && <div className="okto-busy">{busy}</div>}
+      {focusMsg && <div className="okto-busy">Alle sehen jetzt deinen Ausschnitt</div>}
       <input ref={fileInput} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => onPick(e.target.files)} />
       {calc && (
         <Rechner
           log={calcLog}
+          ui={calcUi}
+          clear={calcClear}
+          me={me}
           onClose={() => set('calc:open', false)}
           onRun={(raw) => {
-            const id = `${me}-${Date.now().toString(36)}`;
-            const cur = (Array.isArray(get('calc:log')) ? get('calc:log') : []) as CalcEntry[];
-            set('calc:log', [...cur, { id, raw: raw.slice(0, 500), by: me }].slice(-60));
+            const at = Date.now();
+            const id = `${me}-${at.toString(36)}`;
+            set(`calc:e:${id}`, { id, raw: raw.slice(0, 500), by: me, at });
             return id;
           }}
+          onUi={(u) => set('calc:ui', u)}
+          onClear={() => set('calc:clear', { at: Date.now(), by: me })}
         />
       )}
       <div className="okto-zoom">
@@ -375,6 +410,29 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
         <button aria-label="PDF oder Bild auf die Tafel legen" title="PDF oder Bild hinzufügen" onClick={() => fileInput.current?.click()}>
           ⤒
         </button>
+        <div style={{ position: 'relative' }}>
+          <button className="karo" aria-pressed={koOpen} aria-label="Koordinatensystem einfügen" title="Koordinatensystem einfügen" onClick={() => setKoOpen((v) => !v)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M5 21V3M5 3l-2 2.5M5 3l2 2.5M3 19h18M21 19l-2.5-2M21 19l-2.5 2" />
+              <path d="M8 15c2-6 5-8 9-9" />
+            </svg>
+          </button>
+          {koOpen && (
+            <div className="okto-pop">
+              <span>Koordinatensystem</span>
+              <button onClick={() => addAxes('2d')}>2D <small>x, y</small></button>
+              <button onClick={() => addAxes('3d')}>3D <small>x₁, x₂, x₃</small></button>
+            </div>
+          )}
+        </div>
+        {teacher && (
+          <button aria-label="Alle zu mir" title="Alle zu mir: alle sehen deinen Ausschnitt" onClick={sendFocus}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+              <circle cx="12" cy="12" r="2.8" />
+            </svg>
+          </button>
+        )}
         <button className="karo" aria-pressed={laserOn} aria-label="Laserpointer" title="Laserpointer (für alle sichtbar)" onClick={toggleLaser}>
           ◎
         </button>
@@ -401,7 +459,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
         initialData={{ appState: { viewBackgroundColor: '#ffffff' } }}
         excalidrawAPI={(a) => setApi(a)}
         onChange={(els, st) => {
-          onChange(els, st as never);
+          onChange(els);
           const lt = (st as { activeTool?: { type: string } }).activeTool?.type === 'laser';
           setLaserOn((v) => (v === lt ? v : lt));
         }}

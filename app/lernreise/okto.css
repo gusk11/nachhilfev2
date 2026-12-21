@@ -48,3 +48,7 @@
 .okto .okto-busy { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; background: var(--prim); color: var(--prim-t); font-size: 13px; padding: 6px 14px; border-radius: 999px; }
 .okto .okto-zoom .karo[aria-pressed="true"] { background: var(--prim); color: var(--prim-t); border-color: var(--prim); }
 .laser-panel [data-station], .laser-panel [data-station] * { cursor: crosshair !important; }
+.okto .okto-zoom .okto-pop { position: absolute; right: 48px; top: 0; z-index: 6; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.12); white-space: nowrap; }
+.okto .okto-zoom .okto-pop > span { font-size: 12px; color: var(--muted); padding: 0 4px; }
+.okto .okto-zoom .okto-pop button { width: auto; height: 36px; padding: 0 12px; font-size: 15px; display: flex; gap: 8px; align-items: center; justify-content: flex-start; }
+.okto .okto-zoom .okto-pop small { font-size: 12px; color: var(--muted); }

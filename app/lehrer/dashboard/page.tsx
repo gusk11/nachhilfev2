@@ -560,7 +560,8 @@ export default function TeacherDashboard() {
         setNewTodoText('');
         setTodoCounts((prev) => ({ ...prev, [profileModal.id]: (prev[profileModal.id] || 0) + 1 }));
       } else {
-        alert('Fehler beim Hinzufügen');
+        const j = await res.json().catch(() => ({}));
+        alert(`Fehler beim Hinzufügen (${res.status}${res.status === 401 ? ': bitte neu anmelden' : ''})${j?.error ? `\n${String(j.error).slice(0, 200)}` : ''}`);
       }
     } catch {
       alert('Netzwerkfehler');
