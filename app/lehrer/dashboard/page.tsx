@@ -9,6 +9,7 @@ import { modalVariants, modalContentVariants, accordionContentVariants, rotateAr
 import { GlassIconButton } from '@/app/components/GlassEffect';
 import { LogoMark } from '@/app/components/Logo';
 import { LessonStarter } from '@/app/components/LessonStarter';
+import { PfadSimulation } from '@/app/components/PfadSimulation';
 import RichContent from '@/app/components/RichContent';
 import { Loading } from '@/app/components/Logo';
 import { Icon, type IconName } from '@/app/components/Icons';
@@ -83,6 +84,7 @@ const IC = {
   cal: 'M5 5h14q1 0 1 1v13q0 1-1 1H5q-1 0-1-1V6q0-1 1-1ZM4 10h16M8 3v4m8-4v4',
   receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6M9 12h6',
   play: 'M8 5v14l11-7Z',
+  route: 'M6 19.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3ZM18 7.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3ZM7.500 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6.500',
   logout: 'M10 4H6q-1 0-1 1v14q0 1 1 1h4M15 8l4 4-4 4M19 12H9',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20a7 7 0 0 1 14 0',
   clip: 'M9 12l6-6a2.800 2.800 0 0 1 4 4l-9 9a4.500 4.500 0 0 1-6-6l10-10',
@@ -1310,7 +1312,7 @@ export default function TeacherDashboard() {
         {/* Tab-Leiste: Bereiche links, Stunde starten rechts */}
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex gap-1.5">
-            {([['schedule', IC.cal, 'Kalender'], ['stunden', IC.clock, 'Stunden'], ['students', IC.users, 'Schüler'], ['invoices', IC.receipt, 'Rechnungen'], ['tafel', IC.image, 'Tafelbilder']] as const).map(([k, d, l]) => (
+            {([['schedule', IC.cal, 'Kalender'], ['stunden', IC.clock, 'Stunden'], ['students', IC.users, 'Schüler'], ['invoices', IC.receipt, 'Rechnungen'], ['tafel', IC.image, 'Tafelbilder'], ['pfade', IC.route, 'Stunden durchklicken']] as const).map(([k, d, l]) => (
               <button
                 key={k}
                 onClick={() => toggleSection(k)}
@@ -1349,6 +1351,18 @@ export default function TeacherDashboard() {
                 className="rounded-2xl bg-white border border-[var(--line)]"
               >
                 <GehalteneStunden students={students.map((s) => ({ id: Number(s.id), name: String(s.name) }))} />
+              </motion.div>
+            )}
+            {openSection === 'pfade' && (
+              <motion.div
+                key="pfade"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="rounded-2xl bg-white border border-[var(--line)]"
+              >
+                <PfadSimulation />
               </motion.div>
             )}
             {openSection === 'tafel' && (

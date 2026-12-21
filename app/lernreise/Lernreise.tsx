@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildSteps, type StepDef } from './steps';
 import { buildExpoSteps } from './expo';
 import { buildAbiSteps } from './abi';
+import { PATHS } from './paths';
 import { Loading, reactLogo } from '@/app/components/Logo';
 import { Mascot } from '@/app/components/Mascot';
 import { Btn, Ctx } from './ui';
@@ -18,18 +19,28 @@ const Board = dynamic(() => import('./Board'), {
   loading: () => <Loading label="Tafel wird geladen …" full />,
 });
 
-const BUILDERS: Record<string, () => StepDef[]> = { lebkuchen: buildSteps, expo: buildExpoSteps, 'abi-stochastik': buildAbiSteps };
+const BUILDERS: Record<string, () => StepDef[]> = { lebkuchen: buildSteps, expo: buildExpoSteps, 'abi-weihnacht': buildAbiSteps };
 const CACHE: Record<string, StepDef[]> = {};
 const stepsFor = (k: string) => (CACHE[k] ??= (BUILDERS[k] ?? buildSteps)());
 
 export default function Lernreise() {
   const [room, setRoom] = useState<string | null>(null);
   const [info, setInfo] = useState<{ path: string; title: string } | null>(null);
+  const [sim, setSim] = useState(false);
 
   useEffect(() => {
+    // ?sim=<pfad>: Simulation aus dem Lehrerbereich, ohne Raum und ohne Server
+    const s = new URLSearchParams(window.location.search).get('sim');
+    if (s && s !== 'tafel' && Object.hasOwn(PATHS, s)) {
+      /* eslint-disable react-hooks/set-state-in-effect -- Parameter nur im Browser lesbar */
+      setSim(true);
+      setRoom(`sim-${s}`);
+      setInfo({ path: s, title: PATHS[s].title });
+      /* eslint-enable react-hooks/set-state-in-effect */
+      return;
+    }
     const r = new URLSearchParams(window.location.search).get('raum');
     const rm = r && /^[a-zA-Z0-9_-]{1,40}$/.test(r) ? r : 'lebkuchen';
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Raumname nur im Browser lesbar
     setRoom(rm);
     fetch(`/api/lernreise/lessons?room=${rm}`, { signal: AbortSignal.timeout(8000) })
       .then((x) => x.json())
@@ -39,8 +50,8 @@ export default function Lernreise() {
 
   if (!room || !info) return <div className="okto min-h-screen"><Loading full label="Stunde wird geladen …" /></div>;
   return (
-    <SharedProvider room={room}>
-      <Inner room={room} pathKey={info.path} title={info.title} />
+    <SharedProvider room={room} local={sim}>
+      <Inner room={room} pathKey={info.path} title={info.title} sim={sim} />
     </SharedProvider>
   );
 }
@@ -198,7 +209,7 @@ function PanelLaser({ room }: { room: string }) {
 const FONTS =
   'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap';
 
-function Inner({ room, pathKey, title }: { room: string; pathKey: string; title: string }) {
+function Inner({ room, pathKey, title, sim = false }: { room: string; pathKey: string; title: string; sim?: boolean }) {
   const { data, set, online, loaded } = useStore();
   // Tafel ist immer offen; auf dem Handy wechselt man zwischen Lernpfad und Tafel
   const [mobTab, setMobTab] = useState<'pfad' | 'tafel'>('pfad');
@@ -206,7 +217,8 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
   const STEPS = stepsFor(pathKey);
   const SCORED = STEPS.map((s) => !!s.scored);
   const [isTeacher, setIsTeacher] = useState(false);
-  const [showSol, setShowSol] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const [showSol, setShowSol] = useState(sim); // in der Simulation gleich offen
   const [showNotes, setShowNotes] = useState(false);
   const [paused, setPaused] = useShared<boolean>('paused', false);
   // Stunde unterbrochen (Session gespeichert), wird über /api/lernreise/lessons gesetzt
@@ -225,7 +237,8 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
     fetch('/api/lernreise/lessons?me=1')
       .then((r) => r.json())
       .then((j) => setIsTeacher(!!j.teacher))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setChecked(true));
   }, []);
   const topRef = useRef<HTMLDivElement>(null);
   const [step] = useShared<number>('step', 0);
@@ -267,9 +280,9 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
     topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const openEarlier = useOpenEarlier(room, isTeacher);
+  const openEarlier = useOpenEarlier(room, isTeacher && !sim);
 
-  const gated = !!cur.gate && !isDone(idx);
+  const gated = !sim && !!cur.gate && !isDone(idx);
   const progress = (idx / (STEPS.length - 1)) * 100;
   const linkBtn = 'text-xs text-[var(--muted)] hover:text-[var(--ink)] underline underline-offset-2';
 
@@ -283,12 +296,19 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
               <Mascot size={26} listen /> LearnSum
             </span>
             <span className="flex items-center gap-3">
+              {!sim && (
               <span
                 title={online ? 'Alle Eingaben werden live geteilt' : 'Keine Verbindung – Eingaben werden noch nicht geteilt'}
                 className={online ? 'text-[var(--ok)]' : 'text-[var(--teil)]'}
               >
                 {online ? '● live' : '○ offline'}
               </span>
+              )}
+              {sim ? (
+                <button onClick={() => window.location.assign(`?sim=${pathKey}`)} className={linkBtn}>
+                  Von vorn
+                </button>
+              ) : (
               <button
                 onClick={async () => {
                   const code = prompt('Neu starten setzt Antworten, Punkte und Tafel für ALLE zurück.\nCode eingeben:');
@@ -300,14 +320,32 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
               >
                 Neu starten
               </button>
+              )}
               <span>
                 {idx + 1} / {STEPS.length}
               </span>
             </span>
           </div>
           <div className="text-xs text-[var(--muted)] mb-2 truncate">{title}</div>
+          {sim && (
+            <select
+              value={idx}
+              onChange={(e) => go(Number(e.target.value))}
+              aria-label="Zu Station springen"
+              className="w-full mb-2 px-3 py-2 text-sm"
+            >
+              {STEPS.map((st, i) => (
+                <option key={i} value={i}>
+                  {i + 1}. {st.title}
+                  {st.scored ? ' · Punkte' : ''}
+                </option>
+              ))}
+            </select>
+          )}
           {isTeacher && (
             <div className="flex flex-wrap items-center gap-2 mb-2">
+              {!sim && (
+              <>
               <button
                 onClick={() => setPaused(!paused)}
                 className={`h-9 px-3 rounded-lg border text-sm font-medium flex items-center gap-1.5 ${paused ? 'bg-[var(--ink)] !text-white border-[var(--ink)]' : 'bg-white border-[var(--line)] text-[var(--ink)]'}`}
@@ -325,7 +363,9 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
                 Unterbrechen
               </button>
               <NotesButton open={showNotes} count={openEarlier} onClick={() => setShowNotes((s) => !s)} />
-              {cur.solution && (
+              </>
+              )}
+              {(cur.solution || sim) && (
                 <button
                   onClick={() => setShowSol((s) => !s)}
                   className={`h-9 px-3 rounded-lg border text-sm font-medium ${showSol ? 'bg-[var(--claude-soft)] border-[var(--steel)] text-[var(--steel-dk)]' : 'bg-white border-[var(--line)] text-[var(--ink)]'}`}
@@ -353,7 +393,7 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
             </div>
           </FitBox>
         </main>
-        <PanelLaser room={room} />
+        {!sim && <PanelLaser room={room} />}
       </div>
 
       <nav className="shrink-0 bg-[var(--sky)] border-t border-[var(--line)] px-3 py-3 flex items-center justify-between gap-2">
@@ -373,6 +413,40 @@ function Inner({ room, pathKey, title }: { room: string; pathKey: string; title:
       </nav>
     </div>
   );
+
+  if (sim) {
+    // Simulation: nur für Lehrer (zeigt Lösungen), ohne Tafel, nichts wird gespeichert
+    if (!checked) return <div className="okto min-h-screen"><Loading full label="Simulation wird geladen …" /></div>;
+    if (!isTeacher)
+      return (
+        <div className="okto min-h-screen flex flex-col items-center justify-center gap-3 text-center px-6">
+          <Mascot size={80} expression="unsure" />
+          <h2 className="text-2xl text-[var(--ink)]">Nur für Lehrer</h2>
+          <p className="text-[var(--muted)]">Die Simulation zeigt alle Lösungen. Bitte erst als Lehrer anmelden.</p>
+        </div>
+      );
+    return (
+      <div className="okto h-[100dvh] flex flex-col overflow-hidden">
+        <link rel="stylesheet" href={FONTS} />
+        <div className="shrink-0 bg-[var(--ink)] !text-white text-sm text-center py-1.5 px-3">
+          Simulation · nur für dich · nichts wird gespeichert, Schüler sehen nichts
+        </div>
+        <div className="flex-1 min-h-0 flex justify-center bg-[var(--soft)]">
+          <aside className="flex flex-col w-full max-w-[600px] md:border-x md:border-[var(--line)] bg-[var(--sky)] min-h-0">{panel}</aside>
+          {showSol && (
+            <section className="fixed inset-x-2 bottom-2 max-h-[45vh] md:static md:inset-auto md:max-h-none md:w-[min(440px,34vw)] md:border-r md:border-[var(--line)] overflow-y-auto bg-white rounded-xl md:rounded-none border md:border-0 border-[var(--line)] shadow-lg md:shadow-none p-4 z-[70]">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-xs text-[var(--muted)]">Lösung · {idx + 1}/{STEPS.length}</span>
+                <button onClick={() => setShowSol(false)} className="text-xs text-[var(--muted)] underline underline-offset-2">ausblenden</button>
+              </div>
+              <h3 className="text-lg text-[var(--ink)] mb-3">{cur.title}</h3>
+              <div className="text-[var(--ink)]">{cur.solution ?? <p className="text-[var(--muted)]">Zu dieser Station gibt es keine Lösung.</p>}</div>
+            </section>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="okto h-[100dvh] flex flex-col overflow-hidden">

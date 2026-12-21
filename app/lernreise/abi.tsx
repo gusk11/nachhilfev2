@@ -4,12 +4,12 @@ import { H, Tex, Explain, Card, MC } from './ui';
 import type { StepDef } from './steps';
 import { mcStep } from './expo';
 import { QItem, QuickSet, SolList } from './expo-ui';
-import { Auftrag, BinomExplorer, GOLD, GREEN, Gluecksrad, RED, SantaSumi, Snow, Tree, XKicker } from './abi-ui';
+import { Auftrag, BinomExplorer, GOLD, GREEN, Gluecksrad, HuegelBild, RED, SantaSumi, ScharExplorer, Snow, Spielwiese, Tree, XKicker, ZeltBild } from './abi-ui';
 
-/* Stunde: Abi Teil A Stochastik (Grundkurs, hilfsmittelfrei) im Weihnachtsgewand, ca. 60 Min.
-   Aufbau nach dem Muster der IQB-Pool-Aufgaben: 5 Multiple-Choice-Aufgaben, dann je eine Aufgabe
-   zu den klassischen Themen (Pfadregeln, Vierfeldertafel, Zufallsgröße, Binomialverteilung),
-   jeweils in kleine Schritte zerlegt. Karten dazu: content/learnsome/_pfade/abi-stochastik.json */
+/* Stunde: Abi Teil A (Grundkurs, hilfsmittelfrei) im Weihnachtsgewand, ca. 60–90 Min.
+   Aufbau nach dem Muster der IQB-Pool-Aufgaben: Aufgabe 1 mit 5 Single-Choice-Aufgaben quer durch alle
+   Gebiete, dann je eine Aufgabe zu Analysis, Geometrie und Stochastik mit den Teilaufgaben a–e, die
+   zusammen die wichtigsten Themen des Gebiets abdecken. Karten dazu (vorerst nur Stochastik): content/learnsome/_pfade/abi-weihnacht.json */
 
 /** Teilaufgabe: Aufgabentext (optional mit Bild), dann Schritt-für-Schritt-Eingaben */
 function partStep(o: { title: string; kicker: string; task?: React.ReactNode; be?: number; pic?: React.ReactNode; items: QItem[] }): StepDef {
@@ -44,11 +44,228 @@ function xmc(o: Parameters<typeof mcStep>[0] & { pic?: React.ReactNode }): StepD
   };
 }
 
-/* ================= Aufgabe 2: Glücksrad – Pfadregeln und Gegenereignis ================= */
+/* ================= Aufgabe 2: Analysis – der Schlittenhügel ================= */
+
+const HUEGEL_TEXT = (
+  <>
+    Das Profil eines Schlittenhügels wird für <Tex t="0\le x\le 3" /> durch <Tex t="f(x)=x^3-6x^2+9x=x\,(x-3)^2" /> beschrieben (1 LE = 10 m).
+  </>
+);
+
+const AN_A: QItem[] = [
+  {
+    q: <>Der Hügel beginnt bei <Tex t="x=0" />. An welcher Stelle <Tex t="x>0" /> endet er (zweite Nullstelle)?</>,
+    answer: 3,
+    hint: 'Nutze die faktorisierte Form x·(x−3)². Ein Produkt ist null, wenn ein Faktor null ist.',
+    solution: <Tex t="x\,(x-3)^2=0\ \Rightarrow\ x=0\ \text{oder}\ x=3\ (\text{doppelte Nullstelle})" />,
+  },
+  {
+    q: <>Bilde <Tex t="f'(x)" />. Welchen Wert hat <Tex t="f'(0)" /> (Steigung am Hügelanfang)?</>,
+    answer: 9,
+    hint: 'Potenzregel: (xⁿ)′ = n·xⁿ⁻¹ für jeden Summanden.',
+    solution: <Tex t="f'(x)=3x^2-12x+9,\quad f'(0)=9" />,
+  },
+  {
+    q: <>Welchen Wert hat <Tex t="f'(3)" />?</>,
+    answer: 0,
+    solution: <Tex t="f'(3)=27-36+9=0\ \Rightarrow\ \text{Der Hügel läuft bei }x=3\text{ waagerecht aus.}" />,
+  },
+];
+
+const AN_B: QItem[] = [
+  {
+    q: <>Löse <Tex t="f'(x)=0" />. Eine Lösung ist <Tex t="x=3" />. Wie lautet die andere?</>,
+    answer: 1,
+    hint: 'Klammere 3 aus: 3(x² − 4x + 3) = 0, dann pq-Formel oder Vieta.',
+    solution: <Tex t="3(x^2-4x+3)=3(x-1)(x-3)=0\ \Rightarrow\ x_1=1,\ x_2=3" />,
+  },
+  {
+    q: <>Bilde <Tex t="f''(x)" />. Welchen Wert hat <Tex t="f''(1)" />?</>,
+    answer: -6,
+    solution: <Tex t="f''(x)=6x-12,\quad f''(1)=-6<0\ \Rightarrow\ \text{Hochpunkt}" />,
+  },
+  {
+    q: <>Wie hoch ist der Hügel an seiner höchsten Stelle? (<Tex t="f(1)" /> in LE)</>,
+    answer: 4,
+    solution: <Tex t="f(1)=1-6+9=4\ \Rightarrow\ H(1\,|\,4),\ \text{also }40\text{ m hoch}" />,
+  },
+];
+
+const AN_C: QItem[] = [
+  {
+    q: <>Wendestelle: Für welches <Tex t="x" /> gilt <Tex t="f''(x)=0" />?</>,
+    answer: 2,
+    solution: <Tex t="6x-12=0\ \Rightarrow\ x=2,\quad f'''(x)=6\neq0" />,
+  },
+  {
+    q: <><Tex t="y" />-Koordinate des Wendepunkts?</>,
+    answer: 2,
+    solution: <Tex t="f(2)=8-24+18=2\ \Rightarrow\ W(2\,|\,2)" />,
+  },
+  {
+    q: <>Die Abfahrt ist im Wendepunkt am steilsten. Welche Steigung hat sie dort?</>,
+    answer: -3,
+    hint: 'Steigung = Wert der ersten Ableitung.',
+    solution: <Tex t="f'(2)=12-24+9=-3" />,
+  },
+  {
+    q: <>Wendetangente <Tex t="t(x)=-3x+n" />. Bestimme <Tex t="n" />.</>,
+    answer: 8,
+    hint: 'Setze W(2|2) ein: 2 = −3·2 + n.',
+    solution: <Tex t="2=-3\cdot2+n\ \Rightarrow\ n=8,\quad t(x)=-3x+8" />,
+  },
+];
+
+const AN_D: QItem[] = [
+  {
+    q: <>Gib eine Stammfunktion an: <Tex t="F(x)=\tfrac14x^4-2x^3+\square\,x^2" />. Welche Zahl gehört ins Kästchen?</>,
+    answer: 4.5,
+    hint: 'Leite 9x auf: Exponent um 1 erhöhen, durch den neuen Exponenten teilen.',
+    solution: <Tex t="\int 9x\,dx=\tfrac92x^2\ \Rightarrow\ F(x)=\tfrac14x^4-2x^3+\tfrac92x^2" />,
+  },
+  {
+    q: <>Berechne die Querschnittsfläche des Hügels <Tex t="\int_0^3 f(x)\,dx" /> in FE.</>,
+    answer: 6.75,
+    hint: 'F(3) − F(0). Rechne 81/4 − 54 + 81/2.',
+    solution: <Tex t="F(3)-F(0)=\tfrac{81}{4}-54+\tfrac{81}{2}=\tfrac{27}{4}=6{,}75" />,
+  },
+  {
+    q: <>1 LE = 10 m, also 1 FE = 100 m². Wie viele m² Schnee liegen im Querschnitt?</>,
+    answer: 675,
+    unit: 'm²',
+    solution: <Tex t="6{,}75\cdot100\,\text{m}^2=675\,\text{m}^2" />,
+  },
+];
+
+/* Funktionenschar f_a(x) = x(x−a)² */
+const SCHAR: QItem[] = [
+  {
+    q: <>Stelle <Tex t="a=6" /> ein. An welcher Stelle liegt jetzt der Hochpunkt?</>,
+    answer: 2,
+    solution: <Tex t="f_a'(x)=(x-a)(3x-a)=0\ \Rightarrow\ x=\tfrac a3=2" />,
+  },
+  {
+    q: <>Wie hoch ist der Hügel für <Tex t="a=6" />?</>,
+    answer: 32,
+    hint: 'f₆(2) = 2·(2−6)²',
+    solution: <Tex t="f_6(2)=2\cdot(-4)^2=32" />,
+  },
+  {
+    q: <>Allgemein liegt der Hochpunkt bei <Tex t="H\!\left(\tfrac a3\,\big|\,\tfrac{4}{27}a^3\right)" />. Für welches <Tex t="a" /> liegt er bei <Tex t="x=1{,}5" />?</>,
+    answer: 4.5,
+    solution: <Tex t="\tfrac a3=1{,}5\ \Rightarrow\ a=4{,}5" />,
+  },
+  {
+    q: <>Für welches <Tex t="a" /> ist der Hügel genau 4 LE hoch?</>,
+    answer: 3,
+    hint: '4/27 · a³ = 4',
+    solution: <Tex t="\tfrac{4}{27}a^3=4\ \Rightarrow\ a^3=27\ \Rightarrow\ a=3\ (\text{unser Hügel})" />,
+  },
+];
+
+const SPIEL: QItem[] = [
+  {
+    q: <>Stelle <Tex t="f(x)=-(x-2)^2+3" /> ein. <Tex t="x" />-Koordinate des Scheitelpunkts?</>,
+    answer: 2,
+    solution: <Tex t="S(2\,|\,3):\ c=2\text{ verschiebt nach rechts},\ d=3\text{ nach oben},\ a=-1\text{ spiegelt}" />,
+  },
+  {
+    q: <>Der Graph von <Tex t="e^x" /> soll um 3 nach <b>links</b> verschoben werden. Welchen Wert hat <Tex t="c" />?</>,
+    answer: -3,
+    hint: 'Probier es aus: f(x) = e^(x − c).',
+    solution: <Tex t="e^{x-(-3)}=e^{x+3}\ \Rightarrow\ c=-3" />,
+  },
+  {
+    q: <>Wähle <Tex t="\sin x" /> und <Tex t="b=2" />. Wie lang ist dann eine Periode? (auf 2 Dezimalen, <Tex t="\pi\approx3{,}14" />)</>,
+    answer: Math.PI,
+    tol: 0.01,
+    hint: 'Periode von sin(bx) ist 2π/b.',
+    solution: <Tex t="p=\tfrac{2\pi}{b}=\pi\approx3{,}14" />,
+  },
+];
+
+/* ================= Aufgabe 3: Geometrie – das Weihnachtsmarkt-Zelt ================= */
+
+const ZELT_TEXT = (
+  <>
+    Ein Zelt auf dem Weihnachtsmarkt hat die Form einer Pyramide mit <Tex t="A(0|0|0)" />, <Tex t="B(6|0|0)" />, <Tex t="C(6|6|0)" />, <Tex t="D(0|6|0)" /> und Spitze <Tex t="S(3|3|4)" /> (1 LE = 1 m). <Tex t="M" /> ist der Mittelpunkt von <Tex t="\overline{AB}" />.
+  </>
+);
+
+const GE_AB: QItem[] = [
+  {
+    q: <>Vektor <Tex t="\overrightarrow{AS}=\begin{pmatrix}3\\3\\z\end{pmatrix}" />. Welchen Wert hat <Tex t="z" />?</>,
+    answer: 4,
+    hint: 'Spitze minus Fuß: S − A.',
+    solution: <Tex t="\overrightarrow{AS}=S-A=\begin{pmatrix}3\\3\\4\end{pmatrix}" />,
+  },
+  {
+    q: <>Die Lichterkette hängt an der Kante <Tex t="\overline{AS}" />. Es gilt <Tex t="|\overrightarrow{AS}|=\sqrt{\square}" />. Welche Zahl steht unter der Wurzel?</>,
+    answer: 34,
+    solution: <Tex t="|\overrightarrow{AS}|=\sqrt{3^2+3^2+4^2}=\sqrt{34}\approx5{,}83\,\text{m}" />,
+  },
+  {
+    q: <>Mittelpunkt <Tex t="M" /> von <Tex t="\overline{AB}" />: Welche <Tex t="x" />-Koordinate hat er?</>,
+    answer: 3,
+    solution: <Tex t="M=\tfrac12(A+B)=(3\,|\,0\,|\,0)" />,
+  },
+  {
+    q: <>Länge der Seitenhöhe <Tex t="|\overrightarrow{MS}|" /> in m?</>,
+    answer: 5,
+    solution: <Tex t="\overrightarrow{MS}=\begin{pmatrix}0\\3\\4\end{pmatrix},\ |\overrightarrow{MS}|=\sqrt{9+16}=5" />,
+  },
+  {
+    q: <>Skalarprodukt <Tex t="\overrightarrow{AB}\cdot\overrightarrow{MS}" />?</>,
+    answer: 0,
+    solution: <Tex t="\begin{pmatrix}6\\0\\0\end{pmatrix}\cdot\begin{pmatrix}0\\3\\4\end{pmatrix}=0\ \Rightarrow\ MS\perp AB" />,
+  },
+];
+
+const GE_C: QItem[] = [
+  {
+    q: <>Die Kante <Tex t="AS" /> liegt auf <Tex t="g:\ \vec x=t\cdot\begin{pmatrix}3\\3\\4\end{pmatrix}" />. Ein Stern hängt bei <Tex t="T(1{,}5\,|\,1{,}5\,|\,2)" />. Für welches <Tex t="t" /> liegt <Tex t="T" /> auf <Tex t="g" />?</>,
+    answer: 0.5,
+    hint: 'Alle drei Gleichungen 3t = 1,5; 3t = 1,5; 4t = 2 müssen dasselbe t liefern.',
+    solution: <Tex t="3t=1{,}5,\ 3t=1{,}5,\ 4t=2\ \Rightarrow\ t=0{,}5\ (\text{Mitte der Kante})" />,
+  },
+  {
+    q: <>Der Punkt <Tex t="P(6|6|8)" /> liegt auch auf <Tex t="g" />. Zu welchem <Tex t="t" />?</>,
+    answer: 2,
+    solution: <Tex t="t=2>1\ \Rightarrow\ P\text{ liegt auf }g,\text{ aber nicht auf der Kante (über der Spitze)}" />,
+  },
+  {
+    q: <>Volumen des Zelts in m³?</>,
+    answer: 48,
+    hint: 'V = ⅓ · Grundfläche · Höhe',
+    solution: <Tex t="V=\tfrac13\cdot6\cdot6\cdot4=48\,\text{m}^3" />,
+  },
+];
+
+const GE_D: QItem[] = [
+  {
+    q: <>Ebene <Tex t="E" /> durch <Tex t="A,B,S" />. Ein Normalenvektor ist <Tex t="\vec n=\begin{pmatrix}0\\4\\n_3\end{pmatrix}" />. Bestimme <Tex t="n_3" />.</>,
+    answer: -3,
+    hint: 'n muss senkrecht zu AS = (3|3|4) stehen: 0·3 + 4·3 + n₃·4 = 0.',
+    solution: <Tex t="12+4n_3=0\ \Rightarrow\ n_3=-3,\quad \vec n\cdot\overrightarrow{AB}=0\ \checkmark" />,
+  },
+  {
+    q: <>Koordinatenform <Tex t="E:\ 4y-3z=d" />. Welchen Wert hat <Tex t="d" />?</>,
+    answer: 0,
+    hint: 'Setze A(0|0|0) ein.',
+    solution: <Tex t="4\cdot0-3\cdot0=0\ \Rightarrow\ E:\ 4y-3z=0" />,
+  },
+  {
+    q: <>Punktprobe für <Tex t="D(0|6|0)" />: Welchen Wert hat <Tex t="4y-3z" />?</>,
+    answer: 24,
+    solution: <Tex t="4\cdot6-0=24\neq0\ \Rightarrow\ D\notin E" />,
+  },
+];
+
+/* ================= Aufgabe 4: Stochastik – Glücksrad – Pfadregeln und Gegenereignis ================= */
 
 const RAD_TEXT = <>Ein Glücksrad auf dem Weihnachtsmarkt hat vier gleich große Felder, eines davon ist ein Gewinnfeld (G). Die Drehungen sind unabhängig voneinander.</>;
 
-const A2A: QItem[] = [
+const ST_A: QItem[] = [
   {
     q: <>Mit welcher Wahrscheinlichkeit landet das Rad bei einer Drehung auf <b>Gewinn</b>? (Dezimalzahl oder Bruch, z. B. 1/4)</>,
     answer: 0.25,
@@ -74,7 +291,7 @@ const A2A: QItem[] = [
   },
 ];
 
-const A2C: QItem[] = [
+const ST_B: QItem[] = [
   {
     q: <>Wahrscheinlichkeit für <b>keinen</b> Gewinn bei drei Drehungen? (Bruch oder Dezimalzahl)</>,
     answer: 27 / 64,
@@ -89,7 +306,7 @@ const A2C: QItem[] = [
   },
 ];
 
-/* ================= Aufgabe 3: Gebrannte Mandeln – Baumdiagramm und Vierfeldertafel ================= */
+/* ================= Aufgabe 4c: Gebrannte Mandeln – Baumdiagramm und Vierfeldertafel ================= */
 
 const MANDEL_TEXT = (
   <>
@@ -97,7 +314,7 @@ const MANDEL_TEXT = (
   </>
 );
 
-const A3A: QItem[] = [
+const ST_C1: QItem[] = [
   {
     q: <>Welche Wahrscheinlichkeit gehört an den Ast <Tex t="K\to\overline M" />?</>,
     answer: 0.25,
@@ -117,7 +334,7 @@ const A3A: QItem[] = [
   },
 ];
 
-const A3B: QItem[] = [
+const ST_C2: QItem[] = [
   {
     q: <>Feld <Tex t="P(\overline K\cap\overline M)" /> (Erwachsen, keine Mandeln)?</>,
     answer: 0.3,
@@ -136,9 +353,9 @@ const A3B: QItem[] = [
   },
 ];
 
-/* ================= Aufgabe 4: Losbude – Zufallsgröße und Erwartungswert ================= */
+/* ================= Aufgabe 4d: Losbude – Zufallsgröße und Erwartungswert ================= */
 
-const A4: QItem[] = [
+const ST_D: QItem[] = [
   {
     q: <>Wahrscheinlichkeit für eine <b>Niete</b>?</>,
     answer: 0.88,
@@ -209,9 +426,9 @@ function LosTabelle() {
   );
 }
 
-/* ================= Aufgabe 5: Binomialverteilung ================= */
+/* ================= Aufgabe 4e: Binomialverteilung ================= */
 
-const A5A: QItem[] = [
+const ST_E1: QItem[] = [
   {
     q: <>Stelle <Tex t="n=20" />, <Tex t="p=0{,}25" /> ein (20 Drehungen am Glücksrad). Bei welchem <Tex t="k" /> ist der Balken am höchsten?</>,
     answer: 5,
@@ -231,7 +448,7 @@ const A5A: QItem[] = [
   },
 ];
 
-const A5C: QItem[] = [
+const ST_E2: QItem[] = [
   {
     q: <>Berechne ohne Taschenrechner <Tex t="\binom{5}{2}" />.</>,
     answer: 10,
@@ -325,7 +542,53 @@ function Vierfelder() {
   );
 }
 
+/* Aufgabe 3e: Lichtstrahl trifft die Zeltwand */
+const GE_E: QItem[] = [
+  {
+    q: <>Setze <Tex t="h" /> in <Tex t="E:\ 4y-3z=0" /> ein. Für welches <Tex t="s" /> trifft der Strahl die Wand?</>,
+    answer: 2,
+    hint: 'x = 3, y = −4,5 + 3s, z = s einsetzen: 4(−4,5 + 3s) − 3s = 0',
+    solution: <Tex t="4(-4{,}5+3s)-3s=-18+9s=0\ \Rightarrow\ s=2" />,
+  },
+  {
+    q: <><Tex t="y" />-Koordinate des Schnittpunkts <Tex t="P" />?</>,
+    answer: 1.5,
+    solution: <Tex t="y=-4{,}5+3\cdot2=1{,}5" />,
+  },
+  {
+    q: <><Tex t="z" />-Koordinate von <Tex t="P" /> (Höhe des Lichtflecks in m)?</>,
+    answer: 2,
+    solution: <Tex t="z=0+1\cdot2=2\ \Rightarrow\ P(3\,|\,1{,}5\,|\,2)" />,
+  },
+  {
+    q: <><Tex t="P" /> ist der Mittelpunkt von <Tex t="\overline{MS}" />. Welche <Tex t="y" />-Koordinate hat dieser Mittelpunkt? (Kontrolle)</>,
+    answer: 1.5,
+    solution: <Tex t="\tfrac12\big((3|0|0)+(3|3|4)\big)=(3\,|\,1{,}5\,|\,2)=P\ \checkmark\ \text{Der Fleck liegt mitten auf der Wand.}" />,
+  },
+];
+
 /* ================= Schritte ================= */
+
+const BLOECKE: [string, string, string][] = [
+  ['1', 'Single Choice', 'quer durch alle Gebiete'],
+  ['2', 'Analysis', 'Schlittenhügel · a–e'],
+  ['3', 'Geometrie', 'Markt-Zelt · a–e'],
+  ['4', 'Stochastik', 'Weihnachtsmarkt · a–e'],
+];
+
+function Zwischen({ title, text, expression, children }: { title: string; text: React.ReactNode; expression: 'joy' | 'proud' | 'wink'; children?: React.ReactNode }) {
+  return (
+    <div className="text-center relative">
+      <Snow />
+      <XKicker>{title}</XKicker>
+      <div className="flex justify-center mt-6 mb-3">
+        <SantaSumi size={84} expression={expression} />
+      </div>
+      {children}
+      <p className="text-[var(--muted)] max-w-md mx-auto">{text}</p>
+    </div>
+  );
+}
 
 export function buildAbiSteps(): StepDef[] {
   return [
@@ -333,44 +596,103 @@ export function buildAbiSteps(): StepDef[] {
       title: 'Start',
       solution: (
         <div className="grid gap-2">
-          <p>Ablauf (60 Min.): Aufgabe 1 Multiple Choice (10 Min.) · 2 Glücksrad (10) · 3 Mandeln (10) · 4 Losbude (8) · 5 Binomialverteilung mit Histogramm (15) · Finale.</p>
-          <p>Hilfsmittelfrei wie im Teil A: kein Taschenrechner. Baumdiagramme an der Tafel mitzeichnen lassen. Die Must-know-Karten tauchen nach der Stunde in LearnSum auf.</p>
+          <p>Ablauf: Aufgabe 1 Single Choice gemischt (10 Min.) · Aufgabe 2 Analysis a–e (20) · Aufgabe 3 Geometrie a–e (15) · Aufgabe 4 Stochastik a–e (15) · Finale. Bei 60 Minuten notfalls Bonus-Spielwiese und 2e weglassen.</p>
+          <p>Hilfsmittelfrei wie im Teil A: kein Taschenrechner. Rechnungen an der Tafel mitschreiben lassen.</p>
         </div>
       ),
       render: () => (
         <div className="text-center relative">
           <Snow />
-          <XKicker>Abi-Training · Teil A · Stochastik · Grundkurs</XKicker>
+          <XKicker>Abi-Training · Teil A · Grundkurs · hilfsmittelfrei</XKicker>
           <div className="flex justify-center mt-8 mb-4">
             <SantaSumi size={104} expression="wink" follow />
           </div>
-          <h1 className="text-4xl sm:text-5xl text-[var(--ink)] leading-tight">Stochastik unterm Weihnachtsbaum</h1>
+          <h1 className="text-4xl sm:text-5xl text-[var(--ink)] leading-tight">Abi unterm Weihnachtsbaum</h1>
           <p className="text-[var(--muted)] mt-4 text-lg max-w-xl mx-auto">
-            Wir rechnen den Stochastik-Teil eines Abis Schritt für Schritt durch: erst fünf Multiple-Choice-Aufgaben, dann eine Aufgabe zu jedem wichtigen Thema.
+            Wir rechnen einen Teil A Schritt für Schritt durch: erst fünf Single-Choice-Aufgaben aus allen Gebieten, dann je eine Aufgabe zu Analysis, Geometrie und Stochastik mit den Teilaufgaben a bis e.
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-6 text-sm max-w-xl mx-auto text-left">
-            {[
-              ['1', 'Multiple Choice'],
-              ['2', 'Glücksrad · Pfadregeln'],
-              ['3', 'Mandeln · Vierfeldertafel'],
-              ['4', 'Losbude · Erwartungswert'],
-              ['5', 'Binomialverteilung'],
-            ].map(([n, t]) => (
+          <div className="grid grid-cols-2 gap-2 mt-6 text-sm max-w-xl mx-auto text-left">
+            {BLOECKE.map(([n, t, d]) => (
               <div key={n} className="rounded-xl border border-[var(--line)] bg-white p-3">
                 <div className="text-xs font-semibold" style={{ color: RED }}>Aufgabe {n}</div>
-                <div className="text-[var(--ink)] leading-snug">{t}</div>
+                <div className="text-[var(--ink)] leading-snug font-medium">{t}</div>
+                <div className="text-xs text-[var(--muted)]">{d}</div>
               </div>
             ))}
           </div>
-          <div className="mt-6 text-sm text-[var(--muted)]">ca. 60 Minuten · ohne Taschenrechner · Punkte für richtige Antworten im ersten Versuch</div>
+          <div className="mt-6 text-sm text-[var(--muted)]">ohne Taschenrechner · Punkte für richtige Antworten im ersten Versuch</div>
         </div>
       ),
     },
 
-    /* ---------- Aufgabe 1: Multiple Choice ---------- */
+    /* ---------- Aufgabe 1: Single Choice, gemischt ---------- */
     xmc({
-      title: '1.1 Plätzchendose',
-      kicker: 'Aufgabe 1.1 · Ziehen ohne Zurücklegen · 1 BE',
+      title: '1.1 Glühwein',
+      kicker: 'Aufgabe 1.1 · Analysis · Grenzwert · 1 BE',
+      question: (
+        <>
+          Die Temperatur eines Glühweins (in °C) wird durch <Tex t="T(t)=20+60\cdot e^{-0{,}1t}" /> beschrieben (<Tex t="t" /> in Minuten). Welcher Temperatur nähert sich der Glühwein langfristig?
+        </>
+      ),
+      options: ['0 °C', '20 °C', '60 °C', '80 °C'],
+      correct: 1,
+      explain: (
+        <>
+          Für <Tex t="t\to\infty" /> geht <Tex t="e^{-0{,}1t}\to0" />, also <Tex t="T(t)\to20" />: Raumtemperatur. Am Anfang ist <Tex t="T(0)=80" />.
+        </>
+      ),
+    }),
+    xmc({
+      title: '1.2 Lichterkette',
+      kicker: 'Aufgabe 1.2 · Analysis · Integral · 1 BE',
+      question: (
+        <>
+          Welchen Wert hat <Tex t="\displaystyle\int_0^2 (3x^2+1)\,dx" />?
+        </>
+      ),
+      options: ['6', '10', '12', '14'],
+      correct: 1,
+      explain: (
+        <>
+          <Tex t="\left[x^3+x\right]_0^2=(8+2)-0=10" />. Typischer Fehler: die <Tex t="+1" /> vergessen (dann käme 8) oder ableiten statt aufleiten.
+        </>
+      ),
+    }),
+    xmc({
+      title: '1.3 Christbaumspitze',
+      kicker: 'Aufgabe 1.3 · Geometrie · Abstand · 1 BE',
+      question: (
+        <>
+          Die Christbaumspitze sitzt im Punkt <Tex t="S(2\,|\,-1\,|\,2)" />. Wie weit ist sie vom Ursprung entfernt?
+        </>
+      ),
+      options: ['3', '√5', '5', '9'],
+      correct: 0,
+      explain: (
+        <>
+          <Tex t="|\overrightarrow{OS}|=\sqrt{2^2+(-1)^2+2^2}=\sqrt9=3" />. Bei 9 wurde die Wurzel vergessen.
+        </>
+      ),
+    }),
+    xmc({
+      title: '1.4 Geschenkband',
+      kicker: 'Aufgabe 1.4 · Geometrie · Skalarprodukt · 1 BE',
+      question: (
+        <>
+          Zwei Geschenkbänder verlaufen in Richtung <Tex t="\vec u=\begin{pmatrix}1\\2\\-1\end{pmatrix}" /> und <Tex t="\vec v=\begin{pmatrix}3\\a\\1\end{pmatrix}" />. Für welches <Tex t="a" /> stehen sie senkrecht aufeinander?
+        </>
+      ),
+      options: ['a = −1', 'a = 1', 'a = −2', 'a = 2'],
+      correct: 0,
+      explain: (
+        <>
+          Senkrecht heißt Skalarprodukt null: <Tex t="1\cdot3+2a+(-1)\cdot1=2+2a=0\ \Rightarrow\ a=-1" />.
+        </>
+      ),
+    }),
+    xmc({
+      title: '1.5 Plätzchendose',
+      kicker: 'Aufgabe 1.5 · Stochastik · Ziehen ohne Zurücklegen · 1 BE',
       question: (
         <>
           In einer Dose liegen 4 Zimtsterne und 6 Vanillekipferl. Du nimmst nacheinander zwei Plätzchen <b>ohne Zurücklegen</b>. Wie groß ist die Wahrscheinlichkeit für zwei Zimtsterne?
@@ -384,212 +706,174 @@ export function buildAbiSteps(): StepDef[] {
         </>
       ),
     }),
-    xmc({
-      title: '1.2 Weihnachtswürfel',
-      kicker: 'Aufgabe 1.2 · Gegenereignis · 1 BE',
-      question: (
-        <>
-          Beim Schrottwichteln wird ein Würfel zweimal geworfen. Mit welcher Wahrscheinlichkeit fällt <b>mindestens eine Sechs</b>?
-        </>
-      ),
-      options: ['1/36', '1/3', '11/36', '10/36'],
-      correct: 2,
-      explain: (
-        <>
-          Gegenereignis „keine Sechs“: <Tex t="1-\left(\tfrac56\right)^2=1-\tfrac{25}{36}=\tfrac{11}{36}" />. <Tex t="\tfrac13=\tfrac16+\tfrac16" /> zählt den Fall „zwei Sechsen“ doppelt.
-        </>
-      ),
-    }),
-    xmc({
-      title: '1.3 Erwartungswert',
-      kicker: 'Aufgabe 1.3 · Zufallsgröße · 1 BE',
-      question: (
-        <>
-          Die Anzahl <Tex t="X" /> der Geschenke, die ein Kind am Nikolaus im Stiefel findet, ist so verteilt: <Tex t="P(X=0)=0{,}5" />, <Tex t="P(X=1)=0{,}3" />, <Tex t="P(X=2)=0{,}2" />. Welchen Erwartungswert hat <Tex t="X" />?
-        </>
-      ),
-      options: ['0,7', '1', '1,5', '0,5'],
-      correct: 0,
-      explain: (
-        <>
-          <Tex t="E(X)=0\cdot0{,}5+1\cdot0{,}3+2\cdot0{,}2=0{,}7" />. Der Erwartungswert muss kein möglicher Wert von <Tex t="X" /> sein.
-        </>
-      ),
-    }),
-    xmc({
-      title: '1.4 Binomial?',
-      kicker: 'Aufgabe 1.4 · Bernoulli-Kette · 1 BE',
-      question: <>Welcher Vorgang lässt sich mit einer Binomialverteilung beschreiben?</>,
-      options: [
-        'Aus der Plätzchendose (4 Zimtsterne, 6 Kipferl) werden 3 Plätzchen ohne Zurücklegen gezogen; X = Anzahl Zimtsterne',
-        'Das Glücksrad wird 10-mal gedreht; X = Anzahl der Gewinne',
-        'Man dreht das Glücksrad so lange, bis zum ersten Mal Gewinn kommt; X = Anzahl der Drehungen',
-        'X = Temperatur des Glühweins nach 10 Minuten',
-      ],
-      correct: 1,
-      explain: (
-        <>
-          Binomial braucht: <b>feste Anzahl</b> <Tex t="n" /> von Versuchen, nur <b>Treffer/Niete</b>, <b>gleiches</b> <Tex t="p" /> bei jedem Versuch (unabhängig). Ohne Zurücklegen ändert sich <Tex t="p" />, „bis zum ersten Gewinn“ hat kein festes <Tex t="n" />.
-        </>
-      ),
-    }),
-    xmc({
-      title: '1.5 Symmetrie',
-      kicker: 'Aufgabe 1.5 · Binomialverteilung · 1 BE',
-      question: (
-        <>
-          <Tex t="X\sim B(10;\,0{,}5)" />. Welche Aussage ist <b>wahr</b>?
-        </>
-      ),
-      options: ['P(X ≤ 4) = P(X ≥ 6)', 'P(X ≤ 4) = P(X ≥ 5)', 'P(X = 5) = 0,5', 'P(X ≤ 5) = 0,5'],
-      correct: 0,
-      explain: (
-        <>
-          Bei <Tex t="p=0{,}5" /> ist das Histogramm symmetrisch zu <Tex t="\mu=5" />. Links von 5 liegen 0 bis 4, rechts 6 bis 10. <Tex t="P(X=5)=\binom{10}5\cdot0{,}5^{10}\approx0{,}25" />, also nicht 0,5.
-        </>
-      ),
-    }),
     {
       title: 'Zwischenstand',
-      solution: <p>Kurz besprechen, welche MC-Aufgabe am längsten gedauert hat. Im echten Abi: ca. 2 Minuten pro MC-Aufgabe.</p>,
+      solution: <p>Kurz besprechen, welche Aufgabe am längsten gedauert hat. Im echten Abi: ca. 2 Minuten pro Single-Choice-Aufgabe.</p>,
       render: (_ctx, { score }) => (
-        <div className="text-center relative">
-          <Snow />
-          <XKicker>Aufgabe 1 geschafft</XKicker>
-          <div className="flex justify-center my-3">
-            <SantaSumi size={84} expression="joy" />
-          </div>
-          <H>Multiple Choice erledigt</H>
+        <Zwischen title="Aufgabe 1 geschafft" expression="joy" text="Jetzt wird es ausführlicher: Aufgabe 2 – wir fahren Schlitten, mit einer kompletten Kurvendiskussion.">
+          <H>Single Choice erledigt</H>
           <div className="text-5xl text-[var(--steel-dk)] my-3">{score} / 5</div>
-          <p className="text-[var(--muted)] max-w-md mx-auto">Jetzt geht es auf den Weihnachtsmarkt: Glücksrad, Mandelstand, Losbude.</p>
-        </div>
+        </Zwischen>
       ),
     },
 
-    /* ---------- Aufgabe 2: Glücksrad ---------- */
+    /* ---------- Aufgabe 2: Analysis ---------- */
+    partStep({ title: '2a Nullstellen und Ableitung', kicker: 'Aufgabe 2a · Analysis · Nullstellen, Ableitung', pic: <HuegelBild />, task: HUEGEL_TEXT, items: AN_A }),
     partStep({
-      title: '2a Pfadregeln',
-      kicker: 'Aufgabe 2a · Baumdiagramm und Pfadregeln',
-      pic: <Gluecksrad size={150} />,
-      task: RAD_TEXT,
-      items: A2A,
-    }),
-    xmc({
-      title: '2b Mindestens einmal',
-      kicker: 'Aufgabe 2b · Term aufstellen',
-      question: (
-        <>
-          Das Rad wird <Tex t="n" />-mal gedreht. Welcher Term gibt die Wahrscheinlichkeit für <b>mindestens einen</b> Gewinn an?
-        </>
-      ),
-      options: ['(1/4)ⁿ', '1 − (1/4)ⁿ', '1 − (3/4)ⁿ', 'n · 1/4'],
-      correct: 2,
-      explain: (
-        <>
-          Gegenereignis „kein Gewinn“ hat <Tex t="\left(\tfrac34\right)^n" />. Also <Tex t="P=1-\left(\tfrac34\right)^n" />. <Tex t="n\cdot\tfrac14" /> kann für große <Tex t="n" /> sogar über 1 liegen.
-        </>
-      ),
+      title: '2b Hochpunkt',
+      kicker: 'Aufgabe 2b · Analysis · Extrempunkte',
+      task: <>Bestimme den höchsten Punkt des Hügels. Weise mit der zweiten Ableitung nach, dass es ein Hochpunkt ist.</>,
+      items: AN_B,
     }),
     partStep({
-      title: '2c Wie oft drehen?',
-      kicker: 'Aufgabe 2c · „Mindestens“-Aufgabe',
-      items: A2C,
+      title: '2c Wendepunkt und Tangente',
+      kicker: 'Aufgabe 2c · Analysis · Wendepunkt, Tangente',
+      pic: <HuegelBild tangent />,
+      task: <>An der steilsten Stelle der Abfahrt wird eine Rampe angebaut, die tangential an den Hang anschließt.</>,
+      items: AN_C,
     }),
-
-    /* ---------- Aufgabe 3: Mandeln ---------- */
-    partStep({
-      title: '3a Baumdiagramm',
-      kicker: 'Aufgabe 3a · Baumdiagramm',
-      pic: <MandelBaum />,
-      task: MANDEL_TEXT,
-      items: A3A,
-    }),
-    partStep({
-      title: '3b Vierfeldertafel',
-      kicker: 'Aufgabe 3b · Vierfeldertafel und bedingte Wahrscheinlichkeit',
-      pic: <Vierfelder />,
-      task: <>Die Angaben aus 3a als Vierfeldertafel. Fülle die fehlenden Felder und berechne die bedingte Wahrscheinlichkeit.</>,
-      items: A3B,
-    }),
-    xmc({
-      title: '3c Unabhängig?',
-      kicker: 'Aufgabe 3c · Stochastische Unabhängigkeit',
-      question: (
-        <>
-          Sind die Ereignisse <Tex t="K" /> („Kind“) und <Tex t="M" /> („kauft Mandeln“) stochastisch unabhängig?
-        </>
-      ),
-      options: ['Ja, weil P(K ∩ M) = P(K) · P(M)', 'Nein, weil P(K ∩ M) = 0,3, aber P(K) · P(M) = 0,24', 'Ja, weil jeder Besucher frei entscheidet', 'Nein, weil P(M) größer als 0,5 ist'],
-      correct: 1,
-      explain: (
-        <>
-          <Tex t="P(K)\cdot P(M)=0{,}4\cdot0{,}6=0{,}24\neq0{,}3=P(K\cap M)" />. Kinder kaufen häufiger Mandeln als Erwachsene, also abhängig.
-        </>
-      ),
-    }),
-
-    /* ---------- Aufgabe 4: Losbude ---------- */
-    partStep({
-      title: '4 Losbude',
-      kicker: 'Aufgabe 4 · Zufallsgröße, Erwartungswert, faires Spiel',
-      pic: <LosTabelle />,
-      task: <>Ein Los kostet 1 €. 2 % der Lose sind Hauptgewinne (20 €), 10 % Kleingewinne (2 €), der Rest Nieten.</>,
-      items: A4,
-    }),
-
-    /* ---------- Aufgabe 5: Binomialverteilung ---------- */
+    partStep({ title: '2d Fläche', kicker: 'Aufgabe 2d · Analysis · Stammfunktion, Integral', pic: <HuegelBild area />, task: <>Berechne den Inhalt der Fläche zwischen dem Profil und der x-Achse.</>, items: AN_D }),
     {
-      title: '5a Histogramm',
+      title: '2e Parameter',
       scored: true,
       gate: true,
       solution: (
         <div className="grid gap-3">
           <p>
-            <Tex t="\mu=n\cdot p" />, <Tex t="\sigma=\sqrt{n\cdot p\cdot(1-p)}" />. Größeres <Tex t="n" />: Histogramm wandert nach rechts, wird breiter und flacher. <Tex t="p=0{,}5" />: symmetrisch. <Tex t="p<0{,}5" />: linkslastig (Maximum links).
+            <Tex t="f_a(x)=x(x-a)^2" />, <Tex t="f_a'(x)=(x-a)(3x-a)" />, Hochpunkt <Tex t="H\!\left(\tfrac a3\,\big|\,\tfrac4{27}a^3\right)" />.
           </p>
-          <SolList items={A5A} />
+          <SolList items={SCHAR} />
         </div>
       ),
       render: (ctx) => (
         <div>
-          <XKicker>Aufgabe 5a · Visualisieren · Binomialverteilung</XKicker>
-          <H>Wie n und p das Histogramm verändern</H>
-          <p className="text-[var(--muted)] mb-3">
-            Stelle <Tex t="n" />, <Tex t="p" /> und ein Intervall frei ein. Rot markierte Balken werden aufsummiert.
-          </p>
-          <BinomExplorer ctx={ctx} />
+          <XKicker>Aufgabe 2e · Analysis · Einfluss eines Parameters</XKicker>
+          <Auftrag>
+            Der Hügel gehört zur Schar <Tex t="f_a(x)=x\,(x-a)^2" /> mit <Tex t="a>0" />. Schiebe <Tex t="a" /> und beobachte, wie sich Hügelende und Gipfel verändern.
+          </Auftrag>
+          <ScharExplorer ctx={ctx} />
           <div className="mt-5">
-            <QuickSet ctx={ctx} items={A5A} />
+            <QuickSet ctx={ctx} items={SCHAR} />
           </div>
         </div>
       ),
     },
-    xmc({
-      title: '5b Einfluss von n',
-      kicker: 'Aufgabe 5b · Parameter deuten',
-      question: (
-        <>
-          <Tex t="p" /> bleibt gleich, <Tex t="n" /> wird größer. Was passiert mit dem Histogramm? (Probier es auf der vorigen Seite aus.)
-        </>
+    {
+      title: 'Bonus: Spielwiese',
+      scored: true,
+      gate: true,
+      solution: (
+        <div className="grid gap-3">
+          <p>
+            <Tex t="f(x)=a\cdot g\big(b(x-c)\big)+d" />: <Tex t="a" /> Streckung in y-Richtung (negativ: Spiegelung an der x-Achse), <Tex t="b" /> Stauchung in x-Richtung, <Tex t="c" /> Verschiebung nach rechts, <Tex t="d" /> nach oben.
+          </p>
+          <SolList items={SPIEL} />
+        </div>
       ),
-      options: ['Es wird schmaler und höher', 'Es wandert nach rechts und wird breiter und flacher', 'Es bleibt gleich, nur die Achse wird länger', 'Es wird symmetrisch'],
-      correct: 1,
-      explain: (
-        <>
-          <Tex t="\mu=np" /> wächst, also wandert das Maximum nach rechts. <Tex t="\sigma=\sqrt{np(1-p)}" /> wächst auch: Die Wahrscheinlichkeit verteilt sich auf mehr Balken, jeder einzelne wird niedriger.
-        </>
+      render: (ctx) => (
+        <div>
+          <XKicker>Bonus · Visualisieren · Alles einstellbar</XKicker>
+          <H>Wie Parameter einen Graphen verändern</H>
+          <p className="text-[var(--muted)] mb-3">
+            Wähle eine Grundfunktion und stelle <Tex t="a,\ b,\ c,\ d" /> in <Tex t="f(x)=a\cdot g\big(b\,(x-c)\big)+d" /> frei ein.
+          </p>
+          <Spielwiese ctx={ctx} />
+          <div className="mt-5">
+            <QuickSet ctx={ctx} items={SPIEL} />
+          </div>
+        </div>
       ),
-    }),
+    },
+    {
+      title: 'Zwischenstand Analysis',
+      render: (_ctx, { score, total }) => (
+        <Zwischen title="Aufgabe 2 geschafft" expression="proud" text="Weiter mit Aufgabe 3: Auf dem Weihnachtsmarkt steht ein Zelt in Pyramidenform – Vektoren, Geraden, Ebenen.">
+          <div className="text-4xl text-[var(--steel-dk)] my-2">{score} / {total}</div>
+        </Zwischen>
+      ),
+    },
+
+    /* ---------- Aufgabe 3: Geometrie ---------- */
+    partStep({ title: '3a Punkte und Vektoren', kicker: 'Aufgabe 3a · Geometrie · Vektoren, Längen, Mittelpunkt', pic: <ZeltBild />, task: ZELT_TEXT, items: GE_AB.slice(0, 3) }),
+    partStep({ title: '3b Seitenhöhe und Skalarprodukt', kicker: 'Aufgabe 3b · Geometrie · Länge, Orthogonalität', pic: <ZeltBild />, items: GE_AB.slice(3) }),
+    partStep({ title: '3c Gerade und Volumen', kicker: 'Aufgabe 3c · Geometrie · Geradengleichung, Punktprobe, Volumen', pic: <ZeltBild />, items: GE_C }),
     partStep({
-      title: '5c Bernoulli-Formel',
-      kicker: 'Aufgabe 5c · Rechnen ohne Taschenrechner',
+      title: '3d Ebene',
+      kicker: 'Aufgabe 3d · Geometrie · Normalenvektor, Koordinatenform',
       task: (
         <>
-          <Tex t="P(X=k)=\binom nk\cdot p^k\cdot(1-p)^{n-k}" />
+          Die vordere Zeltwand liegt in der Ebene <Tex t="E" /> durch <Tex t="A" />, <Tex t="B" /> und <Tex t="S" />. Es gilt <Tex t="\overrightarrow{AB}=\begin{pmatrix}6\\0\\0\end{pmatrix}" /> und <Tex t="\overrightarrow{AS}=\begin{pmatrix}3\\3\\4\end{pmatrix}" />.
         </>
       ),
-      items: A5C,
+      items: GE_D,
     }),
+    partStep({
+      title: '3e Schnittpunkt',
+      kicker: 'Aufgabe 3e · Geometrie · Gerade schneidet Ebene',
+      pic: <ZeltBild strahl />,
+      task: (
+        <>
+          Ein Strahler am Boden leuchtet entlang <Tex t="h:\ \vec x=\begin{pmatrix}3\\-4{,}5\\0\end{pmatrix}+s\cdot\begin{pmatrix}0\\3\\1\end{pmatrix}" /> auf die Zeltwand <Tex t="E:\ 4y-3z=0" />.
+        </>
+      ),
+      items: GE_E,
+    }),
+    {
+      title: 'Zwischenstand Geometrie',
+      render: (_ctx, { score, total }) => (
+        <Zwischen title="Aufgabe 3 geschafft" expression="wink" text="Letzte Aufgabe: Stochastik auf dem Weihnachtsmarkt – Glücksrad, Mandelstand, Losbude.">
+          <div className="text-4xl text-[var(--steel-dk)] my-2">{score} / {total}</div>
+        </Zwischen>
+      ),
+    },
+
+    /* ---------- Aufgabe 4: Stochastik ---------- */
+    partStep({ title: '4a Pfadregeln', kicker: 'Aufgabe 4a · Stochastik · Baumdiagramm, Pfadregeln', pic: <Gluecksrad size={150} />, task: RAD_TEXT, items: ST_A }),
+    partStep({ title: '4b Gegenereignis', kicker: 'Aufgabe 4b · Stochastik · „mindestens einmal“', task: <>Das Glücksrad aus 4a wird mehrmals gedreht.</>, items: ST_B }),
+    partStep({
+      title: '4c Bedingte Wahrscheinlichkeit',
+      kicker: 'Aufgabe 4c · Stochastik · Baumdiagramm, Vierfeldertafel, bedingte Wahrscheinlichkeit',
+      pic: (
+        <div className="grid gap-3">
+          <MandelBaum />
+          <Vierfelder />
+        </div>
+      ),
+      task: MANDEL_TEXT,
+      items: [...ST_C1, ...ST_C2],
+    }),
+    partStep({
+      title: '4d Erwartungswert',
+      kicker: 'Aufgabe 4d · Stochastik · Zufallsgröße, Erwartungswert, faires Spiel',
+      pic: <LosTabelle />,
+      task: <>Ein Los kostet 1 €. 2 % der Lose sind Hauptgewinne (20 €), 10 % Kleingewinne (2 €), der Rest Nieten.</>,
+      items: ST_D,
+    }),
+    {
+      title: '4e Binomialverteilung',
+      scored: true,
+      gate: true,
+      solution: (
+        <div className="grid gap-3">
+          <p>
+            <Tex t="\mu=n\cdot p" />, <Tex t="\sigma=\sqrt{n\cdot p\cdot(1-p)}" />. Größeres <Tex t="n" />: Histogramm wandert nach rechts, wird breiter und flacher. <Tex t="p=0{,}5" />: symmetrisch.
+          </p>
+          <SolList items={[...ST_E1, ST_E2[1]]} />
+        </div>
+      ),
+      render: (ctx) => (
+        <div>
+          <XKicker>Aufgabe 4e · Stochastik · Binomialverteilung</XKicker>
+          <Auftrag>
+            <Tex t="X" />: Anzahl der Gewinne bei <Tex t="n" /> Drehungen am Glücksrad, <Tex t="X\sim B(n;\,p)" />. Stelle <Tex t="n" />, <Tex t="p" /> und ein Intervall ein; rot markierte Balken werden aufsummiert.
+          </Auftrag>
+          <BinomExplorer ctx={ctx} />
+          <div className="mt-5">
+            <QuickSet ctx={ctx} items={[...ST_E1, ST_E2[1]]} />
+          </div>
+        </div>
+      ),
+    },
 
     /* ---------- Finale ---------- */
     {
@@ -601,7 +885,7 @@ export function buildAbiSteps(): StepDef[] {
           <div className="text-center relative">
             <Snow />
             <XKicker>Frohe Weihnachten!</XKicker>
-            <H>Stochastik-Teil durchgerechnet</H>
+            <H>Teil A durchgerechnet</H>
             <div className="flex justify-center my-3">
               <SantaSumi size={92} expression="celebrate" hold />
             </div>
@@ -610,14 +894,14 @@ export function buildAbiSteps(): StepDef[] {
             <Card className="text-left mt-6 max-w-lg mx-auto">
               <div className="font-bold mb-2" style={{ color: RED }}>Das nehmen wir mit ins neue Jahr</div>
               <ul className="text-[var(--ink)] space-y-2 list-disc pl-5">
-                <li>Pfadregeln: entlang multiplizieren, Pfade addieren. „Mindestens einmal“ → <Tex t="1-P(\text{keinmal})" />.</li>
-                <li>Bedingt: <Tex t="P_B(A)=\tfrac{P(A\cap B)}{P(B)}" />. Unabhängig ⇔ <Tex t="P(A\cap B)=P(A)\cdot P(B)" />.</li>
-                <li><Tex t="E(X)=\sum x_i\cdot P(X=x_i)" />, fair ⇔ <Tex t="E(\text{Gewinn})=0" />.</li>
-                <li>Binomial: <Tex t="P(X=k)=\binom nk p^k(1-p)^{n-k}" />, <Tex t="\mu=np" />, <Tex t="\sigma=\sqrt{np(1-p)}" />.</li>
+                <li>Extremum: <Tex t="f'(x)=0" /> und <Tex t="f''(x)\neq0" />. Wendepunkt: <Tex t="f''(x)=0" />. Fläche: <Tex t="F(b)-F(a)" />.</li>
+                <li>Länge <Tex t="|\vec v|=\sqrt{v_1^2+v_2^2+v_3^2}" />, senkrecht ⇔ Skalarprodukt 0, Gerade in Ebene einsetzen → Schnittpunkt.</li>
+                <li>„Mindestens einmal“ → Gegenereignis. Bedingt: <Tex t="P_B(A)=\tfrac{P(A\cap B)}{P(B)}" />.</li>
+                <li>Binomial: <Tex t="\mu=np" />, <Tex t="\sigma=\sqrt{np(1-p)}" />.</li>
               </ul>
             </Card>
             <Explain>
-              Hausaufgabe: Ein Glücksrad mit <Tex t="p=0{,}2" /> wird 25-mal gedreht. Berechne <Tex t="\mu" /> und <Tex t="\sigma" /> und prüfe mit dem Histogramm, wie wahrscheinlich ein Ergebnis im Bereich <Tex t="\mu\pm\sigma" /> ist.
+              Hausaufgabe: Für welches <Tex t="a" /> hat der Hügel <Tex t="f_a" /> die Querschnittsfläche <Tex t="\tfrac{4}{3}" /> FE? (Tipp: <Tex t="\int_0^a x(x-a)^2\,dx=\tfrac{a^4}{12}" />)
             </Explain>
           </div>
         );

@@ -17,10 +17,11 @@ const Ctx = createContext<Store | null>(null);
 const POLL_MS = 1500;
 const PUSH_MS = 250;
 
-export function SharedProvider({ room, children }: { room: string; children: React.ReactNode }) {
+/** local: Simulation im Lehrerbereich – alles bleibt im Browser, nichts geht an den Server. */
+export function SharedProvider({ room, local = false, children }: { room: string; local?: boolean; children: React.ReactNode }) {
   const [data, setData] = useState<Record<string, Json>>({});
   const [online, setOnline] = useState(true);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(local);
   const dirty = useRef<Map<string, Json>>(new Map());
   const since = useRef(0);
   const resetAt = useRef<number | null>(null);
@@ -58,13 +59,15 @@ export function SharedProvider({ room, children }: { room: string; children: Rea
       dataRef.current = { ...dataRef.current, [key]: value };
       setData((d) => ({ ...d, [key]: value }));
       dirty.current.set(key, value);
+      if (local) return;
       if (!timer.current) timer.current = setTimeout(flush, PUSH_MS);
     },
-    [flush],
+    [flush, local],
   );
 
   // Abfragen
   useEffect(() => {
+    if (local) return;
     let stop = false;
     const tick = async () => {
       try {
@@ -112,7 +115,7 @@ export function SharedProvider({ room, children }: { room: string; children: Rea
       stop = true;
       clearInterval(id);
     };
-  }, [room]);
+  }, [room, local]);
 
   const get = useCallback((key: string) => dataRef.current[key], []);
   const value = useMemo(() => ({ data, get, set, online, loaded, room }), [data, get, set, online, loaded, room]);

@@ -82,6 +82,97 @@ export function Auftrag({ children, be }: { children: React.ReactNode; be?: numb
   );
 }
 
+/* ---------- Allgemeiner Funktionsgraph mit negativen Werten ---------- */
+export type XCurve = { f: (x: number) => number; color?: string; dashed?: boolean; width?: number };
+export function Graph({
+  curves,
+  xmin,
+  xmax,
+  ymin,
+  ymax,
+  points = [],
+  W = 380,
+  H = 250,
+  children,
+  xstep = 1,
+  ystep = 1,
+}: {
+  curves: XCurve[];
+  xmin: number;
+  xmax: number;
+  ymin: number;
+  ymax: number;
+  points?: { x: number; y: number; color?: string; label?: string }[];
+  W?: number;
+  H?: number;
+  children?: (sx: (x: number) => number, sy: (y: number) => number) => React.ReactNode;
+  xstep?: number;
+  ystep?: number;
+}) {
+  const P = 26;
+  const sx = (x: number) => P + ((x - xmin) / (xmax - xmin)) * (W - 2 * P);
+  const sy = (y: number) => H - P - ((y - ymin) / (ymax - ymin)) * (H - 2 * P);
+  const path = (f: (x: number) => number) => {
+    let d = '';
+    let pen = false;
+    for (let i = 0; i <= 240; i++) {
+      const x = xmin + ((xmax - xmin) * i) / 240;
+      const y = f(x);
+      if (!isFinite(y) || y > ymax + (ymax - ymin) || y < ymin - (ymax - ymin)) {
+        pen = false;
+        continue;
+      }
+      d += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
+      pen = true;
+    }
+    return d;
+  };
+  const xt: number[] = [];
+  for (let v = Math.ceil(xmin / xstep) * xstep; v <= xmax + 1e-9; v += xstep) xt.push(Math.round(v * 1e6) / 1e6);
+  const yt: number[] = [];
+  for (let v = Math.ceil(ymin / ystep) * ystep; v <= ymax + 1e-9; v += ystep) yt.push(Math.round(v * 1e6) / 1e6);
+  const cid = `g${W}${H}${xmin}${xmax}${ymin}${ymax}`.replace(/[.-]/g, '_');
+  const x0 = sx(Math.max(xmin, Math.min(xmax, 0)));
+  const y0 = sy(Math.max(ymin, Math.min(ymax, 0)));
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-lg mx-auto block rounded-xl bg-white border border-[var(--line)]" role="img" aria-label="Funktionsgraph">
+      <defs>
+        <clipPath id={cid}>
+          <rect x={P} y={P - 6} width={W - 2 * P} height={H - 2 * P + 12} />
+        </clipPath>
+      </defs>
+      {xt.map((v) => (
+        <line key={`gx${v}`} x1={sx(v)} x2={sx(v)} y1={P - 6} y2={H - P + 6} stroke="#efeee9" />
+      ))}
+      {yt.map((v) => (
+        <line key={`gy${v}`} x1={P - 6} x2={W - P + 6} y1={sy(v)} y2={sy(v)} stroke="#efeee9" />
+      ))}
+      <line x1={P - 6} x2={W - P + 8} y1={y0} y2={y0} stroke="#161719" strokeWidth="1.2" />
+      <line x1={x0} x2={x0} y1={H - P + 6} y2={P - 8} stroke="#161719" strokeWidth="1.2" />
+      {xt.filter((v) => v !== 0).map((v) => (
+        <text key={`tx${v}`} x={sx(v)} y={y0 + 13} fontSize="10" textAnchor="middle" fill="#5f5f5c">{fmt(v, 2)}</text>
+      ))}
+      {yt.filter((v) => v !== 0).map((v) => (
+        <text key={`ty${v}`} x={x0 - 4} y={sy(v) + 3.5} fontSize="10" textAnchor="end" fill="#5f5f5c">{fmt(v, 2)}</text>
+      ))}
+      <g clipPath={`url(#${cid})`}>
+        {curves.map((c, i) => (
+          <path key={i} d={path(c.f)} fill="none" stroke={c.color ?? '#2f6f84'} strokeWidth={c.width ?? 2.6} strokeLinecap="round" strokeDasharray={c.dashed ? '6 5' : undefined} />
+        ))}
+        {children?.(sx, sy)}
+      </g>
+      {points.map((p, i) => (
+        <g key={i}>
+          <circle cx={sx(p.x)} cy={sy(p.y)} r="5" fill={p.color ?? RED} stroke="#fff" strokeWidth="1.5" />
+          {p.label && (
+            <text x={sx(p.x) + 8} y={sy(p.y) - 8} fontSize="11" fill={p.color ?? RED} fontWeight="600">{p.label}</text>
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 /* ---------- Kleine Weihnachtszeichnungen ---------- */
 export function Tree({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
@@ -93,6 +184,101 @@ export function Tree({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
       <circle cx="3" cy="-4" r="1.6" fill="#4f95aa" />
       <path d="M0-35l1.3 3h3.2l-2.6 2 1 3.2L0-28.8l-2.9 2 1-3.2-2.6-2h3.2Z" fill={GOLD} />
     </g>
+  );
+}
+
+function Sled({ x, y, rot = 0 }: { x: number; y: number; rot?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <path d="M-14 0h24q5 0 6-5" stroke="#7a4a24" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <line x1="-9" y1="0" x2="-9" y2="-5" stroke="#7a4a24" strokeWidth="1.6" />
+      <line x1="5" y1="0" x2="5" y2="-5" stroke="#7a4a24" strokeWidth="1.6" />
+      <rect x="-14" y="-8" width="24" height="3.5" rx="1.5" fill={RED} />
+    </g>
+  );
+}
+
+/** Schlittenhügel: Graph von f(x) = x(x−3)² mit Bäumchen und Schlitten */
+export const hill = (x: number) => x * (x - 3) ** 2;
+export function HuegelBild({ tangent = false, area = false }: { tangent?: boolean; area?: boolean }) {
+  return (
+    <Graph curves={[{ f: hill, color: '#2f6f84', width: 3 }, ...(tangent ? [{ f: (x: number) => -3 * x + 8, color: RED, dashed: true, width: 2 }] : [])]} xmin={-0.4} xmax={3.6} ymin={-0.6} ymax={5}>
+      {(sx, sy) => (
+        <>
+          {area && (
+            <path
+              d={`M${sx(0)} ${sy(0)} ${Array.from({ length: 61 }, (_, i) => `L${sx((3 * i) / 60).toFixed(1)} ${sy(hill((3 * i) / 60)).toFixed(1)}`).join(' ')} L${sx(3)} ${sy(0)}Z`}
+              fill="#4f95aa"
+              opacity=".18"
+            />
+          )}
+          {/* Schnee auf dem Hügel */}
+          <path d={`M${sx(0)} ${sy(0)} ${Array.from({ length: 61 }, (_, i) => `L${sx((3 * i) / 60).toFixed(1)} ${(sy(hill((3 * i) / 60)) - 3).toFixed(1)}`).join(' ')}`} stroke="#d7e8ee" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <Tree x={sx(3.3)} y={sy(0)} s={0.9} />
+          <Tree x={sx(-0.2)} y={sy(0)} s={0.7} />
+          <Sled x={sx(1.35)} y={sy(hill(1.35)) - 3} rot={-8} />
+          {[0.4, 0.9, 1.7, 2.3, 2.8, 3.1].map((x, i) => (
+            <circle key={i} cx={sx(x)} cy={sy(4.2 - (i % 3) * 0.5)} r="1.6" fill="#cfe3ea" />
+          ))}
+        </>
+      )}
+    </Graph>
+  );
+}
+
+/** Weihnachtsmarkt-Zelt: Pyramide ABCDS, A(0|0|0), B(6|0|0), C(6|6|0), D(0|6|0), S(3|3|4) */
+export function ZeltBild({ strahl = false }: { strahl?: boolean } = {}) {
+  const P = (x: number, y: number, z: number): [number, number] => [70 + 38 * x + 22 * y, 214 - 34 * z - 13 * y];
+  const pt = { A: P(0, 0, 0), B: P(6, 0, 0), C: P(6, 6, 0), D: P(0, 6, 0), S: P(3, 3, 4), M: P(3, 0, 0) };
+  const L = (a: [number, number], b: [number, number], o: React.SVGProps<SVGLineElement> = {}) => (
+    <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#161719" strokeWidth="1.8" strokeLinecap="round" {...o} />
+  );
+  const bulbs = (a: [number, number], b: [number, number], n: number, off = 0) =>
+    Array.from({ length: n }, (_, i) => {
+      const t = (i + 0.5) / n;
+      return <circle key={`${a[0]}${i}`} cx={a[0] + (b[0] - a[0]) * t} cy={a[1] + (b[1] - a[1]) * t} r="3" fill={[GOLD, RED, '#4f95aa', GREEN][(i + off) % 4]} />;
+    });
+  const lab = (p: [number, number], t: string, dx = 0, dy = 0) => (
+    <text x={p[0] + dx} y={p[1] + dy} fontSize="13" fontStyle="italic" fill="#161719">{t}</text>
+  );
+  return (
+    <svg viewBox={`0 0 470 ${strahl ? 290 : 240}`} className="w-full max-w-lg mx-auto block rounded-xl bg-white border border-[var(--line)]" role="img" aria-label="Pyramidenförmiges Weihnachtsmarkt-Zelt">
+      <polygon points={`${pt.A} ${pt.B} ${pt.S}`} fill="#f7e9e9" />
+      <polygon points={`${pt.B} ${pt.C} ${pt.S}`} fill="#efdcdc" />
+      {L(pt.A, pt.D, { strokeDasharray: '5 5', strokeWidth: 1.2 })}
+      {L(pt.D, pt.C, { strokeDasharray: '5 5', strokeWidth: 1.2 })}
+      {L(pt.D, pt.S, { strokeDasharray: '5 5', strokeWidth: 1.2 })}
+      {L(pt.A, pt.B)}
+      {L(pt.B, pt.C)}
+      {L(pt.A, pt.S)}
+      {L(pt.B, pt.S)}
+      {L(pt.C, pt.S)}
+      {L(pt.M, pt.S, { stroke: RED, strokeDasharray: '4 4', strokeWidth: 1.4 })}
+      {bulbs(pt.A, pt.S, 6)}
+      {bulbs(pt.B, pt.S, 6, 1)}
+      {bulbs(pt.C, pt.S, 6, 2)}
+      <path transform={`translate(${pt.S[0]} ${pt.S[1] - 10})`} d="M0-11l3 7 7.5.6-5.7 5 1.8 7.4L0 5.2-6.6 9l1.8-7.4-5.7-5L-3-4Z" fill={GOLD} stroke="#9e570e" strokeWidth=".8" />
+      {strahl && (
+        <g>
+          <polygon points={`${P(3, -4.5, 0)} ${P(3, 1.5, 2).map((v, i) => v + (i ? -6 : 0)).join(',')} ${P(3, 1.5, 2).map((v, i) => v + (i ? 6 : 0)).join(',')}`} fill={GOLD} opacity=".25" />
+          <line x1={P(3, -4.5, 0)[0]} y1={P(3, -4.5, 0)[1]} x2={P(3, 1.5, 2)[0]} y2={P(3, 1.5, 2)[1]} stroke={GOLD} strokeWidth="2.2" />
+          <circle cx={P(3, 1.5, 2)[0]} cy={P(3, 1.5, 2)[1]} r="7" fill={GOLD} opacity=".5" />
+          <circle cx={P(3, 1.5, 2)[0]} cy={P(3, 1.5, 2)[1]} r="3" fill="#161719" />
+          <rect x={P(3, -4.5, 0)[0] - 8} y={P(3, -4.5, 0)[1] - 6} width="16" height="10" rx="2" fill="#161719" />
+          {lab(P(3, 1.5, 2), 'P', 8, -6)}
+          {lab(P(3, -4.5, 0), 'Strahler', 12, 4)}
+        </g>
+      )}
+      {lab(pt.A, 'A', -14, 14)}
+      {lab(pt.B, 'B', 4, 14)}
+      {lab(pt.C, 'C', 6, 6)}
+      {lab(pt.D, 'D', -16, -4)}
+      {lab(pt.S, 'S', 14, 4)}
+      {lab(pt.M, 'M', -4, 16)}
+      <circle cx={pt.M[0]} cy={pt.M[1]} r="3" fill={RED} />
+      <Tree x={430} y={214} s={1.3} />
+      <Tree x={30} y={214} s={1} />
+    </svg>
   );
 }
 
@@ -123,6 +309,114 @@ export function Gluecksrad({ size = 170 }: { size?: number }) {
       <path d="M50 4l-4-6h8Z" transform="translate(0 6)" fill="#161719" />
       <rect x="44" y="90" width="12" height="12" fill="#7a4a24" />
     </svg>
+  );
+}
+
+/* ---------- Funktionenschar f_a(x) = x(x−a)² ---------- */
+export function ScharExplorer({ ctx, id = 'schar' }: { ctx: Ctx; id?: string }) {
+  const [a, setA] = useShared<number>(`${ctx.sk}:${id}:a`, 3);
+  const [trace, setTrace] = useShared<boolean>(`${ctx.sk}:${id}:trace`, false);
+  const f = (x: number) => x * (x - a) ** 2;
+  const hx = a / 3;
+  const hy = (4 * a ** 3) / 27;
+  return (
+    <div className="grid gap-3">
+      <Graph
+        curves={[
+          { f, width: 3 },
+          { f: hill, color: '#9fbfca', dashed: true, width: 1.6 },
+          ...(trace ? [{ f: (x: number) => 4 * x ** 3, color: RED, width: 1.8, dashed: true }] : []),
+        ]}
+        xmin={-1}
+        xmax={7}
+        ymin={-2}
+        ymax={34}
+        ystep={4}
+        points={[
+          { x: hx, y: hy, label: `H(${fmt(hx, 2)} | ${fmt(hy, 2)})` },
+          { x: a, y: 0, color: GREEN },
+        ]}
+      />
+      <div className="text-center text-lg">
+        <Tex t={`f_{${tn(a, 1)}}(x)=x\\,(x-${tn(a, 1)})^2`} />
+      </div>
+      <Slider label={<Tex t="a" />} min={0.5} max={6} step={0.5} value={a} onChange={setA} show={fmt(a, 1)} />
+      <label className="flex items-center gap-2 text-sm text-[var(--ink)]">
+        <input type="checkbox" checked={trace} onChange={(e) => setTrace(e.target.checked)} className="accent-[var(--steel)] w-4 h-4" />
+        Ortskurve der Hochpunkte zeigen
+      </label>
+      <p className="text-xs text-[var(--muted)]">Gestrichelt: unser Schlittenhügel <Tex t="f_3" />. Grüner Punkt: Hügelende <Tex t="x=a" />.</p>
+    </div>
+  );
+}
+
+/* ---------- Spielwiese: y = a · g(b · (x − c)) + d ---------- */
+const BASES: Record<string, { label: string; tex: string; g: (x: number) => number }> = {
+  x2: { label: 'x²', tex: 'x^2', g: (x) => x * x },
+  x3: { label: 'x³', tex: 'x^3', g: (x) => x ** 3 },
+  e: { label: 'eˣ', tex: 'e^{x}', g: (x) => Math.exp(x) },
+  sin: { label: 'sin x', tex: '\\sin(x)', g: (x) => Math.sin(x) },
+  inv: { label: '1/x', tex: '\\tfrac{1}{x}', g: (x) => (Math.abs(x) < 1e-3 ? NaN : 1 / x) },
+  sqrt: { label: '√x', tex: '\\sqrt{x}', g: (x) => (x < 0 ? NaN : Math.sqrt(x)) },
+};
+
+export function Spielwiese({ ctx, id = 'sw' }: { ctx: Ctx; id?: string }) {
+  const [base, setBase] = useShared<string>(`${ctx.sk}:${id}:base`, 'x2');
+  const [a, setA] = useShared<number>(`${ctx.sk}:${id}:a`, 1);
+  const [b, setB] = useShared<number>(`${ctx.sk}:${id}:b`, 1);
+  const [c, setC] = useShared<number>(`${ctx.sk}:${id}:c`, 0);
+  const [d, setD] = useShared<number>(`${ctx.sk}:${id}:d`, 0);
+  const [ghost, setGhost] = useShared<boolean>(`${ctx.sk}:${id}:ghost`, true);
+  const B = BASES[base] ?? BASES.x2;
+  const f = (x: number) => a * B.g(b * (x - c)) + d;
+  const sgn = (v: number) => (v < 0 ? '+' : '-');
+  const term =
+    `${a === 1 ? '' : a === -1 ? '-' : tn(a, 1) + '\\cdot '}` +
+    B.tex.replace(/x/g, `${b === 1 ? '' : tn(b, 1)}${c === 0 ? 'x' : `(x${sgn(c)}${tn(Math.abs(c), 1)})`}`).replace('\\tfrac{1}{', '\\tfrac{1}{') +
+    (d === 0 ? '' : `${d > 0 ? '+' : '-'}${tn(Math.abs(d), 1)}`);
+  const reset = () => {
+    setA(1);
+    setB(1);
+    setC(0);
+    setD(0);
+  };
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap gap-1.5 justify-center">
+        {Object.entries(BASES).map(([k, v]) => (
+          <button
+            key={k}
+            onClick={() => setBase(k)}
+            className={`px-3 py-1.5 rounded-full border text-sm ${k === base ? 'bg-[var(--ink)] !text-white border-[var(--ink)]' : 'bg-white border-[var(--line)] text-[var(--ink)]'}`}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+      <Graph
+        curves={[...(ghost ? [{ f: B.g, color: '#b9b8b2', dashed: true, width: 1.6 }] : []), { f, width: 3 }]}
+        xmin={-6}
+        xmax={6}
+        ymin={-5}
+        ymax={7}
+        xstep={1}
+        ystep={1}
+      />
+      <div className="text-center text-lg">
+        <Tex t={`f(x)=${term}`} />
+      </div>
+      <Slider label={<Tex t="a" />} min={-3} max={3} step={0.5} value={a} onChange={setA} show={fmt(a, 1)} hint="streckt in y-Richtung, spiegelt an der x-Achse" />
+      <Slider label={<Tex t="b" />} min={-3} max={3} step={0.5} value={b} onChange={setB} show={fmt(b, 1)} hint="staucht in x-Richtung, spiegelt an der y-Achse" />
+      <Slider label={<Tex t="c" />} min={-4} max={4} step={0.5} value={c} onChange={setC} show={fmt(c, 1)} hint="verschiebt nach links/rechts" />
+      <Slider label={<Tex t="d" />} min={-4} max={4} step={0.5} value={d} onChange={setD} show={fmt(d, 1)} hint="verschiebt nach oben/unten" />
+      <div className="flex flex-wrap items-center gap-4 text-sm">
+        <label className="flex items-center gap-2 text-[var(--ink)]">
+          <input type="checkbox" checked={ghost} onChange={(e) => setGhost(e.target.checked)} className="accent-[var(--steel)] w-4 h-4" />
+          Ausgangsfunktion zeigen
+        </label>
+        <button onClick={reset} className="text-[var(--muted)] underline underline-offset-2">Zurücksetzen</button>
+      </div>
+    </div>
   );
 }
 
