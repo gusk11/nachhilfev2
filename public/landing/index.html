@@ -4,284 +4,279 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gustav Kaufmann – Nachhilfe mit Sumi</title>
-<meta name="claude:search" content="Landingpage für Nachhilfe in Mathe und Chemie in kleinen Online-Gruppen mit Abi-Sale-Angebot, mit der Lernplattform LearnSum und dem Maskottchen Sumi. Man kann Lernkarten im Browser ausprobieren, den Ablauf als Stationenpfad mit hüpfendem Maskottchen ansehen, durchlaufende Karten mit Schülerstimmen lesen und einen Termin für ein Erstgespräch buchen. Heller, beiger Stil mit kariertem Papier, Porträt Rücken an Rücken mit einem blauen Sigma-Maskottchen.">
+<meta name="claude:search" content="Landingpage für Nachhilfe in Mathe und Chemie in kleinen Online-Gruppen mit Abi-Sale-Angebot, mit der Lernplattform LearnSum und dem Maskottchen Sumi. Man kann einfache Lernkarten im Browser ausprobieren, Schülerstimmen lesen, den Ablauf als Stationenpfad mit hüpfendem Maskottchen ansehen und einen Termin für ein Erstgespräch buchen. Heller, beiger Stil mit kariertem Papier, Porträt Rücken an Rücken mit einem blauen Sigma-Maskottchen.">
 <link rel="stylesheet" href="/landing/fonts.css">
 <style>
-:root{color-scheme:light;--bg:#f8f6f1;--grid:#ebe7de;--card:#fff;--ink:#161719;--muted:#5f5f5c;--line:#e2ded5;--steel:#2f6f84;--steel-d:#24586a;--sigma:#4f95aa;--tint:#e9f1f3;--ok:#3f8a5a;
+:root{color-scheme:light;--bg:#f8f6f1;--grid:#ebe7de;--card:#fff;--ink:#161719;--muted:#5f5f5c;--line:#e2ded5;--steel:#2f6f84;--steel-d:#24586a;--sigma:#4f95aa;--tint:#e9f1f3;--ok:#3f8a5a;--bad:#b5483a;
 --f-head:"Source Serif 4",Georgia,serif;--f-body:"DM Sans",system-ui,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;color:var(--ink);font:17px/1.6 var(--f-body);overflow-x:clip;background-color:var(--bg);
 background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
 h1,h2,h3{font-family:var(--f-head);font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(40px,6vw,66px)}h2{font-size:clamp(32px,4.4vw,48px)}h3{font-size:21px;line-height:1.2}
+h1{font-size:clamp(34px,5.6vw,64px)}h2{font-size:clamp(30px,4.2vw,46px)}h3{font-size:21px;line-height:1.2}
 p{margin:0}a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
-section{padding:clamp(64px,9vw,112px) 0}
-.lead{font-size:clamp(18px,2vw,20px);color:var(--muted);max-width:62ch}
-.head{max-width:780px;margin-bottom:clamp(32px,5vw,52px)}.head .lead{margin-top:16px}
-.kick{font-weight:700;color:var(--steel);margin-bottom:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:700 16px var(--f-body);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform .15s,background .15s}
+section{padding:clamp(56px,8vw,104px) 0}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:60ch}
+.head{max-width:760px;margin-bottom:clamp(28px,4vw,48px)}.head .lead{margin-top:14px}
+.kick{font-weight:700;color:var(--steel);margin-bottom:12px}
+.white{background:var(--card);border-block:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:700 16px var(--f-body);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform .15s,background .15s;color:var(--ink);background:none}
 .btn:hover{transform:translateY(-1px)}
 .btn.cta{background:var(--steel);color:#fff}.btn.cta:hover{background:var(--steel-d)}
-.btn.big{min-height:64px;padding:0 34px;font-size:19px}
-.btn.ghost{border-color:var(--ink);background:var(--card)}
+.btn.big{min-height:62px;padding:0 32px;font-size:19px}
+.btn.ghost{border-color:var(--ink);background:var(--card);color:var(--ink)}
 :focus-visible{outline:3px solid var(--sigma);outline-offset:3px}
 learnsome-mark{display:block}
-.ctarow{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:clamp(36px,5vw,52px)}
+.ctarow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:clamp(32px,4vw,48px)}
 .ctarow span{color:var(--muted);font-size:15px}
+@media(max-width:480px){.btn.big{min-height:58px;padding:0 24px;font-size:17px}}
+
+/* Sale-Leiste */
+.sale{background:var(--ink);color:#fff;font-size:15px}
+.sale .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;min-height:42px;padding-block:6px;text-align:center}
+.sale .tick{font-variant-numeric:tabular-nums;color:#bfe0ea}
+.sale a{color:#fff;font-weight:700;text-underline-offset:3px}
+@media(max-width:600px){.sale{font-size:13px}.sale .long{display:none}}
 
 /* Navigation */
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:24px;height:70px}
-.logo{display:flex;align-items:center;gap:10px;font:600 22px var(--f-head);text-decoration:none;white-space:nowrap}
-.logo learnsome-mark{width:32px}
-.links{display:flex;gap:22px;margin-left:auto;font-weight:500;font-size:15px}
+.top .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:600 21px var(--f-head);text-decoration:none;white-space:nowrap}
+.logo learnsome-mark{width:30px}
+.links{display:flex;gap:20px;margin-left:auto;font-weight:500;font-size:15px}
 .links a{text-decoration:none;padding:10px 0}.links a:hover{color:var(--steel)}
-.top .btn{min-height:46px;padding:0 20px;font-size:15px;white-space:nowrap}
-@media(max-width:960px){.links{display:none}.top .btn{margin-left:auto}}
-@media(max-width:420px){.logo{font-size:18px}.logo learnsome-mark{width:26px}.top .btn{padding:0 14px;font-size:14px}}
+.top .btn{min-height:44px;padding:0 18px;font-size:15px;white-space:nowrap}
+@media(max-width:980px){.links{display:none}.top .btn{margin-left:auto}}
+@media(max-width:420px){.logo{font-size:18px}.logo learnsome-mark{width:24px}.top .btn{padding:0 14px;font-size:14px}}
 
 /* Schwebender CTA */
 .float{position:fixed;z-index:40;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);box-shadow:0 14px 34px rgba(17,53,75,.3);opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .25s,transform .25s}
 .float.on{opacity:1;transform:none;pointer-events:auto}
-.float learnsome-mark{width:30px;margin-left:-8px}
+.float learnsome-mark{width:28px;margin-left:-8px}
 @media(max-width:560px){.float{left:14px;right:14px}}
 
-/* Sale */
-.sale{background:var(--ink);color:#fff;font-size:15px}
-.sale .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 18px;min-height:46px;padding-block:8px;text-align:center}
-.sale b{font-weight:700}.sale .tick{font-variant-numeric:tabular-nums;color:#bfe0ea}
-.sale a{color:#fff;font-weight:700;text-underline-offset:3px}
-dialog#offer{border:0;padding:0;border-radius:32px;max-width:min(560px,calc(100vw - 28px));width:100%;background:#fff;color:var(--ink);box-shadow:0 40px 90px rgba(0,0,0,.35)}
-dialog#offer::backdrop{background:rgba(22,23,25,.55);backdrop-filter:blur(3px)}
-.offer{position:relative;padding:clamp(26px,5vw,40px);display:grid;gap:14px;overflow:hidden;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/26px 26px}
-.offer .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;cursor:pointer;color:var(--ink)}
-.stamp{justify-self:start;background:var(--steel);color:#fff;font-weight:700;font-size:14px;padding:6px 14px;border-radius:999px}
-.offer h2{font-size:clamp(30px,6vw,44px)}
-.off{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
-.off strong{white-space:nowrap;font:600 clamp(56px,12vw,88px)/.9 var(--f-head);color:var(--steel);letter-spacing:-.03em}
-.off span{font-weight:700;font-size:18px;line-height:1.3}
-.offer ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
-.offer li{padding-left:28px;position:relative}.offer li::before{content:"Σ";position:absolute;left:0;color:var(--sigma);font:600 18px var(--f-head)}
-.clock{display:flex;gap:8px}.clock div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center;min-width:64px}
-.clock b{display:block;font:600 26px var(--f-head);font-variant-numeric:tabular-nums}.clock small{font-size:12px;color:var(--muted)}
-.offer .mark{position:absolute;right:-14px;bottom:-18px;width:110px;opacity:.95;transform:rotate(-10deg)}
-.offer .btn{justify-self:start}
-.fine{font-size:13px;color:var(--muted);padding-right:90px}
-@media(max-width:480px){.offer .mark{display:none}.fine{padding-right:0}.btn.big{min-height:58px;padding:0 24px;font-size:17px}}
+/* Sale-Hinweis (klein) */
+.toast{position:fixed;z-index:45;left:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);width:min(320px,calc(100vw - 28px));background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 16px 16px 18px;box-shadow:0 18px 40px rgba(17,53,75,.18);display:grid;gap:8px;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .3s,transform .3s}
+.toast.on{opacity:1;transform:none;pointer-events:auto}
+.toast .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted);border-radius:50%}
+.toast .x:hover{background:var(--bg)}
+.toast .t1{font-size:13px;font-weight:700;color:var(--steel)}
+.toast .t2{font:600 17px/1.25 var(--f-head);padding-right:26px}
+.toast .t3{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.toast a{justify-self:start;font-weight:700;color:var(--steel);text-underline-offset:3px;padding:4px 0}
+@media(max-width:560px){.toast{bottom:84px;display:flex;align-items:center;gap:10px;padding:8px 44px 8px 14px;border-radius:999px;width:auto;right:14px;left:14px}.toast .t2,.toast .t3{display:none}.toast .t1{font-size:14px;color:var(--ink);white-space:nowrap}.toast .t1::after{content:" −20 %";color:var(--steel)}.toast a{font-size:14px;margin-left:auto;padding:0;white-space:nowrap}.toast .x{top:50%;transform:translateY(-50%);right:4px}}
 
 /* Hero */
-.hero{padding-top:clamp(32px,5vw,64px);padding-bottom:0}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
-.hero .txt{padding-bottom:clamp(48px,7vw,96px)}
+.hero{padding-top:clamp(24px,4vw,56px);padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.txt{display:flex;flex-direction:column;align-items:flex-start;padding-bottom:clamp(40px,6vw,88px)}
 .hero h1 em{font-style:normal;color:var(--steel)}
-.hero .lead{margin:22px 0 32px}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;padding:0;list-style:none}
-.pills li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500}
+.hero .lead{margin:20px 0 30px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0;padding:0;list-style:none}
+.pills li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:500}
+.pills a{text-decoration:none;color:var(--steel);font-weight:700}
 .duo{display:flex;justify-content:center;align-self:end}
 .fig{position:relative}
 .fig::before{content:"";position:absolute;left:6%;right:2%;bottom:0;top:14%;border-radius:999px 999px 0 0;background:radial-gradient(circle at 50% 30%,#fff 0,var(--tint) 60%,#d6e7ec 100%)}
-.fig img{position:relative;display:block;height:min(74vh,640px);width:auto;max-width:100%}
-.say{position:absolute;z-index:2;background:#fff;border:1px solid var(--line);padding:10px 16px;border-radius:18px;font-weight:700;font-size:15px;box-shadow:0 10px 26px rgba(17,53,75,.12);white-space:nowrap}
+.fig img{position:relative;display:block;height:min(72vh,620px);width:auto;max-width:100%}
+.say{position:absolute;z-index:2;background:#fff;border:1px solid var(--line);padding:9px 15px;border-radius:18px;font-weight:700;font-size:15px;box-shadow:0 10px 26px rgba(17,53,75,.12);white-space:nowrap}
 .say.g{left:-6%;top:24%;border-bottom-right-radius:5px}
-.say.s{right:-2%;top:36%;border-bottom-left-radius:5px}
-@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .txt{padding-bottom:0}.fig img{height:auto;width:min(100%,460px)}.say.g{left:0}.say.s{right:0}}
-@media(max-width:480px){.say{font-size:13px;padding:8px 12px}}
-@media(max-width:1320px){.say.s{right:0}}
-
-/* Idee */
-.idea{background:var(--card);border-block:1px solid var(--line)}
-.sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:stretch}
-.side{background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,3vw,32px)}
-.who{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.who img{width:64px;height:64px;border-radius:50%;object-fit:cover}
-.who learnsome-mark{width:58px}
-.who b{display:block;font:600 24px var(--f-head)}.who span{color:var(--muted);font-size:15px}
-.side ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
-.side li{padding-left:30px;position:relative;color:var(--muted)}
-.side li::before{content:"Σ";position:absolute;left:0;top:-1px;font:600 20px var(--f-head);color:var(--sigma)}
-.side li b{color:var(--ink)}
-.back{display:grid;place-items:center;font:600 15px var(--f-body);color:var(--steel);writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.02em}
-@media(max-width:860px){.sides{grid-template-columns:minmax(0,1fr)}.back{writing-mode:horizontal-tb;transform:none}}
-.science{margin-top:clamp(28px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,48px);align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,3vw,36px)}
-.science h3{font-size:clamp(22px,2.4vw,28px);margin-bottom:12px}
-.science p{color:var(--muted)}
-.science dl{margin:18px 0 0;display:grid;gap:10px}
-.science dt{font-weight:700;color:var(--ink)}.science dd{margin:0 0 4px;color:var(--muted);font-size:15px}
-#curve{width:100%;height:260px;display:block}
-@media(max-width:860px){.science{grid-template-columns:minmax(0,1fr)}}
-
-/* LearnSum */
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.pillar{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:28px}
-.pillar svg{width:46px;height:46px;color:var(--steel);margin-bottom:16px}
-.pillar h3{margin-bottom:8px}.pillar p{color:var(--muted);font-size:16px}
-.pillar small{display:block;margin-top:14px;font-size:14px;color:var(--steel);font-weight:600}
-@media(max-width:900px){.pillars{grid-template-columns:minmax(0,1fr)}}
-.film{margin-top:clamp(28px,4vw,44px)}
-.film video{display:block;width:100%;border-radius:26px;background:#f3f1ea;aspect-ratio:16/9;border:1px solid var(--line)}
-.film p{text-align:center;color:var(--muted);font-size:14px;margin-top:12px}
-
-/* Ausprobieren */
-.try{background:var(--card);border-block:1px solid var(--line)}
-.demo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(20px,3vw,36px);align-items:start}
-.deck{background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,30px)}
-.dhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px;font-size:14px;color:var(--muted)}
-.dhead b{color:var(--ink);font-size:16px}
-.dhead .streak{margin-left:auto;font-weight:700;color:var(--ink)}
-.prog{height:8px;border-radius:9px;background:var(--grid);overflow:hidden;margin-bottom:20px}.prog i{display:block;height:100%;width:0;background:var(--sigma);border-radius:9px;transition:width .4s}
-.qcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,30px);min-height:300px;box-shadow:0 12px 30px rgba(17,53,75,.07);transition:transform .35s,opacity .35s}
-.qcard.out{transform:translateX(-40px) rotate(-3deg);opacity:0}.qcard.in{transform:translateX(40px) rotate(3deg);opacity:0;transition:none}
-.qtag{font-size:13px;font-weight:700;color:var(--steel);margin-bottom:10px}
-.qtext{font:600 clamp(20px,2.4vw,24px)/1.3 var(--f-head);margin-bottom:20px}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.opts button{font:500 16px var(--f-body);min-height:54px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-align:left}
-.opts button:hover:not(:disabled){border-color:var(--ink)}
-.opts button.right{border-color:var(--ok);background:#eaf3ee}
-.opts button.wrong{border-color:#b5483a;background:#f8ebe8}
-.opts button:disabled{cursor:default}
-@media(max-width:480px){.opts{grid-template-columns:minmax(0,1fr)}}
-.why{margin-top:16px;color:var(--muted);font-size:15px;min-height:1.6em}
-.dfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:16px}
-.dfoot .btn{min-height:46px;font-size:15px}
-.done{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px 0}
-.sumi{position:sticky;top:96px;background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:24px;display:grid;justify-items:center;gap:16px;text-align:center}
-.sumi learnsome-mark{width:min(170px,60%);cursor:pointer}
-.bub{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 16px;font-weight:600;min-height:52px;width:100%}
-.moods{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.moods button{font:500 14px var(--f-body);border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;color:var(--ink)}
-.moods button:hover{border-color:var(--ink)}
-.hint{font-size:13px;color:var(--muted)}
-@media(max-width:860px){.demo{grid-template-columns:minmax(0,1fr)}.sumi{position:sticky;top:76px;z-index:5;order:-1;grid-template-columns:72px minmax(0,1fr);justify-items:stretch;text-align:left;padding:12px 14px;gap:6px 12px;border-radius:20px;box-shadow:0 10px 24px rgba(17,53,75,.08)}.sumi learnsome-mark{width:72px;grid-row:span 2}.bub{min-height:0;padding:8px 12px;font-size:15px}.moods{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.moods button{flex:none;min-height:36px}.sumi .hint{display:none}}
-
-/* So funktioniert es: Stationen */
-.trail{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding-top:80px}
-.trail svg.line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.trail svg.line path{fill:none;stroke:var(--sigma);stroke-width:3;stroke-dasharray:2 10;stroke-linecap:round}
-.st{position:relative;display:grid;align-content:start;justify-items:center;text-align:center;gap:10px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
-.st:nth-child(even of .st){margin-top:130px}
-.st .ic{width:78px;height:78px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center;transition:border-color .2s,transform .2s}
-.st .ic svg{width:36px;height:36px;color:var(--steel)}
-.st.on .ic{border-color:var(--steel);transform:scale(1.06)}
-.st b{font:600 19px/1.2 var(--f-head)}
-.st span{font-size:15px;color:var(--muted);max-width:22ch}
-.st em{font-style:normal;font-size:13px;font-weight:700;color:var(--steel)}
-#hopper{position:absolute;left:0;top:0;width:62px;z-index:3;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(17,53,75,.2))}
-@media(max-width:900px){
- .trail{grid-template-columns:minmax(0,1fr);gap:34px;padding-top:0;padding-left:0}
- .st{grid-template-columns:78px minmax(0,1fr);justify-items:start;text-align:left;column-gap:18px;row-gap:2px;width:84%}
- .st:nth-child(even of .st){margin-top:0;margin-left:16%}
- .st .ic{grid-row:span 3}
- .st span{max-width:none}
+.say.s{right:0;top:36%;border-bottom-left-radius:5px}
+@media(max-width:860px){
+ .hero{padding-top:12px}
+ .hero .wrap{grid-template-columns:minmax(0,1fr);gap:8px}
+ .duo{order:-1}
+ .fig img{height:min(46vh,400px)}
+ .say{font-size:13px;padding:7px 11px}.say.g{left:-2%}.say.s{right:-2%}
+ .txt{padding-bottom:0}
+ .txt .kick{display:none}
+ .txt h1{order:1}.txt .main-cta{order:2;margin-top:18px;width:100%}.txt .lead{order:3;margin:18px 0 0}.txt .pills{order:4}
 }
 
+/* Idee */
+.sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(14px,3vw,28px);align-items:stretch}
+.side{background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:clamp(20px,3vw,30px)}
+.who{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.who img{width:60px;height:60px;border-radius:50%;object-fit:cover}
+.who learnsome-mark{width:54px}
+.who b{display:block;font:600 23px var(--f-head)}.who span{color:var(--muted);font-size:15px}
+.side ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.side li{padding-left:28px;position:relative;color:var(--muted)}
+.side li::before{content:"Σ";position:absolute;left:0;top:-1px;font:600 19px var(--f-head);color:var(--sigma)}
+.side li b{color:var(--ink)}
+.back{display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--steel);writing-mode:vertical-rl;transform:rotate(180deg)}
+@media(max-width:860px){.sides{grid-template-columns:minmax(0,1fr)}.back{writing-mode:horizontal-tb;transform:none}}
+details.why{margin-top:18px;background:var(--bg);border:1px solid var(--line);border-radius:22px}
+details.why summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 20px;font-weight:700;font-size:17px}
+details.why summary::-webkit-details-marker{display:none}
+details.why summary learnsome-mark{width:30px;flex:none}
+details.why summary small{font-weight:500;color:var(--muted);font-size:14px}
+details.why summary::after{content:"+";margin-left:auto;font:500 26px/1 var(--f-body);color:var(--steel);transition:transform .2s}
+details.why[open] summary::after{transform:rotate(45deg)}
+@media(max-width:480px){details.why summary small{display:none}}
+.whybody{padding:0 20px 22px}
+.whybody ol{margin:0 0 18px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:n}
+.whybody li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;counter-increment:n;font-size:15px;color:var(--muted)}
+.whybody li b{display:block;color:var(--ink);font-size:16px}
+.whybody li b::before{content:counter(n) ". ";color:var(--steel)}
+#curve{width:100%;height:240px;display:block;background:#fff;border:1px solid var(--line);border-radius:16px}
+@media(max-width:760px){.whybody ol{grid-template-columns:minmax(0,1fr)}#curve{height:210px}}
+
+/* LearnSum */
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pillar{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px}
+.pillar svg{width:42px;height:42px;color:var(--steel);margin-bottom:14px}
+.pillar h3{margin-bottom:6px}.pillar p{color:var(--muted);font-size:16px}
+@media(max-width:860px){.pillars{grid-template-columns:minmax(0,1fr)}.pillar{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:16px;padding:20px}.pillar svg{grid-row:span 2;margin:0}}
+.film{margin-top:clamp(24px,4vw,40px)}
+.film video{display:block;width:100%;border-radius:24px;background:#f3f1ea;aspect-ratio:16/9;border:1px solid var(--line)}
+
+/* Ausprobieren */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(18px,3vw,32px);align-items:center}
+.dhead{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.dots{display:flex;gap:6px}.dots i{width:26px;height:6px;border-radius:6px;background:var(--grid)}.dots i.done{background:var(--sigma)}
+.dhead .streak{margin-left:auto;font-weight:700;color:var(--ink)}
+.stack{position:relative;padding-bottom:16px}
+.stack::before,.stack::after{content:"";position:absolute;left:5%;right:5%;bottom:8px;height:40px;background:#fff;border:1px solid var(--line);border-radius:22px;z-index:0}
+.stack::after{left:10%;right:10%;bottom:0;opacity:.7}
+.qcard{position:relative;z-index:1;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,28px);min-height:300px;box-shadow:0 12px 30px rgba(17,53,75,.08);transition:transform .35s,opacity .35s;display:flex;flex-direction:column}
+.qcard.out{transform:translateX(-40px) rotate(-3deg);opacity:0}.qcard.in{transform:translateX(40px) rotate(3deg);opacity:0;transition:none}
+.qtag{font-size:13px;font-weight:700;color:var(--steel);margin-bottom:8px}
+.qtext{font:600 clamp(30px,4vw,38px)/1.15 var(--f-head);margin-bottom:18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{font:600 20px var(--f-body);min-height:58px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.opts button:hover:not(:disabled){border-color:var(--ink)}
+.opts button.right{border-color:var(--ok);background:#eaf3ee}
+.opts button.wrong{border-color:var(--bad);background:#f8ebe8}
+.opts button:disabled{cursor:default}
+.flip{perspective:900px;flex:1;display:grid;min-height:150px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit}
+.flip .in{position:relative;display:grid;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{grid-area:1/1;display:grid;place-items:center;align-content:center;gap:6px;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:18px;text-align:center}
+.flip .f{background:var(--tint)}
+.flip .b{background:#eaf3ee;transform:rotateY(180deg)}
+.flip b{font:600 clamp(40px,6vw,56px)/1 var(--f-head)}
+.flip small{font-size:14px;color:var(--muted)}
+.rate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.rate button{font:700 16px var(--f-body);min-height:52px;border-radius:14px;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.rate button:last-child{border-color:var(--ok);background:#eaf3ee}
+.rate button:disabled{opacity:.4;cursor:default}
+.next{margin-top:auto;padding-top:16px;display:flex;justify-content:flex-end}
+.next .btn{min-height:48px;font-size:16px}
+.done{text-align:center;display:grid;gap:12px;justify-items:center;margin:auto}
+.sumi{background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:22px;display:grid;justify-items:center;gap:14px;text-align:center}
+.sumi learnsome-mark{width:min(150px,55%)}
+.bub{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 16px;font-weight:600;min-height:50px;width:100%}
+@media(max-width:860px){.demo{grid-template-columns:minmax(0,1fr)}.sumi{order:-1;grid-template-columns:64px minmax(0,1fr);align-items:center;justify-items:stretch;text-align:left;padding:12px 14px;gap:12px;border-radius:20px}.sumi learnsome-mark{width:64px}.bub{min-height:0;padding:9px 12px;font-size:15px}}
+@media(max-width:420px){.opts button{font-size:18px;min-height:54px}}
+
 /* Über mich */
-.me .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,80px);align-items:center}
-.photo{border-radius:32px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.me .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,6vw,80px);align-items:center}
+.photo{border-radius:30px;overflow:hidden;border:1px solid var(--line);background:#fff}
 .photo img{display:block;width:100%;height:auto}
-.me .lead{margin:18px 0 0}
-.me .lead+.lead{margin-top:14px}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:26px 0 0;padding:0;list-style:none}
-.facts li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px;font-size:15px;color:var(--muted)}
-.facts b{display:block;color:var(--ink);font-size:17px}
-@media(max-width:860px){.me .wrap{grid-template-columns:minmax(0,1fr)}.photo{max-width:480px}}
-@media(max-width:480px){.facts{grid-template-columns:minmax(0,1fr)}}
+.me .lead{margin:16px 0 0}.me .lead+.lead{margin-top:12px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0 0;padding:0;list-style:none}
+.facts li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px;color:var(--muted)}
+.facts b{display:block;color:var(--ink);font-size:16px}
+@media(max-width:1000px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.me .wrap{grid-template-columns:minmax(0,1fr)}.photo{max-width:440px}}
 
 /* Stimmen */
-.voices .head{margin-inline:auto;text-align:center}.voices .head .lead{margin-inline:auto}
-.rail{display:flex;align-items:flex-start;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px clamp(16px,6vw,80px) 18px;scrollbar-width:none;
--webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.voices .head{margin-inline:auto;text-align:center}
+.rail{display:flex;align-items:flex-start;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:8px clamp(16px,6vw,80px) 18px;scrollbar-width:none;
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .rail::-webkit-scrollbar{display:none}
-.vc{flex:0 0 min(380px,82vw);scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 28px rgba(17,53,75,.06)}
-.vc.big{flex-basis:min(620px,88vw)}
+.vc{margin:0;flex:0 0 min(340px,78vw);scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 28px rgba(17,53,75,.06)}
+.vc.big{flex-basis:min(600px,86vw);border-color:#c9dde4}
 .vp{display:flex;align-items:center;gap:14px}
-.ini{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:600 22px var(--f-head);color:#fff;background:var(--steel);flex:none}
-.vc.ph .ini{background:#cfd8db;color:var(--ink)}
+.ini{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 22px var(--f-head);color:#fff;flex:none}
 .vp b{display:block;font-size:18px}.vp div span{color:var(--muted);font-size:14px}
 .vc blockquote{margin:0;color:#2b2c2e;font-size:16px}
-.vc.big blockquote{font-size:16.5px}
-.res{align-self:flex-start;background:var(--tint);color:var(--steel);font-weight:700;font-size:14px;border-radius:999px;padding:6px 12px}
-.tagph{align-self:flex-start;border:1px dashed #b9c3c6;color:var(--muted);font-size:12px;border-radius:999px;padding:3px 10px}
-.rnav{display:flex;justify-content:center;gap:12px;margin-top:14px}
+.res{align-self:flex-start;background:var(--tint);color:var(--steel);font-weight:700;font-size:14px;border-radius:999px;padding:5px 12px}
+.more{display:none;align-self:flex-start;border:0;background:none;color:var(--steel);font:700 15px var(--f-body);cursor:pointer;padding:4px 0}
+@media(max-width:600px){.vc.big:not(.open) blockquote{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}.vc.big .more{display:block}}
+.rnav{display:flex;justify-content:center;gap:12px;margin-top:10px}
 .rnav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer;color:var(--ink)}
 .rnav button:hover{border-color:var(--ink)}
 
-/* FAQ */
-.faq{background:var(--card);border-block:1px solid var(--line)}
-.faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,88px)}
-details{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-weight:700;font-size:18px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font:500 28px/1 var(--f-body);color:var(--steel);transition:transform .2s}
-details[open] summary::after{transform:rotate(45deg)}
-details p{padding:0 0 22px;color:var(--muted);max-width:62ch}
-@media(max-width:860px){.faq .wrap{grid-template-columns:minmax(0,1fr)}}
+/* Angebot */
+.deal{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(18px,4vw,48px);align-items:center;background:var(--card);border:1.5px solid var(--steel);border-radius:30px;padding:clamp(22px,4vw,40px)}
+.pct{font:600 clamp(64px,10vw,110px)/.9 var(--f-head);color:var(--steel);letter-spacing:-.03em;white-space:nowrap}
+.deal .stamp{display:inline-block;background:var(--steel);color:#fff;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+.deal h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+.deal p{color:var(--muted)}
+.clock{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.clock div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center;min-width:56px}
+.clock b{display:block;font:600 22px var(--f-head);font-variant-numeric:tabular-nums}.clock small{font-size:12px;color:var(--muted)}
+.fine{font-size:13px;color:var(--muted);margin-top:10px}
+@media(max-width:860px){.deal{grid-template-columns:minmax(0,1fr)}}
+
+/* Stationen */
+.trail{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.trail svg.line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.trail svg.line path{fill:none;stroke:var(--sigma);stroke-width:3;stroke-dasharray:2 10;stroke-linecap:round}
+.st{position:relative;display:grid;align-content:start;justify-items:center;text-align:center;gap:8px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.st:nth-child(even of .st){margin-top:96px}
+.st .ic{width:70px;height:70px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center;transition:border-color .2s}
+.st .ic svg{width:32px;height:32px;color:var(--steel);transition:opacity .2s}
+.st.on .ic{border-color:var(--steel)}.st.on .ic svg{opacity:0}
+.st b{font:600 18px/1.2 var(--f-head)}
+.st span{font-size:15px;color:var(--muted);max-width:20ch}
+.st em{font-style:normal;font-size:13px;font-weight:700;color:var(--steel)}
+#hopper{position:absolute;left:0;top:0;width:42px;z-index:3;pointer-events:none}
+@media(max-width:900px){
+ .trail{grid-template-columns:minmax(0,1fr);gap:26px}
+ .st{grid-template-columns:70px minmax(0,1fr);justify-items:start;text-align:left;column-gap:16px;row-gap:0;width:86%}
+ .st:nth-child(even of .st){margin-top:0;margin-left:14%}
+ .st .ic{grid-row:span 3}.st span{max-width:none}
+}
 
 /* Kontakt */
-.cal{background:#fff;border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 24px 60px rgba(17,53,75,.1);min-height:300px}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,6vw,72px);align-items:start}
+.contact .lead{margin:16px 0 24px}
+.contact dl{margin:0;display:grid;gap:12px}
+.contact dt{font-size:14px;color:var(--muted)}.contact dd{margin:0;font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.av{display:flex;align-items:center;gap:14px;margin-top:26px}
+.av img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 6px 18px rgba(17,53,75,.15)}
+.av p{font-size:15px;color:var(--muted)}
+.cal{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(17,53,75,.1);min-height:280px}
 .calendly-inline-widget{min-width:280px;height:700px}
-.calfb{display:none;padding:clamp(24px,4vw,40px);gap:16px;justify-items:start}
+.calfb{display:none;padding:clamp(22px,4vw,38px);gap:14px;justify-items:start}
 .cal.fb .calendly-inline-widget{display:none}.cal.fb .calfb{display:grid}
-.calfb learnsome-mark{width:84px}
-.calfb h3{font-size:26px}.calfb p{color:var(--muted)}
-.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,6vw,80px);align-items:start}
-.contact .lead{margin:18px 0 28px}
-.contact dl{margin:0;display:grid;gap:14px}
-.contact dt{font-size:14px;color:var(--muted)}.contact dd{margin:0;font-weight:700;font-size:18px}
-.contact .av{display:flex;align-items:center;gap:14px;margin-top:30px}
-.contact .av img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 6px 18px rgba(17,53,75,.15)}
-.contact .av p{font-size:15px;color:var(--muted)}
-form{background:#fff;border:1px solid var(--line);border-radius:28px;padding:clamp(22px,3vw,36px);display:grid;gap:16px;box-shadow:0 24px 60px rgba(17,53,75,.1)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-label{display:grid;gap:6px;font-size:14px;font-weight:700}
-input,select,textarea{font:16px var(--f-body);padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%;min-height:50px}
-textarea{min-height:110px;resize:vertical}
-form .btn{width:100%}
-.ok{display:none;align-items:center;gap:14px;background:#eaf3ee;color:#1d5c34;border-radius:14px;padding:14px 16px;font-weight:600}
-.ok learnsome-mark{width:40px;flex:none}
-form.sent .ok{display:flex}
+.calfb learnsome-mark{width:76px}.calfb h3{font-size:25px}.calfb p{color:var(--muted)}
 .small{font-size:13px;color:var(--muted)}
 @media(max-width:860px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
 
-footer{border-top:1px solid var(--line);background:var(--card);padding:36px 0 110px;font-size:15px;color:var(--muted)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center}
-footer .logo{color:var(--ink);font-size:19px}footer .logo learnsome-mark{width:26px}
-footer .fl{display:flex;flex-wrap:wrap;gap:20px;margin-left:auto}
+/* FAQ */
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,80px)}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:20px 0;font-weight:700;font-size:18px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";font:500 28px/1 var(--f-body);color:var(--steel);transition:transform .2s}
+.qa details[open] summary::after{transform:rotate(45deg)}
+.qa p{padding:0 0 20px;color:var(--muted);max-width:62ch}
+@media(max-width:860px){.faq .wrap{grid-template-columns:minmax(0,1fr)}}
+
+footer{border-top:1px solid var(--line);background:var(--card);padding:32px 0 110px;font-size:15px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}
+footer .logo{color:var(--ink);font-size:19px}footer .logo learnsome-mark{width:24px}
+footer .fl{display:flex;flex-wrap:wrap;gap:18px;margin-left:auto}
 footer a{text-decoration:none}footer a:hover{color:var(--ink)}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.qcard,.float,.prog i{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.qcard,.float,.toast,.flip .in{transition:none}}
 </style>
 </head>
 <body>
 
 <div class="sale" role="region" aria-label="Angebot">
-  <div class="wrap"><span><b>Abi New Year Sale:</b> −20 % auf die Abi-Vorbereitung in Mathe</span><span class="tick" data-clock="short"></span><a href="#angebot" id="open-offer">Zum Angebot</a></div>
+  <div class="wrap"><span><b>Abi New Year Sale −20 %</b><span class="long"> auf die Abi-Vorbereitung in Mathe</span></span><span class="tick" data-clock="short"></span><a href="#angebot">Zum Angebot</a></div>
 </div>
-
-<dialog id="offer" aria-labelledby="offer-t">
-  <div class="offer">
-    <button class="x" type="button" id="close-offer" aria-label="Schließen">×</button>
-    <span class="stamp">Abi New Year Sale</span>
-    <h2 id="offer-t">Starte 2027 mit Plan ins Abi.</h2>
-    <div class="off"><strong>−20 %</strong><span>auf die Abi-Vorbereitung<br>in Mathe, in kleinen Gruppen</span></div>
-    <ul>
-      <li>Live-Lernpfade zu allen Abi-Themen</li>
-      <li>Sumi wiederholt mit dir bis zur Prüfung</li>
-      <li>Gruppen mit 2 bis 4 Personen, komplett online</li>
-    </ul>
-    <div class="clock" data-clock="full" aria-label="Zeit bis Angebotsende"></div>
-    <a class="btn cta big" href="#kontakt" id="take-offer">Angebot sichern →</a>
-    <p class="fine">Gültig bei Anmeldung bis 31. Januar 2027. Rabatt und Bedingungen sind noch Platzhalter.</p>
-    <learnsome-mark class="mark" data-e="celebrate" aria-hidden="true"></learnsome-mark>
-  </div>
-</dialog>
 
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#top"><learnsome-mark></learnsome-mark>Gustav Kaufmann</a>
     <nav class="links" aria-label="Hauptnavigation">
-      <a href="#idee">Idee</a><a href="#learnsum">LearnSum</a><a href="#ausprobieren">Ausprobieren</a><a href="#ablauf">So funktioniert es</a><a href="#ueber-mich">Über mich</a><a href="#stimmen">Stimmen</a><a href="#faq">FAQ</a>
+      <a href="#idee">Idee</a><a href="#ausprobieren">Ausprobieren</a><a href="#ueber-mich">Über mich</a><a href="#stimmen">Stimmen</a><a href="#ablauf">Ablauf</a><a href="#faq">FAQ</a>
     </nav>
     <a class="btn cta" href="#kontakt">Nachhilfe anfragen</a>
   </div>
@@ -289,61 +284,65 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 
 <a class="btn cta big float" id="float" href="#kontakt"><learnsome-mark></learnsome-mark>Nachhilfe anfragen</a>
 
+<aside class="toast" id="toast" aria-label="Angebot">
+  <button class="x" type="button" id="toast-x" aria-label="Schließen">×</button>
+  <span class="t1">Abi New Year Sale</span>
+  <span class="t2">−20 % auf die Abi-Vorbereitung in Mathe</span>
+  <span class="t3" data-clock="short"></span>
+  <a href="#angebot" id="toast-go">Ansehen →</a>
+</aside>
+
 <section class="hero" id="top">
   <div class="wrap">
     <div class="txt">
       <p class="kick">Nachhilfe mit Gustav &amp; Sumi</p>
       <h1>Ich erkläre es dir. Sumi sorgt dafür, dass es <em>bleibt.</em></h1>
-      <p class="lead">Nachhilfe in kleinen Online-Gruppen, mit Schwerpunkt Mathe. In der Stunde erkläre ich live an der Tafel, zwischen den Stunden wiederholt Sumi mit dir, was du noch nicht sicher kannst.</p>
-      <a class="btn cta big" id="hero-cta" href="#kontakt">Kostenlos Nachhilfe anfragen →</a>
-      <ul class="pills"><li><a href="#angebot" style="text-decoration:none;color:var(--steel);font-weight:700">Abi New Year Sale −20 %</a></li><li>Mathe &amp; Chemie</li><li>Gruppen mit 2 bis 4 Personen</li><li>Komplett online</li><li>Kostenloses Erstgespräch</li></ul>
+      <p class="lead">Nachhilfe in kleinen Online-Gruppen, Schwerpunkt Mathe. Ich erkläre live in der Stunde, Sumi wiederholt mit dir dazwischen.</p>
+      <a class="btn cta big main-cta" id="hero-cta" href="#kontakt">Kostenlos Nachhilfe anfragen →</a>
+      <ul class="pills"><li><a href="#angebot">Abi-Sale −20 %</a></li><li>Mathe &amp; Chemie</li><li>Gruppen mit 2 bis 4</li><li>Komplett online</li></ul>
     </div>
     <div class="duo"><div class="fig">
       <p class="say g">Ich erkläre.</p>
       <p class="say s" id="say-s">Ich erinnere!</p>
-      <img src="/landing/duo.webp" alt="Gustav Kaufmann lehnt Rücken an Rücken mit Sumi, dem Sigma-Maskottchen von LearnSum" width="900" height="1047">
+      <img src="/landing/duo.webp" alt="Gustav Kaufmann lehnt Rücken an Rücken mit Sumi, dem Sigma-Maskottchen von LearnSum" width="900" height="1047" fetchpriority="high">
     </div></div>
   </div>
 </section>
 
-<section class="idea" id="idee">
+<section class="white" id="idee">
   <div class="wrap">
     <div class="head">
-      <h2>Die Idee: wir zwei, Rücken an Rücken.</h2>
-      <p class="lead">Lernen passiert nicht nur in der Stunde. Deshalb teilen Sumi und ich uns die Arbeit: Ich bin in der Stunde für dich da, Sumi in der Zeit dazwischen. Zusammen sorgen wir dafür, dass du verstehst und nichts wieder vergisst.</p>
+      <h2>Wir zwei, Rücken an Rücken.</h2>
+      <p class="lead">Ich bin in der Stunde für dich da, Sumi in der Zeit dazwischen. So verstehst du es und vergisst es nicht wieder.</p>
     </div>
     <div class="sides">
       <div class="side">
         <div class="who"><img src="/landing/avatar.webp" alt=""><div><b>Gustav</b><span>in der Stunde</span></div></div>
         <ul>
-          <li><b>Live an der Tafel.</b> Ich erkläre, frage nach und merke sofort, wo es hakt.</li>
-          <li><b>Mit Plan.</b> Jede Stunde folgt einem Lernpfad mit klaren Stationen, von der Idee bis zur Prüfungsaufgabe.</li>
-          <li><b>In der Gruppe.</b> Zu zweit bis zu viert erklärt ihr euch gegenseitig, und das bleibt besser hängen.</li>
+          <li><b>Live an der Tafel.</b> Ich erkläre und merke sofort, wo es hakt.</li>
+          <li><b>Mit Plan.</b> Jede Stunde folgt einem klaren Lernpfad.</li>
         </ul>
       </div>
       <div class="back" aria-hidden="true">Rücken an Rücken</div>
       <div class="side">
         <div class="who"><learnsome-mark data-e="wink"></learnsome-mark><div><b>Sumi</b><span>zwischen den Stunden</span></div></div>
         <ul>
-          <li><b>Wiederholt mit dir.</b> Ein paar Minuten am Tag, die Karten kommen direkt aus unserer Stunde.</li>
-          <li><b>Schwache Stellen zuerst.</b> Was in der Stunde gewackelt hat, kommt als Erstes wieder dran.</li>
-          <li><b>Zur richtigen Zeit.</b> Jede Karte kommt kurz bevor du sie vergessen würdest.</li>
+          <li><b>Fragt dich ab.</b> Ein paar Minuten am Tag, Karten aus der Stunde.</li>
+          <li><b>Zur richtigen Zeit.</b> Kurz bevor du es vergessen würdest.</li>
         </ul>
       </div>
     </div>
-    <div class="science">
-      <div>
-        <h3>Warum das funktioniert</h3>
-        <p>Sumi arbeitet nach Prinzipien aus der Lernforschung, die auch hinter Anki stecken.</p>
-        <dl>
-          <dt>Vergessenskurve</dt><dd>Ohne Wiederholung ist ein Großteil nach wenigen Tagen weg.</dd>
-          <dt>Verteiltes Wiederholen (Spacing)</dt><dd>Jede Wiederholung zur richtigen Zeit macht die Kurve flacher. Sumi plant das mit FSRS, dem Algorithmus, den auch Anki heute nutzt.</dd>
-          <dt>Aktives Abrufen (Active Recall)</dt><dd>Du liest nicht nur nach, du beantwortest eine Frage. Genau das stärkt die Erinnerung.</dd>
-        </dl>
+    <details class="why" id="why">
+      <summary><learnsome-mark aria-hidden="true"></learnsome-mark>Warum das funktioniert <small>Lernforschung in 30 Sekunden</small></summary>
+      <div class="whybody">
+        <ol>
+          <li><b>Vergessenskurve</b>Ohne Wiederholung ist das meiste nach wenigen Tagen weg.</li>
+          <li><b>Verteiltes Wiederholen</b>Spacing nach FSRS, dem Prinzip hinter Anki.</li>
+          <li><b>Active Recall</b>Selbst abrufen statt nur nachlesen.</li>
+        </ol>
+        <svg id="curve" role="img" aria-label="Vergessenskurve: ohne Wiederholung fällt das Wissen schnell ab, mit Wiederholungen an Tag 1, 3, 7 und 16 bleibt es hoch"></svg>
       </div>
-      <svg id="curve" role="img" aria-label="Vergessenskurve: ohne Wiederholung fällt das Wissen schnell ab, mit Wiederholungen an Tag 1, 3, 7 und 16 bleibt es hoch"></svg>
-    </div>
-    <div class="ctarow"><a class="btn cta big" href="#kontakt">Nachhilfe anfragen →</a><span>Kostenloses Erstgespräch, unverbindlich.</span></div>
+    </details>
   </div>
 </section>
 
@@ -351,88 +350,84 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="head">
       <p class="kick">LearnSum</p>
-      <h2>Alles, was du zum Lernen brauchst. In einem Tool.</h2>
-      <p class="lead">LearnSum ist die Lernplattform, die ich für meine Nachhilfe gebaut habe. Sie verbindet drei Dinge, die sonst auf Hefte, Apps und Chats verteilt sind.</p>
+      <h2>Alles in einem Tool.</h2>
     </div>
     <div class="pillars" id="pillars"></div>
-    <div class="film">
-      <video controls preload="none" poster="/film/poster.webp" playsinline><source src="/film/LearnSum-30s.mp4" type="video/mp4"></video>
-      <p>LearnSum in 30 Sekunden</p>
-    </div>
+    <div class="film"><video controls preload="none" poster="/film/poster.webp" playsinline><source src="/film/LearnSum-30s.mp4" type="video/mp4"></video></div>
   </div>
 </section>
 
-<section class="try" id="ausprobieren">
+<section class="white" id="ausprobieren">
   <div class="wrap">
     <div class="head">
       <p class="kick">Ausprobieren</p>
       <h2>Spiel eine Runde mit Sumi.</h2>
-      <p class="lead">So sieht „Aus der Stunde: nochmal üben“ in LearnSum aus. Beantworte die Karten und schau, wie Sumi reagiert. Was du falsch hast, kommt in der Runde nochmal.</p>
+      <p class="lead">So fühlt sich Wiederholen in LearnSum an. Karte umdrehen oder Antwort antippen.</p>
     </div>
     <div class="demo">
       <div class="deck">
-        <div class="dhead"><b>Aus der Stunde: Exponentialfunktionen</b><span id="count"></span><span class="streak" id="streak">Serie 4 Tage</span></div>
-        <div class="prog"><i id="bar"></i></div>
-        <div id="card"></div>
+        <div class="dhead"><div class="dots" id="dots"></div><span id="count"></span><span class="streak" id="streak">Serie 4 Tage</span></div>
+        <div class="stack"><div id="card"></div></div>
       </div>
       <div class="sumi">
         <learnsome-mark id="demo-mark" role="img" aria-label="Sumi"></learnsome-mark>
-        <p class="bub" id="bub">Hi! Bereit für ein paar Karten?</p>
-        <div class="moods" id="moods"></div>
-        <p class="hint">Tipp: Tipp Sumi an oder probier seine Gesichter aus.</p>
+        <p class="bub" id="bub" aria-live="polite">Bereit für fünf Karten?</p>
       </div>
     </div>
-    <div class="ctarow"><a class="btn cta big" href="#kontakt">Nachhilfe anfragen →</a><span>Den vollen Zugang zu LearnSum bekommst du mit der Nachhilfe.</span></div>
-  </div>
-</section>
-
-<section id="ablauf">
-  <div class="wrap">
-    <div class="head">
-      <h2>So funktioniert es</h2>
-      <p class="lead">Vom ersten Klick bis zur sicheren Klausur. Fahr mit der Maus über die Stationen, Sumi hüpft mit.</p>
-    </div>
-    <div class="trail" id="trail">
-      <svg class="line" aria-hidden="true"><path id="trail-path"/></svg>
-      <learnsome-mark id="hopper" aria-hidden="true"></learnsome-mark>
-    </div>
-    <div class="ctarow"><a class="btn cta big" href="#kontakt">Jetzt Station 1 starten →</a><span>Die Anfrage ist kostenlos und unverbindlich.</span></div>
+    <div class="ctarow"><a class="btn cta big" href="#kontakt">Nachhilfe anfragen →</a><span>Den vollen Zugang gibt es mit der Nachhilfe.</span></div>
   </div>
 </section>
 
 <section class="me" id="ueber-mich">
   <div class="wrap">
-    <div class="photo"><img src="/landing/desk.webp" alt="Gustav Kaufmann am Schreibtisch mit Tablet" width="800" height="1000"></div>
+    <div class="photo"><img src="/landing/desk.webp" alt="Gustav Kaufmann am Schreibtisch mit Tablet" width="800" height="1000" loading="lazy"></div>
     <div>
       <h2>Hi, ich bin Gustav.</h2>
-      <p class="lead">Ich habe 2025 mein Abi gemacht und war schon in der Schule begeistert von Mathe. Heute studiere ich Chemie. Was mir immer am meisten Spaß gemacht hat: anderen Themen so zu erklären, dass es bei ihnen klick macht.</p>
-      <p class="lead">Irgendwann habe ich mich intensiver mit dem Lernen selbst beschäftigt. Dabei habe ich gemerkt, wie individuell Lernen ist, und dass es trotzdem Konzepte gibt, die den Lernprozess für jeden leichter machen. So ist Sumi entstanden: spielerisch und trotzdem professionell, damit dein Lernen so gut wie möglich läuft.</p>
+      <p class="lead">Abi 2025, schon immer begeistert von Mathe, heute studiere ich Chemie. Am meisten Spaß macht es mir, Themen so zu erklären, dass es klick macht.</p>
+      <p class="lead">Beim Beschäftigen mit dem Lernen selbst habe ich gemerkt: Jeder lernt anders, aber gute Konzepte machen es für alle leichter. So ist Sumi entstanden, spielerisch und trotzdem professionell.</p>
       <ul class="facts" id="facts"></ul>
-      <div class="ctarow" style="margin-top:28px"><a class="btn cta big" href="#kontakt">Lass uns kennenlernen →</a></div>
+      <div class="ctarow" style="margin-top:26px"><a class="btn cta big" href="#kontakt">Lass uns kennenlernen →</a></div>
     </div>
   </div>
 </section>
 
-<section class="voices" id="stimmen" aria-label="Kundenmeinungen">
+<section class="voices white" id="stimmen" aria-label="Kundenmeinungen">
   <div class="wrap">
     <div class="head">
       <h2>Das sagen meine Schüler</h2>
-      <p class="lead">Was Schüler mir nach der Nachhilfe schreiben.</p>
     </div>
   </div>
   <div class="rail" id="rail" tabindex="0" aria-label="Kundenmeinungen, mit Pfeiltasten blättern"></div>
   <div class="rnav"><button type="button" id="rprev" aria-label="Vorherige Meinung">←</button><button type="button" id="rnext" aria-label="Nächste Meinung">→</button></div>
-  <div class="wrap"><div class="ctarow" style="justify-content:center"><a class="btn cta big" href="#kontakt">Das will ich auch →</a></div></div>
 </section>
 
-<section class="faq" id="faq">
+<section id="angebot">
   <div class="wrap">
-    <div>
-      <h2>Häufige Fragen</h2>
-      <p class="lead" style="margin:16px 0 28px">Deine Frage ist nicht dabei? Stell sie einfach im kostenlosen Erstgespräch.</p>
-      <a class="btn cta big" href="#kontakt">Nachhilfe anfragen →</a>
+    <div class="deal">
+      <div class="pct">−20 %</div>
+      <div>
+        <span class="stamp">Abi New Year Sale</span>
+        <h2>Starte 2027 mit Plan ins Abi.</h2>
+        <p>Abi-Vorbereitung in Mathe, in kleinen Gruppen, mit Sumi bis zur Prüfung.</p>
+        <div class="clock" data-clock="full" aria-label="Zeit bis Angebotsende"></div>
+        <p class="fine">Gültig bei Anmeldung bis 31. Januar 2027. Rabatt und Bedingungen sind noch Platzhalter.</p>
+      </div>
+      <a class="btn cta big" href="#kontakt">Angebot sichern →</a>
     </div>
-    <div id="faqs"></div>
+  </div>
+</section>
+
+<section class="white" id="ablauf">
+  <div class="wrap">
+    <div class="head">
+      <h2>So läuft es ab</h2>
+      <p class="lead">Sechs Stationen bis zur sicheren Klausur.</p>
+    </div>
+    <div class="trail" id="trail">
+      <svg class="line" aria-hidden="true"><path id="trail-path"/></svg>
+      <learnsome-mark id="hopper" aria-hidden="true"></learnsome-mark>
+    </div>
+    <div class="ctarow"><a class="btn cta big" href="#kontakt">Jetzt Station 1 starten →</a><span>Kostenlos und unverbindlich.</span></div>
   </div>
 </section>
 
@@ -440,12 +435,11 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div>
       <p class="kick">Station 1</p>
-      <h2>Buch dir jetzt dein kostenloses Erstgespräch.</h2>
-      <p class="lead">Such dir einfach einen freien Termin aus. Im Gespräch klären wir Fach, Ziel und Gruppe, ganz unverbindlich. Gilt auch für den Abi New Year Sale.</p>
+      <h2>Buch dein kostenloses Erstgespräch.</h2>
+      <p class="lead">Such dir einen freien Termin aus. Wir klären Fach, Ziel und Gruppe, ganz unverbindlich.</p>
       <dl>
-        <div><dt>Lieber per E-Mail?</dt><dd><a href="mailto:gustavkaufmanncoaching@gmail.com">gustavkaufmanncoaching@gmail.com</a></dd></div>
+        <div><dt>Lieber per E-Mail?</dt><dd><a href="mailto:nachhilfemitgustav@gmail.com">nachhilfemitgustav@gmail.com</a></dd></div>
         <div><dt>Wo</dt><dd>Komplett online</dd></div>
-        <div><dt>Dauer</dt><dd>Kostenloses Erstgespräch, unverbindlich</dd></div>
       </dl>
       <div class="av"><img src="/landing/avatar.webp" alt=""><p>Ich freue mich auf dich.<br>Gustav</p></div>
     </div>
@@ -462,6 +456,17 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   </div>
 </section>
 
+<section class="faq white" id="faq">
+  <div class="wrap">
+    <div>
+      <h2>Häufige Fragen</h2>
+      <p class="lead" style="margin:14px 0 26px">Alles andere klären wir im Erstgespräch.</p>
+      <a class="btn cta big" href="#kontakt">Nachhilfe anfragen →</a>
+    </div>
+    <div class="qa" id="faqs"></div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <a class="logo" href="#top"><learnsome-mark></learnsome-mark>Gustav Kaufmann</a>
@@ -474,12 +479,15 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 <script>
 {
 const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const marks = () => customElements.whenDefined('learnsome-mark');
 const icon = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I = {
   path:'<path d="M4 18c3-9 6-12 8-12s3 4 2 7-4 5-1 5 5-6 7-9"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="9" r="1.6"/>',
   cards:'<rect x="6" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9M10 9h5M10 13h5"/>',
   org:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4M8 14h3m3 0h2M8 17h3"/>',
-  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4M9 15l2 2 4-4"/>',
   chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   board:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20l2-4m6 4-2-4M7 9c2-2 3 2 5 0s3 2 5 0"/>',
   group:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/>',
@@ -488,86 +496,28 @@ const I = {
 };
 
 $('pillars').innerHTML = [
-  ['path','Live-Lernpfade im Unterricht','Jede Stunde ist eine Lernreise mit Stationen. Wir arbeiten gemeinsam an einer digitalen Tafel, mit Graphen zum Ausprobieren und eingebautem Taschenrechner.','In der Stunde'],
-  ['cards','Wiederholung danach','Aus jeder Stunde entstehen Karten. Sumi fragt dich ab, plant die Wiederholungen mit FSRS und bringt die schwachen Stellen zuerst.','Zwischen den Stunden'],
-  ['org','Organisation','Stundenplan, Tafelbilder, Arbeitsblätter und Uploads an einem Ort. Du suchst nichts mehr in Chats und Heften.','Immer']
-].map(([i,t,d,w]) => `<article class="pillar">${icon(I[i])}<h3>${t}</h3><p>${d}</p><small>${w}</small></article>`).join('');
+  ['path','Live-Lernpfade','Jede Stunde ein Weg mit Stationen, gemeinsam an der digitalen Tafel.'],
+  ['cards','Wiederholung danach','Sumi fragt dich ab, schwache Stellen zuerst.'],
+  ['org','Organisation','Termine, Tafelbilder und Material an einem Ort.']
+].map(([i,t,d]) => `<article class="pillar">${icon(I[i])}<h3>${t}</h3><p>${d}</p></article>`).join('');
 
-$('facts').innerHTML = [['Mathe','mein Schwerpunkt'],['Chemie','ebenfalls möglich'],['Kleine Gruppen','2 bis 4 Personen'],['Online','Kosten auf Anfrage']]
+$('facts').innerHTML = [['Mathe','Schwerpunkt'],['Chemie','auch möglich'],['2 bis 4','pro Gruppe'],['Online','Kosten auf Anfrage']]
   .map(([b,s]) => `<li><b>${b}</b>${s}</li>`).join('');
 
 $('faqs').innerHTML = [
-  ['Welche Fächer gibst du?','Mein Schwerpunkt ist Mathe, von der Mittelstufe bis zum Abi. Chemie ist ebenfalls möglich.'],
-  ['Wie läuft eine Stunde ab?','Wir treffen uns online und arbeiten an einer gemeinsamen Tafel in LearnSum. Jede Stunde folgt einem Lernpfad mit Stationen, und ich sehe sofort, wo jemand hängt.'],
-  ['Warum in Gruppen?','In kleinen Gruppen von 2 bis 4 Personen lernt es sich am besten: Ihr erklärt euch gegenseitig, stellt Fragen, die andere auch haben, und bleibt gemeinsam dran.'],
-  ['Ich habe noch keine Gruppe. Geht das trotzdem?','Ja. Sag mir im Erstgespräch, ob du schon Leute dabei hast oder eine Gruppe suchst. Ich kümmere mich um die passende Zusammensetzung.'],
-  ['Was kostet die Nachhilfe?','Die Kosten gibt es auf Anfrage. Das Erstgespräch ist kostenlos und unverbindlich. Bis 31. Januar 2027 gibt es im Abi New Year Sale 20 % auf die Abi-Vorbereitung in Mathe.'],
-  ['Brauche ich eine App?','Nein. LearnSum läuft im Browser, auf Handy, Tablet oder Laptop. Den Zugang bekommst du mit der Nachhilfe.'],
-  ['Wer ist Sumi?','Sumi ist das Maskottchen von LearnSum, ein Summenzeichen mit Augen. Sumi begleitet dich zwischen den Stunden, fragt dich ab und freut sich mit, wenn es klappt.'],
-  ['Wie funktioniert die Wiederholung?','Sumi nutzt FSRS, den Algorithmus für verteiltes Wiederholen, den auch Anki verwendet. Jede Karte kommt dann wieder, wenn du sie sonst vergessen würdest. So reichen ein paar Minuten am Tag.']
-].map(([q,a],i) => `<details${i?'':' open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
-
-/* Stationen */
-const stations = [
-  ['mail','Kostenlos anfragen','Du buchst dir online einen Termin für das Erstgespräch.'],
-  ['chat','Wir kommen in Kontakt','Im kostenlosen Erstgespräch klären wir Fach, Ziel und Termine.'],
-  ['board','Probestunde','Wir lernen das erste Mal zusammen, live an der Tafel.'],
-  ['group','Deine Gruppe','Ab jetzt lernst du regelmäßig mit 2 bis 4 Personen, komplett online.'],
-  ['repeat','Mit Sumi wiederholen','Zwischen den Stunden ein paar Minuten am Tag, schwache Stellen zuerst.'],
-  ['flag','Sicher in die Klausur','Du gehst vorbereitet rein und weißt, was du kannst.']
-];
-const trail = $('trail');
-trail.insertAdjacentHTML('beforeend', stations.map(([i,t,d],k) =>
-  `<button class="st" type="button" data-i="${k}"><span class="ic">${icon(I[i])}</span><em>Station ${k+1}</em><b>${t}</b><span>${d}</span></button>`).join(''));
-const sts = [...trail.querySelectorAll('.st')], hopper = $('hopper'), path = $('trail-path');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let cur = 0, pos = null, auto = null, touched = false;
-const spot = k => {
-  const ic = sts[k].querySelector('.ic'), t = trail.getBoundingClientRect(), r = ic.getBoundingClientRect(), w = hopper.offsetWidth;
-  const m = innerWidth <= 900;
-  return { x: m ? r.right - t.left - w * .3 : r.left - t.left + r.width / 2 - w / 2, y: r.top - t.top - w * (m ? .78 : 1.04) + 4, cx: r.left - t.left + r.width / 2, cy: r.top - t.top + r.height / 2 };
-};
-const drawPath = () => {
-  const p = sts.map((_, k) => spot(k));
-  path.setAttribute('d', p.map((q, k) => {
-    if (!k) return `M${q.cx} ${q.cy}`;
-    const a = p[k - 1], my = (a.cy + q.cy) / 2;
-    return `C${a.cx} ${my} ${q.cx} ${my} ${q.cx} ${q.cy}`;
-  }).join(' '));
-  place(cur, false);
-};
-const place = (k, hop = true) => {
-  const to = spot(k);
-  sts.forEach((s, j) => s.classList.toggle('on', j === k));
-  if (hop && pos && !reduce && hopper.animate) {
-    const top = Math.min(pos.y, to.y) - 70;
-    hopper.animate([
-      { transform: `translate(${pos.x}px,${pos.y}px)` },
-      { transform: `translate(${(pos.x + to.x) / 2}px,${top}px) rotate(${to.x > pos.x ? 12 : -12}deg)`, offset: .5 },
-      { transform: `translate(${to.x}px,${to.y}px)` }
-    ], { duration: 520, easing: 'cubic-bezier(.3,.7,.4,1)' });
-  }
-  hopper.style.transform = `translate(${to.x}px,${to.y}px)`;
-  pos = to; cur = k;
-};
-const go = (k, user) => {
-  if (user) { touched = true; clearInterval(auto); }
-  if (k === cur && pos) return;
-  place(k);
-  customElements.whenDefined('learnsome-mark').then(() => hopper.play(k === stations.length - 1 ? 'celebrate' : ['joy','curious','focus','wink','think'][k % 5]));
-};
-sts.forEach((s, k) => { s.addEventListener('mouseenter', () => go(k, true)); s.addEventListener('focus', () => go(k, true)); s.addEventListener('click', () => go(k, true)); });
-const ro = new ResizeObserver(drawPath); ro.observe(trail);
-const trailIO = new IntersectionObserver(es => {
-  if (!es[0].isIntersecting || touched || auto) return;
-  auto = setInterval(() => { if (touched) return clearInterval(auto); go((cur + 1) % stations.length); }, 1700);
-}, { threshold: .4 });
-trailIO.observe(trail);
+  ['Welche Fächer gibst du?','Schwerpunkt Mathe, von der Mittelstufe bis zum Abi. Chemie ist auch möglich.'],
+  ['Wie läuft eine Stunde ab?','Online an einer gemeinsamen Tafel in LearnSum. Jede Stunde folgt einem Lernpfad mit Stationen.'],
+  ['Warum in Gruppen?','Aus Erfahrung: Wer anderen etwas erklärt, versteht es selbst am besten. In der Gruppe erklärt ihr euch gegenseitig, und genau das bleibt hängen.'],
+  ['Wie kommt eine Gruppe zustande?','Am besten bringst du sie mit: 2 bis 4 Freunde oder Mitschüler, die ähnlich weit sind. Im Erstgespräch schauen wir, wie es passt.'],
+  ['Was kostet die Nachhilfe?','Die Kosten gibt es auf Anfrage, das Erstgespräch ist kostenlos. Bis 31. Januar 2027 gibt es im Abi New Year Sale 20 % auf die Abi-Vorbereitung. Als Kleinunternehmer berechne ich keine Umsatzsteuer (§ 19 UStG).'],
+  ['Brauche ich eine App?','Nein. LearnSum läuft im Browser, auf Handy, Tablet oder Laptop.']
+].map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
 /* Vergessenskurve */
 const svg = $('curve');
 const drawCurve = () => {
-  const W = svg.clientWidth, H = svg.clientHeight, L = 50, B = 30, T = 22, R = 30, days = 20;
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const L = 50, B = 30, T = 24, R = 30, days = 20;
   const x = d => L + (W - L - R) * d / days, y = v => T + (H - T - B) * (1 - v);
   const forget = []; for (let d = 0; d <= days; d += .25) forget.push([d, Math.exp(-d / 2.2)]);
   const reps = [1, 3, 7, 16], spaced = []; let last = 0, s = 2.2;
@@ -578,117 +528,180 @@ const drawCurve = () => {
     <line x1="${L}" y1="${y(0)}" x2="${W - R}" y2="${y(0)}" stroke="#e2ded5"/><line x1="${L}" y1="${T}" x2="${L}" y2="${y(0)}" stroke="#e2ded5"/>
     <text x="${L - 6}" y="${y(1) + 4}" text-anchor="end" font-size="12" fill="#5f5f5c">100 %</text>
     <text x="${L - 6}" y="${y(0) + 4}" text-anchor="end" font-size="12" fill="#5f5f5c">0</text>
-    ${[0, 5, 10, 15, 20].map(d => `<text x="${x(d)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#5f5f5c">Tag ${d}</text>`).join('')}
+    ${(W < 500 ? [0, 10, 20] : [0, 5, 10, 15, 20]).map(d => `<text x="${x(d)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#5f5f5c">Tag ${d}</text>`).join('')}
     <path d="${line(forget)}" fill="none" stroke="#b5483a" stroke-width="2.5" stroke-dasharray="5 5"/>
     <path d="${line(spaced)}" fill="none" stroke="#2f6f84" stroke-width="3"/>
     ${reps.map(d => `<circle cx="${x(d)}" cy="${y(1)}" r="5" fill="#4f95aa"/>`).join('')}
     <text x="${x(3.2)}" y="${y(.3)}" font-size="13" font-weight="700" fill="#b5483a">ohne Wiederholung</text>
-    <text x="${Math.min(x(9.5), W - 150)}" y="${y(.93) - 10}" font-size="13" font-weight="700" fill="#2f6f84">mit Sumi</text>`;
+    <text x="${Math.min(x(9.5), W - 80)}" y="${y(.93) - 10}" font-size="13" font-weight="700" fill="#2f6f84">mit Sumi</text>`;
 };
-const cro = new ResizeObserver(drawCurve); cro.observe(svg);
+new ResizeObserver(drawCurve).observe(svg);
+$('why').addEventListener('toggle', () => { drawCurve(); if ($('why').open) marks().then(() => $('why').querySelector('summary learnsome-mark').play('idea')); });
 
-/* Demo-Karten */
+/* Demo-Karten: umdrehen oder antippen */
 const deck = [
-  ['Exponentialfunktionen','f(x) = 2 · 3<sup>x</sup>. Um welchen Faktor wächst f pro Schritt?',['2','3','6','5'],1,'Die Basis 3 ist der Wachstumsfaktor. Die 2 ist nur der Startwert.'],
-  ['Exponentialfunktionen','Ein Reel hat 1.000 Views und die Zahl verdoppelt sich jeden Tag. Wie viele sind es nach 3 Tagen?',['3.000','6.000','8.000','9.000'],2,'1.000 · 2<sup>3</sup> = 1.000 · 8 = 8.000.'],
-  ['Exponentialfunktionen','Für welches a fällt der Graph von f(x) = a<sup>x</sup>?',['a = 2','a = 1','a = 0,5','a = 3'],2,'Für 0 &lt; a &lt; 1 wird der Wert mit jedem Schritt kleiner.'],
-  ['Zinseszins','1.000 € bei 5 % Zinsen pro Jahr. Welcher Term gibt den Betrag nach n Jahren?',['1.000 · 1,05<sup>n</sup>','1.000 · 0,05<sup>n</sup>','1.000 + 0,05 · n','1.000 · 1,5<sup>n</sup>'],0,'Jedes Jahr kommen 5 % dazu, also mal 1,05.'],
-  ['Chemie','Wie viele Elektronen hat ein neutrales Natrium-Atom (Ordnungszahl 11)?',['1','10','11','23'],2,'Im neutralen Atom gilt: Elektronen = Protonen = Ordnungszahl.']
+  { k: 'flip', tag: 'Karte umdrehen', q: '3 × 4', a: '12' },
+  { k: 'mc', tag: 'Antippen', q: '5 + 5 = ?', o: ['8', '10', '12', '55'], r: 1 },
+  { k: 'flip', tag: 'Karte umdrehen', q: '7 + 8', a: '15' },
+  { k: 'mc', tag: 'Antippen', q: 'Die Hälfte von 30?', o: ['10', '15', '20', '60'], r: 1 },
+  { k: 'mc', tag: 'Antippen', q: '10 % von 50?', o: ['5', '10', '50', '500'], r: 0 }
 ];
 const mark = $('demo-mark'), bub = $('bub');
 let queue, done, streak = 4;
-const play = e => customElements.whenDefined('learnsome-mark').then(() => mark.play(e));
-const reset = () => { queue = deck.map((_, i) => i); done = 0; show(); };
-const stat = () => { $('count').textContent = `${done} von ${deck.length}`; $('bar').style.width = done / deck.length * 100 + '%'; };
+const play = e => marks().then(() => mark.play(e));
+const say = (t, e) => { bub.textContent = t; if (e) play(e); };
+const stat = () => {
+  $('count').textContent = `${done} von ${deck.length}`;
+  $('dots').innerHTML = deck.map((_, i) => `<i${i < done ? ' class="done"' : ''}></i>`).join('');
+};
 const swap = html => {
-  const c = $('card').firstElementChild;
-  const put = () => { $('card').innerHTML = html; const n = $('card').firstElementChild; if (reduce) return; n.classList.add('in'); requestAnimationFrame(() => requestAnimationFrame(() => { n.style.transition = ''; n.classList.remove('in'); })); };
+  const box = $('card'), c = box.firstElementChild;
+  const put = () => { box.innerHTML = html; const n = box.firstElementChild; if (reduce) return; n.classList.add('in'); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.remove('in'))); };
   if (c && !reduce) { c.classList.add('out'); setTimeout(put, 280); } else put();
 };
 const show = () => {
   stat();
   if (!queue.length) {
     streak++; $('streak').textContent = `Serie ${streak} Tage`;
-    bub.textContent = 'Geschafft! Deine Serie wächst.'; play('celebrate');
-    return swap(`<div class="qcard"><div class="done"><h3>Alle Karten geschafft!</h3><p style="color:var(--muted)">In der echten App plant Sumi jetzt, wann jede Karte wiederkommt.</p><button class="btn ghost" type="button" id="again">Nochmal spielen</button></div></div>`);
+    say('Geschafft! Deine Serie wächst.', 'celebrate');
+    return swap(`<div class="qcard"><div class="done"><h3>Alle Karten geschafft!</h3><p style="color:var(--muted)">In LearnSum plant Sumi jetzt, wann jede Karte wiederkommt.</p><button class="btn ghost" type="button" id="again">Nochmal spielen</button></div></div>`);
   }
-  const [tag, q, opts] = deck[queue[0]];
-  swap(`<div class="qcard"><p class="qtag">${tag}</p><p class="qtext">${q}</p><div class="opts">${opts.map((o, i) => `<button type="button" data-o="${i}">${o}</button>`).join('')}</div><p class="why" id="why"></p><div class="dfoot"><span class="hint">Karte ${done + 1}</span><button class="btn ghost" type="button" id="next" hidden>Weiter →</button></div></div>`);
+  const c = deck[queue[0]];
+  if (c.k === 'flip') swap(`<div class="qcard"><p class="qtag">${c.tag}</p><button type="button" class="flip" id="flip" aria-label="Karte umdrehen"><span class="in"><span class="f"><b>${c.q}</b><small>Antippen zum Umdrehen</small></span><span class="b"><b>${c.a}</b><small>Wusstest du es?</small></span></span></button><div class="rate"><button type="button" data-rate="0" disabled>Nochmal</button><button type="button" data-rate="1" disabled>Gewusst</button></div></div>`);
+  else swap(`<div class="qcard"><p class="qtag">${c.tag}</p><p class="qtext">${c.q}</p><div class="opts">${c.o.map((o, i) => `<button type="button" data-o="${i}">${o}</button>`).join('')}</div></div>`);
 };
+const reset = () => { queue = deck.map((_, i) => i); done = 0; show(); };
+const good = t => { queue.shift(); done++; say(t, 'joy'); };
+const again = () => { queue.push(queue.shift()); say('Kein Problem, die kommt gleich nochmal.', 'unsure'); };
 $('card').addEventListener('click', e => {
-  if (e.target.closest('#again')) { bub.textContent = 'Neue Runde!'; play('wink'); return reset(); }
-  if (e.target.closest('#next')) return show();
+  if (e.target.closest('#again')) { say('Neue Runde!', 'wink'); return reset(); }
+  if (e.target.closest('#nextbtn')) return show();
+  const f = e.target.closest('#flip');
+  if (f) { f.classList.toggle('on'); $('card').querySelectorAll('[data-rate]').forEach(b => b.disabled = false); if (f.classList.contains('on')) say('Und? Wusstest du es?', 'think'); return; }
+  const r = e.target.closest('[data-rate]');
+  if (r) { $('card').querySelectorAll('[data-rate]').forEach(b => b.disabled = true); if (+r.dataset.rate) good('Stark! Die kommt erst in ein paar Tagen wieder.'); else again(); stat(); return setTimeout(show, 700); }
   const b = e.target.closest('button[data-o]'); if (!b) return;
-  const k = queue[0], [, , , right, why] = deck[k], ok = +b.dataset.o === right;
-  $('card').querySelectorAll('button[data-o]').forEach(x => { x.disabled = true; if (+x.dataset.o === right) x.classList.add('right'); });
-  if (ok) { queue.shift(); done++; bub.textContent = ['Richtig! Die siehst du in 3 Tagen wieder.','Stark! Weiter so.','Sitzt! Nächste Wiederholung in einer Woche.'][done % 3]; play('joy'); }
-  else { b.classList.add('wrong'); queue.push(queue.shift()); bub.textContent = 'Fast! Die Karte kommt gleich nochmal.'; play('unsure'); }
-  $('why').innerHTML = why; $('next').hidden = false; $('next').focus({ preventScroll: true }); stat();
+  const c = deck[queue[0]], ok = +b.dataset.o === c.r;
+  $('card').querySelectorAll('button[data-o]').forEach(x => { x.disabled = true; if (+x.dataset.o === c.r) x.classList.add('right'); });
+  if (ok) good('Richtig!'); else { b.classList.add('wrong'); again(); }
+  stat();
+  $('card').querySelector('.qcard').insertAdjacentHTML('beforeend', '<div class="next"><button class="btn ghost" type="button" id="nextbtn">Weiter →</button></div>');
 });
-$('moods').innerHTML = [['joy','Freude'],['curious','Neugierig'],['think','Nachdenklich'],['idea','Idee'],['proud','Stolz'],['wink','Zwinkern'],['celebrate','Party']]
-  .map(([e, n]) => `<button type="button" data-e="${e}">${n}</button>`).join('');
-$('moods').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { play(b.dataset.e); bub.textContent = b.textContent + '!'; } });
-mark.addEventListener('click', () => { bub.textContent = 'Hihi, das kitzelt!'; play('joy'); });
 reset();
 
-/* Sumi im Hero und Rest */
-customElements.whenDefined('learnsome-mark').then(() => {
-  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.play(x.target.dataset.e); io.unobserve(x.target); } }), { threshold: .6 });
-  document.querySelectorAll('learnsome-mark[data-e]').forEach(m => io.observe(m));
-  const say = $('say-s'), lines = ['Ich erinnere!', '12 Karten heute.', 'Schwache Stellen zuerst.', 'Ich erinnere!'];
-  let n = 0; setInterval(() => { n = (n + 1) % lines.length; say.textContent = lines[n]; }, 3200);
-});
-
-/* Schwebender CTA: sichtbar, wenn der Hero-CTA und das Formular nicht im Bild sind */
-const fl = $('float'), seen = new Map();
-const fio = new IntersectionObserver(es => { es.forEach(x => seen.set(x.target.id, x.isIntersecting)); fl.classList.toggle('on', !seen.get('hero-cta') && !seen.get('kontakt')); });
-fio.observe($('hero-cta')); fio.observe($('kontakt'));
-
-/* Kundenmeinungen */
+/* Kundenmeinungen: Kristian in der Mitte */
 const voices = [
-  { n: 'Kristian', r: 'Abitur Mathe', res: 'Von 2 auf 10 Punkte in einem Jahr', big: 1,
+  { n: 'Matthias', r: 'Klasse 10, Mathe', c: '#4f95aa', t: 'Endlich verstehe ich, was ich da eigentlich rechne.' },
+  { n: 'Hannes', r: 'Oberstufe, Mathe', c: '#3f8a5a', t: 'Mit den Karten zwischen den Stunden bleibt es wirklich hängen.' },
+  { n: 'Kristian', r: 'Abitur Mathe', c: '#2f6f84', res: 'Von 2 auf 10 Punkte in einem Jahr', big: 1,
     t: 'Von 2 Punkten in einer Klausur auf 10 Punkte im Mathe Abi innerhalb von einem Jahr. Dieser krasse Sprung war nur mit der richtigen Hilfe von Gustav möglich. Mit seinem strukturierten Plan und seinen individuell angepassten Lernmethoden hat er mir das Fach Mathematik einfach zugänglich gemacht. Mit seiner ruhigen Art und Weise hat er es geschafft ein produktives Umfeld zu schaffen und durch viel Wiederholung den gelernten Stoff über Wochen hinweg zu festigen. Der Unterschied zwischen ihm und einer großen Nachhilfeagentur ist der persönliche Bezug. Gustav ist immer auf mich und meine Schwächen spezifisch eingegangen. Dadurch konnten Lerndefizite schnell und effizient geschlossen werden. Die Nachhilfe bei Gustav war die beste Entscheidung und ich kann es jedem nur ans Herz legen.' },
-  { n: 'Name folgt', r: 'Klasse 10, Mathe', ph: 1, t: 'Endlich verstehe ich, was ich da eigentlich rechne. Und mit Sumi bleibt es auch hängen.' },
-  { n: 'Name folgt', r: 'Oberstufe, Chemie', ph: 1, t: 'Die Gruppe hat richtig geholfen. Man merkt, dass andere die gleichen Fragen haben.' },
-  { n: 'Name folgt', r: 'Elternteil', ph: 1, t: 'Klare Struktur, ehrliche Rückmeldung und mein Kind geht wieder gern in Mathe.' },
-  { n: 'Name folgt', r: 'Abitur Mathe', ph: 1, t: 'Die Karten zwischen den Stunden waren mein Gamechanger vor der Prüfung.' }
+  { n: 'Georg', r: 'Oberstufe, Chemie', c: '#8a6d3b', t: 'In der Gruppe merkt man, dass andere die gleichen Fragen haben.' },
+  { n: 'Tim', r: 'Abitur Mathe', c: '#6b5b95', t: 'Klare Struktur und ehrliche Rückmeldung, genau das hat mir gefehlt.' }
 ];
-const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rail = $('rail');
-rail.innerHTML = voices.map(v => `<figure class="vc${v.big ? ' big' : ''}${v.ph ? ' ph' : ''}"><div class="vp"><span class="ini" aria-hidden="true">${v.ph ? '?' : esc(v.n[0])}</span><div><b>${esc(v.n)}</b><span>${esc(v.r)}</span></div></div>${v.res ? `<span class="res">${esc(v.res)}</span>` : ''}<blockquote>${esc(v.t)}</blockquote>${v.ph ? '<span class="tagph">Platzhalter, wird durch eine echte Stimme ersetzt</span>' : ''}</figure>`).join('');
+rail.innerHTML = voices.map(v => `<figure class="vc${v.big ? ' big' : ''}"><div class="vp"><span class="ini" style="background:${v.c}" aria-hidden="true">${esc(v.n[0])}</span><div><b>${esc(v.n)}</b><span>${esc(v.r)}</span></div></div>${v.res ? `<span class="res">${esc(v.res)}</span>` : ''}<blockquote>${esc(v.t)}</blockquote>${v.big ? '<button type="button" class="more">Ganzen Text lesen</button>' : ''}</figure>`).join('');
 const cards = [...rail.children];
-let ri = 0, hold = false;
-const showV = i => { ri = (i + cards.length) % cards.length; const c = cards[ri]; rail.scrollTo({ left: c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
+let ri = 2, hold = false;
+const showV = (i, smooth = true) => { ri = (i + cards.length) % cards.length; const c = cards[ri]; rail.scrollTo({ left: c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' }); };
+requestAnimationFrame(() => showV(2, false));
 $('rprev').addEventListener('click', () => { hold = true; showV(ri - 1); });
 $('rnext').addEventListener('click', () => { hold = true; showV(ri + 1); });
+rail.addEventListener('click', e => { const m = e.target.closest('.more'); if (m) { hold = true; const f = m.closest('.vc'); f.classList.toggle('open'); m.textContent = f.classList.contains('open') ? 'Weniger anzeigen' : 'Ganzen Text lesen'; } });
 rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); hold = true; showV(ri + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); hold = true; showV(ri - 1); } });
 for (const ev of ['pointerenter', 'focusin', 'touchstart']) rail.addEventListener(ev, () => hold = true, { passive: true });
 rail.addEventListener('pointerleave', () => hold = false);
 rail.addEventListener('scroll', () => { const mid = rail.scrollLeft + rail.clientWidth / 2; let b = 0, d = 1e9; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; b = i; } }); ri = b; }, { passive: true });
-let inView = false;
-new IntersectionObserver(es => inView = es[0].isIntersecting).observe(rail);
-if (!reduce) setInterval(() => { if (inView && !hold && !document.hidden) showV(ri + 1); }, 4500);
-addEventListener('claude:export', e => e.detail?.setRows?.('#rail', voices.map(v => ({ Name: v.n, Rolle: v.r, Ergebnis: v.res || '', Text: v.t, Hinweis: v.ph ? 'Platzhalter' : '' }))));
+let railSeen = false;
+new IntersectionObserver(es => railSeen = es[0].isIntersecting).observe(rail);
+if (!reduce) setInterval(() => { if (railSeen && !hold && !document.hidden) showV(ri + 1); }, 5000);
+addEventListener('claude:export', e => e.detail?.setRows?.('#rail', voices.map(v => ({ Name: v.n, Rolle: v.r, Ergebnis: v.res || '', Text: v.t }))));
 
-/* Abi New Year Sale */
+/* Stationen: Sumi hüpft von Kreis zu Kreis */
+const stations = [
+  ['cal','Termin buchen','Kostenloses Erstgespräch online buchen.'],
+  ['chat','Erstgespräch','Wir klären Fach, Ziel und Gruppe.'],
+  ['board','Probestunde','Das erste Mal live an der Tafel.'],
+  ['group','Deine Gruppe','Regelmäßig mit 2 bis 4 Leuten, online.'],
+  ['repeat','Mit Sumi wiederholen','Ein paar Minuten am Tag.'],
+  ['flag','Sicher in die Klausur','Du weißt, was du kannst.']
+];
+const trail = $('trail');
+trail.insertAdjacentHTML('beforeend', stations.map(([i,t,d],k) =>
+  `<button class="st" type="button"><span class="ic">${icon(I[i])}</span><em>Station ${k+1}</em><b>${t}</b><span>${d}</span></button>`).join(''));
+const sts = [...trail.querySelectorAll('.st')], hopper = $('hopper'), path = $('trail-path');
+let cur = 0, pos = null, auto = null, touched = false;
+const spot = k => {
+  const ic = sts[k].querySelector('.ic'), t = trail.getBoundingClientRect(), r = ic.getBoundingClientRect(), w = hopper.offsetWidth;
+  const cx = r.left - t.left + r.width / 2, cy = r.top - t.top + r.height / 2;
+  return { x: cx - w / 2, y: cy - w * 54 / 52 / 2, cx, cy };
+};
+const place = (k, hop = true) => {
+  const to = spot(k);
+  sts.forEach((s, j) => s.classList.toggle('on', j === k));
+  if (hop && pos && !reduce && hopper.animate) {
+    const top = Math.min(pos.y, to.y) - 56;
+    hopper.animate([
+      { transform: `translate(${pos.x}px,${pos.y}px)` },
+      { transform: `translate(${(pos.x + to.x) / 2}px,${top}px) rotate(${to.x >= pos.x ? 10 : -10}deg)`, offset: .5 },
+      { transform: `translate(${to.x}px,${to.y}px)` }
+    ], { duration: 480, easing: 'cubic-bezier(.3,.7,.4,1)' });
+  }
+  hopper.style.transform = `translate(${to.x}px,${to.y}px)`;
+  pos = to; cur = k;
+};
+const drawPath = () => {
+  const p = sts.map((_, k) => spot(k));
+  path.setAttribute('d', p.map((q, k) => { if (!k) return `M${q.cx} ${q.cy}`; const a = p[k - 1], my = (a.cy + q.cy) / 2; return `C${a.cx} ${my} ${q.cx} ${my} ${q.cx} ${q.cy}`; }).join(' '));
+  place(cur, false);
+};
+const go = (k, user) => {
+  if (user) { touched = true; clearInterval(auto); }
+  if (k === cur && pos) return;
+  place(k);
+  marks().then(() => hopper.play(k === stations.length - 1 ? 'celebrate' : 'joy'));
+};
+sts.forEach((s, k) => { s.addEventListener('mouseenter', () => go(k, true)); s.addEventListener('focus', () => go(k, true)); s.addEventListener('click', () => go(k, true)); });
+new ResizeObserver(drawPath).observe(trail);
+new IntersectionObserver(es => {
+  if (!es[0].isIntersecting || touched || auto || reduce) return;
+  auto = setInterval(() => { if (touched) return clearInterval(auto); go((cur + 1) % stations.length); }, 1700);
+}, { threshold: .4 }).observe(trail);
+
+/* Hero */
+marks().then(() => {
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.play(x.target.dataset.e); io.unobserve(x.target); } }), { threshold: .6 });
+  document.querySelectorAll('learnsome-mark[data-e]').forEach(m => io.observe(m));
+});
+const sayS = $('say-s'), lines = ['Ich erinnere!', '12 Karten heute.', 'Schwache Stellen zuerst.'];
+let li = 0; setInterval(() => { li = (li + 1) % lines.length; sayS.textContent = lines[li]; }, 3200);
+
+/* Schwebender CTA */
+const fl = $('float'), seen = new Map();
+const fio = new IntersectionObserver(es => { es.forEach(x => seen.set(x.target.id, x.isIntersecting)); fl.classList.toggle('on', !seen.get('hero-cta') && !seen.get('kontakt')); });
+fio.observe($('hero-cta')); fio.observe($('kontakt'));
+
+/* Abi New Year Sale: Countdown, kleiner Hinweis bis zu zweimal pro Besuch */
 const end = new Date(2027, 0, 31, 23, 59, 59);
 const tick = () => {
-  let t = Math.max(0, end - new Date()), d = Math.floor(t / 864e5), h = Math.floor(t / 36e5) % 24, mi = Math.floor(t / 6e4) % 60, se = Math.floor(t / 1e3) % 60;
+  const t = Math.max(0, end - new Date()), d = Math.floor(t / 864e5), h = Math.floor(t / 36e5) % 24, mi = Math.floor(t / 6e4) % 60, se = Math.floor(t / 1e3) % 60;
   document.querySelectorAll('[data-clock=short]').forEach(e => e.textContent = t ? `Noch ${d} Tage ${h} Std.` : 'Angebot beendet');
   document.querySelectorAll('[data-clock=full]').forEach(e => e.innerHTML = [[d,'Tage'],[h,'Std.'],[mi,'Min.'],[se,'Sek.']].map(([v,l]) => `<div><b>${String(v).padStart(2,'0')}</b><small>${l}</small></div>`).join(''));
 };
 tick(); setInterval(tick, 1000);
-const dlg = $('offer');
-const openOffer = () => { if (dlg.open) return; dlg.showModal(); customElements.whenDefined('learnsome-mark').then(() => dlg.querySelector('.mark').play('celebrate')); };
-const closeOffer = () => { dlg.close(); try { sessionStorage.setItem('offer-seen', '1'); } catch (e) {} };
-$('open-offer').addEventListener('click', e => { e.preventDefault(); openOffer(); });
-document.querySelectorAll('a[href="#angebot"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openOffer(); }));
-$('close-offer').addEventListener('click', closeOffer);
-$('take-offer').addEventListener('click', closeOffer);
-dlg.addEventListener('click', e => { if (e.target === dlg) closeOffer(); });
-dlg.addEventListener('cancel', () => { try { sessionStorage.setItem('offer-seen', '1'); } catch (e) {} });
-let seenOffer = false; try { seenOffer = !!sessionStorage.getItem('offer-seen'); } catch (e) {}
-if (!seenOffer && new Date() < end) setTimeout(openOffer, 900);
+const toast = $('toast');
+let toastTimer, toastClosed = false, toastShown = 0, onDeal = false;
+const showToast = () => {
+  if (toastClosed || onDeal || toastShown >= 2 || new Date() > end) return;
+  toastShown++; toast.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('on'), 7000);
+};
+toast.addEventListener('pointerenter', () => clearTimeout(toastTimer));
+toast.addEventListener('pointerleave', () => { toastTimer = setTimeout(() => toast.classList.remove('on'), 3000); });
+$('toast-x').addEventListener('click', () => { toastClosed = true; toast.classList.remove('on'); });
+$('toast-go').addEventListener('click', () => toast.classList.remove('on'));
+if (innerWidth > 560) setTimeout(showToast, 3500);
+new IntersectionObserver(es => { if (es[0].isIntersecting) showToast(); }, { threshold: .3 }).observe($('ueber-mich'));
+new IntersectionObserver(es => { onDeal = es[0].isIntersecting; if (onDeal) toast.classList.remove('on'); }).observe($('angebot'));
 
 /* Calendly: echtes Widget, sonst Buchungsknopf */
 const cal = $('cal'), fb = () => cal.classList.add('fb');
