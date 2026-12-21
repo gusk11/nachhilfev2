@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildSteps, type StepDef } from './steps';
 import { buildExpoSteps } from './expo';
+import { buildAbiSteps } from './abi';
 import { Loading, reactLogo } from '@/app/components/Logo';
 import { Mascot } from '@/app/components/Mascot';
 import { Btn, Ctx } from './ui';
@@ -17,7 +18,7 @@ const Board = dynamic(() => import('./Board'), {
   loading: () => <Loading label="Tafel wird geladen …" full />,
 });
 
-const BUILDERS: Record<string, () => StepDef[]> = { lebkuchen: buildSteps, expo: buildExpoSteps };
+const BUILDERS: Record<string, () => StepDef[]> = { lebkuchen: buildSteps, expo: buildExpoSteps, 'abi-stochastik': buildAbiSteps };
 const CACHE: Record<string, StepDef[]> = {};
 const stepsFor = (k: string) => (CACHE[k] ??= (BUILDERS[k] ?? buildSteps)());
 

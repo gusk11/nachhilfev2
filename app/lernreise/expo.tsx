@@ -12,7 +12,7 @@ const Q = ({ children }: { children: React.ReactNode }) => <p className="text-[v
 const S = ({ children }: { children: React.ReactNode }) => <div className="grid gap-1">{children}</div>;
 
 /** MC-Schritt mit Lösung fürs Lehrerfenster */
-function mcStep(o: {
+export function mcStep(o: {
   title: string;
   kicker: string;
   question: React.ReactNode;
@@ -43,7 +43,7 @@ function mcStep(o: {
 }
 
 /** Rechenschritt mit Lösungswegen */
-function calcStep(o: { title: string; kicker: string; intro?: React.ReactNode; items: QItem[]; scored?: boolean }): StepDef {
+export function calcStep(o: { title: string; kicker: string; intro?: React.ReactNode; items: QItem[]; scored?: boolean }): StepDef {
   return {
     title: o.title,
     scored: o.scored ?? true,

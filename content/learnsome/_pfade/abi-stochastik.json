@@ -1,0 +1,182 @@
+{
+ "title": "Stochastik (GK): Must-know-Karten",
+ "subject": "Mathe · Abi Stochastik",
+ "items": [
+  {
+   "type": "note",
+   "kicker": "Rückblick",
+   "title": "Stochastik unterm Weihnachtsbaum",
+   "body": "Pfadregeln: entlang multiplizieren, Pfade addieren.\\nMindestens einmal: $1-P(\\text{keinmal})$.\\nBedingt: $P_B(A)=\\frac{P(A\\cap B)}{P(B)}$.\\nBinomial: $\\mu=np$, $\\sigma=\\sqrt{np(1-p)}$."
+  },
+  {
+   "type": "card",
+   "key": "pfadregel-1",
+   "step": "2a Pfadregeln",
+   "front": "1. Pfadregel: Wie berechnest du die Wahrscheinlichkeit eines Pfades?",
+   "back": "Wahrscheinlichkeiten entlang des Pfades multiplizieren.\\n\\nBeispiel: $P(GG)=\\frac14\\cdot\\frac14=\\frac1{16}$"
+  },
+  {
+   "type": "card",
+   "key": "pfadregel-2",
+   "step": "2a Pfadregeln",
+   "front": "2. Pfadregel: Ein Ereignis besteht aus mehreren Pfaden. Was tust du?",
+   "back": "Die Pfadwahrscheinlichkeiten addieren.\\n\\nBeispiel genau einmal Gewinn: $P(GN)+P(NG)=\\frac3{16}+\\frac3{16}=\\frac38$"
+  },
+  {
+   "type": "card",
+   "key": "gegenereignis",
+   "step": "2b Mindestens einmal",
+   "front": "„Mindestens einmal Treffer bei $n$ Versuchen“: Welcher Ansatz?",
+   "back": "Gegenereignis „keinmal“:\\n$P(X\\ge1)=1-P(X=0)=1-(1-p)^n$"
+  },
+  {
+   "type": "card",
+   "key": "mindestens-n",
+   "step": "2c Wie oft drehen?",
+   "front": "Wie oft muss man mindestens drehen, damit $P(\\text{{mind. 1 Treffer}})>0{,}9$? Ansatz?",
+   "back": "$1-(1-p)^n>0{,}9\\ \\Leftrightarrow\\ (1-p)^n<0{,}1$\\nDann probieren (ohne TR) oder mit Logarithmus nach $n$ auflösen, aufrunden."
+  },
+  {
+   "type": "mc",
+   "key": "ohne-zuruecklegen",
+   "step": "1.1 Plätzchendose",
+   "q": "4 Zimtsterne, 6 Kipferl, zweimal ohne Zurücklegen. $P(\\text{zwei Zimtsterne})$?",
+   "options": [
+    "$\\frac4{10}\\cdot\\frac4{10}$",
+    "$\\frac4{10}\\cdot\\frac39$",
+    "$\\frac4{10}+\\frac39$"
+   ],
+   "answer": 1,
+   "explain": "Ohne Zurücklegen ändern sich Zähler und Nenner: $\\frac4{10}\\cdot\\frac39=\\frac2{15}$."
+  },
+  {
+   "type": "card",
+   "key": "laplace",
+   "step": "2a Pfadregeln",
+   "front": "Laplace-Wahrscheinlichkeit: Formel und Voraussetzung?",
+   "back": "$P(E)=\\dfrac{\\text{günstige Ergebnisse}}{\\text{mögliche Ergebnisse}}$\\nNur wenn alle Ergebnisse gleich wahrscheinlich sind."
+  },
+  {
+   "type": "card",
+   "key": "bedingt",
+   "step": "3b Vierfeldertafel",
+   "front": "Bedingte Wahrscheinlichkeit $P_B(A)$: Formel und Bedeutung?",
+   "back": "$P_B(A)=\\dfrac{P(A\\cap B)}{P(B)}$\\nWahrscheinlichkeit für $A$, wenn man schon weiß, dass $B$ eingetreten ist."
+  },
+  {
+   "type": "mc",
+   "key": "bedingt-falle",
+   "step": "3b Vierfeldertafel",
+   "q": "75 % der Kinder kaufen Mandeln. Was ist das?",
+   "options": [
+    "$P(K\\cap M)=0{,}75$",
+    "$P_K(M)=0{,}75$",
+    "$P_M(K)=0{,}75$"
+   ],
+   "answer": 1,
+   "explain": "„Von den Kindern …“ legt fest, worauf bedingt wird: Bedingung $K$, also $P_K(M)$."
+  },
+  {
+   "type": "card",
+   "key": "vierfelder",
+   "step": "3b Vierfeldertafel",
+   "front": "Vierfeldertafel: Welche Regeln gelten für Zeilen und Spalten?",
+   "back": "Innenfelder sind Schnitt-Wahrscheinlichkeiten wie $P(A\\cap B)$.\\nJede Zeile/Spalte summiert sich zum Rand, alles zusammen ergibt 1."
+  },
+  {
+   "type": "card",
+   "key": "unabhaengig",
+   "step": "3c Unabhängig?",
+   "front": "Wann sind $A$ und $B$ stochastisch unabhängig?",
+   "back": "$P(A\\cap B)=P(A)\\cdot P(B)$\\ngleichwertig: $P_B(A)=P(A)$, $B$ ändert nichts an $A$."
+  },
+  {
+   "type": "card",
+   "key": "erwartungswert",
+   "step": "4 Losbude",
+   "front": "Erwartungswert einer Zufallsgröße $X$: Formel?",
+   "back": "$E(X)=x_1\\cdot P(X=x_1)+x_2\\cdot P(X=x_2)+\\dots$\\n\\nBeispiel: $0\\cdot0{,}5+1\\cdot0{,}3+2\\cdot0{,}2=0{,}7$"
+  },
+  {
+   "type": "card",
+   "key": "fair",
+   "step": "4 Losbude",
+   "front": "Wann ist ein Glücksspiel fair?",
+   "back": "Wenn der erwartete Reingewinn 0 ist: $E(X)=0$\\nalso Einsatz = erwartete Auszahlung."
+  },
+  {
+   "type": "mc",
+   "key": "reingewinn",
+   "step": "4 Losbude",
+   "q": "Einsatz 2 €, mit $p=\\frac14$ werden 6 € ausgezahlt. Erwarteter Reingewinn?",
+   "options": [
+    "$1{,}50\\,€$",
+    "$-0{,}50\\,€$",
+    "$0\\,€$"
+   ],
+   "answer": 1,
+   "explain": "$\\frac14\\cdot6-2=1{,}5-2=-0{,}50\\,€$: unfair zugunsten der Bude."
+  },
+  {
+   "type": "card",
+   "key": "bernoulli-bed",
+   "step": "1.4 Binomial?",
+   "front": "Wann darf man die Binomialverteilung benutzen?",
+   "back": "1. feste Anzahl $n$ Versuche\\n2. nur Treffer oder Niete\\n3. gleiches $p$ bei jedem Versuch, unabhängig (z. B. mit Zurücklegen)"
+  },
+  {
+   "type": "card",
+   "key": "bernoulli-formel",
+   "step": "5c Bernoulli-Formel",
+   "front": "Bernoulli-Formel $P(X=k)$ für $X\\sim B(n;p)$?",
+   "back": "$P(X=k)=\\dbinom nk\\cdot p^k\\cdot(1-p)^{n-k}$\\n\\nBeispiel: $\\binom42\\cdot0{,}5^4=\\frac38$"
+  },
+  {
+   "type": "card",
+   "key": "binomkoeff",
+   "step": "5c Bernoulli-Formel",
+   "front": "Was zählt $\\binom nk$ und wie rechnet man $\\binom52$ ohne TR?",
+   "back": "Anzahl der Pfade mit genau $k$ Treffern bei $n$ Versuchen.\\n$\\binom52=\\dfrac{5\\cdot4}{2\\cdot1}=10$"
+  },
+  {
+   "type": "card",
+   "key": "mu-sigma",
+   "step": "5a Histogramm",
+   "front": "Erwartungswert und Standardabweichung bei $X\\sim B(n;p)$?",
+   "back": "$\\mu=n\\cdot p$\\n$\\sigma=\\sqrt{n\\cdot p\\cdot(1-p)}$\\n\\nBeispiel $n=48,\\ p=\\frac14$: $\\mu=12$, $\\sigma=3$"
+  },
+  {
+   "type": "mc",
+   "key": "histogramm-n",
+   "step": "5b Einfluss von n",
+   "q": "$p$ fest, $n$ wird größer. Was macht das Histogramm?",
+   "options": [
+    "schmaler und höher",
+    "nach rechts, breiter und flacher",
+    "bleibt gleich"
+   ],
+   "answer": 1,
+   "explain": "$\\mu=np$ wandert nach rechts, $\\sigma$ wächst: die Wahrscheinlichkeit verteilt sich auf mehr Balken."
+  },
+  {
+   "type": "card",
+   "key": "kumuliert",
+   "step": "5a Histogramm",
+   "front": "Wie schreibst du „mehr als 3“, „mindestens 3“, „höchstens 3“ mit $P(X\\le k)$?",
+   "back": "höchstens 3: $P(X\\le3)$\\nmindestens 3: $1-P(X\\le2)$\\nmehr als 3: $1-P(X\\le3)$"
+  },
+  {
+   "type": "mc",
+   "key": "symmetrie",
+   "step": "1.5 Symmetrie",
+   "q": "$X\\sim B(10;0{,}5)$. Welche Gleichung stimmt?",
+   "options": [
+    "$P(X\\le4)=P(X\\ge6)$",
+    "$P(X\\le4)=P(X\\ge5)$",
+    "$P(X=5)=0{,}5$"
+   ],
+   "answer": 0,
+   "explain": "Bei $p=0{,}5$ ist das Histogramm symmetrisch zu $\\mu=5$."
+  }
+ ]
+}

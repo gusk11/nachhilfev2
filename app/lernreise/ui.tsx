@@ -192,7 +192,11 @@ export function MC({
 }
 
 export function parseNum(s: string): number {
-  return parseFloat(s.replace(',', '.').trim());
+  const t = s.replace(/,/g, '.').replace(/\s/g, '').replace(/^−/, '-');
+  // Brüche wie 7/16 oder -3/4 sind erlaubt
+  const m = t.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);
+  if (m) return Number(m[1]) / Number(m[2]);
+  return parseFloat(t);
 }
 
 /* Rechenkette: mehrere Zeilen, jede mit Zahl-Eingabe, Tipp und Lösung. */
