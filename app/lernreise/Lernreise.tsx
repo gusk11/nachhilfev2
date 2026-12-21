@@ -429,7 +429,7 @@ function Inner({ room, pathKey, title, sim = false }: { room: string; pathKey: s
       <div className="okto h-[100dvh] flex flex-col overflow-hidden">
         <link rel="stylesheet" href={FONTS} />
         <div className="shrink-0 bg-[var(--ink)] !text-white text-sm py-1.5 px-3 flex items-center gap-3">
-          <a href="/lehrer/dashboard" className="shrink-0 !text-white underline underline-offset-2">← Lehrerbereich</a>
+          <a href="/" className="shrink-0 !text-white underline underline-offset-2">← Startseite</a>
           <span className="flex-1 text-center">Simulation · nur für dich · nichts wird gespeichert, Schüler sehen nichts</span>
         </div>
         <div className="flex-1 min-h-0 flex justify-center bg-[var(--soft)]">
