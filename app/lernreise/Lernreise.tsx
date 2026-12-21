@@ -428,13 +428,14 @@ function Inner({ room, pathKey, title, sim = false }: { room: string; pathKey: s
     return (
       <div className="okto h-[100dvh] flex flex-col overflow-hidden">
         <link rel="stylesheet" href={FONTS} />
-        <div className="shrink-0 bg-[var(--ink)] !text-white text-sm text-center py-1.5 px-3">
-          Simulation · nur für dich · nichts wird gespeichert, Schüler sehen nichts
+        <div className="shrink-0 bg-[var(--ink)] !text-white text-sm py-1.5 px-3 flex items-center gap-3">
+          <a href="/lehrer/dashboard" className="shrink-0 !text-white underline underline-offset-2">← Lehrerbereich</a>
+          <span className="flex-1 text-center">Simulation · nur für dich · nichts wird gespeichert, Schüler sehen nichts</span>
         </div>
         <div className="flex-1 min-h-0 flex justify-center bg-[var(--soft)]">
           <aside className="flex flex-col w-full max-w-[600px] md:border-x md:border-[var(--line)] bg-[var(--sky)] min-h-0">{panel}</aside>
           {showSol && (
-            <section className="fixed inset-x-2 bottom-2 max-h-[45vh] md:static md:inset-auto md:max-h-none md:w-[min(440px,34vw)] md:border-r md:border-[var(--line)] overflow-y-auto bg-white rounded-xl md:rounded-none border md:border-0 border-[var(--line)] shadow-lg md:shadow-none p-4 z-[70]">
+            <section className="fixed inset-x-2 bottom-[76px] max-h-[40vh] md:static md:inset-auto md:max-h-none md:w-[min(440px,34vw)] md:border-r md:border-[var(--line)] overflow-y-auto bg-white rounded-xl md:rounded-none border md:border-0 border-[var(--line)] shadow-lg md:shadow-none p-4 z-[70]">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="text-xs text-[var(--muted)]">Lösung · {idx + 1}/{STEPS.length}</span>
                 <button onClick={() => setShowSol(false)} className="text-xs text-[var(--muted)] underline underline-offset-2">ausblenden</button>
