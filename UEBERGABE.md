@@ -75,3 +75,8 @@ Commits als Claude mit Co-Authored-By-Trailer; Passwörter nie eintragen; LearnS
 - Das Maskottchen heißt **Sumi**. In der LearnSum-Wiederholung steht Sumi groß unter der Karte und sagt Hinweise und Lösungen (inkl. `explain`) in einer Sprechblase; im Feed ebenso nach der Antwort.
 - Tafel: Knopf „Taschenrechner“ öffnet LearnPad (`public/learn-pad.js`, aus Gustavs Quellen neu gebaut, byte-identisch, 27 Tests grün; Lizenzen in `public/learn-pad-LIZENZEN.txt`) als schwebendes Fenster (`app/lernreise/Rechner.tsx`): am Balken ziehen, Ecke unten rechts für die Größe, Lage pro Gerät gemerkt. Geteilt: offen/zu und jede in Main eingegebene Rechnung gelten für alle im Raum (kv `calc:open`, `calc:log`); Rechnungen über die Integral-/Ableitungs-Formulare bleiben lokal.
 - Tafel: die Knöpfe + und − rechts sind entfernt (Zoom per Finger/Mausrad, 1:1 bleibt).
+
+## Landingpage (21.12., Branch `claude/landingpage`)
+- Statische Seite `public/landing/index.html` (+ `gustav.webp`, `gustav-2.webp`), erreichbar unter `/landing` (Rewrite in `next.config.ts`). Nutzt `/learnsum-mark.js` und `/film/*` aus `public`.
+- Aufbau: Hero Gustav × Sumi (Rücken an Rücken), Über mich, Idee, Film, So funktioniert es, Funktionen, Beta im Browser (→ `/`), FAQ, Kontakt.
+- Platzhalter: E-Mail, Telefon, Preis, Impressum/Datenschutz; Kontaktformular verschickt noch nichts.
