@@ -533,8 +533,10 @@ function order(n: number, seed: string) {
 /* Sumi-Shop (Beta): Sums gibt es für Lernzeit im Feed und vom Lehrer.
    Aufbau wie der Biberbau in Castor: links Sumi zum Anprobieren, rechts die Sachen; Antippen = anprobieren,
    im Schrank Antippen = anziehen/ausziehen. Kisten öffnen sich in einem eigenen Bild (BoxOpening). */
-type Tab = 'kisten' | Slot | 'meins';
-const TABS: [Tab, string][] = [['kisten', 'Kisten'], ['kopf', 'Kopf'], ['hals', 'Hals'], ['extra', 'Daneben'], ['meins', 'Schrank']];
+// Sachen gibt es nur aus Kisten (oder vom Lehrer); im Schrank wird an- und ausgezogen.
+type Tab = 'kisten' | 'meins';
+const TABS: [Tab, string][] = [['kisten', 'Kisten'], ['meins', 'Schrank']];
+const SLOTS: [Slot, string][] = [['kopf', 'Kopf'], ['hals', 'Hals'], ['extra', 'Daneben']];
 const RAR_ORDER = { g: 0, s: 1, e: 2, l: 3 } as const;
 
 function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; onShop: (s: Shop) => void; onClose: () => void }) {
@@ -558,14 +560,14 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
     return j as { shop: Shop; won?: string };
   };
   const fail = (e: unknown) => setMsg(e instanceof TypeError ? 'Keine Verbindung' : (e as Error).message);
-  const act = async (action: 'buy' | 'equip', item: string) => {
+  const act = async (action: 'equip', item: string) => {
     setBusy(item);
     setMsg('');
     try {
       const j = await post({ action, item });
       onShop(j.shop);
       setHop((h) => h + 1);
-      if (action === 'buy') mascot('celebrate');
+      mascot('joy');
     } catch (e) {
       fail(e);
     } finally {
@@ -586,7 +588,7 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
     }
   };
 
-  const list = ITEMS.filter((it) => (tab === 'meins' ? shop.owned.includes(it.id) : it.slot === tab && (!it.lehrer || shop.owned.includes(it.id)))).sort(
+  const list = ITEMS.filter((it) => shop.owned.includes(it.id)).sort(
     (x, y) => RAR_ORDER[y.rarity] - RAR_ORDER[x.rarity] || x.name.localeCompare(y.name, 'de'),
   );
   const left = ITEMS.filter((i) => !i.lehrer && !shop.owned.includes(i.id)).length;
@@ -598,7 +600,6 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
   const rc = it ? RARITY[it.rarity].color : '#5f8fa3';
 
   const tile = (x: (typeof ITEMS)[number]) => {
-    const o = shop.owned.includes(x.id);
     const w = shop.equipped[x.slot] === x.id;
     return (
       <button
@@ -606,47 +607,29 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
         onClick={() => {
           setSel(x.id);
           setMsg('');
-          if (tab === 'meins') act('equip', x.id);
+          act('equip', x.id);
         }}
         disabled={busy === x.id}
         title={x.name}
-        aria-label={`${x.name}, ${RARITY[x.rarity].name}${w ? ', angezogen' : o ? ', im Schrank' : ''}`}
-        className={`ls-kachel relative flex flex-col items-center pt-1 pb-1.5 rounded-2xl transition-transform hover:-translate-y-0.5 ${sel === x.id ? 'bg-[#eef5f7]' : ''} ${w ? 'an' : ''}`}
+        aria-label={`${x.name}, ${RARITY[x.rarity].name}${w ? ', angezogen' : ''}`}
+        className={`ls-kachel relative flex flex-col items-center p-1 rounded-2xl transition-transform hover:-translate-y-0.5 ${sel === x.id ? 'bg-[#eef5f7]' : ''} ${w ? 'an' : ''}`}
       >
         <RarityFrame rarity={x.rarity} size={78}>
           <ItemPic id={x.id} size={42} />
         </RarityFrame>
-        <span className="h-4 mt-0.5 text-[11px] font-semibold inline-flex items-center gap-0.5 text-[#9a6f10]">
-          {!o && !x.lehrer && (
-            <>
-              <SumCoin size={12} />
-              {x.price}
-            </>
-          )}
-        </span>
       </button>
     );
   };
 
-  let action: React.ReactNode = <p className="text-sm text-[var(--muted)] sm:text-center">Antippen zum Anprobieren</p>;
-  if (it) {
-    const fehlt = it.price - have;
-    action = owned ? (
+  let action: React.ReactNode = (
+    <p className="text-sm text-[var(--muted)] sm:text-center">{shop.owned.length ? 'Im Schrank antippen = anziehen / ausziehen' : 'Öffne eine Kiste für dein erstes Teil'}</p>
+  );
+  if (it && owned)
+    action = (
       <button disabled={!!busy} onClick={() => act('equip', it.id)} className={`w-full py-2.5 rounded-xl text-sm font-medium border ${worn ? 'bg-white border-[var(--line)]' : 'okto-dark border-transparent'}`}>
         {busy === it.id ? '…' : worn ? 'Ausziehen' : 'Anziehen'}
       </button>
-    ) : it.lehrer ? (
-      <p className="text-sm text-[var(--muted)] text-center">Gibt es nur vom Lehrer.</p>
-    ) : (
-      <button disabled={!!busy || fehlt > 0} onClick={() => act('buy', it.id)} className={`w-full py-2.5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 ${fehlt > 0 ? 'bg-[#f3f2ee] text-[var(--muted)]' : 'okto-dark'}`}>
-        {busy === it.id ? '…' : fehlt > 0 ? `Noch ${fehlt} Sums sammeln` : (
-          <>
-            Kaufen · <SumCoin size={16} /> {it.price}
-          </>
-        )}
-      </button>
     );
-  }
 
   return (
     <div className="fixed inset-0 z-50 bg-[#0b2231]/55 backdrop-blur-[2px] flex items-stretch sm:items-center justify-center sm:p-4" onClick={onClose}>
@@ -741,11 +724,17 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
               </div>
             ) : (
               <>
-                {tab === 'meins' && list.length > 0 && <p className="px-1 pb-2 text-xs text-[var(--muted)]">Antippen = anziehen / ausziehen</p>}
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-1 gap-y-2">
-                  {list.length === 0 && <p className="col-span-full px-1 text-sm text-[var(--muted)]">Noch leer</p>}
-                  {list.map(tile)}
-                </div>
+                {list.length === 0 && <p className="px-1 text-sm text-[var(--muted)]">Noch leer. Öffne eine Kiste!</p>}
+                {SLOTS.map(([slot, label]) => {
+                  const teile = list.filter((x) => x.slot === slot);
+                  if (!teile.length) return null;
+                  return (
+                    <div key={slot} className="mb-3">
+                      <div className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">{label}</div>
+                      <div className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-1 gap-y-1">{teile.map(tile)}</div>
+                    </div>
+                  );
+                })}
               </>
             )}
           </div>

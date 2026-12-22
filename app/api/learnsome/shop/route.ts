@@ -34,14 +34,8 @@ export async function POST(req: NextRequest) {
     const it = typeof b.item === 'string' ? itemById(b.item) : undefined;
     if (!it) return NextResponse.json({ error: 'unbekannt' }, { status: 400 });
     if (b.action === 'buy') {
-      if (!shop.owned.includes(it.id)) {
-        if (it.lehrer) return NextResponse.json({ error: 'Gibt es nur vom Lehrer' }, { status: 400 });
-        const { total } = await getLsTime(id, '');
-        if (sums(total, shop) < it.price) return NextResponse.json({ error: 'Zu wenige Sums' }, { status: 400 });
-        shop.owned.push(it.id);
-        shop.spent += it.price;
-      }
-      shop.equipped[it.slot] = it.id;
+      // Einzelkauf gibt es nicht mehr: Sachen kommen nur aus Kisten
+      return NextResponse.json({ error: 'Sachen gibt es nur aus Kisten' }, { status: 400 });
     } else if (b.action === 'equip') {
       if (!shop.owned.includes(it.id)) return NextResponse.json({ error: 'nicht gekauft' }, { status: 400 });
       if (shop.equipped[it.slot] === it.id) delete shop.equipped[it.slot];
