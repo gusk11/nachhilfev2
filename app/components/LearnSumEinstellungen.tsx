@@ -12,15 +12,17 @@ export default function LearnSumEinstellungen({ studentId }: { studentId: number
   const [giftWhy, setGiftWhy] = useState('');
   const [awN, setAwN] = useState(20);
   const [awWhy, setAwWhy] = useState('Stunde');
+  const [loadErr, setLoadErr] = useState('');
 
   useEffect(() => {
-    fetch(`/api/students/${studentId}/learnsome`, { credentials: 'include' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { cfg: LsCfg; sums?: number; awards?: Award[]; owned?: string[] } | null) => {
-        setCfg(j?.cfg ?? DEFAULT_CFG);
-        if (j) setBank({ sums: j.sums ?? 0, awards: j.awards ?? [], owned: j.owned ?? [] });
+    // Bei Fehlern keine Schalter zeigen: sonst würde ein Klick die echten Einstellungen mit Standardwerten überschreiben
+    fetch(`/api/students/${studentId}/learnsome`, { credentials: 'include', signal: AbortSignal.timeout(15000) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j: { cfg?: LsCfg; sums?: number; awards?: Award[]; owned?: string[] }) => {
+        setCfg(j.cfg ?? DEFAULT_CFG);
+        setBank({ sums: j.sums ?? 0, awards: j.awards ?? [], owned: j.owned ?? [] });
       })
-      .catch(() => setCfg(DEFAULT_CFG));
+      .catch((e) => setLoadErr(e instanceof Error && e.name === 'TimeoutError' ? 'Server antwortet nicht' : `Fehler ${e instanceof Error ? e.message : ''}`.trim()));
   }, [studentId]);
 
   const save = async (next: LsCfg) => {
@@ -59,7 +61,13 @@ export default function LearnSumEinstellungen({ studentId }: { studentId: number
   const award = () => (awN ? send({ award: { n: awN, why: awWhy.trim() } }) : undefined);
   const giveItem = () => send({ gift: { item: gift, why: giftWhy.trim() } });
 
-  if (!cfg) return null;
+  if (!cfg)
+    return (
+      <div className="mt-6 text-sm text-white/70">
+        <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-1">LearnSum · Sumi-Shop</h3>
+        {loadErr ? `Einstellungen konnten nicht geladen werden (${loadErr}). Bitte später noch mal öffnen.` : 'Lädt …'}
+      </div>
+    );
   const setGoal = (g: Partial<Goal>) => {
     const goal = { ...cfg.goal, ...g };
     if (goal.type !== 'off' && !goal.n) goal.n = goal.type === 'cards' ? 20 : 15;
