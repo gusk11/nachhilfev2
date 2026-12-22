@@ -96,7 +96,7 @@ learnsome-mark{display:block}
 }
 
 /* Idee */
-.sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(14px,3vw,28px);align-items:stretch}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3vw,28px);align-items:stretch}
 .side{background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:clamp(20px,3vw,30px)}
 .who{display:flex;align-items:center;gap:14px;margin-bottom:16px}
 .who img{width:60px;height:60px;border-radius:50%;object-fit:cover}
@@ -279,7 +279,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <a class="logo" href="#top"><learnsome-mark></learnsome-mark>Gustav Kaufmann</a>
     <nav class="links" aria-label="Hauptnavigation">
-      <a href="#idee">Idee</a><a href="#ausprobieren">Ausprobieren</a><a href="#ueber-mich">Über mich</a><a href="#stimmen">Stimmen</a><a href="#ablauf">Ablauf</a><a href="#faq">FAQ</a>
+      <a href="#idee">Idee</a><a href="#ueber-mich">Über mich</a><a href="#stimmen">Stimmen</a><a href="#ausprobieren">Ausprobieren</a><a href="#ablauf">Ablauf</a><a href="#faq">FAQ</a>
     </nav>
     <a class="btn cta" href="#kontakt">Nachhilfe anfragen</a>
   </div>
@@ -326,7 +326,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
           <li><b>Mit Plan.</b> Jede Stunde folgt einem klaren Lernpfad.</li>
         </ul>
       </div>
-      <div class="back" aria-hidden="true">Rücken an Rücken</div>
       <div class="side">
         <div class="who"><learnsome-mark data-e="wink"></learnsome-mark><div><b>Sumi</b><span>zwischen den Stunden</span></div></div>
         <ul>
@@ -360,6 +359,29 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   </div>
 </section>
 
+<section class="me white" id="ueber-mich">
+  <div class="wrap">
+    <div class="photo"><img src="/landing/desk.webp" alt="Gustav Kaufmann am Schreibtisch mit Tablet" width="800" height="1000" loading="lazy"></div>
+    <div>
+      <h2>Hi, ich bin Gustav.</h2>
+      <p class="lead">Abi 2025, schon immer begeistert von Mathe, heute studiere ich Chemie. Am meisten Spaß macht es mir, Themen so zu erklären, dass es klick macht.</p>
+      <p class="lead">Beim Beschäftigen mit dem Lernen selbst habe ich gemerkt: Jeder lernt anders, aber gute Konzepte machen es für alle leichter. So ist Sumi entstanden, spielerisch und trotzdem professionell.</p>
+      <ul class="facts" id="facts"></ul>
+      <div class="ctarow" style="margin-top:26px"><a class="btn cta big" href="#kontakt">Lass uns kennenlernen →</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="voices" id="stimmen" aria-label="Kundenmeinungen">
+  <div class="wrap">
+    <div class="head">
+      <h2>Das sagen meine Schüler</h2>
+    </div>
+  </div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Kundenmeinungen, mit Pfeiltasten blättern"></div>
+  <div class="rnav"><button type="button" id="rprev" aria-label="Vorherige Meinung">←</button><button type="button" id="rnext" aria-label="Nächste Meinung">→</button></div>
+</section>
+
 <section class="white" id="ausprobieren">
   <div class="wrap">
     <div class="head">
@@ -379,29 +401,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     </div>
     <div class="ctarow"><a class="btn cta big" href="#kontakt">Nachhilfe anfragen →</a><span>Den vollen Zugang gibt es mit der Nachhilfe.</span></div>
   </div>
-</section>
-
-<section class="me" id="ueber-mich">
-  <div class="wrap">
-    <div class="photo"><img src="/landing/desk.webp" alt="Gustav Kaufmann am Schreibtisch mit Tablet" width="800" height="1000" loading="lazy"></div>
-    <div>
-      <h2>Hi, ich bin Gustav.</h2>
-      <p class="lead">Abi 2025, schon immer begeistert von Mathe, heute studiere ich Chemie. Am meisten Spaß macht es mir, Themen so zu erklären, dass es klick macht.</p>
-      <p class="lead">Beim Beschäftigen mit dem Lernen selbst habe ich gemerkt: Jeder lernt anders, aber gute Konzepte machen es für alle leichter. So ist Sumi entstanden, spielerisch und trotzdem professionell.</p>
-      <ul class="facts" id="facts"></ul>
-      <div class="ctarow" style="margin-top:26px"><a class="btn cta big" href="#kontakt">Lass uns kennenlernen →</a></div>
-    </div>
-  </div>
-</section>
-
-<section class="voices white" id="stimmen" aria-label="Kundenmeinungen">
-  <div class="wrap">
-    <div class="head">
-      <h2>Das sagen meine Schüler</h2>
-    </div>
-  </div>
-  <div class="rail" id="rail" tabindex="0" aria-label="Kundenmeinungen, mit Pfeiltasten blättern"></div>
-  <div class="rnav"><button type="button" id="rprev" aria-label="Vorherige Meinung">←</button><button type="button" id="rnext" aria-label="Nächste Meinung">→</button></div>
 </section>
 
 <section id="angebot">
