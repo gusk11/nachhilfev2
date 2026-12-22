@@ -10,6 +10,7 @@ import { GlassIconButton } from '@/app/components/GlassEffect';
 import RichContent from '@/app/components/RichContent';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { SumiTour, TourButton, type TourStep } from '@/app/components/SumiTour';
+import { an, vorname } from '@/lib/vorname';
 import { SumiDeko } from '@/app/components/SumiDeko';
 import { LiveLessonLink } from '@/app/components/LiveLessonLink';
 import { Loading } from '@/app/components/Logo';
@@ -143,11 +144,13 @@ export default function StudentDashboard() {
   const [shop, setShop] = useState<Shop | null>(null); // Sumis Sachen (nur mit Shop-Beta)
   const [live, setLive] = useState(false);
   const [tour, setTour] = useState(false);
+  const [vn, setVn] = useState(''); // Vorname: Sumi spricht den Schüler persönlich an
   useEffect(() => {
     fetch(`/api/learnsome?day=${dayKey(Date.now())}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; time?: { today: number }; shop?: Shop | null; live?: boolean } | null) => {
+      .then((j: { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; time?: { today: number }; shop?: Shop | null; live?: boolean; name?: string } | null) => {
         if (!j) return;
+        setVn(vorname(j.name));
         setShop(j.shop ?? null);
         setLive(!!j.live);
         const items = reviewItems(j.decks);
@@ -293,7 +296,7 @@ export default function StudentDashboard() {
         }}
       />
 
-      {tour && <SumiTour steps={TOUR} onClose={() => setTour(false)} />}
+      {tour && <SumiTour steps={tourSteps(vn)} onClose={() => setTour(false)} />}
       <nav className="shadow-lg relative z-10" style={{ background: 'var(--okto-panel)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -374,7 +377,7 @@ export default function StudentDashboard() {
         {/* LearnSum: heute fällig */}
         {today && today.cards > 0 && today.goal && !today.goal.done && (
           <MascotSay expression="focus" className="mb-2">
-            Hey, erledige noch deine Karten für heute! {today.goal.unit === 'Karten' ? `Noch ${today.goal.need - today.goal.have} ${today.goal.need - today.goal.have === 1 ? 'Karte' : 'Karten'}` : `Noch ${today.goal.need - today.goal.have} Minuten`} bis zu deinem Tagesziel.
+            Hey{vn ? ` ${vn}` : ''}, erledige noch deine Karten für heute! {today.goal.unit === 'Karten' ? `Noch ${today.goal.need - today.goal.have} ${today.goal.need - today.goal.have === 1 ? 'Karte' : 'Karten'}` : `Noch ${today.goal.need - today.goal.have} Minuten`} bis zu deinem Tagesziel.
           </MascotSay>
         )}
         {today && today.cards > 0 && (
@@ -493,7 +496,7 @@ export default function StudentDashboard() {
                 <h2 className="text-2xl font-bold mb-6 text-white"><span className="inline-flex items-center gap-2.5"><Icon name="cal" size={24} />Mein Stundenplan</span></h2>
                 <MascotSay expression={upcomingLessons.length ? 'wink' : 'think'} className="-mt-3 mb-5">
                   {upcomingLessons.length
-                    ? 'Hier siehst du deine nächsten Stunden. Steht eine Notiz dabei, ist das deine Vorbereitung bis dahin.'
+                    ? `Hier siehst du deine nächsten Stunden${an(vn)}. Steht eine Notiz dabei, ist das deine Vorbereitung bis dahin.`
                     : 'Gerade ist keine Stunde eingetragen. Sobald es einen Termin gibt, taucht er hier auf.'}
                 </MascotSay>
                 {upcomingLessons.length === 0 ? (
@@ -780,14 +783,14 @@ export default function StudentDashboard() {
 }
 
 /* Tutorial: Sumi zeigt einmal alle Werkzeuge. Schritte ohne Ziel auf der Seite werden übersprungen. */
-const TOUR: TourStep[] = [
-  { title: 'Hey, ich bin Sumi!', text: 'Ich zeig dir ganz kurz, was du hier alles findest. Mit „Weiter“ geht’s los.', e: 'wink' },
+const tourSteps = (vn: string): TourStep[] => [
+  { title: `Hey${vn ? ` ${vn}` : ''}, ich bin Sumi!`, text: 'Ich zeig dir ganz kurz, was du hier alles findest. Mit „Weiter“ geht’s los.', e: 'wink' },
   { target: 'beitreten', title: 'Stunde beitreten', text: 'Läuft gerade eine Stunde, erscheint hier „Beitreten“. Ein Klick und du bist an der digitalen Tafel dabei.', e: 'joy' },
   { target: 'naechste', title: 'Deine nächste Stunde', text: 'Hier stehen Tag, Uhrzeit und das Thema der nächsten Stunde.', e: 'focus' },
   { target: 'heute', title: 'LearnSum · Heute', text: 'Das sind die Karten, die du heute wiederholen solltest. Ich frag dich kurz ab, bevor du es vergisst.', e: 'idea' },
   { target: 'stundenplan', title: 'Stundenplan', text: 'Alle deine Termine auf einen Blick.', e: 'curious' },
   { target: 'unterlagen', title: 'Unterlagen', text: 'Hier sind alle Tafelbilder aus unseren Stunden und die Dokumente, die ich für dich hochgeladen habe: Probetests, Übersichten, Arbeitsblätter.', e: 'proud' },
   { target: 'learnsum', title: 'LearnSum', text: 'Hier lernst du mit Karteikarten. Für jede Minute gibt es einen Sum.', e: 'idea' },
-  { target: 'shop', title: 'Sumi-Shop', text: 'Mit deinen Sums kannst du mir Hüte, Früchte und mehr kaufen oder Kisten öffnen. Während der Stunde hat der Shop zu.', e: 'celebrate' },
-  { title: 'Das war’s schon!', text: 'Oben bei „Tutorial“ kannst du dir alles jederzeit noch mal zeigen lassen. Viel Spaß!', e: 'joy' },
+  { target: 'shop', title: 'Sumi-Shop', text: 'Mit deinen Sums öffnest du Kisten. Was drin ist, landet in meinem Schrank, und du kannst es mir anziehen. Während der Stunde hat der Shop zu.', e: 'celebrate' },
+  { title: 'Das war’s schon!', text: `Oben bei „Tutorial“ kannst du dir alles jederzeit noch mal zeigen lassen. Viel Spaß${an(vn)}!`, e: 'joy' },
 ];

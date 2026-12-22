@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { an, vorname } from '@/lib/vorname';
 import katex from 'katex';
 import { Loading, reactLogo } from '@/app/components/Logo';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
@@ -46,6 +47,9 @@ const LATER = 5; // übersprungene oder „Nochmal“-Karten kommen so viele Kar
 let uidN = 0;
 const uid = () => `e${++uidN}`;
 
+// Vorname des Schülers: Sumi spricht ihn im Feed und im Shop persönlich an
+const Vn = createContext('');
+
 export default function LearnSumPage() {
   const { id } = useParams<{ id: string }>();
   const [decks, setDecks] = useState<Deck[] | null>(null);
@@ -61,13 +65,15 @@ export default function LearnSumPage() {
   const [shop, setShop] = useState<Shop | null>(null);
   const [time, setTime] = useState({ today: 0, total: 0 });
   const [shopOpen, setShopOpen] = useState(false);
+  const [vn, setVn] = useState('');
   const [live, setLive] = useState(false); // läuft gerade eine Stunde? Dann ist der Shop zu
   const [doneKeys, setDoneKeys] = useState<Set<string>>(() => new Set()); // heute erledigt (Schwer/Gut/Leicht)
 
   useEffect(() => {
     fetch(`/api/learnsome?day=${dayKey(Date.now())}`, { signal: AbortSignal.timeout(20000) })
       .then(async (r) => (r.ok ? r.json() : Promise.reject(`${r.status} ${(await r.json().catch(() => ({}))).error ?? ''}`)))
-      .then((j: { decks: Deck[]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; shop?: Shop | null; time?: { today: number; total: number }; live?: boolean }) => {
+      .then((j: { decks: Deck[]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; shop?: Shop | null; time?: { today: number; total: number }; live?: boolean; name?: string }) => {
+        setVn(vorname(j.name));
         setDecks(j.decks);
         setCards(j.cards ?? {});
         setReviews(j.reviews ?? []);
@@ -176,6 +182,7 @@ export default function LearnSumPage() {
   const days = streak(reviews, now || 0);
 
   return (
+    <Vn.Provider value={vn}>
     <div className="okto-ls h-[100dvh] flex flex-col">
       <header className="shrink-0 bg-white/90 border-b border-[var(--line)]">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
@@ -261,6 +268,7 @@ export default function LearnSumPage() {
         />
       )}
     </div>
+    </Vn.Provider>
   );
 }
 
@@ -292,6 +300,7 @@ function Feed({
   onMore: () => void;
   hasNew: boolean;
 }) {
+  const vn = useContext(Vn);
   const [list, setList] = useState(entries0);
   const [cur, setCur] = useState(0);
   const [reached, setReached] = useState(0);
@@ -389,7 +398,7 @@ function Feed({
         {atEnd && (
           <section data-i={list.length} className="snap-start snap-always h-full flex flex-col items-center justify-center gap-3 px-6 text-center">
             <Mascot size={84} expression="celebrate" />
-            <h2 className="text-3xl" style={{ fontFamily: 'var(--f-head)' }}>{list.length ? 'Geschafft' : today ? 'Heute ist alles wiederholt' : 'Leeres Deck'}</h2>
+            <h2 className="text-3xl" style={{ fontFamily: 'var(--f-head)' }}>{list.length ? `Geschafft${an(vn)}!` : today ? 'Heute ist alles wiederholt' : 'Leeres Deck'}</h2>
             <p className="text-[var(--muted)] max-w-sm text-sm">
               {left > 0
                 ? `Noch ${left} ${left === 1 ? 'Karte' : 'Karten'} ohne Bewertung – scroll nach oben oder bewerte sie, dann kommen sie zum richtigen Zeitpunkt wieder.`
@@ -437,6 +446,7 @@ function GradeButtons({ state, only, onRate }: { state?: CardState; only?: Grade
 
 function FeedCard({ entry, state, done, again, onRate, onSeen }: { entry: Entry; state?: CardState; done?: Grade | 'seen'; again: boolean; onRate: (g: Grade) => void; onSeen: () => void }) {
   const it = entry.item;
+  const vn = useContext(Vn);
   const [flip, setFlip] = useState(false);
   const [chosen, setChosen] = useState<number | null>(null);
   const opts = useMemo(() => (it.type === 'mc' ? order(it.options.length, `${entry.uid}:${state?.reps ?? 0}`) : []), [it, entry.uid, state?.reps]);
@@ -466,7 +476,7 @@ function FeedCard({ entry, state, done, again, onRate, onSeen }: { entry: Entry;
               <p className="text-[17px] leading-relaxed border-l-2 border-[var(--steel)] pl-4"><Rich text={it.back} /></p>
               {done ? doneNote : (
                 <>
-                  <MascotSay expression="think" size={52} className="mt-5">Und, wusstest du es? Sei ehrlich, dann kommt die Karte genau zum richtigen Zeitpunkt wieder.</MascotSay>
+                  <MascotSay expression="think" size={52} className="mt-5">Und{an(vn)}, wusstest du es? Sei ehrlich, dann kommt die Karte genau zum richtigen Zeitpunkt wieder.</MascotSay>
                   <GradeButtons state={state} onRate={onRate} />
                 </>
               )}
@@ -505,7 +515,7 @@ function FeedCard({ entry, state, done, again, onRate, onSeen }: { entry: Entry;
           </div>
           {chosen !== null && (
             <MascotSay expression={chosen === it.answer ? 'joy' : 'unsure'} size={58} className="mt-5">
-              {chosen === it.answer ? 'Genau richtig! Wie leicht war das?' : <>Nicht ganz. Richtig ist <b><Rich text={it.options[it.answer]} /></b>. Die Frage kommt gleich noch einmal.</>}
+              {chosen === it.answer ? `Genau richtig${an(vn)}! Wie leicht war das?` : <>Nicht ganz. Richtig ist <b><Rich text={it.options[it.answer]} /></b>. Die Frage kommt gleich noch einmal.</>}
               {it.explain && <> <Rich text={it.explain} /></>}
             </MascotSay>
           )}
@@ -540,6 +550,7 @@ const SLOTS: [Slot, string][] = [['kopf', 'Kopf'], ['hals', 'Hals'], ['extra', '
 const RAR_ORDER = { g: 0, s: 1, e: 2, l: 3 } as const;
 
 function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; onShop: (s: Shop) => void; onClose: () => void }) {
+  const vn = useContext(Vn);
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
   const [tab, setTab] = useState<Tab>('kisten');
@@ -622,7 +633,7 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
   };
 
   let action: React.ReactNode = (
-    <p className="text-sm text-[var(--muted)] sm:text-center">{shop.owned.length ? 'Im Schrank antippen = anziehen / ausziehen' : 'Öffne eine Kiste für dein erstes Teil'}</p>
+    <p className="text-sm text-[var(--muted)] sm:text-center">{shop.owned.length ? `Hi${vn ? ` ${vn}` : ''}! Im Schrank antippen = anziehen / ausziehen` : `Hi${vn ? ` ${vn}` : ''}! Öffne eine Kiste für dein erstes Teil`}</p>
   );
   if (it && owned)
     action = (
@@ -780,6 +791,7 @@ function RarityFrame({ rarity, size, children }: { rarity: keyof typeof RARITY; 
 const FUNKEN: [number, number][] = [[-120, -90], [110, -110], [-60, -170], [70, -180], [-150, -20], [150, -30], [-90, -140], [20, -200], [130, -70], [-20, -150]];
 function BoxOpening({ box, won, onReveal, onDone }: { box: Box; won: string; onReveal: () => void; onDone: () => void }) {
   const it = itemById(won);
+  const vn = useContext(Vn);
   const [phase, setPhase] = useState<'zu' | 'los' | 'offen' | 'zeigt'>('zu');
   const revealed = useRef(false);
   const onRevealRef = useRef(onReveal);
@@ -843,7 +855,7 @@ function BoxOpening({ box, won, onReveal, onDone }: { box: Box; won: string; onR
             {RARITY[it.rarity].name}
           </div>
           <div className="text-3xl" style={{ fontFamily: 'var(--f-head)', color: '#fff' }}>{it.name}</div>
-          <p className="text-sm text-white/75 mt-1">Sumi hat es gleich angezogen.</p>
+          <p className="text-sm text-white/75 mt-1">Glückwunsch{an(vn)}! Ich hab es gleich angezogen.</p>
           <button autoFocus onClick={onDone} className="mt-5 bg-white text-[var(--ink)] px-6 py-2.5 rounded-xl text-sm font-semibold">
             Super!
           </button>
