@@ -243,9 +243,10 @@ details.why[open] summary::after{transform:rotate(45deg)}
 .av img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 6px 18px rgba(17,53,75,.15)}
 .av p{font-size:15px;color:var(--muted)}
 .cal{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(17,53,75,.1);min-height:280px}
-.calendly-inline-widget{min-width:280px;height:700px}
-.calfb{display:none;padding:clamp(22px,4vw,38px);gap:14px;justify-items:start}
-.cal.fb .calendly-inline-widget{display:none}.cal.fb .calfb{display:grid}
+.calendly-inline-widget{min-width:280px;height:700px;display:none}
+.cal.on .calendly-inline-widget{display:block}.cal.on .calfb{display:none}
+.calfb{display:grid;padding:clamp(22px,4vw,38px);gap:14px;justify-items:start}
+.calbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .calfb learnsome-mark{width:76px}.calfb h3{font-size:25px}.calfb p{color:var(--muted)}
 .small{font-size:13px;color:var(--muted)}
 @media(max-width:860px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -446,13 +447,16 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div class="av"><img src="/landing/avatar.webp" alt=""><p>Ich freue mich auf dich.<br>Gustav</p></div>
     </div>
     <div class="cal" id="cal">
-      <div class="calendly-inline-widget" data-url="https://calendly.com/gustavkaufmanncoaching/kostenloses-erstgesprach?hide_gdpr_banner=1&amp;primary_color=2f6f84"></div>
+      <div class="calendly-inline-widget" data-url="https://calendly.com/nachhilfemitgustav/kostenloses-erstgesprach?hide_gdpr_banner=1&amp;primary_color=2f6f84"></div>
       <div class="calfb">
         <learnsome-mark data-e="wink" aria-hidden="true"></learnsome-mark>
         <h3>Termin direkt bei Calendly buchen</h3>
-        <p>Wähle einen freien Termin für dein kostenloses Erstgespräch. Die Buchung öffnet sich in einem neuen Fenster.</p>
-        <a class="btn cta big" href="https://calendly.com/gustavkaufmanncoaching/kostenloses-erstgesprach" target="_blank" rel="noopener">Termin auswählen →</a>
-        <p class="small">Mit der Buchung gelten die Hinweise in der <a href="/landing/datenschutz.html#calendly">Datenschutzerklärung</a>.</p>
+        <p>Wähle einen freien Termin für dein kostenloses Erstgespräch. Der Kalender kommt von Calendly und wird erst geladen, wenn du ihn öffnest.</p>
+        <div class="calbtns">
+          <button type="button" class="btn cta big" id="calLaden">Kalender hier öffnen</button>
+          <a class="btn ghost big" href="https://calendly.com/nachhilfemitgustav/kostenloses-erstgesprach" target="_blank" rel="noopener">In neuem Tab</a>
+        </div>
+        <p class="small">Mit dem Öffnen werden Daten an Calendly (USA) übertragen. Mehr in der <a href="/landing/datenschutz.html#calendly">Datenschutzerklärung</a>.</p>
       </div>
     </div>
   </div>
@@ -712,12 +716,15 @@ if (innerWidth > 560) setTimeout(showToast, 3500);
 new IntersectionObserver(es => { if (es[0].isIntersecting) showToast(); }, { threshold: .3 }).observe($('ueber-mich'));
 new IntersectionObserver(es => { onDeal = es[0].isIntersecting; if (onDeal) toast.classList.remove('on'); }).observe($('angebot'));
 
-/* Calendly: echtes Widget, sonst Buchungsknopf */
-const cal = $('cal'), fb = () => cal.classList.add('fb');
-const cs = document.createElement('script');
-cs.src = 'https://assets.calendly.com/assets/external/widget.js'; cs.async = true; cs.onerror = fb;
-document.body.appendChild(cs);
-setTimeout(() => { if (!cal.querySelector('iframe')) fb(); }, 5000);
+/* Calendly: Zwei-Klick-Lösung. Vor dem Klick keine Verbindung zu Calendly. */
+const cal = $('cal'), calUrl = 'https://calendly.com/nachhilfemitgustav/kostenloses-erstgesprach';
+$('calLaden').addEventListener('click', () => {
+  cal.classList.add('on');
+  const cs = document.createElement('script');
+  cs.src = 'https://assets.calendly.com/assets/external/widget.js'; cs.async = true;
+  cs.onerror = () => { cal.classList.remove('on'); window.open(calUrl, '_blank', 'noopener'); };
+  document.body.appendChild(cs);
+}, { once: true });
 }
 </script>
 </body>
