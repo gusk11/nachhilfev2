@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     '/api/learnsome': ['./content/learnsome/**/*'],
     '/api/learnsome/review': ['./content/learnsome/**/*'],
   },
+  // Landingpage (statisches HTML in public/landing) unter /landing
+  async rewrites() {
+    return [{ source: '/landing', destination: '/landing/index.html' }];
+  },
 };
 
 export default nextConfig;

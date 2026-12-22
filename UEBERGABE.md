@@ -75,3 +75,11 @@ Commits als Claude mit Co-Authored-By-Trailer; Passwörter nie eintragen; LearnS
 - Das Maskottchen heißt **Sumi**. In der LearnSum-Wiederholung steht Sumi groß unter der Karte und sagt Hinweise und Lösungen (inkl. `explain`) in einer Sprechblase; im Feed ebenso nach der Antwort.
 - Tafel: Knopf „Taschenrechner“ öffnet LearnPad (`public/learn-pad.js`, aus Gustavs Quellen neu gebaut, byte-identisch, 27 Tests grün; Lizenzen in `public/learn-pad-LIZENZEN.txt`) als schwebendes Fenster (`app/lernreise/Rechner.tsx`): am Balken ziehen, Ecke unten rechts für die Größe, Lage pro Gerät gemerkt. Geteilt: offen/zu und jede in Main eingegebene Rechnung gelten für alle im Raum (kv `calc:open`, `calc:log`); Rechnungen über die Integral-/Ableitungs-Formulare bleiben lokal.
 - Tafel: die Knöpfe + und − rechts sind entfernt (Zoom per Finger/Mausrad, 1:1 bleibt).
+
+## Landingpage (21.12., Branch `claude/landingpage`)
+- Statische Seiten in `public/landing/`: `index.html` (unter `/landing`, Rewrite in `next.config.ts`), `impressum.html`, `datenschutz.html`. Bilder `duo/desk/avatar.webp`, Schriften selbst gehostet (`fonts.css`, `fonts/`), nutzt `/learnsum-mark.js` und `/film/*`.
+- Kundenmeinungen (`#stimmen`): Kristian echt und wörtlich in der Mitte; Matthias, Hannes, Georg, Tim sind Beispieltexte, vor dem Livegang durch echte ersetzen.
+- Aufbau (v4): Sale-Leiste + kleiner Sale-Hinweis unten links (max. 2× pro Besuch, auf dem Handy als einzeilige Pille), Hero (mobil: Bild zuerst, CTA direkt darunter), Idee mit aufklappbarer Leiste „Warum das funktioniert“ (3 Punkte + Vergessenskurve), LearnSum (3 Kernaspekte + Film), Demo mit einfachen Karten (Umdrehen + Antippen), Über mich, Stimmen, Sale-Angebot, Ablauf als Stationenpfad, Calendly-Erstgespräch (Fallback-Knopf), FAQ.
+- Kontakt-E-Mail überall: nachhilfemitgustav@gmail.com; Geschäftsbezeichnung „Nachhilfe Gustav Kaufmann“; Kleinunternehmer (§ 19 UStG) im Impressum und in der Kosten-FAQ.
+- Rechtstexte aus gustavkaufmannwebsite übernommen und auf Nachhilfe angepasst (Qualifikationen/Gewerbe, Kontaktformular, Linkseite, Social entfernt).
+- Platzhalter: Rabatt −20 % und Bedingungen des Sales.
