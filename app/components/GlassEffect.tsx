@@ -84,7 +84,7 @@ export const GlassIconButton: React.FC<{
   onClick?: () => void;
   isActive?: boolean;
 }> = ({ emoji, icon, label, onClick, isActive }) => (
-  <div onClick={onClick} className="group relative cursor-pointer" role="button" aria-label={label}>
+  <div onClick={onClick} className="group relative cursor-pointer flex flex-col items-center" role="button" aria-label={label}>
     <GlassEffect
       className={`rounded-2xl h-16 w-16 sm:h-20 sm:w-20 flex items-center justify-center transition-all duration-300 ${
         isActive
@@ -102,11 +102,7 @@ export const GlassIconButton: React.FC<{
       </div>
     </GlassEffect>
 
-    {/* Tooltip oben */}
-    <div className="absolute left-1/2 -translate-x-1/2 -top-9 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
-      <div className="text-xs font-semibold text-white bg-[#032e65] px-3 py-1 rounded-full whitespace-nowrap shadow-lg">
-        {label}
-      </div>
-    </div>
+    {/* Beschriftung immer sichtbar darunter (statt Tooltip beim Drüberfahren) */}
+    <div className={`mt-1.5 text-center text-xs sm:text-[13px] font-medium whitespace-nowrap ${isActive ? 'text-[#2f6f84]' : 'text-[var(--ink,#161719)]'}`}>{label}</div>
   </div>
 );

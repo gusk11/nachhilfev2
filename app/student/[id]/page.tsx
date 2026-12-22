@@ -441,7 +441,7 @@ export default function StudentDashboard() {
             <span data-tour="stundenplan">
             <GlassIconButton
               icon={<Icon name="cal" size={30} stroke={1.6} />}
-              label="Mein Stundenplan"
+              label="Stundenplan"
               isActive={openSection === 'schedule'}
               onClick={() => toggleSection('schedule')}
             />
