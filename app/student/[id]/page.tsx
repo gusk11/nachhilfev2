@@ -14,7 +14,8 @@ import { LiveLessonLink } from '@/app/components/LiveLessonLink';
 import { Loading } from '@/app/components/Logo';
 import TafelArchiv from '@/app/components/TafelArchiv';
 import { Icon } from '@/app/components/Icons';
-import { reviewItems, streak, todayPlan, type CardState } from '@/lib/srs';
+import { dayKey, reviewItems, streak, todayPlan, type CardState } from '@/lib/srs';
+import { goalProgress, type LsCfg } from '@/lib/learnsome-shop';
 
 interface Quiz {
   id: number;
@@ -137,16 +138,18 @@ export default function StudentDashboard() {
   }, [studentId]);
 
   // LearnSum: was heute zu wiederholen ist (FSRS)
-  const [today, setToday] = useState<{ total: number; due: number; fresh: number; lesson: number; streak: number; cards: number } | null>(null);
+  const [today, setToday] = useState<{ total: number; due: number; fresh: number; lesson: number; streak: number; cards: number; goal: ReturnType<typeof goalProgress> } | null>(null);
   useEffect(() => {
-    fetch('/api/learnsome')
+    fetch(`/api/learnsome?day=${dayKey(Date.now())}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[] } | null) => {
+      .then((j: { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; time?: { today: number } } | null) => {
         if (!j) return;
         const items = reviewItems(j.decks);
         const now = Date.now();
         const plan = todayPlan(items, j.cards ?? {}, now, j.weak);
-        setToday({ total: plan.queue.length, due: plan.due.length, fresh: plan.fresh.length + plan.lesson.length, lesson: plan.lesson.length, streak: streak(j.reviews ?? [], now), cards: items.length });
+        const day = dayKey(now);
+        const goal = j.cfg ? goalProgress(j.cfg.goal, (j.reviews ?? []).filter((t) => dayKey(t) === day).length, j.time?.today ?? 0) : null;
+        setToday({ total: plan.queue.length, due: plan.due.length, fresh: plan.fresh.length + plan.lesson.length, lesson: plan.lesson.length, streak: streak(j.reviews ?? [], now), cards: items.length, goal });
       })
       .catch(() => {});
   }, [studentId]);
@@ -349,10 +352,15 @@ export default function StudentDashboard() {
         )}
 
         {/* LearnSum: heute fällig */}
+        {today && today.cards > 0 && today.goal && !today.goal.done && (
+          <MascotSay expression="focus" className="mb-2">
+            Hey, erledige noch deine Karten für heute! {today.goal.unit === 'Karten' ? `Noch ${today.goal.need - today.goal.have} ${today.goal.need - today.goal.have === 1 ? 'Karte' : 'Karten'}` : `Noch ${today.goal.need - today.goal.have} Minuten`} bis zu deinem Tagesziel.
+          </MascotSay>
+        )}
         {today && today.cards > 0 && (
           <button
             onClick={() => router.push(`/student/${params.id}/learnsome${today.total ? '?heute=1' : ''}`)}
-            className="w-full text-left rounded-2xl shadow-2xl p-5 mb-8 flex items-center gap-4 border-l-4 border-emerald-300"
+            className={`w-full text-left rounded-2xl shadow-2xl p-5 mb-8 flex items-center gap-4 border-l-4 ${today.goal && !today.goal.done ? 'border-red-400 ring-2 ring-red-400/70' : 'border-emerald-300'}`}
             style={{ background: 'var(--okto-panel)', boxShadow: '0 10px 40px rgba(0,0,0,0.3)' }}
           >
             <span className="text-white/90"><Icon name="brain" size={32} stroke={1.6} /></span>
@@ -362,6 +370,11 @@ export default function StudentDashboard() {
                 {today.total ? `${today.total} ${today.total === 1 ? 'Karte' : 'Karten'}` : 'Alles wiederholt ✓'}
               </span>
               {today.fresh > 0 && <span className="block text-white/70 text-sm">davon {today.fresh} neu{today.lesson ? `, ${today.lesson} aus der letzten Stunde` : ''}</span>}
+              {today.goal && (
+                <span className={`inline-block mt-1.5 text-xs font-semibold px-2 py-0.5 rounded-full ${today.goal.done ? 'bg-emerald-300/25 text-emerald-100' : 'bg-red-400/30 text-red-100'}`}>
+                  {today.goal.done ? 'Tagesziel geschafft ✓' : `Tagesziel: ${today.goal.have} / ${today.goal.need} ${today.goal.unit}`}
+                </span>
+              )}
             </span>
             {today.streak > 0 && <span className="text-white/90 text-sm whitespace-nowrap inline-flex items-center gap-1"><Icon name="flame" size={15} /> {today.streak}</span>}
             {today.total > 0 && <span className="okto-dark px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap">Los</span>}
@@ -416,12 +429,7 @@ export default function StudentDashboard() {
               isActive={openSection === 'availableDocuments'}
               onClick={() => toggleSection('availableDocuments')}
             />
-            <GlassIconButton
-              icon={<Icon name="upload" size={30} stroke={1.6} />}
-              label="Dateien hochladen"
-              isActive={openSection === 'uploadDocuments'}
-              onClick={() => toggleSection('uploadDocuments')}
-            />
+            {/* „Dateien hochladen“ ist für Schüler vorerst ausgeblendet (der Bereich darunter bleibt im Code) */}
             <GlassIconButton
               icon={<Icon name="image" size={30} stroke={1.6} />}
               label="Tafelbilder"

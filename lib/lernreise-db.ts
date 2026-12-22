@@ -540,3 +540,63 @@ export async function deleteLessonDay(room: string, day: string) {
   await ensureDays();
   await db()`DELETE FROM lesson_days WHERE room = ${room} AND day = ${day}::date`;
 }
+
+// ---- LearnSum: Einstellungen je Schüler (Tagesziel, Beta-Shop), Lernzeit und Shop ----
+let lsReady: Promise<void> | null = null;
+function ensureLs() {
+  if (!lsReady) {
+    lsReady = (async () => {
+      const sql = db();
+      const r = await sql`SELECT count(*)::int AS n FROM pg_tables WHERE schemaname = 'public' AND tablename IN ('learnsome_student', 'learnsome_time')`;
+      if (r[0].n === 2) return;
+      await sql`CREATE TABLE IF NOT EXISTS learnsome_student (
+        student_id INTEGER PRIMARY KEY, cfg JSONB NOT NULL DEFAULT '{}', shop JSONB NOT NULL DEFAULT '{}')`;
+      await sql`CREATE TABLE IF NOT EXISTS learnsome_time (
+        student_id INTEGER NOT NULL, day TEXT NOT NULL, sec INTEGER NOT NULL DEFAULT 0, t BIGINT NOT NULL,
+        PRIMARY KEY (student_id, day))`;
+    })().catch((e) => {
+      lsReady = null;
+      throw e;
+    });
+  }
+  return lsReady;
+}
+
+export async function getLsStudent(studentId: number): Promise<{ cfg: unknown; shop: unknown }> {
+  await ensureLs();
+  const r = await db()`SELECT cfg, shop FROM learnsome_student WHERE student_id = ${studentId}`;
+  return r.length ? { cfg: r[0].cfg, shop: r[0].shop } : { cfg: {}, shop: {} };
+}
+
+export async function putLsCfg(studentId: number, cfg: unknown) {
+  await ensureLs();
+  const sql = db();
+  await sql`INSERT INTO learnsome_student (student_id, cfg) VALUES (${studentId}, ${sql.json(cfg as never)})
+            ON CONFLICT (student_id) DO UPDATE SET cfg = EXCLUDED.cfg`;
+}
+
+export async function putLsShop(studentId: number, shop: unknown) {
+  await ensureLs();
+  const sql = db();
+  await sql`INSERT INTO learnsome_student (student_id, shop) VALUES (${studentId}, ${sql.json(shop as never)})
+            ON CONFLICT (student_id) DO UPDATE SET shop = EXCLUDED.shop`;
+}
+
+/** Lernzeit gutschreiben; höchstens so viel, wie seit der letzten Meldung vergangen ist. */
+export async function addLsTime(studentId: number, day: string, sec: number) {
+  await ensureLs();
+  const sql = db();
+  const now = NOW();
+  const r = await sql`SELECT t FROM learnsome_time WHERE student_id = ${studentId} ORDER BY t DESC LIMIT 1`;
+  const gap = r.length ? Math.floor((now - Number(r[0].t)) / 1000) + 2 : sec;
+  const add = Math.max(0, Math.min(sec, gap, 60));
+  await sql`INSERT INTO learnsome_time (student_id, day, sec, t) VALUES (${studentId}, ${day}, ${add}, ${now})
+            ON CONFLICT (student_id, day) DO UPDATE SET sec = learnsome_time.sec + ${add}, t = ${now}`;
+}
+
+export async function getLsTime(studentId: number, day: string) {
+  await ensureLs();
+  const r = await db()`SELECT COALESCE(SUM(sec), 0)::int AS total, COALESCE(SUM(sec) FILTER (WHERE day = ${day}), 0)::int AS today
+                       FROM learnsome_time WHERE student_id = ${studentId}`;
+  return { total: Number(r[0].total), today: Number(r[0].today) };
+}

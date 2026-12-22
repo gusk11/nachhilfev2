@@ -10,6 +10,7 @@ import { GlassIconButton } from '@/app/components/GlassEffect';
 import { LogoMark } from '@/app/components/Logo';
 import { LessonStarter } from '@/app/components/LessonStarter';
 import { PfadSimulation } from '@/app/components/PfadSimulation';
+import LearnSumEinstellungen from '@/app/components/LearnSumEinstellungen';
 import RichContent from '@/app/components/RichContent';
 import { Loading } from '@/app/components/Logo';
 import { Icon, type IconName } from '@/app/components/Icons';
@@ -1904,6 +1905,7 @@ export default function TeacherDashboard() {
                         </div>
                       </div>
                     </div>
+                    <LearnSumEinstellungen studentId={profileModal.id} />
                     </div>
                     <div className="border-t border-white/30 mb-6 md:hidden" />
                     <div>

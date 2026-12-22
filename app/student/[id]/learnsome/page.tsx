@@ -6,7 +6,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import { Loading, reactLogo } from '@/app/components/Logo';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
-import { dayEnd, fmtInterval, itemKey, previews, review, reviewItems, streak, todayPlan, type CardState, type Grade } from '@/lib/srs';
+import { dayEnd, dayKey, fmtInterval, itemKey, previews, review, reviewItems, streak, todayPlan, type CardState, type Grade } from '@/lib/srs';
+import { DEFAULT_CFG, ITEMS, goalProgress, stars, type LsCfg, type Shop } from '@/lib/learnsome-shop';
+import { ItemBild, SumiDeko } from '@/app/components/SumiDeko';
+import { mascot } from '@/app/components/Mascot';
 import { Icon } from '@/app/components/Icons';
 
 type Item =
@@ -54,15 +57,23 @@ export default function LearnSumPage() {
   const [now, setNow] = useState(0);
   const [run, setRun] = useState(0); // neu starten (Quelle gewechselt, „weiter lernen“)
   const [extra, setExtra] = useState(false); // „Weiter mit neuen Karten“: über das Tageslimit hinaus
+  const [cfg, setCfg] = useState<LsCfg>(DEFAULT_CFG);
+  const [shop, setShop] = useState<Shop | null>(null);
+  const [time, setTime] = useState({ today: 0, total: 0 });
+  const [shopOpen, setShopOpen] = useState(false);
+  const [doneKeys, setDoneKeys] = useState<Set<string>>(() => new Set()); // heute erledigt (Schwer/Gut/Leicht)
 
   useEffect(() => {
-    fetch('/api/learnsome', { signal: AbortSignal.timeout(20000) })
+    fetch(`/api/learnsome?day=${dayKey(Date.now())}`, { signal: AbortSignal.timeout(20000) })
       .then(async (r) => (r.ok ? r.json() : Promise.reject(`${r.status} ${(await r.json().catch(() => ({}))).error ?? ''}`)))
-      .then((j: { decks: Deck[]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[] }) => {
+      .then((j: { decks: Deck[]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; shop?: Shop | null; time?: { today: number; total: number } }) => {
         setDecks(j.decks);
         setCards(j.cards ?? {});
         setReviews(j.reviews ?? []);
         setWeak(j.weak ?? []);
+        if (j.cfg) setCfg(j.cfg);
+        setShop(j.shop ?? null);
+        if (j.time) setTime(j.time);
         setNow(Date.now());
       })
       .catch((e) => setError(`Konnte nicht geladen werden (${e instanceof Error ? e.name : String(e).slice(0, 160)}).`));
@@ -73,6 +84,7 @@ export default function LearnSumPage() {
 
   // Die Reihenfolge wird beim Start festgelegt und ändert sich durch Bewertungen nicht mehr
   const [entries, setEntries] = useState<Entry[] | null>(null);
+  // „Heute“: die Karten werden beim Start festgelegt; die Zahl wird nur kleiner, nie größer
   const started = useRef('');
   useEffect(() => {
     if (!decks || !now) return;
@@ -91,12 +103,60 @@ export default function LearnSumPage() {
     }
     setEntries(list);
   }, [decks, now, source, run, plan, cards, weak, extra, items]);
+  const todayKeys = useMemo(() => (entries && source === TODAY ? new Set(entries.map((e) => e.key).filter((k): k is string => !!k)) : null), [entries, source]);
+  const todayLeft = todayKeys ? [...todayKeys].filter((k) => !doneKeys.has(k)).length : plan.queue.length;
+
+  // Lernzeit im Feed messen: zählt nur, solange die Seite sichtbar ist und in der letzten Minute bedient wurde
+  useEffect(() => {
+    let lastAct = Date.now();
+    let acc = 0;
+    const act = () => (lastAct = Date.now());
+    const evs = ['pointerdown', 'wheel', 'keydown', 'touchstart', 'scroll'];
+    evs.forEach((e) => window.addEventListener(e, act, { capture: true, passive: true }));
+    const send = () => {
+      if (acc < 1) return;
+      const sec = Math.min(60, Math.round(acc));
+      acc = 0;
+      fetch('/api/learnsome/time', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ day: dayKey(Date.now()), sec }), keepalive: true })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: { today: number; total: number } | null) => j && setTime(j))
+        .catch(() => {});
+    };
+    const tick = setInterval(() => {
+      if (document.visibilityState === 'visible' && Date.now() - lastAct < 60000) {
+        acc += 1;
+        setTime((t) => ({ today: t.today + 1, total: t.total + 1 }));
+      }
+    }, 1000);
+    const flush = setInterval(send, 30000);
+    const hide = () => document.visibilityState === 'hidden' && send();
+    document.addEventListener('visibilitychange', hide);
+    return () => {
+      evs.forEach((e) => window.removeEventListener(e, act, { capture: true }));
+      clearInterval(tick);
+      clearInterval(flush);
+      document.removeEventListener('visibilitychange', hide);
+      send();
+    };
+  }, []);
+
+  // Tagesziel (vom Lehrer festgelegt)
+  const todayStr = dayKey(now || 0);
+  const goal = goalProgress(cfg.goal, reviews.filter((t) => dayKey(t) === todayStr).length, time.today);
+  const goalDone = !!goal?.done;
+  const wasDone = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!goal) return;
+    if (wasDone.current === false && goalDone) mascot('celebrate');
+    wasDone.current = goalDone;
+  }, [goal, goalDone]);
 
   // Bewertung: sofort lokal rechnen (flüssig), dann den Stand vom Server übernehmen
   const rate = useCallback((key: string, grade: Grade) => {
     const t = Date.now();
     setCards((c) => ({ ...c, [key]: review(c[key], grade, t) }));
     setReviews((r) => [...r, t]);
+    if (grade >= 2) setDoneKeys((d) => new Set(d).add(key));
     fetch('/api/learnsome/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, rating: grade }) })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { key: string; state: CardState } | null) => j && setCards((c) => ({ ...c, [j.key]: j.state })))
@@ -116,18 +176,42 @@ export default function LearnSumPage() {
       <header className="shrink-0 bg-white/90 border-b border-[var(--line)]">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <Link href={`/student/${id}`} className="flex items-center gap-2 text-[var(--ink)] shrink-0">
-            <Mascot size={30} listen />
+            {shop ? <SumiDeko size={30} equipped={shop.equipped} listen /> : <Mascot size={30} listen />}
             <span className="hidden sm:inline" style={{ fontFamily: 'var(--f-head)', fontSize: 20 }}>LearnSum</span>
           </Link>
-          {decks && decks.length > 0 && (
+          <span className="flex items-center gap-2 shrink-0">
+            {goal && (
+              <span
+                className={`text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${goal.done ? 'bg-[#e8f5ea] text-[#2f6e45]' : 'bg-[#fbeae7] text-[#9c3b2e]'}`}
+                title="Tagesziel"
+              >
+                {goal.done ? '✓ Tagesziel' : `Ziel ${goal.have}/${goal.need} ${goal.unit}`}
+              </span>
+            )}
+            {days > 0 && (
+              <span className="text-sm text-[var(--muted)] whitespace-nowrap inline-flex items-center gap-1" title="Tage in Folge gelernt">
+                <Icon name="flame" size={15} /> {days}
+              </span>
+            )}
+            {shop && (
+              <button onClick={() => setShopOpen(true)} className="h-9 px-3 rounded-full border border-[var(--line)] bg-white text-sm inline-flex items-center gap-1.5" aria-label="Sumi-Shop" title="Sumi-Shop">
+                <span aria-hidden>🎁</span> {stars(time.total, shop)} <span className="text-[#d9a520]" aria-hidden>★</span>
+              </button>
+            )}
+          </span>
+        </div>
+      </header>
+      {decks && decks.length > 0 && (
+        <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-3">
+          <div className="relative">
             <select
               value={source}
               onChange={(e) => restart(e.target.value)}
-              className="min-w-0 flex-1 max-w-xs h-9 px-3 rounded-full border border-[var(--line)] bg-white text-sm text-[var(--ink)]"
+              className="w-full h-12 pl-4 pr-10 appearance-none rounded-2xl border border-[var(--line)] bg-white text-[15px] text-[var(--ink)] font-medium cursor-pointer hover:border-[var(--ink)] transition-colors"
               aria-label="Was möchtest du lernen?"
             >
               <option value={TODAY}>
-                Heute{plan.queue.length ? ` · ${plan.queue.length} ${plan.queue.length === 1 ? 'Karte' : 'Karten'}` : ' · alles wiederholt'}
+                Heute{todayLeft ? ` · noch ${todayLeft} ${todayLeft === 1 ? 'Karte' : 'Karten'}` : ' · alles wiederholt'}
               </option>
               {decks.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -135,14 +219,13 @@ export default function LearnSumPage() {
                 </option>
               ))}
             </select>
-          )}
-          {days > 0 && (
-            <span className="text-sm text-[var(--muted)] whitespace-nowrap inline-flex items-center gap-1 shrink-0" title="Tage in Folge gelernt">
-              <Icon name="flame" size={15} /> {days}
-            </span>
-          )}
+            <svg className="absolute right-4 top-1/2 -translate-y-1/2" style={{ pointerEvents: 'none' }} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
         </div>
-      </header>
+      )}
+      {shopOpen && shop && <ShopPanel shop={shop} have={stars(time.total, shop)} onShop={setShop} onClose={() => setShopOpen(false)} />}
 
       {!decks && !error && <Loading full label="Dein Feed wird geladen …" />}
       {error && <p className="p-6 text-center text-[var(--muted)]">{error}</p>}
@@ -161,6 +244,7 @@ export default function LearnSumPage() {
           today={source === TODAY}
           nextDue={nextDue(cards, now)}
           now={now}
+          doneKeys={doneKeys}
           onRestart={() => restart(TODAY)}
           onMore={() => restart(TODAY, true)}
           hasNew={items.some((i) => !cards[i.key])}
@@ -182,10 +266,12 @@ function Feed({
   today,
   nextDue,
   now,
+  doneKeys,
   onRestart,
   onMore,
   hasNew,
 }: {
+  doneKeys: Set<string>;
   entries0: Entry[];
   cards: Record<string, CardState>;
   rate: (key: string, g: Grade) => void;
@@ -266,17 +352,23 @@ function Feed({
   const atEnd = reached >= list.length - 1;
   const left = list.slice(cur).filter((e) => ratable(e) && !rated[e.uid]).length;
 
+  // Fortschritt nur bei einem Themengebiet: erledigte Karten von allen Karten des Decks (wächst nicht beim Scrollen)
+  const deckKeys = useMemo(() => [...new Set(entries0.filter(ratable).map((e) => e.key as string))], [entries0]);
+  const deckDone = deckKeys.filter((k) => doneKeys.has(k)).length;
+
   return (
     <>
-      <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-3">
-        <div className="flex items-center justify-between text-xs text-[var(--muted)] mb-1.5">
-          <span className="truncate">{list[cur]?.deckTitle ?? ''}</span>
-          <span>{list.length ? `${Math.min(cur + 1, list.length)} / ${list.length}` : ''}</span>
+      {!today && deckKeys.length > 0 && (
+        <div className="shrink-0 max-w-2xl mx-auto w-full px-4 pt-3">
+          <div className="flex items-center justify-between text-xs text-[var(--muted)] mb-1.5">
+            <span>Fortschritt</span>
+            <span>{deckDone} / {deckKeys.length} Karten</span>
+          </div>
+          <div className="h-[3px] rounded-full bg-[var(--line)] overflow-hidden">
+            <div className="h-full bg-[var(--ink)] transition-all duration-300" style={{ width: `${(deckDone / deckKeys.length) * 100}%` }} />
+          </div>
         </div>
-        <div className="h-[3px] rounded-full bg-[var(--line)] overflow-hidden">
-          <div className="h-full bg-[var(--ink)] transition-all duration-300" style={{ width: `${list.length ? (Math.min(cur + 1, list.length) / list.length) * 100 : 100}%` }} />
-        </div>
-      </div>
+      )}
       <div ref={root} className="flex-1 min-h-0 overflow-y-auto snap-y snap-mandatory ls-scroll" style={{ WebkitOverflowScrolling: 'touch' }}>
         {shown.map((e, i) => (
           <section key={e.uid} data-i={i} className="snap-start snap-always h-full flex flex-col items-center justify-center px-4 py-5">
@@ -426,4 +518,64 @@ function order(n: number, seed: string) {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+/* Sumi-Shop (Beta): Sterne gibt es für Lernzeit im Feed */
+function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; onShop: (s: Shop) => void; onClose: () => void }) {
+  const [busy, setBusy] = useState('');
+  const [msg, setMsg] = useState('');
+  const act = async (action: 'buy' | 'equip', item: string) => {
+    setBusy(item);
+    setMsg('');
+    try {
+      const r = await fetch('/api/learnsome/shop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, item }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.shop) {
+        onShop(j.shop);
+        if (action === 'buy') mascot('celebrate');
+      } else setMsg(j.error ?? 'Hat nicht geklappt');
+    } catch {
+      setMsg('Keine Verbindung');
+    } finally {
+      setBusy('');
+    }
+  };
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-3" onClick={onClose}>
+      <div className="ls-pop w-full max-w-2xl max-h-[88dvh] overflow-y-auto bg-white rounded-2xl border border-[var(--line)] p-5 sm:p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start gap-4 mb-4">
+          <SumiDeko size={64} equipped={shop.equipped} expression="joy" />
+          <div className="flex-1 min-w-0">
+            <div className="text-xs uppercase tracking-widest text-[var(--steel)]">Sumi-Shop · Beta</div>
+            <h2 className="text-2xl" style={{ fontFamily: 'var(--f-head)' }}>Weihnachtssachen</h2>
+            <p className="text-sm text-[var(--muted)]">Für jede Minute Lernen im Feed gibt es einen Stern. Ob richtig oder falsch, ist egal.</p>
+          </div>
+          <button onClick={onClose} className="text-2xl leading-none text-[var(--muted)] hover:text-[var(--ink)]" aria-label="Schließen">×</button>
+        </div>
+        <div className="mb-4 text-sm font-medium">Du hast <span className="text-[#b7861a]">{have} ★</span></div>
+        {msg && <p className="mb-3 text-sm text-[#9c3b2e]">{msg}</p>}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {ITEMS.map((it) => {
+            const owned = shop.owned.includes(it.id);
+            const worn = shop.equipped[it.slot] === it.id;
+            const can = owned || have >= it.price;
+            return (
+              <div key={it.id} className={`rounded-xl border p-3 flex flex-col items-center text-center ${worn ? 'border-[var(--ink)]' : 'border-[var(--line)]'}`}>
+                <div className="h-20 flex items-end justify-center pt-4"><ItemBild id={it.id} size={52} /></div>
+                <div className="mt-2 font-medium text-sm">{it.name}</div>
+                <div className="text-xs text-[var(--muted)] mb-2">{it.note}</div>
+                <button
+                  disabled={!!busy || !can}
+                  onClick={() => act(owned ? 'equip' : 'buy', it.id)}
+                  className={`mt-auto w-full py-2 rounded-lg text-sm font-medium border ${owned ? (worn ? 'bg-white border-[var(--line)]' : 'okto-dark border-transparent') : can ? 'okto-dark border-transparent' : 'bg-[#f3f2ee] text-[var(--muted)] border-transparent'}`}
+                >
+                  {busy === it.id ? '…' : owned ? (worn ? 'Ausziehen' : 'Anziehen') : `${it.price} ★ kaufen`}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 }
