@@ -188,9 +188,10 @@ details.why[open] summary::after{transform:rotate(45deg)}
 .rail{display:flex;align-items:center;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:8px calc(50% - min(280px,41vw)) 18px;scrollbar-width:none;
 -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .rail::-webkit-scrollbar{display:none}
-.vc{margin:0;flex:0 0 min(560px,82vw);scroll-snap-align:center;filter:blur(3px);opacity:.4;transform:scale(.92);transition:filter .6s,opacity .6s,transform .6s;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 28px rgba(17,53,75,.06)}
+.vc{margin:0;flex:0 0 min(560px,82vw);scroll-snap-align:center;filter:blur(2px);opacity:.45;transform:scale(.92);transition:filter .2s,opacity .2s,transform .25s;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 28px rgba(17,53,75,.06)}
 .vc.big{border-color:#c9dde4}
 .vc.on{filter:none;opacity:1;transform:none;cursor:default}
+@media(max-width:700px){.vc{filter:none}.vc:not(.on){opacity:.6}}
 .vc:not(.on) *{pointer-events:none}
 .vp{display:flex;align-items:center;gap:14px}
 .ini{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 22px var(--f-head);color:#fff;flex:none}
@@ -606,9 +607,9 @@ const voices = [
 const rail = $('rail');
 rail.innerHTML = voices.map(v => `<figure class="vc${v.big ? ' big' : ''}"><div class="vp"><span class="ini" style="background:${v.c}" aria-hidden="true">${esc(v.n[0])}</span><div><b>${esc(v.n)}</b><span>${esc(v.r)}</span></div></div>${v.res ? `<span class="res">${esc(v.res)}</span>` : ''}<blockquote>${esc(v.t)}</blockquote>${v.big ? '<button type="button" class="more">Ganzen Text lesen</button>' : ''}</figure>`).join('');
 const cards = [...rail.children];
-let ri = 2, hover = false, pauseUntil = 0;
+let ri = 2, hover = false, pauseUntil = 0, lockUntil = 0;
 const mark2 = () => cards.forEach((c, i) => c.classList.toggle('on', i === ri));
-const showV = (i, smooth = true) => { ri = (i + cards.length) % cards.length; mark2(); const c = cards[ri]; rail.scrollTo({ left: c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' }); };
+const showV = (i, smooth = true) => { ri = (i + cards.length) % cards.length; mark2(); lockUntil = smooth ? Date.now() + 600 : 0; const c = cards[ri]; rail.scrollTo({ left: c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' }); };
 const nudge = () => pauseUntil = Date.now() + 9000;
 requestAnimationFrame(() => showV(2, false));
 $('rprev').addEventListener('click', () => { nudge(); showV(ri - 1); });
@@ -621,9 +622,14 @@ rail.addEventListener('click', e => {
 rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); nudge(); showV(ri + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(); showV(ri - 1); } });
 rail.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
 rail.addEventListener('pointerleave', () => hover = false);
-rail.addEventListener('touchstart', nudge, { passive: true });
-let scrollT;
-rail.addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(() => { const mid = rail.scrollLeft + rail.clientWidth / 2; let b = 0, d = 1e9; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; b = i; } }); if (b !== ri) { ri = b; mark2(); } }, 120); }, { passive: true });
+rail.addEventListener('touchstart', () => { nudge(); lockUntil = 0; }, { passive: true });
+/* Fokus folgt schon beim Wischen der mittleren Karte, nicht erst nach dem Stillstand */
+let scrollT, scrollRaf = 0;
+const pick = () => { scrollRaf = 0; const mid = rail.scrollLeft + rail.clientWidth / 2; let b = 0, d = 1e9; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; b = i; } }); if (b !== ri) { ri = b; mark2(); } };
+rail.addEventListener('scroll', () => {
+  clearTimeout(scrollT); scrollT = setTimeout(pick, 120);
+  if (!scrollRaf && Date.now() > lockUntil) scrollRaf = requestAnimationFrame(pick);
+}, { passive: true });
 let railSeen = false;
 new IntersectionObserver(es => railSeen = es[0].isIntersecting).observe(rail);
 const openCard = () => cards[ri].classList.contains('open');
