@@ -683,8 +683,6 @@ marks().then(() => {
   const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.play(x.target.dataset.e); io.unobserve(x.target); } }), { threshold: .6 });
   document.querySelectorAll('learnsome-mark[data-e]').forEach(m => io.observe(m));
 });
-const sayS = $('say-s'), lines = ['Ich erinnere!', '12 Karten heute.', 'Schwache Stellen zuerst.'];
-let li = 0; setInterval(() => { li = (li + 1) % lines.length; sayS.textContent = lines[li]; }, 3200);
 
 /* Schwebender CTA */
 const fl = $('float'), seen = new Map();
