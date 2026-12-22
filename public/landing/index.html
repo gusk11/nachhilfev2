@@ -185,23 +185,12 @@ details.why[open] summary::after{transform:rotate(45deg)}
 
 /* Stimmen */
 .voices .head{margin-inline:auto;text-align:center}
-.rail{display:flex;align-items:center;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:8px calc(50% - min(280px,41vw)) 18px;scrollbar-width:none;
--webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.rail::-webkit-scrollbar{display:none}
-.vc{margin:0;flex:0 0 min(560px,82vw);scroll-snap-align:center;filter:blur(3px);opacity:.4;transform:scale(.92);transition:filter .6s,opacity .6s,transform .6s;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 28px rgba(17,53,75,.06)}
-.vc.big{border-color:#c9dde4}
-.vc.on{filter:none;opacity:1;transform:none;cursor:default}
-.vc:not(.on) *{pointer-events:none}
+.vc{margin:0 auto;max-width:640px;background:var(--card);border:1px solid #c9dde4;border-radius:24px;padding:clamp(22px,4vw,34px);display:flex;flex-direction:column;gap:14px}
 .vp{display:flex;align-items:center;gap:14px}
 .ini{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 22px var(--f-head);color:#fff;flex:none}
 .vp b{display:block;font-size:18px}.vp div span{color:var(--muted);font-size:14px}
 .vc blockquote{margin:0;color:#2b2c2e;font-size:16px}
 .res{align-self:flex-start;background:var(--tint);color:var(--steel);font-weight:700;font-size:14px;border-radius:999px;padding:5px 12px}
-.more{display:none;align-self:flex-start;border:0;background:none;color:var(--steel);font:700 15px var(--f-body);cursor:pointer;padding:4px 0}
-@media(max-width:600px){.vc.big:not(.open) blockquote{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}.vc.big .more{display:block}}
-.rnav{display:flex;justify-content:center;gap:12px;margin-top:10px}
-.rnav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer;color:var(--ink)}
-.rnav button:hover{border-color:var(--ink)}
 
 /* Angebot */
 .deal{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(18px,4vw,48px);align-items:center;background:var(--card);border:1.5px solid var(--steel);border-radius:30px;padding:clamp(22px,4vw,40px)}
@@ -375,11 +364,12 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 <section class="voices" id="stimmen" aria-label="Kundenmeinungen">
   <div class="wrap">
     <div class="head">
-      <h2>Das sagen meine Schüler</h2>
+      <h2>Das sagt ein Schüler</h2>
     </div>
   </div>
-  <div class="rail" id="rail" tabindex="0" aria-label="Kundenmeinungen, mit Pfeiltasten blättern"></div>
-  <div class="rnav"><button type="button" id="rprev" aria-label="Vorherige Meinung">←</button><button type="button" id="rnext" aria-label="Nächste Meinung">→</button></div>
+  <div class="wrap">
+    <figure class="vc" id="stimme"></figure>
+  </div>
 </section>
 
 <section class="white" id="ausprobieren">
@@ -594,41 +584,14 @@ $('card').addEventListener('click', e => {
 });
 reset();
 
-/* Kundenmeinungen: Kristian in der Mitte */
+/* Kundenmeinung: bisher eine echte Stimme, fest ohne Karussell */
 const voices = [
-  { n: 'Matthias', r: 'Klasse 10, Mathe', c: '#4f95aa', t: 'Endlich verstehe ich, was ich da eigentlich rechne.' },
-  { n: 'Hannes', r: 'Oberstufe, Mathe', c: '#3f8a5a', t: 'Mit den Karten zwischen den Stunden bleibt es wirklich hängen.' },
   { n: 'Kristian', r: 'Abitur Mathe', c: '#2f6f84', res: 'Von 2 auf 10 Punkte in einem Jahr', big: 1,
-    t: 'Von 2 Punkten in einer Klausur auf 10 Punkte im Mathe Abi innerhalb von einem Jahr. Dieser krasse Sprung war nur mit der richtigen Hilfe von Gustav möglich. Mit seinem strukturierten Plan und seinen individuell angepassten Lernmethoden hat er mir das Fach Mathematik einfach zugänglich gemacht. Mit seiner ruhigen Art und Weise hat er es geschafft ein produktives Umfeld zu schaffen und durch viel Wiederholung den gelernten Stoff über Wochen hinweg zu festigen. Der Unterschied zwischen ihm und einer großen Nachhilfeagentur ist der persönliche Bezug. Gustav ist immer auf mich und meine Schwächen spezifisch eingegangen. Dadurch konnten Lerndefizite schnell und effizient geschlossen werden. Die Nachhilfe bei Gustav war die beste Entscheidung und ich kann es jedem nur ans Herz legen.' },
-  { n: 'Georg', r: 'Oberstufe, Chemie', c: '#8a6d3b', t: 'In der Gruppe merkt man, dass andere die gleichen Fragen haben.' },
-  { n: 'Tim', r: 'Abitur Mathe', c: '#6b5b95', t: 'Klare Struktur und ehrliche Rückmeldung, genau das hat mir gefehlt.' }
+    t: 'Von 2 Punkten in einer Klausur auf 10 Punkte im Mathe Abi innerhalb von einem Jahr. Dieser krasse Sprung war nur mit der richtigen Hilfe von Gustav möglich. Mit seinem strukturierten Plan und seinen individuell angepassten Lernmethoden hat er mir das Fach Mathematik einfach zugänglich gemacht. Mit seiner ruhigen Art und Weise hat er es geschafft ein produktives Umfeld zu schaffen und durch viel Wiederholung den gelernten Stoff über Wochen hinweg zu festigen. Der Unterschied zwischen ihm und einer großen Nachhilfeagentur ist der persönliche Bezug. Gustav ist immer auf mich und meine Schwächen spezifisch eingegangen. Dadurch konnten Lerndefizite schnell und effizient geschlossen werden. Die Nachhilfe bei Gustav war die beste Entscheidung und ich kann es jedem nur ans Herz legen.' }
 ];
-const rail = $('rail');
-rail.innerHTML = voices.map(v => `<figure class="vc${v.big ? ' big' : ''}"><div class="vp"><span class="ini" style="background:${v.c}" aria-hidden="true">${esc(v.n[0])}</span><div><b>${esc(v.n)}</b><span>${esc(v.r)}</span></div></div>${v.res ? `<span class="res">${esc(v.res)}</span>` : ''}<blockquote>${esc(v.t)}</blockquote>${v.big ? '<button type="button" class="more">Ganzen Text lesen</button>' : ''}</figure>`).join('');
-const cards = [...rail.children];
-let ri = 2, hover = false, pauseUntil = 0;
-const mark2 = () => cards.forEach((c, i) => c.classList.toggle('on', i === ri));
-const showV = (i, smooth = true) => { ri = (i + cards.length) % cards.length; mark2(); const c = cards[ri]; rail.scrollTo({ left: c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' }); };
-const nudge = () => pauseUntil = Date.now() + 9000;
-requestAnimationFrame(() => showV(2, false));
-$('rprev').addEventListener('click', () => { nudge(); showV(ri - 1); });
-$('rnext').addEventListener('click', () => { nudge(); showV(ri + 1); });
-rail.addEventListener('click', e => {
-  const f = e.target.closest('.vc'); if (!f) return;
-  const k = cards.indexOf(f); if (k !== ri) { nudge(); return showV(k); }
-  const m = e.target.closest('.more'); if (m) { nudge(); f.classList.toggle('open'); m.textContent = f.classList.contains('open') ? 'Weniger anzeigen' : 'Ganzen Text lesen'; }
-});
-rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); nudge(); showV(ri + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(); showV(ri - 1); } });
-rail.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
-rail.addEventListener('pointerleave', () => hover = false);
-rail.addEventListener('touchstart', nudge, { passive: true });
-let scrollT;
-rail.addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(() => { const mid = rail.scrollLeft + rail.clientWidth / 2; let b = 0, d = 1e9; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; b = i; } }); if (b !== ri) { ri = b; mark2(); } }, 120); }, { passive: true });
-let railSeen = false;
-new IntersectionObserver(es => railSeen = es[0].isIntersecting).observe(rail);
-const openCard = () => cards[ri].classList.contains('open');
-if (!reduce) setInterval(() => { if (railSeen && !hover && !openCard() && Date.now() > pauseUntil && !document.hidden) showV(ri + 1); }, 6500);
-addEventListener('claude:export', e => e.detail?.setRows?.('#rail', voices.map(v => ({ Name: v.n, Rolle: v.r, Ergebnis: v.res || '', Text: v.t }))));
+const v = voices[0];
+$('stimme').innerHTML = `<div class="vp"><span class="ini" style="background:${v.c}" aria-hidden="true">${esc(v.n[0])}</span><div><b>${esc(v.n)}</b><span>${esc(v.r)}</span></div></div>${v.res ? `<span class="res">${esc(v.res)}</span>` : ''}<blockquote>${esc(v.t)}</blockquote>`;
+addEventListener('claude:export', e => e.detail?.setRows?.('#stimme', voices.map(v => ({ Name: v.n, Rolle: v.r, Ergebnis: v.res || '', Text: v.t }))));
 
 /* Stationen: Sumi hüpft von Kreis zu Kreis */
 const stations = [
