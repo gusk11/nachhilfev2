@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
-import { getLsStudent, getLsTime, putLsShop } from '@/lib/lernreise-db';
-import { cleanCfg, cleanShop, itemById, stars } from '@/lib/learnsome-shop';
+import { getLsStudent, getLsTime, liveLessonsFor, putLsShop } from '@/lib/lernreise-db';
+import { cleanCfg, cleanShop, itemById, sums } from '@/lib/learnsome-shop';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +14,7 @@ export async function POST(req: NextRequest) {
     const id = Number(me.studentId);
     const ls = await getLsStudent(id);
     if (!cleanCfg(ls.cfg).beta) return NextResponse.json({ error: 'Shop ist nicht freigeschaltet' }, { status: 403 });
+    if ((await liveLessonsFor(id)).length) return NextResponse.json({ error: 'Während der Stunde ist der Shop geschlossen' }, { status: 423 });
     const shop = cleanShop(ls.shop);
     const b = await req.json();
     const it = typeof b.item === 'string' ? itemById(b.item) : undefined;
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
     if (b.action === 'buy') {
       if (!shop.owned.includes(it.id)) {
         const { total } = await getLsTime(id, '');
-        if (stars(total, shop) < it.price) return NextResponse.json({ error: 'Zu wenige Sterne' }, { status: 400 });
+        if (sums(total, shop) < it.price) return NextResponse.json({ error: 'Zu wenige Sums' }, { status: 400 });
         shop.owned.push(it.id);
         shop.spent += it.price;
       }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
 import { decksForStudent } from '@/lib/learnsome-decks';
-import { getProgress, putProgress, getCardStates, getReviewTimes, getLsStudent, getLsTime } from '@/lib/lernreise-db';
+import { getProgress, putProgress, getCardStates, getReviewTimes, getLsStudent, getLsTime, liveLessonsFor } from '@/lib/lernreise-db';
 import { cleanCfg, cleanShop } from '@/lib/learnsome-shop';
 import { getStudent } from '@/lib/db';
 
@@ -25,16 +25,17 @@ export async function GET(req: NextRequest) {
     if (!st) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const dayQ = req.nextUrl.searchParams.get('day') ?? '';
     const day = /^\d{4}-\d{2}-\d{2}$/.test(dayQ) ? dayQ : new Date().toISOString().slice(0, 10);
-    const [{ decks, weak }, progress, cards, reviews, ls, time] = await Promise.all([
+    const [{ decks, weak }, progress, cards, reviews, ls, time, live] = await Promise.all([
       decksForStudent(st.id, st.name),
       getProgress(st.id),
       getCardStates(st.id),
       getReviewTimes(st.id),
       getLsStudent(st.id).catch(() => ({ cfg: {}, shop: {} })),
       getLsTime(st.id, day).catch(() => ({ total: 0, today: 0 })),
+      liveLessonsFor(st.id).then((l) => l.length > 0).catch(() => false),
     ]);
     const cfg = cleanCfg(ls.cfg);
-    return NextResponse.json({ name: st.name, decks, weak, progress, cards, reviews, cfg, time, shop: cfg.beta ? cleanShop(ls.shop) : null });
+    return NextResponse.json({ name: st.name, decks, weak, progress, cards, reviews, cfg, time, live, shop: cfg.beta ? cleanShop(ls.shop) : null });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });
   }

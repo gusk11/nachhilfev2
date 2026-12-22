@@ -1,10 +1,11 @@
 // LearnSum: Tagesziel und Sumi-Shop (Beta). Gemeinsam für Browser und Server.
-// Sterne gibt es für Lernzeit im Feed (nicht für richtige Antworten): eine aktive Minute = ein Stern.
+// Währung: Sums (goldene Münze mit Σ). Es gibt sie für Lernzeit im Feed (nicht für richtige Antworten):
+// eine aktive Minute = ein Sum. Dazu vergibt der Lehrer Sums für Stunden, Tests und Ähnliches.
 
 export type Goal = { type: 'off' | 'cards' | 'minutes'; n: number };
 export type LsCfg = { beta: boolean; goal: Goal };
 export type Award = { n: number; why: string; at: number };
-/** bonus: vom Lehrer vergebene Sterne (Stunde, Test …), awards: Protokoll dazu */
+/** bonus: vom Lehrer vergebene Sums (Stunde, Test …), awards: Protokoll dazu */
 export type Shop = { owned: string[]; equipped: Partial<Record<Slot, string>>; spent: number; bonus: number; awards: Award[] };
 export type Slot = 'kopf' | 'hals' | 'extra';
 
@@ -23,7 +24,8 @@ export const ITEMS: ShopItem[] = [
 ];
 export const itemById = (id: string) => ITEMS.find((i) => i.id === id);
 
-export const stars = (totalSec: number, shop: Shop) => Math.max(0, Math.floor(totalSec / SEC_PER_STAR) + shop.bonus - shop.spent);
+/** Kontostand in Sums */
+export const sums = (totalSec: number, shop: Shop) => Math.max(0, Math.floor(totalSec / SEC_PER_STAR) + shop.bonus - shop.spent);
 
 export function cleanCfg(v: unknown): LsCfg {
   const o = (v && typeof v === 'object' ? v : {}) as Partial<LsCfg>;

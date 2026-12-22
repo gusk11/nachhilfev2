@@ -30,6 +30,7 @@ const P = {
   clipboard: 'M9 3h6v3H9ZM9 4.5H6q-1 0-1 1V20q0 1 1 1h12q1 0 1-1V5.5q0-1-1-1h-3M8.5 11h7M8.5 15h5',
   bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9Q9 15 9 16h6q0-1 .5-2.1A6 6 0 0 0 12 3Z',
   party: 'M4 20 8 8l8 8ZM13 4q1 2-1 4M17 7l3-1M16 11q2-1 4 0M14 3h.01M20 3h.01',
+  gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7q-2-4-4.5-3.5T8 7M12 7q2-4 4.5-3.5T16 7',
 } as const;
 
 export type IconName = keyof typeof P;

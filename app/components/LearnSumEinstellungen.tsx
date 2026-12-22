@@ -1,17 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { DEFAULT_CFG, type Goal, type LsCfg } from '@/lib/learnsome-shop';
+import { DEFAULT_CFG, type Award, type Goal, type LsCfg } from '@/lib/learnsome-shop';
 
 // Lehrer: LearnSum-Einstellungen im Schülerprofil (Tagesziel, Sumi-Shop als Beta)
 export default function LearnSumEinstellungen({ studentId }: { studentId: number }) {
   const [cfg, setCfg] = useState<LsCfg | null>(null);
   const [state, setState] = useState<'' | 'saving' | 'ok' | 'err'>('');
+  const [bank, setBank] = useState<{ sums: number; awards: Award[] } | null>(null);
+  const [awN, setAwN] = useState(20);
+  const [awWhy, setAwWhy] = useState('Stunde');
 
   useEffect(() => {
     fetch(`/api/students/${studentId}/learnsome`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { cfg: LsCfg } | null) => setCfg(j?.cfg ?? DEFAULT_CFG))
+      .then((j: { cfg: LsCfg; sums?: number; awards?: Award[] } | null) => {
+        setCfg(j?.cfg ?? DEFAULT_CFG);
+        if (j) setBank({ sums: j.sums ?? 0, awards: j.awards ?? [] });
+      })
       .catch(() => setCfg(DEFAULT_CFG));
   }, [studentId]);
 
@@ -25,6 +31,24 @@ export default function LearnSumEinstellungen({ studentId }: { studentId: number
         credentials: 'include',
         body: JSON.stringify(next),
       });
+      setState(r.ok ? 'ok' : 'err');
+    } catch {
+      setState('err');
+    }
+    setTimeout(() => setState(''), 1800);
+  };
+
+  const award = async () => {
+    if (!awN) return;
+    setState('saving');
+    try {
+      const r = await fetch(`/api/students/${studentId}/learnsome`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ award: { n: awN, why: awWhy.trim() } }),
+      });
+      if (r.ok) setBank(await r.json());
       setState(r.ok ? 'ok' : 'err');
     } catch {
       setState('err');
@@ -76,9 +100,31 @@ export default function LearnSumEinstellungen({ studentId }: { studentId: number
         <input type="checkbox" checked={cfg.beta} onChange={(e) => void save({ ...cfg, beta: e.target.checked })} className="mt-1 w-4 h-4" />
         <span>
           <span className="block text-sm text-white">Sumi-Shop (Beta)</span>
-          <span className="block text-xs text-white/60">Für Lernzeit im Feed gibt es Sterne; damit kann der Schüler Sumi oben links Weihnachtssachen anziehen.</span>
+          <span className="block text-xs text-white/60">Für Lernzeit im Feed gibt es Sums (1 pro Minute); damit kann der Schüler Sumi oben links Sachen anziehen. Während einer Stunde ist der Shop zu.</span>
         </span>
       </label>
+      {cfg.beta && bank && (
+        <div className="rounded-lg bg-white/10 p-3 space-y-2">
+          <div className="text-xs text-white/80">Kontostand: <b className="text-white">{bank.sums} Sums</b></div>
+          <div className="flex gap-2 flex-wrap items-center">
+            <input type="number" value={awN} onChange={(e) => setAwN(Number(e.target.value))} className={`${input} w-20`} title="Sums (negativ zieht ab)" />
+            <input value={awWhy} onChange={(e) => setAwWhy(e.target.value)} placeholder="wofür? (Stunde, Probetest …)" className={`${input} flex-1 min-w-[140px]`} />
+            <button onClick={award} className="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg text-sm">Sums vergeben</button>
+          </div>
+          <div className="flex gap-1.5 flex-wrap">
+            {[['Stunde', 20], ['Probetest', 50], ['Hausaufgabe', 10]].map(([w, n]) => (
+              <button key={w} onClick={() => { setAwWhy(String(w)); setAwN(Number(n)); }} className="text-xs text-white/80 border border-white/25 rounded-full px-2 py-0.5 hover:bg-white/10">{w} · {n}</button>
+            ))}
+          </div>
+          {bank.awards.length > 0 && (
+            <ul className="text-xs text-white/60 space-y-0.5">
+              {bank.awards.map((a, i) => (
+                <li key={i}>{new Date(a.at).toLocaleDateString('de-DE')} · {a.n > 0 ? '+' : ''}{a.n} Sums{a.why ? ` · ${a.why}` : ''}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   );
 }

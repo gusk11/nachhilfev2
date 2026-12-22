@@ -7,7 +7,7 @@ import katex from 'katex';
 import { Loading, reactLogo } from '@/app/components/Logo';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { dayEnd, dayKey, fmtInterval, itemKey, previews, review, reviewItems, streak, todayPlan, type CardState, type Grade } from '@/lib/srs';
-import { DEFAULT_CFG, ITEMS, goalProgress, stars, type LsCfg, type Shop } from '@/lib/learnsome-shop';
+import { DEFAULT_CFG, ITEMS, goalProgress, sums, type LsCfg, type Shop } from '@/lib/learnsome-shop';
 import { ItemBild, SumiDeko } from '@/app/components/SumiDeko';
 import { mascot } from '@/app/components/Mascot';
 import { Icon } from '@/app/components/Icons';
@@ -61,12 +61,13 @@ export default function LearnSumPage() {
   const [shop, setShop] = useState<Shop | null>(null);
   const [time, setTime] = useState({ today: 0, total: 0 });
   const [shopOpen, setShopOpen] = useState(false);
+  const [live, setLive] = useState(false); // läuft gerade eine Stunde? Dann ist der Shop zu
   const [doneKeys, setDoneKeys] = useState<Set<string>>(() => new Set()); // heute erledigt (Schwer/Gut/Leicht)
 
   useEffect(() => {
     fetch(`/api/learnsome?day=${dayKey(Date.now())}`, { signal: AbortSignal.timeout(20000) })
       .then(async (r) => (r.ok ? r.json() : Promise.reject(`${r.status} ${(await r.json().catch(() => ({}))).error ?? ''}`)))
-      .then((j: { decks: Deck[]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; shop?: Shop | null; time?: { today: number; total: number } }) => {
+      .then((j: { decks: Deck[]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; shop?: Shop | null; time?: { today: number; total: number }; live?: boolean }) => {
         setDecks(j.decks);
         setCards(j.cards ?? {});
         setReviews(j.reviews ?? []);
@@ -74,6 +75,7 @@ export default function LearnSumPage() {
         if (j.cfg) setCfg(j.cfg);
         setShop(j.shop ?? null);
         if (j.time) setTime(j.time);
+        setLive(!!j.live);
         setNow(Date.now());
       })
       .catch((e) => setError(`Konnte nicht geladen werden (${e instanceof Error ? e.name : String(e).slice(0, 160)}).`));
@@ -194,8 +196,14 @@ export default function LearnSumPage() {
               </span>
             )}
             {shop && (
-              <button onClick={() => setShopOpen(true)} className="h-9 px-3 rounded-full border border-[var(--line)] bg-white text-sm inline-flex items-center gap-1.5" aria-label="Sumi-Shop" title="Sumi-Shop">
-                <span aria-hidden>🎁</span> {stars(time.total, shop)} <span className="text-[#d9a520]" aria-hidden>★</span>
+              <button
+                onClick={() => setShopOpen(true)}
+                disabled={live}
+                className="h-9 w-9 rounded-full border border-[var(--line)] bg-white inline-flex items-center justify-center disabled:opacity-40"
+                aria-label="Sumi-Shop"
+                title={live ? 'Während der Stunde ist der Shop geschlossen' : 'Sumi-Shop'}
+              >
+                <Icon name="gift" size={17} />
               </button>
             )}
           </span>
@@ -225,7 +233,7 @@ export default function LearnSumPage() {
           </div>
         </div>
       )}
-      {shopOpen && shop && <ShopPanel shop={shop} have={stars(time.total, shop)} onShop={setShop} onClose={() => setShopOpen(false)} />}
+      {shopOpen && shop && !live && <ShopPanel shop={shop} have={sums(time.total, shop)} onShop={setShop} onClose={() => setShopOpen(false)} />}
 
       {!decks && !error && <Loading full label="Dein Feed wird geladen …" />}
       {error && <p className="p-6 text-center text-[var(--muted)]">{error}</p>}
@@ -520,7 +528,7 @@ function order(n: number, seed: string) {
   return a;
 }
 
-/* Sumi-Shop (Beta): Sterne gibt es für Lernzeit im Feed */
+/* Sumi-Shop (Beta): Sums gibt es für Lernzeit im Feed und vom Lehrer */
 function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; onShop: (s: Shop) => void; onClose: () => void }) {
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
@@ -548,11 +556,11 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
           <div className="flex-1 min-w-0">
             <div className="text-xs uppercase tracking-widest text-[var(--steel)]">Sumi-Shop · Beta</div>
             <h2 className="text-2xl" style={{ fontFamily: 'var(--f-head)' }}>Weihnachtssachen</h2>
-            <p className="text-sm text-[var(--muted)]">Für jede Minute Lernen im Feed gibt es einen Stern. Ob richtig oder falsch, ist egal.</p>
+            <p className="text-sm text-[var(--muted)]">Für jede Minute Lernen im Feed gibt es einen Sum, ob richtig oder falsch ist egal. Extra-Sums gibt es für Stunden und Tests.</p>
           </div>
           <button onClick={onClose} className="text-2xl leading-none text-[var(--muted)] hover:text-[var(--ink)]" aria-label="Schließen">×</button>
         </div>
-        <div className="mb-4 text-sm font-medium">Du hast <span className="text-[#b7861a]">{have} ★</span></div>
+        <div className="mb-4 text-sm font-medium flex items-center gap-2">Dein Konto: <SumCoin size={20} /> <span className="text-[#9a6f10] text-base">{have} Sums</span></div>
         {msg && <p className="mb-3 text-sm text-[#9c3b2e]">{msg}</p>}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {ITEMS.map((it) => {
@@ -569,7 +577,7 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
                   onClick={() => act(owned ? 'equip' : 'buy', it.id)}
                   className={`mt-auto w-full py-2 rounded-lg text-sm font-medium border ${owned ? (worn ? 'bg-white border-[var(--line)]' : 'okto-dark border-transparent') : can ? 'okto-dark border-transparent' : 'bg-[#f3f2ee] text-[var(--muted)] border-transparent'}`}
                 >
-                  {busy === it.id ? '…' : owned ? (worn ? 'Ausziehen' : 'Anziehen') : `${it.price} ★ kaufen`}
+                  {busy === it.id ? '…' : owned ? (worn ? 'Ausziehen' : 'Anziehen') : `${it.price} Sums`}
                 </button>
               </div>
             );
@@ -577,5 +585,16 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
         </div>
       </div>
     </div>
+  );
+}
+
+/* Sum-Münze: Gold mit eingeprägtem Σ */
+function SumCoin({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="12" r="11" fill="#e8b53a" />
+      <circle cx="12" cy="12" r="8.6" fill="#f4cd5d" stroke="#c9922a" strokeWidth="1" />
+      <path d="M8.3 7.2h7.2l.4 2.2h-.9q-.4-1-1.6-1h-3l2.8 3.6-3 3.7h3.4q1.3 0 1.8-1.2h.9l-.5 2.4H8.2v-.5l3.4-4.3-3.3-4.4Z" fill="#9a6a12" />
+    </svg>
   );
 }
