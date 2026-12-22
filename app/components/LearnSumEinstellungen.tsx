@@ -1,22 +1,24 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { DEFAULT_CFG, type Award, type Goal, type LsCfg } from '@/lib/learnsome-shop';
+import { DEFAULT_CFG, ITEMS, RARITY, type Award, type Goal, type LsCfg } from '@/lib/learnsome-shop';
 
 // Lehrer: LearnSum-Einstellungen im Schülerprofil (Tagesziel, Sumi-Shop als Beta)
 export default function LearnSumEinstellungen({ studentId }: { studentId: number }) {
   const [cfg, setCfg] = useState<LsCfg | null>(null);
   const [state, setState] = useState<'' | 'saving' | 'ok' | 'err'>('');
-  const [bank, setBank] = useState<{ sums: number; awards: Award[] } | null>(null);
+  const [bank, setBank] = useState<{ sums: number; awards: Award[]; owned: string[] } | null>(null);
+  const [gift, setGift] = useState('newtons-apfel');
+  const [giftWhy, setGiftWhy] = useState('');
   const [awN, setAwN] = useState(20);
   const [awWhy, setAwWhy] = useState('Stunde');
 
   useEffect(() => {
     fetch(`/api/students/${studentId}/learnsome`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { cfg: LsCfg; sums?: number; awards?: Award[] } | null) => {
+      .then((j: { cfg: LsCfg; sums?: number; awards?: Award[]; owned?: string[] } | null) => {
         setCfg(j?.cfg ?? DEFAULT_CFG);
-        if (j) setBank({ sums: j.sums ?? 0, awards: j.awards ?? [] });
+        if (j) setBank({ sums: j.sums ?? 0, awards: j.awards ?? [], owned: j.owned ?? [] });
       })
       .catch(() => setCfg(DEFAULT_CFG));
   }, [studentId]);
@@ -38,15 +40,14 @@ export default function LearnSumEinstellungen({ studentId }: { studentId: number
     setTimeout(() => setState(''), 1800);
   };
 
-  const award = async () => {
-    if (!awN) return;
+  const send = async (body: object) => {
     setState('saving');
     try {
       const r = await fetch(`/api/students/${studentId}/learnsome`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ award: { n: awN, why: awWhy.trim() } }),
+        body: JSON.stringify(body),
       });
       if (r.ok) setBank(await r.json());
       setState(r.ok ? 'ok' : 'err');
@@ -55,6 +56,8 @@ export default function LearnSumEinstellungen({ studentId }: { studentId: number
     }
     setTimeout(() => setState(''), 1800);
   };
+  const award = () => (awN ? send({ award: { n: awN, why: awWhy.trim() } }) : undefined);
+  const giveItem = () => send({ gift: { item: gift, why: giftWhy.trim() } });
 
   if (!cfg) return null;
   const setGoal = (g: Partial<Goal>) => {
@@ -116,10 +119,25 @@ export default function LearnSumEinstellungen({ studentId }: { studentId: number
               <button key={w} onClick={() => { setAwWhy(String(w)); setAwN(Number(n)); }} className="text-xs text-white/80 border border-white/25 rounded-full px-2 py-0.5 hover:bg-white/10">{w} · {n}</button>
             ))}
           </div>
+          <div className="flex gap-2 flex-wrap items-center pt-1">
+            <select value={gift} onChange={(e) => setGift(e.target.value)} className={`${input} flex-1 min-w-[160px]`} title="Item schenken">
+              {(['l', 'e', 's', 'g'] as const).map((r) => (
+                <optgroup key={r} label={RARITY[r].name} className="text-black">
+                  {ITEMS.filter((i) => i.rarity === r).map((i) => (
+                    <option key={i.id} value={i.id}>
+                      {i.name}{i.lehrer ? ' (nur vom Lehrer)' : ''}{bank.owned.includes(i.id) ? ' ✓' : ''}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <input value={giftWhy} onChange={(e) => setGiftWhy(e.target.value)} placeholder="wofür? (Mechanik …)" className={`${input} flex-1 min-w-[120px]`} />
+            <button onClick={giveItem} className="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg text-sm">Schenken</button>
+          </div>
           {bank.awards.length > 0 && (
             <ul className="text-xs text-white/60 space-y-0.5">
               {bank.awards.map((a, i) => (
-                <li key={i}>{new Date(a.at).toLocaleDateString('de-DE')} · {a.n > 0 ? '+' : ''}{a.n} Sums{a.why ? ` · ${a.why}` : ''}</li>
+                <li key={i}>{new Date(a.at).toLocaleDateString('de-DE')} · {a.n ? `${a.n > 0 ? '+' : ''}${a.n} Sums${a.why ? ` · ${a.why}` : ''}` : a.why}</li>
               ))}
             </ul>
           )}

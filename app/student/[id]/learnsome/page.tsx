@@ -7,7 +7,7 @@ import katex from 'katex';
 import { Loading, reactLogo } from '@/app/components/Logo';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { dayEnd, dayKey, fmtInterval, itemKey, previews, review, reviewItems, streak, todayPlan, type CardState, type Grade } from '@/lib/srs';
-import { DEFAULT_CFG, ITEMS, goalProgress, sums, type LsCfg, type Shop } from '@/lib/learnsome-shop';
+import { BOXES, DEFAULT_CFG, ITEMS, RARITY, goalProgress, itemById, sums, type Box, type LsCfg, type Shop, type Slot } from '@/lib/learnsome-shop';
 import { ItemBild, SumiDeko } from '@/app/components/SumiDeko';
 import { mascot } from '@/app/components/Mascot';
 import { Icon } from '@/app/components/Icons';
@@ -529,25 +529,63 @@ function order(n: number, seed: string) {
 }
 
 /* Sumi-Shop (Beta): Sums gibt es für Lernzeit im Feed und vom Lehrer */
+type Tab = 'kisten' | Slot | 'meins';
+const TABS: [Tab, string][] = [['kisten', 'Kisten'], ['kopf', 'Kopf'], ['hals', 'Hals'], ['extra', 'Daneben'], ['meins', 'Mein Schrank']];
+const RAR_ORDER = { g: 0, s: 1, e: 2, l: 3 } as const;
+
 function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; onShop: (s: Shop) => void; onClose: () => void }) {
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
+  const [tab, setTab] = useState<Tab>('kisten');
+  const [opening, setOpening] = useState<{ box: Box; won: string; phase: number } | null>(null);
+  const post = async (body: object) => {
+    const r = await fetch('/api/learnsome/shop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.shop) throw new Error(j.error ?? 'Hat nicht geklappt');
+    return j as { shop: Shop; won?: string };
+  };
   const act = async (action: 'buy' | 'equip', item: string) => {
     setBusy(item);
     setMsg('');
     try {
-      const r = await fetch('/api/learnsome/shop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, item }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.shop) {
-        onShop(j.shop);
-        if (action === 'buy') mascot('celebrate');
-      } else setMsg(j.error ?? 'Hat nicht geklappt');
-    } catch {
-      setMsg('Keine Verbindung');
+      const j = await post({ action, item });
+      onShop(j.shop);
+      if (action === 'buy') mascot('celebrate');
+    } catch (e) {
+      setMsg(e instanceof TypeError ? 'Keine Verbindung' : (e as Error).message);
     } finally {
       setBusy('');
     }
   };
+  const openBox = async (box: Box) => {
+    setBusy(box.id);
+    setMsg('');
+    try {
+      const j = await post({ action: 'box', box: box.id });
+      // erst die Kiste zeigen, dann den neuen Look: so verrät Sumi oben links nichts vorher
+      setOpening({ box, won: j.won ?? '', phase: 0 });
+      const steps = [700, 1000, 350];
+      let t = 0;
+      steps.forEach((d, i) => {
+        t += d;
+        setTimeout(() => setOpening((o) => (o ? { ...o, phase: i + 1 } : o)), t);
+      });
+      setTimeout(() => {
+        onShop(j.shop);
+        mascot('celebrate');
+      }, t);
+    } catch (e) {
+      setMsg(e instanceof TypeError ? 'Keine Verbindung' : (e as Error).message);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const list = ITEMS.filter((it) => (tab === 'meins' ? shop.owned.includes(it.id) : it.slot === tab && (!it.lehrer || shop.owned.includes(it.id)))).sort(
+    (x, y) => RAR_ORDER[x.rarity] - RAR_ORDER[y.rarity] || x.name.localeCompare(y.name, 'de'),
+  );
+  const left = ITEMS.filter((i) => !i.lehrer && !shop.owned.includes(i.id)).length;
+
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-3" onClick={onClose}>
       <div className="ls-pop w-full max-w-2xl max-h-[88dvh] overflow-y-auto bg-white rounded-2xl border border-[var(--line)] p-5 sm:p-6" onClick={(e) => e.stopPropagation()}>
@@ -555,46 +593,145 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
           <SumiDeko size={64} equipped={shop.equipped} expression="joy" />
           <div className="flex-1 min-w-0">
             <div className="text-xs uppercase tracking-widest text-[var(--steel)]">Sumi-Shop · Beta</div>
-            <h2 className="text-2xl" style={{ fontFamily: 'var(--f-head)' }}>Weihnachtssachen</h2>
+            <h2 className="text-2xl" style={{ fontFamily: 'var(--f-head)' }}>Sumis Schrank</h2>
             <p className="text-sm text-[var(--muted)]">Für jede Minute Lernen im Feed gibt es einen Sum, ob richtig oder falsch ist egal. Extra-Sums gibt es für Stunden und Tests.</p>
           </div>
           <button onClick={onClose} className="text-2xl leading-none text-[var(--muted)] hover:text-[var(--ink)]" aria-label="Schließen">×</button>
         </div>
-        <div className="mb-4 text-sm font-medium flex items-center gap-2">Dein Konto: <SumCoin size={20} /> <span className="text-[#9a6f10] text-base">{have} Sums</span></div>
-        {msg && <p className="mb-3 text-sm text-[#9c3b2e]">{msg}</p>}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {ITEMS.map((it) => {
-            const owned = shop.owned.includes(it.id);
-            const worn = shop.equipped[it.slot] === it.id;
-            const can = owned || have >= it.price;
-            return (
-              <div key={it.id} className={`rounded-xl border p-3 flex flex-col items-center text-center ${worn ? 'border-[var(--ink)]' : 'border-[var(--line)]'}`}>
-                <div className="h-20 flex items-end justify-center pt-4"><ItemBild id={it.id} size={52} /></div>
-                <div className="mt-2 font-medium text-sm">{it.name}</div>
-                <div className="text-xs text-[var(--muted)] mb-2">{it.note}</div>
-                <button
-                  disabled={!!busy || !can}
-                  onClick={() => act(owned ? 'equip' : 'buy', it.id)}
-                  className={`mt-auto w-full py-2 rounded-lg text-sm font-medium border ${owned ? (worn ? 'bg-white border-[var(--line)]' : 'okto-dark border-transparent') : can ? 'okto-dark border-transparent' : 'bg-[#f3f2ee] text-[var(--muted)] border-transparent'}`}
-                >
-                  {busy === it.id ? '…' : owned ? (worn ? 'Ausziehen' : 'Anziehen') : `${it.price} Sums`}
-                </button>
-              </div>
-            );
-          })}
+        <div className="mb-3 text-sm font-medium flex items-center gap-2">
+          Dein Konto: <SumCoin size={22} /> <span className="text-[#9a6f10] text-base">{have} Sums</span>
+          <span className="ml-auto text-xs text-[var(--muted)] font-normal">{shop.owned.length} von {ITEMS.length} Sachen</span>
         </div>
+        <div className="flex gap-1.5 mb-4 overflow-x-auto -mx-1 px-1">
+          {TABS.map(([id, label]) => (
+            <button key={id} onClick={() => setTab(id)} className={`shrink-0 px-3 py-1.5 rounded-full text-sm border ${tab === id ? 'okto-dark border-transparent' : 'bg-white border-[var(--line)] text-[var(--muted)]'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {msg && <p className="mb-3 text-sm text-[#9c3b2e]">{msg}</p>}
+        {tab === 'kisten' ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {BOXES.map((box) => {
+              const can = have >= box.price && left > 0;
+              return (
+                <div key={box.id} className="rounded-xl border border-[var(--line)] p-4 flex flex-col items-center text-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/learnsum/shop/${box.id}-1.webp`} alt="" width={128} height={128} className="-my-2" />
+                  <div className="font-medium">{box.name}</div>
+                  <div className="text-xs text-[var(--muted)] mb-1">{box.note}</div>
+                  <div className="flex gap-1.5 flex-wrap justify-center mb-3">
+                    {(Object.entries(box.odds) as [keyof typeof RARITY, number][]).map(([r, n]) => (
+                      <span key={r} className="text-[11px] px-1.5 py-0.5 rounded-full border" style={{ color: RARITY[r].color, borderColor: RARITY[r].color }}>
+                        {RARITY[r].name} {n} %
+                      </span>
+                    ))}
+                  </div>
+                  <button
+                    disabled={!!busy || !can}
+                    onClick={() => openBox(box)}
+                    className={`mt-auto w-full py-2 rounded-lg text-sm font-medium ${can ? 'okto-dark' : 'bg-[#f3f2ee] text-[var(--muted)]'}`}
+                  >
+                    {busy === box.id ? '…' : left ? `Öffnen · ${box.price} Sums` : 'Du hast schon alles'}
+                  </button>
+                </div>
+              );
+            })}
+            <p className="sm:col-span-2 text-xs text-[var(--muted)]">In Kisten ist immer etwas, das du noch nicht hast.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {list.length === 0 && <p className="col-span-full text-sm text-[var(--muted)]">Noch leer. Schau bei den Kisten vorbei!</p>}
+            {list.map((it) => {
+              const owned = shop.owned.includes(it.id);
+              const worn = shop.equipped[it.slot] === it.id;
+              const can = owned || have >= it.price;
+              const rar = RARITY[it.rarity];
+              return (
+                <div key={it.id} className={`rounded-xl border p-3 flex flex-col items-center text-center ${worn ? 'border-[var(--ink)]' : 'border-[var(--line)]'}`}>
+                  <RarityFrame rarity={it.rarity} size={104}>
+                    <ItemBild id={it.id} size={52} />
+                  </RarityFrame>
+                  <div className="mt-1 font-medium text-sm">{it.name}</div>
+                  <div className="text-[11px] font-medium mb-2" style={{ color: rar.color }}>
+                    {rar.name}
+                    {it.lehrer ? ' · vom Lehrer' : ''}
+                  </div>
+                  <button
+                    disabled={!!busy || !can}
+                    onClick={() => act(owned ? 'equip' : 'buy', it.id)}
+                    className={`mt-auto w-full py-2 rounded-lg text-sm font-medium border ${owned ? (worn ? 'bg-white border-[var(--line)]' : 'okto-dark border-transparent') : can ? 'okto-dark border-transparent' : 'bg-[#f3f2ee] text-[var(--muted)] border-transparent'}`}
+                  >
+                    {busy === it.id ? '…' : owned ? (worn ? 'Ausziehen' : 'Anziehen') : `${it.price} Sums`}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      {opening && <BoxOpening {...opening} onDone={() => setOpening(null)} />}
+    </div>
+  );
+}
+
+/* Seltenheits-Rahmen (Kreis) hinter dem Item */
+function RarityFrame({ rarity, size, children }: { rarity: keyof typeof RARITY; size: number; children: React.ReactNode }) {
+  return (
+    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/learnsum/shop/rahmen-${RARITY[rarity].frame}.webp`} alt="" className="absolute inset-0 w-full h-full" />
+      <div className="relative pt-[18%]">{children}</div>
+    </div>
+  );
+}
+
+/* Kiste öffnen: zu, wackeln, aufspringen, offen; dann das neue Item */
+function BoxOpening({ box, won, phase, onDone }: { box: Box; won: string; phase: number; onDone: () => void }) {
+  const it = itemById(won);
+  const done = phase >= 3;
+  return (
+    <div className="fixed inset-0 z-[60] bg-[#0b2231]/90 backdrop-blur-sm flex items-center justify-center p-4" onClick={(e) => { e.stopPropagation(); if (done) onDone(); }}>
+      <div className="flex flex-col items-center text-center text-white">
+        {/* Bilder vorladen, damit nichts flackert */}
+        <div className="hidden">
+          {[1, 2, 3, 4].map((n) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={n} src={`/learnsum/shop/${box.id}-${n}.webp`} alt="" />
+          ))}
+        </div>
+        {done && it ? (
+          <>
+            <div className="ls-anim" style={{ animation: 'ls-win .5s ease-out both' }}>
+              <RarityFrame rarity={it.rarity} size={200}>
+                <ItemBild id={it.id} size={96} />
+              </RarityFrame>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/learnsum/shop/${box.id}-4.webp`} alt="" width={140} height={140} className="-mt-8" />
+            <div className="text-sm font-medium mt-1" style={{ color: RARITY[it.rarity].color === '#8f98a4' ? '#d5dae0' : RARITY[it.rarity].color }}>{RARITY[it.rarity].name}</div>
+            <div className="text-2xl" style={{ fontFamily: 'var(--f-head)', color: '#fff' }}>{it.name}</div>
+            <p className="text-sm text-white/75 mt-1">Sumi hat es gleich angezogen.</p>
+            <button onClick={onDone} className="mt-4 bg-white text-[var(--ink)] px-5 py-2 rounded-lg text-sm font-medium">Cool!</button>
+          </>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={`/learnsum/shop/${box.id}-${phase + 1}.webp`}
+            alt={box.name}
+            width={260}
+            height={260}
+            className="ls-anim"
+            style={phase === 1 ? { animation: 'ls-wobble .25s ease-in-out infinite' } : undefined}
+          />
+        )}
       </div>
     </div>
   );
 }
 
-/* Sum-Münze: Gold mit eingeprägtem Σ */
+/* Sum-Münze */
 function SumCoin({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <circle cx="12" cy="12" r="11" fill="#e8b53a" />
-      <circle cx="12" cy="12" r="8.6" fill="#f4cd5d" stroke="#c9922a" strokeWidth="1" />
-      <path d="M8.3 7.2h7.2l.4 2.2h-.9q-.4-1-1.6-1h-3l2.8 3.6-3 3.7h3.4q1.3 0 1.8-1.2h.9l-.5 2.4H8.2v-.5l3.4-4.3-3.3-4.4Z" fill="#9a6a12" />
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/learnsum/shop/muenze.webp" alt="" width={size} height={size} className="inline-block shrink-0" />;
 }
