@@ -309,11 +309,14 @@ export async function attendedLessons(studentId: number): Promise<Lesson[]> {
   return r.map(toLesson);
 }
 
-/** Ergebnisse pro Station (Titel → 0/1) einer Stunde. */
-export async function stationResults(room: string): Promise<Record<string, number>> {
+/** Ergebnisse pro Station für mehrere Stunden in einer Abfrage (Raum → Titel → 0/1). */
+export async function stationResultsMany(rooms: string[]): Promise<Record<string, Record<string, number>>> {
+  const out: Record<string, Record<string, number>> = {};
+  if (!rooms.length) return out;
   await ensure();
-  const r = await db()`SELECT key, v FROM lernreise_kv WHERE room = ${room} AND key LIKE 'res:%'`;
-  return Object.fromEntries(r.map((x) => [(x.key as string).slice(4), Number(x.v)]));
+  const r = await db()`SELECT room, key, v FROM lernreise_kv WHERE room = ANY(${rooms}) AND key LIKE 'res:%'`;
+  for (const x of r) (out[x.room as string] ||= {})[(x.key as string).slice(4)] = Number(x.v);
+  return out;
 }
 
 // ---- Tafelbild-Archiv: gespeicherte Bilder der Tafel, mit Stunde, Station und Schülern ----

@@ -1,5 +1,5 @@
 import { readDecks, readPathDeck, type Deck } from './learnsome';
-import { attendedLessons, stationResults } from './lernreise-db';
+import { attendedLessons, stationResultsMany } from './lernreise-db';
 import { itemKey } from './srs';
 
 /**
@@ -11,9 +11,11 @@ export async function decksForStudent(studentId: number, name: string): Promise<
   const own = readDecks(name);
   const lessons = await attendedLessons(studentId);
   const byPath = new Map<string, { date: number; weakSteps: Set<string> }>();
-  for (const l of lessons) {
-    if (l.path === 'tafel') continue;
-    const res = await stationResults(l.room);
+  const pfade = lessons.filter((l) => l.path !== 'tafel');
+  // eine Abfrage für alle Stunden statt einer pro Stunde
+  const all = await stationResultsMany(pfade.map((l) => l.room));
+  for (const l of pfade) {
+    const res = all[l.room] ?? {};
     const e = byPath.get(l.path) ?? { date: l.createdAt, weakSteps: new Set<string>() };
     for (const [title, pts] of Object.entries(res)) if (pts === 0) e.weakSteps.add(title);
     byPath.set(l.path, e);

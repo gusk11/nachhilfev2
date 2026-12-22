@@ -1,6 +1,9 @@
 import postgres from 'postgres';
 
-const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+// Wenige, kurzlebige Verbindungen: Supabase vergibt nur eine Handvoll. Ohne idle_timeout hielt jede
+// warme Vercel-Instanz bis zu 10 Verbindungen für immer, neue Instanzen warteten dann auf einen freien
+// Platz (Feed lud eine Minute und brach ab).
+const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require', max: 3, idle_timeout: 20, connect_timeout: 10, max_lifetime: 60 * 5, prepare: false });
 
 async function columnExists(table: string, column: string): Promise<boolean> {
   try {

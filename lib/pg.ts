@@ -9,7 +9,7 @@ export function pg() {
   if (!g.__pg) {
     const url = process.env.POSTGRES_URL!;
     const local = /localhost|127\.0\.0\.1/.test(url ?? '');
-    g.__pg = postgres(url, { ssl: local ? false : 'require', max: 2, idle_timeout: 20, connect_timeout: 10, prepare: false });
+    g.__pg = postgres(url, { ssl: local ? false : 'require', max: 3, idle_timeout: 20, connect_timeout: 10, max_lifetime: 60 * 5, prepare: false });
   }
   return g.__pg;
 }

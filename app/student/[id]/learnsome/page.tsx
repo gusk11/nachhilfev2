@@ -8,7 +8,7 @@ import { Loading, reactLogo } from '@/app/components/Logo';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { dayEnd, dayKey, fmtInterval, itemKey, previews, review, reviewItems, streak, todayPlan, type CardState, type Grade } from '@/lib/srs';
 import { BOXES, DEFAULT_CFG, ITEMS, RARITY, goalProgress, itemById, sums, type Box, type LsCfg, type Shop, type Slot } from '@/lib/learnsome-shop';
-import { ItemBild, SumiDeko } from '@/app/components/SumiDeko';
+import { SumiDeko } from '@/app/components/SumiDeko';
 import { mascot } from '@/app/components/Mascot';
 import { Icon } from '@/app/components/Icons';
 
@@ -530,7 +530,9 @@ function order(n: number, seed: string) {
   return a;
 }
 
-/* Sumi-Shop (Beta): Sums gibt es für Lernzeit im Feed und vom Lehrer */
+/* Sumi-Shop (Beta): Sums gibt es für Lernzeit im Feed und vom Lehrer.
+   Aufbau wie der Biberbau in Castor: links Sumi zum Anprobieren, rechts die Sachen; Antippen = anprobieren,
+   im Schrank Antippen = anziehen/ausziehen. Kisten öffnen sich in einem eigenen Bild (BoxOpening). */
 type Tab = 'kisten' | Slot | 'meins';
 const TABS: [Tab, string][] = [['kisten', 'Kisten'], ['kopf', 'Kopf'], ['hals', 'Hals'], ['extra', 'Daneben'], ['meins', 'Mein Schrank']];
 const RAR_ORDER = { g: 0, s: 1, e: 2, l: 3 } as const;
@@ -539,22 +541,33 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
   const [tab, setTab] = useState<Tab>('kisten');
-  const [opening, setOpening] = useState<{ box: Box; won: string; phase: number } | null>(null);
+  const [sel, setSel] = useState<string | null>(null); // angetipptes Teil: Sumi probiert es an
+  const [hop, setHop] = useState(0); // Sumi hüpft nach Kauf und Anziehen
+  const [opening, setOpening] = useState<{ box: Box; won: string; shop: Shop } | null>(null);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && !opening && onClose();
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [onClose, opening]);
+
   const post = async (body: object) => {
     const r = await fetch('/api/learnsome/shop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.shop) throw new Error(j.error ?? 'Hat nicht geklappt');
     return j as { shop: Shop; won?: string };
   };
+  const fail = (e: unknown) => setMsg(e instanceof TypeError ? 'Keine Verbindung' : (e as Error).message);
   const act = async (action: 'buy' | 'equip', item: string) => {
     setBusy(item);
     setMsg('');
     try {
       const j = await post({ action, item });
       onShop(j.shop);
+      setHop((h) => h + 1);
       if (action === 'buy') mascot('celebrate');
     } catch (e) {
-      setMsg(e instanceof TypeError ? 'Keine Verbindung' : (e as Error).message);
+      fail(e);
     } finally {
       setBusy('');
     }
@@ -564,170 +577,302 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
     setMsg('');
     try {
       const j = await post({ action: 'box', box: box.id });
-      // erst die Kiste zeigen, dann den neuen Look: so verrät Sumi oben links nichts vorher
-      setOpening({ box, won: j.won ?? '', phase: 0 });
-      const steps = [700, 1000, 350];
-      let t = 0;
-      steps.forEach((d, i) => {
-        t += d;
-        setTimeout(() => setOpening((o) => (o ? { ...o, phase: i + 1 } : o)), t);
-      });
-      setTimeout(() => {
-        onShop(j.shop);
-        mascot('celebrate');
-      }, t);
+      // den neuen Look erst nach dem Öffnen zeigen, sonst verrät Sumi das Item vorher
+      setOpening({ box, won: j.won ?? '', shop: j.shop });
     } catch (e) {
-      setMsg(e instanceof TypeError ? 'Keine Verbindung' : (e as Error).message);
+      fail(e);
     } finally {
       setBusy('');
     }
   };
 
   const list = ITEMS.filter((it) => (tab === 'meins' ? shop.owned.includes(it.id) : it.slot === tab && (!it.lehrer || shop.owned.includes(it.id)))).sort(
-    (x, y) => RAR_ORDER[x.rarity] - RAR_ORDER[y.rarity] || x.name.localeCompare(y.name, 'de'),
+    (x, y) => RAR_ORDER[y.rarity] - RAR_ORDER[x.rarity] || x.name.localeCompare(y.name, 'de'),
   );
   const left = ITEMS.filter((i) => !i.lehrer && !shop.owned.includes(i.id)).length;
+  const it = sel ? itemById(sel) : undefined;
+  const owned = !!it && shop.owned.includes(it.id);
+  const worn = !!it && shop.equipped[it.slot] === it.id;
+  // Vorschau: das angetippte Teil an seinem Platz, der Rest wie angezogen
+  const look = it && !worn ? { ...shop.equipped, [it.slot]: it.id } : shop.equipped;
+  const rc = it ? RARITY[it.rarity].color : '#5f8fa3';
+
+  const tile = (x: (typeof ITEMS)[number]) => {
+    const o = shop.owned.includes(x.id);
+    const w = shop.equipped[x.slot] === x.id;
+    return (
+      <button
+        key={x.id}
+        onClick={() => {
+          setSel(x.id);
+          setMsg('');
+          if (tab === 'meins') act('equip', x.id);
+        }}
+        disabled={busy === x.id}
+        title={x.name}
+        className={`relative rounded-2xl p-1.5 pb-2 flex flex-col items-center text-center transition-colors ${sel === x.id ? 'bg-[#eef5f7] ring-2 ring-[var(--ink)]' : 'hover:bg-[#f6f5f1]'}`}
+      >
+        <RarityFrame rarity={x.rarity} size={84}>
+          <ItemPic id={x.id} size={44} />
+        </RarityFrame>
+        <span className="mt-0.5 text-[12.5px] leading-tight font-medium text-[var(--ink)] line-clamp-2">{x.name}</span>
+        <span className="mt-0.5 text-[11px] font-medium inline-flex items-center gap-1" style={{ color: o ? '#2f6e45' : RARITY[x.rarity].color }}>
+          {w ? 'angezogen' : o ? 'im Schrank' : x.lehrer ? 'vom Lehrer' : (
+            <>
+              <SumCoin size={13} />
+              {x.price}
+            </>
+          )}
+        </span>
+        {w && <span className="absolute top-1.5 right-1.5 h-5 w-5 rounded-full bg-[#2f6e45] text-white text-[11px] flex items-center justify-center">✓</span>}
+      </button>
+    );
+  };
+
+  let action: React.ReactNode = <p className="text-sm text-[var(--muted)] text-center">Tipp etwas an, dann probiert Sumi es an.</p>;
+  if (it) {
+    const fehlt = it.price - have;
+    action = owned ? (
+      <button disabled={!!busy} onClick={() => act('equip', it.id)} className={`w-full py-2.5 rounded-xl text-sm font-medium border ${worn ? 'bg-white border-[var(--line)]' : 'okto-dark border-transparent'}`}>
+        {busy === it.id ? '…' : worn ? 'Ausziehen' : 'Anziehen'}
+      </button>
+    ) : it.lehrer ? (
+      <p className="text-sm text-[var(--muted)] text-center">Gibt es nur vom Lehrer.</p>
+    ) : (
+      <button disabled={!!busy || fehlt > 0} onClick={() => act('buy', it.id)} className={`w-full py-2.5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 ${fehlt > 0 ? 'bg-[#f3f2ee] text-[var(--muted)]' : 'okto-dark'}`}>
+        {busy === it.id ? '…' : fehlt > 0 ? `Noch ${fehlt} Sums sammeln` : (
+          <>
+            Kaufen · <SumCoin size={16} /> {it.price}
+          </>
+        )}
+      </button>
+    );
+  }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-3" onClick={onClose}>
-      <div className="ls-pop w-full max-w-2xl max-h-[88dvh] overflow-y-auto bg-white rounded-2xl border border-[var(--line)] p-5 sm:p-6" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start gap-4 mb-4">
-          <SumiDeko size={64} equipped={shop.equipped} expression="joy" />
-          <div className="flex-1 min-w-0">
-            <div className="text-xs uppercase tracking-widest text-[var(--steel)]">Sumi-Shop · Beta</div>
-            <h2 className="text-2xl" style={{ fontFamily: 'var(--f-head)' }}>Sumis Schrank</h2>
-            <p className="text-sm text-[var(--muted)]">Für jede Minute Lernen im Feed gibt es einen Sum, ob richtig oder falsch ist egal. Extra-Sums gibt es für Stunden und Tests.</p>
+    <div className="fixed inset-0 z-50 bg-[#0b2231]/55 backdrop-blur-[2px] flex items-stretch sm:items-center justify-center sm:p-4" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-label="Sumi-Shop"
+        className="ls-pop w-full max-w-4xl h-[100dvh] sm:h-[min(660px,92dvh)] bg-white sm:rounded-3xl overflow-hidden flex flex-col sm:flex-row shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Bühne: Sumi zum Anprobieren */}
+        <aside className="shrink-0 sm:w-[300px] bg-[linear-gradient(180deg,#eef5f7,#f8f7f3)] border-b sm:border-b-0 sm:border-r border-[var(--line)] px-5 pt-4 pb-4 sm:py-6 flex sm:flex-col items-center gap-4 sm:gap-3">
+          <div className={`ls-ring r-${it?.rarity ?? 'g'} shrink-0 flex items-center justify-center w-[118px] h-[118px] sm:w-[190px] sm:h-[190px] sm:mt-6`} style={{ '--rc': rc } as React.CSSProperties}>
+            <i className="r-strahlen" />
+            <i className="r-glow" />
+            <span key={hop} className={hop ? 'ls-hop inline-block' : 'inline-block'}>
+              <span className="sm:hidden"><SumiDeko size={84} equipped={look} listen expression={it && !owned ? 'curious' : undefined} /></span>
+              <span className="hidden sm:inline"><SumiDeko size={132} equipped={look} listen expression={it && !owned ? 'curious' : undefined} /></span>
+            </span>
           </div>
-          <button onClick={onClose} className="text-2xl leading-none text-[var(--muted)] hover:text-[var(--ink)]" aria-label="Schließen">×</button>
-        </div>
-        <div className="mb-3 text-sm font-medium flex items-center gap-2">
-          Dein Konto: <SumCoin size={22} /> <span className="text-[#9a6f10] text-base">{have} Sums</span>
-          <span className="ml-auto text-xs text-[var(--muted)] font-normal">{shop.owned.length} von {ITEMS.length} Sachen</span>
-        </div>
-        <div className="flex gap-1.5 mb-4 overflow-x-auto -mx-1 px-1">
-          {TABS.map(([id, label]) => (
-            <button key={id} onClick={() => setTab(id)} className={`shrink-0 px-3 py-1.5 rounded-full text-sm border ${tab === id ? 'okto-dark border-transparent' : 'bg-white border-[var(--line)] text-[var(--muted)]'}`}>
-              {label}
+          <div className="flex-1 sm:flex-none w-full min-w-0 flex flex-col sm:items-center gap-2">
+            <div className="sm:text-center min-h-[40px]">
+              {it ? (
+                <>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: RARITY[it.rarity].color }}>
+                    {RARITY[it.rarity].name}
+                  </div>
+                  <div className="text-lg leading-tight" style={{ fontFamily: 'var(--f-head)' }}>{it.name}</div>
+                </>
+              ) : (
+                <>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--steel)]">Sumi-Shop · Beta</div>
+                  <div className="text-lg leading-tight" style={{ fontFamily: 'var(--f-head)' }}>Sumis Schrank</div>
+                </>
+              )}
+            </div>
+            {action}
+            {msg && <p className="text-sm text-[#9c3b2e] sm:text-center">{msg}</p>}
+          </div>
+          <div className="hidden sm:block mt-auto w-full text-xs text-[var(--muted)] text-center leading-relaxed">
+            Jede Minute Lernen im Feed gibt einen Sum, ob richtig oder falsch. Extra-Sums gibt es für Stunden und Tests.
+          </div>
+        </aside>
+
+        {/* Sachen */}
+        <section className="flex-1 min-h-0 flex flex-col">
+          <div className="shrink-0 flex items-center gap-3 px-4 sm:px-5 pt-3 sm:pt-4">
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9a6f10] bg-[#fdf6e3] rounded-full pl-1 pr-3 py-1">
+              <SumCoin size={22} /> {have} Sums
+            </span>
+            <span className="text-xs text-[var(--muted)]">{shop.owned.length} von {ITEMS.length} Sachen</span>
+            <button onClick={onClose} className="ml-auto h-9 w-9 rounded-full hover:bg-[#f3f2ee] text-2xl leading-none text-[var(--muted)] hover:text-[var(--ink)]" aria-label="Schließen">
+              ×
             </button>
-          ))}
-        </div>
-        {msg && <p className="mb-3 text-sm text-[#9c3b2e]">{msg}</p>}
-        {tab === 'kisten' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {BOXES.map((box) => {
-              const can = have >= box.price && left > 0;
-              return (
-                <div key={box.id} className="rounded-xl border border-[var(--line)] p-4 flex flex-col items-center text-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/learnsum/shop/${box.id}-1.webp`} alt="" width={128} height={128} className="-my-2" />
-                  <div className="font-medium">{box.name}</div>
-                  <div className="text-xs text-[var(--muted)] mb-1">{box.note}</div>
-                  <div className="flex gap-1.5 flex-wrap justify-center mb-3">
-                    {(Object.entries(box.odds) as [keyof typeof RARITY, number][]).map(([r, n]) => (
-                      <span key={r} className="text-[11px] px-1.5 py-0.5 rounded-full border" style={{ color: RARITY[r].color, borderColor: RARITY[r].color }}>
-                        {RARITY[r].name} {n} %
-                      </span>
-                    ))}
-                  </div>
-                  <button
-                    disabled={!!busy || !can}
-                    onClick={() => openBox(box)}
-                    className={`mt-auto w-full py-2 rounded-lg text-sm font-medium ${can ? 'okto-dark' : 'bg-[#f3f2ee] text-[var(--muted)]'}`}
-                  >
-                    {busy === box.id ? '…' : left ? `Öffnen · ${box.price} Sums` : 'Du hast schon alles'}
-                  </button>
-                </div>
-              );
-            })}
-            <p className="sm:col-span-2 text-xs text-[var(--muted)]">In Kisten ist immer etwas, das du noch nicht hast.</p>
           </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {list.length === 0 && <p className="col-span-full text-sm text-[var(--muted)]">Noch leer. Schau bei den Kisten vorbei!</p>}
-            {list.map((it) => {
-              const owned = shop.owned.includes(it.id);
-              const worn = shop.equipped[it.slot] === it.id;
-              const can = owned || have >= it.price;
-              const rar = RARITY[it.rarity];
-              return (
-                <div key={it.id} className={`rounded-xl border p-3 flex flex-col items-center text-center ${worn ? 'border-[var(--ink)]' : 'border-[var(--line)]'}`}>
-                  <RarityFrame rarity={it.rarity} size={104}>
-                    <ItemBild id={it.id} size={52} />
-                  </RarityFrame>
-                  <div className="mt-1 font-medium text-sm">{it.name}</div>
-                  <div className="text-[11px] font-medium mb-2" style={{ color: rar.color }}>
-                    {rar.name}
-                    {it.lehrer ? ' · vom Lehrer' : ''}
-                  </div>
-                  <button
-                    disabled={!!busy || !can}
-                    onClick={() => act(owned ? 'equip' : 'buy', it.id)}
-                    className={`mt-auto w-full py-2 rounded-lg text-sm font-medium border ${owned ? (worn ? 'bg-white border-[var(--line)]' : 'okto-dark border-transparent') : can ? 'okto-dark border-transparent' : 'bg-[#f3f2ee] text-[var(--muted)] border-transparent'}`}
-                  >
-                    {busy === it.id ? '…' : owned ? (worn ? 'Ausziehen' : 'Anziehen') : `${it.price} Sums`}
-                  </button>
-                </div>
-              );
-            })}
+          <div className="shrink-0 flex gap-1.5 px-4 sm:px-5 py-3 overflow-x-auto">
+            {TABS.map(([id, label]) => (
+              <button
+                key={id}
+                onClick={() => setTab(id)}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm border ${tab === id ? 'okto-dark border-transparent' : 'bg-white border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'}`}
+              >
+                {label}
+                {id === 'meins' && shop.owned.length > 0 && <span className="ml-1 opacity-70">{shop.owned.length}</span>}
+              </button>
+            ))}
           </div>
-        )}
+          <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-4 pb-5">
+            {tab === 'kisten' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 px-1">
+                {BOXES.map((box) => {
+                  const can = have >= box.price && left > 0;
+                  return (
+                    <div key={box.id} className="rounded-2xl border border-[var(--line)] p-4 flex flex-col items-center text-center">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/learnsum/shop/${box.id}-1.webp`} alt="" width={120} height={120} className="-my-1" />
+                      <div className="font-medium">{box.name}</div>
+                      <div className="text-xs text-[var(--muted)] mb-2">{box.note}</div>
+                      <div className="flex gap-1.5 flex-wrap justify-center mb-3">
+                        {(Object.entries(box.odds) as [keyof typeof RARITY, number][]).map(([r, n]) => (
+                          <span key={r} className="text-[11px] px-1.5 py-0.5 rounded-full border" style={{ color: RARITY[r].color, borderColor: RARITY[r].color }}>
+                            {RARITY[r].name} {n} %
+                          </span>
+                        ))}
+                      </div>
+                      <button
+                        disabled={!!busy || !can}
+                        onClick={() => openBox(box)}
+                        className={`mt-auto w-full py-2.5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5 ${can ? 'okto-dark' : 'bg-[#f3f2ee] text-[var(--muted)]'}`}
+                      >
+                        {busy === box.id ? '…' : !left ? 'Du hast schon alles' : (
+                          <>
+                            Öffnen · <SumCoin size={16} /> {box.price}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+                <p className="sm:col-span-2 text-xs text-[var(--muted)] text-center">In Kisten ist immer etwas, das du noch nicht hast. Sumi zieht es gleich an.</p>
+              </div>
+            ) : (
+              <>
+                {tab === 'meins' && list.length > 0 && <p className="px-1 pb-2 text-xs text-[var(--muted)]">Antippen = anziehen oder ausziehen</p>}
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+                  {list.length === 0 && <p className="col-span-full px-1 text-sm text-[var(--muted)]">Noch leer. Schau bei den Kisten vorbei!</p>}
+                  {list.map(tile)}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
       </div>
-      {opening && <BoxOpening {...opening} onDone={() => setOpening(null)} />}
+      {opening && (
+        <BoxOpening
+          box={opening.box}
+          won={opening.won}
+          onReveal={() => {
+            onShop(opening.shop);
+            mascot('celebrate');
+          }}
+          onDone={() => {
+            setSel(opening.won || null);
+            setOpening(null);
+          }}
+        />
+      )}
     </div>
   );
+}
+
+/* Das Item allein (wie im Schrank in Castor), ohne Sumi */
+function ItemPic({ id, size }: { id: string; size: number }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/learnsum/items/${id}.webp`} alt="" draggable={false} style={{ width: size, height: size, objectFit: 'contain' }} />;
 }
 
 /* Seltenheits-Rahmen (Kreis) hinter dem Item */
 function RarityFrame({ rarity, size, children }: { rarity: keyof typeof RARITY; size: number; children: React.ReactNode }) {
   return (
-    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+    <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/learnsum/shop/rahmen-${RARITY[rarity].frame}.webp`} alt="" className="absolute inset-0 w-full h-full" />
-      <div className="relative pt-[18%]">{children}</div>
+      <div className="relative">{children}</div>
     </div>
   );
 }
 
-/* Kiste öffnen: zu, wackeln, aufspringen, offen; dann das neue Item */
-function BoxOpening({ box, won, phase, onDone }: { box: Box; won: string; phase: number; onDone: () => void }) {
+/* Kiste öffnen wie in Castor: wackeln und heranzoomen, aufspringen mit Licht in der Farbe der Seltenheit,
+   dann verschwindet die Kiste und das Item steht im Ring. Antippen überspringt. */
+const FUNKEN: [number, number][] = [[-120, -90], [110, -110], [-60, -170], [70, -180], [-150, -20], [150, -30], [-90, -140], [20, -200], [130, -70], [-20, -150]];
+function BoxOpening({ box, won, onReveal, onDone }: { box: Box; won: string; onReveal: () => void; onDone: () => void }) {
   const it = itemById(won);
-  const done = phase >= 3;
+  const [phase, setPhase] = useState<'zu' | 'los' | 'offen' | 'zeigt'>('zu');
+  const revealed = useRef(false);
+  const onRevealRef = useRef(onReveal);
+  useEffect(() => {
+    onRevealRef.current = onReveal;
+  });
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const reveal = useCallback(() => {
+    if (revealed.current) return;
+    revealed.current = true;
+    timers.current.forEach(clearTimeout);
+    setPhase('zeigt');
+    onRevealRef.current();
+  }, []);
+  useEffect(() => {
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    timers.current = [setTimeout(() => setPhase('los'), 60), setTimeout(() => setPhase('offen'), ruhig ? 200 : 1000), setTimeout(reveal, ruhig ? 700 : 2400)];
+    return () => timers.current.forEach(clearTimeout);
+  }, [reveal]);
+  useEffect(() => {
+    if (phase !== 'zeigt') return;
+    const key = (e: KeyboardEvent) => (e.key === 'Escape' || e.key === 'Enter') && onDone();
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [phase, onDone]);
+  const rc = it ? RARITY[it.rarity].color : '#d9a21f';
+  const funken = it ? { g: 3, s: 6, e: 10, l: 10 }[it.rarity] : 6;
   return (
-    <div className="fixed inset-0 z-[60] bg-[#0b2231]/90 backdrop-blur-sm flex items-center justify-center p-4" onClick={(e) => { e.stopPropagation(); if (done) onDone(); }}>
-      <div className="flex flex-col items-center text-center text-white">
-        {/* Bilder vorladen, damit nichts flackert */}
-        <div className="hidden">
-          {[1, 2, 3, 4].map((n) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={n} src={`/learnsum/shop/${box.id}-${n}.webp`} alt="" />
-          ))}
+    <div
+      className={`fixed inset-0 z-[60] flex flex-col items-center justify-center p-4 ${phase === 'zeigt' ? '' : 'cursor-pointer'}`}
+      style={{ background: 'radial-gradient(circle, rgba(16,52,68,.88), rgba(6,20,28,.96))', '--rc': rc } as React.CSSProperties}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (phase !== 'zeigt') reveal();
+      }}
+    >
+      {phase !== 'zeigt' ? (
+        <div className={`ls-kiste ${phase === 'los' ? 'los' : phase === 'offen' ? 'offen' : ''}`}>
+          <i className="k-strahl" />
+          <i className="k-strahl k2" />
+          {/* eslint-disable @next/next/no-img-element */}
+          <img className="k-zu" src={`/learnsum/shop/${box.id}-1.webp`} alt={box.name} />
+          <img className="k-blitz" src={`/learnsum/shop/${box.id}-3.webp`} alt="" />
+          <img className="k-auf" src={`/learnsum/shop/${box.id}-4.webp`} alt="" />
+          {/* eslint-enable @next/next/no-img-element */}
+          <b className="k-funken">
+            {FUNKEN.slice(0, funken).map(([x, y], n) => (
+              <i key={n} style={{ '--x': `${x}px`, '--y': `${y}px` } as React.CSSProperties} />
+            ))}
+          </b>
         </div>
-        {done && it ? (
-          <>
-            <div className="ls-anim" style={{ animation: 'ls-win .5s ease-out both' }}>
-              <RarityFrame rarity={it.rarity} size={200}>
-                <ItemBild id={it.id} size={96} />
-              </RarityFrame>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/learnsum/shop/${box.id}-4.webp`} alt="" width={140} height={140} className="-mt-8" />
-            <div className="text-sm font-medium mt-1" style={{ color: RARITY[it.rarity].color === '#8f98a4' ? '#d5dae0' : RARITY[it.rarity].color }}>{RARITY[it.rarity].name}</div>
-            <div className="text-2xl" style={{ fontFamily: 'var(--f-head)', color: '#fff' }}>{it.name}</div>
-            <p className="text-sm text-white/75 mt-1">Sumi hat es gleich angezogen.</p>
-            <button onClick={onDone} className="mt-4 bg-white text-[var(--ink)] px-5 py-2 rounded-lg text-sm font-medium">Cool!</button>
-          </>
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={`/learnsum/shop/${box.id}-${phase + 1}.webp`}
-            alt={box.name}
-            width={260}
-            height={260}
-            className="ls-anim"
-            style={phase === 1 ? { animation: 'ls-wobble .25s ease-in-out infinite' } : undefined}
-          />
-        )}
-      </div>
+      ) : it ? (
+        <div className="ls-gewinn flex flex-col items-center text-center text-white">
+          <div className={`ls-ring r-${it.rarity} flex items-center justify-center w-[220px] h-[220px]`}>
+            <i className="r-strahlen" />
+            <i className="r-glow" />
+            <RarityFrame rarity={it.rarity} size={200}>
+              <ItemPic id={it.id} size={110} />
+            </RarityFrame>
+          </div>
+          <div className="mt-3 text-xs font-semibold uppercase tracking-widest" style={{ color: it.rarity === 'g' ? '#d5dae0' : `color-mix(in srgb, ${rc} 70%, #fff)` }}>
+            {RARITY[it.rarity].name}
+          </div>
+          <div className="text-3xl" style={{ fontFamily: 'var(--f-head)', color: '#fff' }}>{it.name}</div>
+          <p className="text-sm text-white/75 mt-1">Sumi hat es gleich angezogen.</p>
+          <button autoFocus onClick={onDone} className="mt-5 bg-white text-[var(--ink)] px-6 py-2.5 rounded-xl text-sm font-semibold">
+            Super!
+          </button>
+        </div>
+      ) : (
+        <button onClick={onDone} className="bg-white text-[var(--ink)] px-6 py-2.5 rounded-xl text-sm font-semibold">Weiter</button>
+      )}
+      {phase !== 'zeigt' && <p className="absolute bottom-8 text-xs text-white/50">Antippen zum Überspringen</p>}
     </div>
   );
 }
