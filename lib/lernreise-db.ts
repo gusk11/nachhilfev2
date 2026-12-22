@@ -156,11 +156,23 @@ export async function setLessonStatus(room: string, status: string) {
   await db()`UPDATE lernreise_lessons SET status = ${status} WHERE room = ${room}`;
   // Beginn merken (für das automatische Ende). Nach einer kurzen Unterbrechung läuft die alte Zeit weiter,
   // nach mehr als 12 Stunden zählt es als neue Stunde.
-  if (status === 'live') {
-    await ensureDays();
+  if (status === 'live' && (await hasLiveSince()))
     await db()`UPDATE lernreise_lessons SET live_since = ${NOW()}
                WHERE room = ${room} AND (live_since IS NULL OR live_since < ${NOW() - 12 * 3600e3})`;
-  }
+}
+
+// Spalte live_since wird von Hand in Supabase angelegt (kein ALTER zur Laufzeit: das sperrt die Tabelle).
+// Fehlt sie, rechnet das automatische Ende ab dem Anlegen der Stunde.
+let liveSinceCol: Promise<boolean> | null = null;
+function hasLiveSince() {
+  if (!liveSinceCol)
+    liveSinceCol = db()`SELECT 1 FROM information_schema.columns WHERE table_name = 'lernreise_lessons' AND column_name = 'live_since'`
+      .then((r) => r.length > 0)
+      .catch(() => {
+        liveSinceCol = null;
+        return false;
+      });
+  return liveSinceCol;
 }
 
 // ---- Automatisches Ende: Stunde schließt sich Dauer + Nachlauf nach dem Start (Lehrer stellt den Nachlauf ein) ----
@@ -186,9 +198,17 @@ export async function endOverdueLessons() {
     await ensureDays();
     const after = await getAutoEndMin();
     if (!after) return;
-    await db()`UPDATE lernreise_lessons SET status = 'ended'
-               WHERE status = 'live'
-                 AND COALESCE(live_since, created_at) + (COALESCE(duration_min, 60) + ${after}) * 60000 < ${NOW()}`;
+    if (await hasLiveSince())
+      await db()`UPDATE lernreise_lessons l SET status = 'ended'
+                 WHERE l.status = 'live'
+                   AND COALESCE(l.live_since, (SELECT max(d.created_at) FROM lesson_days d WHERE d.room = l.room), l.created_at)
+                       + (COALESCE(l.duration_min, 60) + ${after}) * 60000 < ${NOW()}`;
+    else
+      // ohne live_since: Start = erster Live-Eintrag in lesson_days (beim Live-Schalten angelegt)
+      await db()`UPDATE lernreise_lessons l SET status = 'ended'
+                 WHERE l.status = 'live'
+                   AND COALESCE((SELECT max(d.created_at) FROM lesson_days d WHERE d.room = l.room), l.created_at)
+                       + (COALESCE(l.duration_min, 60) + ${after}) * 60000 < ${NOW()}`;
   } catch {
     lastSweep = 0;
   }
@@ -527,8 +547,6 @@ function ensureDays() {
           title TEXT, created_at BIGINT NOT NULL, PRIMARY KEY (room, day))`;
       const c = await sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'lernreise_lessons' AND column_name = 'duration_min'`;
       if (!c.length) await sql`ALTER TABLE lernreise_lessons ADD COLUMN IF NOT EXISTS duration_min INTEGER`;
-      const ls = await sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'lernreise_lessons' AND column_name = 'live_since'`;
-      if (!ls.length) await sql`ALTER TABLE lernreise_lessons ADD COLUMN IF NOT EXISTS live_since BIGINT`;
     })().catch((e) => {
       daysReady = null;
       throw e;
