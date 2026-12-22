@@ -145,6 +145,30 @@ export default function StudentDashboard() {
   const [live, setLive] = useState(false);
   const [tour, setTour] = useState(false);
   const [vn, setVn] = useState(''); // Vorname: Sumi spricht den Schüler persönlich an
+  // Sumis Sachen oben im Kopf: sofort der zuletzt bekannte Stand, dann schnell vom Server (ohne auf den Feed zu warten)
+  useEffect(() => {
+    // erst nach dem ersten Zeichnen lesen (localStorage gibt es auf dem Server nicht)
+    const t = setTimeout(() => {
+      try {
+        const alt = JSON.parse(localStorage.getItem(`sumi-shop-${studentId}`) ?? 'null');
+        if (alt?.shop) setShop((s) => s ?? alt.shop);
+        if (alt?.name) setVn((v) => v || vorname(alt.name));
+      } catch {}
+    }, 0);
+    fetch('/api/learnsome/shop', { signal: AbortSignal.timeout(15000) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { shop: Shop | null; name?: string; live?: boolean } | null) => {
+        if (!j) return;
+        setShop(j.shop);
+        setLive(!!j.live);
+        setVn(vorname(j.name));
+        try {
+          localStorage.setItem(`sumi-shop-${studentId}`, JSON.stringify({ shop: j.shop, name: j.name ?? '' }));
+        } catch {}
+      })
+      .catch(() => {});
+    return () => clearTimeout(t);
+  }, [studentId]);
   useEffect(() => {
     fetch(`/api/learnsome?day=${dayKey(Date.now())}`)
       .then((r) => (r.ok ? r.json() : null))

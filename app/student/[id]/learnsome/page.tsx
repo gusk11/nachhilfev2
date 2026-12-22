@@ -89,6 +89,14 @@ export default function LearnSumPage() {
       .catch((e) => setError(`Konnte nicht geladen werden (${e instanceof Error ? e.name : String(e).slice(0, 160)}).`));
   }, []);
 
+  // fürs Dashboard merken, damit Sumi dort gleich richtig angezogen ist
+  useEffect(() => {
+    if (!shop) return;
+    try {
+      localStorage.setItem(`sumi-shop-${id}`, JSON.stringify({ shop, name: vn }));
+    } catch {}
+  }, [shop, vn, id]);
+
   const items = useMemo(() => (decks ? reviewItems(decks) : []), [decks]);
   const plan = useMemo(() => todayPlan(items, cards, now || 0, weak), [items, cards, now, weak]);
 

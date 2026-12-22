@@ -1,10 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
+import { getStudent } from '@/lib/db';
 import { getLsStudent, getLsTime, liveLessonsFor, putLsShop } from '@/lib/lernreise-db';
 import { boxById, cleanCfg, cleanShop, drawBox, itemById, sums } from '@/lib/learnsome-shop';
 
 export const dynamic = 'force-dynamic';
+
+// Schnell fürs Dashboard: nur Sumis Sachen, Vorname und ob gerade eine Stunde läuft (ohne die Decks)
+export async function GET() {
+  try {
+    const me = verifyToken((await cookies()).get('auth_token')?.value ?? '');
+    if (!me || me.role !== 'student') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const id = Number(me.studentId);
+    const [ls, st, live] = await Promise.all([
+      getLsStudent(id),
+      getStudent(id).catch(() => null),
+      liveLessonsFor(id).then((l) => l.length > 0).catch(() => false),
+    ]);
+    return NextResponse.json({ name: st?.name ?? '', live, shop: cleanCfg(ls.cfg).beta ? cleanShop(ls.shop) : null });
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 });
+  }
+}
 
 // Sumi-Shop (Beta): kaufen, Kisten öffnen und anziehen. Nur für Schüler, bei denen der Lehrer die Beta angeschaltet hat.
 export async function POST(req: NextRequest) {
