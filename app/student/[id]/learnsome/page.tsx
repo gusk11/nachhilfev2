@@ -720,7 +720,7 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
                       title={(Object.entries(box.odds) as [keyof typeof RARITY, number][]).map(([r, n]) => `${RARITY[r].name} ${n} %`).join(' · ')}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/learnsum/shop/${box.id}-1.webp`} alt="" width={150} height={150} className="-my-2 transition-transform hover:-rotate-3" />
+                      <img src={`/learnsum/shop/${box.id}-zu.webp`} alt="" width={180} height={180} className="-my-5 transition-transform hover:-rotate-3" />
                       <div className="font-medium mt-1">{box.name}</div>
                       <div className="text-xs text-[var(--muted)] mb-3">{box.note}</div>
                       <button
@@ -832,9 +832,8 @@ function BoxOpening({ box, won, onReveal, onDone }: { box: Box; won: string; onR
           <i className="k-strahl" />
           <i className="k-strahl k2" />
           {/* eslint-disable @next/next/no-img-element */}
-          <img className="k-zu" src={`/learnsum/shop/${box.id}-1.webp`} alt={box.name} />
-          <img className="k-blitz" src={`/learnsum/shop/${box.id}-3.webp`} alt="" />
-          <img className="k-auf" src={`/learnsum/shop/${box.id}-4.webp`} alt="" />
+          <img className="k-zu" src={`/learnsum/shop/${box.id}-zu.webp`} alt={box.name} />
+          <img className="k-auf" src={`/learnsum/shop/${box.id}-auf.webp`} alt="" />
           {/* eslint-enable @next/next/no-img-element */}
           <b className="k-funken">
             {FUNKEN.slice(0, funken).map(([x, y], n) => (

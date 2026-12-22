@@ -56,15 +56,14 @@ textarea:not(.auth-field):not(.dark-bg-input) {
 
 /* Sumi-Shop: Kiste wackelt, Gewinn springt auf */
 /* ---- Sumi-Shop: Kiste öffnen (zu, wackeln, aufspringen, Licht in der Farbe der Seltenheit, dann das Item im Ring) ---- */
-.ls-kiste { position: relative; width: min(240px, 60vw); aspect-ratio: 1; }
+.ls-kiste { position: relative; width: min(320px, 78vw); aspect-ratio: 1; }
 .ls-kiste > img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ls-kiste .k-auf, .ls-kiste .k-blitz { visibility: hidden; }
+.ls-kiste .k-auf { visibility: hidden; }
 .ls-kiste.los { animation: ls-k-zoom .95s ease-in forwards; }
 .ls-kiste.los .k-zu { animation: ls-k-wackel .3s ease-in-out infinite; transform-origin: 50% 90%; }
 .ls-kiste.offen .k-zu { visibility: hidden; }
-.ls-kiste.offen .k-blitz { visibility: visible; animation: ls-k-blitz .28s steps(1) forwards; }
 .ls-kiste.offen .k-auf { visibility: visible; animation: ls-k-auf .5s cubic-bezier(.2, 1.7, .4, 1); }
-.ls-kiste .k-strahl { position: absolute; left: 50%; bottom: 46%; width: 150%; height: 160%; transform: translateX(-50%) scaleY(0); transform-origin: 50% 100%; opacity: 0;
+.ls-kiste .k-strahl { position: absolute; left: 50%; bottom: 50%; width: 150%; height: 160%; transform: translateX(-50%) scaleY(0); transform-origin: 50% 100%; opacity: 0;
   background: linear-gradient(0deg, color-mix(in srgb, var(--rc) 90%, #fff), color-mix(in srgb, var(--rc) 40%, transparent) 55%, transparent);
   clip-path: polygon(38% 100%, 0 0, 100% 0, 62% 100%); pointer-events: none; }
 .ls-kiste .k-strahl.k2 { width: 70%; height: 185%; background: linear-gradient(0deg, #fff, color-mix(in srgb, var(--rc) 60%, transparent) 60%, transparent); mix-blend-mode: screen; }
@@ -74,7 +73,6 @@ textarea:not(.auth-field):not(.dark-bg-input) {
 .ls-kiste.offen .k-funken i { animation: ls-k-funke 1.1s ease-out .1s; }
 @keyframes ls-k-zoom { to { transform: scale(1.08); } }
 @keyframes ls-k-wackel { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg) translateY(-3px); } 75% { transform: rotate(5deg) translateY(-3px); } }
-@keyframes ls-k-blitz { 0% { visibility: visible; } 100% { visibility: hidden; } }
 @keyframes ls-k-auf { from { transform: scale(1.12, .88); } }
 @keyframes ls-k-strahl { 0% { transform: translateX(-50%) scaleY(0); opacity: 0; } 25% { opacity: 1; } 70% { transform: translateX(-50%) scaleY(1); opacity: .95; } 100% { transform: translateX(-50%) scaleY(1); opacity: .5; } }
 @keyframes ls-k-funke { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(160deg); } }
