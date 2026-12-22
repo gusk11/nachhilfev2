@@ -446,21 +446,13 @@ export default function StudentDashboard() {
               onClick={() => toggleSection('schedule')}
             />
             </span>
-            <span data-tour="dokumente">
+            {/* Dokumente und Tafelbilder zusammen unter „Unterlagen“; „Dateien hochladen“ ist für Schüler ausgeblendet (Bereich bleibt im Code) */}
+            <span data-tour="unterlagen">
             <GlassIconButton
               icon={<Icon name="books" size={30} stroke={1.6} />}
-              label="Verfügbare Dokumente"
-              isActive={openSection === 'availableDocuments'}
-              onClick={() => toggleSection('availableDocuments')}
-            />
-            </span>
-            {/* „Dateien hochladen“ ist für Schüler vorerst ausgeblendet (der Bereich darunter bleibt im Code) */}
-            <span data-tour="tafelbilder">
-            <GlassIconButton
-              icon={<Icon name="image" size={30} stroke={1.6} />}
-              label="Tafelbilder"
-              isActive={openSection === 'tafelbilder'}
-              onClick={() => toggleSection('tafelbilder')}
+              label="Unterlagen"
+              isActive={openSection === 'unterlagen'}
+              onClick={() => toggleSection('unterlagen')}
             />
             </span>
             <span data-tour="learnsum">
@@ -475,7 +467,7 @@ export default function StudentDashboard() {
         {/* Content Sections */}
         <div className="space-y-8">
           <AnimatePresence>
-            {openSection === 'tafelbilder' && (
+            {openSection === 'unterlagen' && (
               <motion.div
                 key="tafelbilder"
                 initial={{ opacity: 0, y: 6 }}
@@ -556,7 +548,7 @@ export default function StudentDashboard() {
 
 
           <AnimatePresence>
-            {openSection === 'availableDocuments' && (
+            {openSection === 'unterlagen' && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
@@ -794,8 +786,7 @@ const TOUR: TourStep[] = [
   { target: 'naechste', title: 'Deine nächste Stunde', text: 'Hier stehen Tag, Uhrzeit und das Thema der nächsten Stunde.', e: 'focus' },
   { target: 'heute', title: 'LearnSum · Heute', text: 'Das sind die Karten, die du heute wiederholen solltest. Ich frag dich kurz ab, bevor du es vergisst.', e: 'idea' },
   { target: 'stundenplan', title: 'Stundenplan', text: 'Alle deine Termine auf einen Blick.', e: 'curious' },
-  { target: 'dokumente', title: 'Dokumente', text: 'Probetests, Übersichten und Arbeitsblätter, die ich für dich hochgeladen habe.', e: 'focus' },
-  { target: 'tafelbilder', title: 'Tafelbilder', text: 'Alles, was wir in den Stunden an die Tafel gebracht haben. Perfekt zum Nachschauen.', e: 'proud' },
+  { target: 'unterlagen', title: 'Unterlagen', text: 'Hier sind alle Tafelbilder aus unseren Stunden und die Dokumente, die ich für dich hochgeladen habe: Probetests, Übersichten, Arbeitsblätter.', e: 'proud' },
   { target: 'learnsum', title: 'LearnSum', text: 'Hier lernst du mit Karteikarten. Für jede Minute gibt es einen Sum.', e: 'idea' },
   { target: 'shop', title: 'Sumi-Shop', text: 'Mit deinen Sums kannst du mir Hüte, Früchte und mehr kaufen oder Kisten öffnen. Während der Stunde hat der Shop zu.', e: 'celebrate' },
   { title: 'Das war’s schon!', text: 'Oben bei „Tutorial“ kannst du dir alles jederzeit noch mal zeigen lassen. Viel Spaß!', e: 'joy' },

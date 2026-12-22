@@ -1352,7 +1352,13 @@ export default function TeacherDashboard() {
                 transition={{ duration: 0.2 }}
                 className="rounded-2xl bg-white border border-[var(--line)]"
               >
-                <GehalteneStunden students={students.map((s) => ({ id: Number(s.id), name: String(s.name) }))} />
+                <GehalteneStunden
+                  students={students.map((s) => ({ id: Number(s.id), name: String(s.name) }))}
+                  onOpenStudent={(id) => {
+                    const st = students.find((x) => Number(x.id) === id);
+                    if (st) void openProfileModal(st);
+                  }}
+                />
               </motion.div>
             )}
             {openSection === 'pfade' && (
@@ -1395,7 +1401,7 @@ export default function TeacherDashboard() {
                     const openTodos = todoCounts[s.id] || 0;
                     const ib = 'w-10 h-10 grid place-items-center rounded-lg border border-[var(--line)] text-[var(--ink)] bg-white hover:border-[var(--ink)]';
                     return (
-                      <div key={s.id} className="flex items-center gap-3 p-3 rounded-xl border border-[var(--line)] bg-[var(--soft)]">
+                      <button key={s.id} onClick={() => openProfileModal(s)} className="w-full text-left flex items-center gap-3 p-3 rounded-xl border border-[var(--line)] bg-[var(--soft)] hover:border-[var(--ink)]" title="Profil öffnen">
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-[var(--ink)] truncate flex items-center gap-2">
                             {s.name}
@@ -1405,10 +1411,8 @@ export default function TeacherDashboard() {
                             {sc ? `${DAYS[sc.day_of_week]} · ${sc.start_time} · ${sc.duration_minutes} min` : 'Keine Grundstunde'}
                           </p>
                         </div>
-                        <button onClick={() => openProfileModal(s)} className={ib} aria-label="Profil" title="Profil"><Ico d={IC.user} /></button>
-                        <button onClick={() => openFilesModal(s)} className={ib} aria-label="Dateien" title="Dateien"><Ico d={IC.clip} /></button>
-                        <button onClick={() => handleDeleteStudent(s.id, s.name)} className={`${ib} !text-[var(--err)]`} aria-label="Löschen" title="Löschen"><Ico d={IC.trash} /></button>
-                      </div>
+                        <span className={ib} aria-hidden><Ico d={IC.user} /></span>
+                      </button>
                     );
                   })}
                   <button
@@ -1981,6 +1985,28 @@ export default function TeacherDashboard() {
                     </div>
                   </div>
                 )}
+                {/* Dateien und Löschen liegen jetzt hier statt in der Schülerliste */}
+                <div className="mt-6 pt-4 border-t border-white/20 flex flex-wrap gap-2 justify-between">
+                  <button
+                    onClick={() => {
+                      const st = students.find((x) => x.id === profileModal.id);
+                      if (st) void openFilesModal(st);
+                    }}
+                    className="bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-lg text-sm inline-flex items-center gap-1.5"
+                  >
+                    <Icon name="clip" size={16} /> Dateien für {profileModal.name}
+                  </button>
+                  <button
+                    onClick={() => {
+                      const s = profileModal;
+                      setProfileModal(null);
+                      void handleDeleteStudent(s.id, s.name);
+                    }}
+                    className="text-red-200 hover:text-white hover:bg-red-500/40 px-3 py-2 rounded-lg text-sm inline-flex items-center gap-1.5"
+                  >
+                    <Icon name="trash" size={16} /> Schüler löschen
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

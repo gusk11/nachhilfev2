@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
-import { berlinDay, deleteLessonDay, listLessonDays, updateLessonDay } from '@/lib/lernreise-db';
+import { berlinDay, deleteLessonDay, listLessonDays, removeStudentFromLessonDay, updateLessonDay } from '@/lib/lernreise-db';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +39,9 @@ export async function DELETE(req: NextRequest) {
   const room = req.nextUrl.searchParams.get('room') ?? '';
   const day = req.nextUrl.searchParams.get('day') ?? '';
   if (!ROOM.test(room) || !DAY.test(day)) return NextResponse.json({ error: 'bad' }, { status: 400 });
-  await deleteLessonDay(room, day);
+  // ?student=ID: nur diesen Schüler nicht abrechnen
+  const student = Number(req.nextUrl.searchParams.get('student'));
+  if (Number.isInteger(student) && student > 0) await removeStudentFromLessonDay(room, day, student);
+  else await deleteLessonDay(room, day);
   return NextResponse.json({ ok: true });
 }

@@ -580,6 +580,14 @@ export async function updateLessonDay(room: string, day: string, minutes: number
   await db()`UPDATE lesson_days SET minutes = ${minutes} WHERE room = ${room} AND day = ${day}::date`;
 }
 
+/** Einen Schüler aus einer gehaltenen Stunde nehmen (nicht abrechnen); ist danach niemand mehr drin, fällt der Eintrag weg. */
+export async function removeStudentFromLessonDay(room: string, day: string, studentId: number) {
+  await ensureDays();
+  const sql = db();
+  await sql`UPDATE lesson_days SET student_ids = array_remove(student_ids, ${studentId}) WHERE room = ${room} AND day = ${day}::date`;
+  await sql`DELETE FROM lesson_days WHERE room = ${room} AND day = ${day}::date AND cardinality(student_ids) = 0`;
+}
+
 export async function deleteLessonDay(room: string, day: string) {
   await ensureDays();
   await db()`DELETE FROM lesson_days WHERE room = ${room} AND day = ${day}::date`;
