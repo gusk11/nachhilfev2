@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>Gustav Kaufmann – Nachhilfe mit Sumi</title>
-<meta name="claude:search" content="Landingpage für Nachhilfe in Mathe und Chemie in kleinen Online-Gruppen mit Abi-Sale-Angebot, mit der Lernplattform LearnSum und dem Maskottchen Sumi. Man kann einfache Lernkarten im Browser ausprobieren, Schülerstimmen lesen, den Ablauf als Stationenpfad mit hüpfendem Maskottchen ansehen und einen Termin für ein Erstgespräch buchen. Heller, beiger Stil mit kariertem Papier, Porträt Rücken an Rücken mit einem blauen Sigma-Maskottchen.">
+<meta name="claude:search" content="Landingpage für Nachhilfe in Mathe und Chemie in kleinen Gruppen, online oder vor Ort in Dresden-Pieschen, mit Abi-Sale-Angebot, mit der Lernplattform LearnSum und dem Maskottchen Sumi. Man kann einfache Lernkarten im Browser ausprobieren, Schülerstimmen lesen, den Ablauf als Stationenpfad mit hüpfendem Maskottchen ansehen und einen Termin für ein Erstgespräch buchen. Heller, beiger Stil mit kariertem Papier, Porträt Rücken an Rücken mit einem blauen Sigma-Maskottchen.">
 <link rel="stylesheet" href="/landing/fonts.css">
 <style>
 :root{color-scheme:light;--bg:#f8f6f1;--grid:#ebe7de;--card:#fff;--ink:#161719;--muted:#5f5f5c;--line:#e2ded5;--steel:#2f6f84;--steel-d:#24586a;--sigma:#4f95aa;--tint:#e9f1f3;--ok:#3f8a5a;--bad:#b5483a;
@@ -49,6 +50,8 @@ learnsome-mark{display:block}
 .links a{text-decoration:none;padding:10px 0}.links a:hover{color:var(--steel)}
 .top .btn{min-height:44px;padding:0 18px;font-size:15px;white-space:nowrap}
 @media(max-width:980px){.links{display:none}.top .btn{margin-left:auto}}
+.top .kurz{display:none}
+@media(max-width:360px){.top .lang{display:none}.top .kurz{display:inline}}
 @media(max-width:420px){.logo{font-size:18px}.logo learnsome-mark{width:24px}.top .btn{padding:0 14px;font-size:14px}}
 
 /* Schwebender CTA */
@@ -89,7 +92,7 @@ learnsome-mark{display:block}
  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:8px}
  .duo{order:-1}
  .fig img{height:min(46vh,400px)}
- .say{font-size:13px;padding:7px 11px}.say.g{left:-2%}.say.s{right:-2%}
+ .say{font-size:13px;padding:7px 11px}.say.g{left:-26%;top:2%}.say.s{right:-12%;top:12%}
  .txt{padding-bottom:0}
  .txt .kick{display:none}
  .txt h1{order:1}.txt .main-cta{order:2;margin-top:18px;width:100%}.txt .lead{order:3;margin:18px 0 0}.txt .pills{order:4}
@@ -270,7 +273,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     <nav class="links" aria-label="Hauptnavigation">
       <a href="#idee">Idee</a><a href="#ueber-mich">Über mich</a><a href="#stimmen">Stimmen</a><a href="#ausprobieren">Ausprobieren</a><a href="#ablauf">Ablauf</a><a href="#faq">FAQ</a>
     </nav>
-    <a class="btn cta" href="#kontakt">Nachhilfe anfragen</a>
+    <a class="btn cta" href="#kontakt"><span class="lang">Nachhilfe anfragen</span><span class="kurz">Anfragen</span></a>
   </div>
 </header>
 
@@ -289,9 +292,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     <div class="txt">
       <p class="kick">Nachhilfe mit Gustav &amp; Sumi</p>
       <h1>Ich erkläre es dir. Sumi sorgt dafür, dass es <em>bleibt.</em></h1>
-      <p class="lead">Nachhilfe in kleinen Online-Gruppen, Schwerpunkt Mathe. Ich erkläre live in der Stunde, Sumi wiederholt mit dir dazwischen.</p>
+      <p class="lead">Nachhilfe in kleinen Gruppen, online oder vor Ort in Dresden-Pieschen. Schwerpunkt Mathe. Ich erkläre live in der Stunde, Sumi wiederholt mit dir dazwischen.</p>
       <a class="btn cta big main-cta" id="hero-cta" href="#kontakt">Kostenlos Nachhilfe anfragen →</a>
-      <ul class="pills"><li><a href="#angebot">Abi-Sale −20 %</a></li><li>Mathe &amp; Chemie</li><li>Gruppen mit 2 bis 4</li><li>Komplett online</li></ul>
+      <ul class="pills"><li><a href="#angebot">Abi-Sale −20 %</a></li><li>Mathe &amp; Chemie</li><li>Gruppen mit 2 bis 4</li><li>Online &amp; vor Ort in Dresden-Pieschen</li></ul>
     </div>
     <div class="duo"><div class="fig">
       <p class="say g">Ich erkläre.</p>
@@ -431,7 +434,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <p class="lead">Such dir einen freien Termin aus. Wir klären Fach, Ziel und Gruppe, ganz unverbindlich.</p>
       <dl>
         <div><dt>Lieber per E-Mail?</dt><dd><a href="mailto:nachhilfemitgustav@gmail.com">nachhilfemitgustav@gmail.com</a></dd></div>
-        <div><dt>Wo</dt><dd>Komplett online</dd></div>
+        <div><dt>Wo</dt><dd>Online oder vor Ort in Dresden-Pieschen</dd></div>
       </dl>
       <div class="av"><img src="/landing/avatar.webp" alt=""><p>Ich freue mich auf dich.<br>Gustav</p></div>
     </div>
@@ -496,12 +499,12 @@ $('pillars').innerHTML = [
   ['org','Organisation','Termine, Tafelbilder und Material an einem Ort.']
 ].map(([i,t,d]) => `<article class="pillar">${icon(I[i])}<h3>${t}</h3><p>${d}</p></article>`).join('');
 
-$('facts').innerHTML = [['Mathe','Schwerpunkt'],['Chemie','auch möglich'],['2 bis 4','pro Gruppe'],['Online','Kosten auf Anfrage']]
+$('facts').innerHTML = [['Mathe','Schwerpunkt'],['Chemie','auch möglich'],['2 bis 4','pro Gruppe'],['Online & vor Ort','Dresden-Pieschen']]
   .map(([b,s]) => `<li><b>${b}</b>${s}</li>`).join('');
 
 $('faqs').innerHTML = [
   ['Welche Fächer gibst du?','Schwerpunkt Mathe, von der Mittelstufe bis zum Abi. Chemie ist auch möglich.'],
-  ['Wie läuft eine Stunde ab?','Online an einer gemeinsamen Tafel in LearnSum. Jede Stunde folgt einem Lernpfad mit Stationen.'],
+  ['Wie läuft eine Stunde ab?','Online oder vor Ort in Dresden-Pieschen, immer an einer gemeinsamen Tafel in LearnSum. Jede Stunde folgt einem Lernpfad mit Stationen.'],
   ['Warum in Gruppen?','Aus Erfahrung: Wer anderen etwas erklärt, versteht es selbst am besten. In der Gruppe erklärt ihr euch gegenseitig, und genau das bleibt hängen.'],
   ['Wie kommt eine Gruppe zustande?','Am besten bringst du sie mit: 2 bis 4 Freunde oder Mitschüler, die ähnlich weit sind. Im Erstgespräch schauen wir, wie es passt.'],
   ['Was kostet die Nachhilfe?','Die Kosten gibt es auf Anfrage, das Erstgespräch ist kostenlos. Bis 31. Januar 2027 gibt es im Abi New Year Sale 20 % auf die Abi-Vorbereitung. Als Kleinunternehmer berechne ich keine Umsatzsteuer (§ 19 UStG).'],
@@ -598,7 +601,7 @@ const stations = [
   ['cal','Termin buchen','Kostenloses Erstgespräch online buchen.'],
   ['chat','Erstgespräch','Wir klären Fach, Ziel und Gruppe.'],
   ['board','Probestunde','Das erste Mal live an der Tafel.'],
-  ['group','Deine Gruppe','Regelmäßig mit 2 bis 4 Leuten, online.'],
+  ['group','Deine Gruppe','Regelmäßig mit 2 bis 4 Leuten, online oder vor Ort in Dresden-Pieschen.'],
   ['repeat','Mit Sumi wiederholen','Ein paar Minuten am Tag.'],
   ['flag','Sicher in die Klausur','Du weißt, was du kannst.']
 ];
