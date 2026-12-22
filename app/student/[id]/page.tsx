@@ -11,6 +11,7 @@ import RichContent from '@/app/components/RichContent';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { SumiTour, TourButton, type TourStep } from '@/app/components/SumiTour';
 import { an, vorname } from '@/lib/vorname';
+import { TourFeedDemo, type DemoCard } from '@/app/components/TourFeedDemo';
 import { SumiDeko } from '@/app/components/SumiDeko';
 import { LiveLessonLink } from '@/app/components/LiveLessonLink';
 import { Loading } from '@/app/components/Logo';
@@ -144,6 +145,7 @@ export default function StudentDashboard() {
   const [shop, setShop] = useState<Shop | null>(null); // Sumis Sachen (nur mit Shop-Beta)
   const [live, setLive] = useState(false);
   const [tour, setTour] = useState(false);
+  const [demo, setDemo] = useState<DemoCard[]>([]); // eigene Karten für die Vorführung in der Tour
   const [vn, setVn] = useState(''); // Vorname: Sumi spricht den Schüler persönlich an
   // Sumis Sachen oben im Kopf: sofort der zuletzt bekannte Stand, dann schnell vom Server (ohne auf den Feed zu warten)
   useEffect(() => {
@@ -180,6 +182,9 @@ export default function StudentDashboard() {
         const items = reviewItems(j.decks);
         const now = Date.now();
         const plan = todayPlan(items, j.cards ?? {}, now, j.weak);
+        setDemo(
+          [...plan.queue, ...items].slice(0, 3).map((r) => (r.item.type === 'mc' ? { deck: r.deckTitle, q: r.item.q, options: r.item.options } : { deck: r.deckTitle, q: r.item.front })),
+        );
         const day = dayKey(now);
         const goal = j.cfg ? goalProgress(j.cfg.goal, (j.reviews ?? []).filter((t) => dayKey(t) === day).length, j.time?.today ?? 0) : null;
         setToday({ total: plan.queue.length, due: plan.due.length, fresh: plan.fresh.length + plan.lesson.length, lesson: plan.lesson.length, streak: streak(j.reviews ?? [], now), cards: items.length, goal });
@@ -320,7 +325,7 @@ export default function StudentDashboard() {
         }}
       />
 
-      {tour && <SumiTour steps={tourSteps(vn)} onClose={() => setTour(false)} />}
+      {tour && <SumiTour steps={tourSteps(vn, demo)} onClose={() => setTour(false)} />}
       <nav className="shadow-lg relative z-10" style={{ background: 'var(--okto-panel)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -807,7 +812,7 @@ export default function StudentDashboard() {
 }
 
 /* Tutorial: Sumi zeigt einmal alle Werkzeuge. Schritte ohne Ziel auf der Seite werden übersprungen. */
-const tourSteps = (vn: string): TourStep[] => [
+const tourSteps = (vn: string, demo: DemoCard[]): TourStep[] => [
   { title: `Hey${vn ? ` ${vn}` : ''}, ich bin Sumi!`, text: 'Ich zeig dir ganz kurz, was du hier alles findest. Mit „Weiter“ geht’s los.', e: 'wink' },
   { target: 'beitreten', title: 'Stunde beitreten', text: 'Läuft gerade eine Stunde, erscheint hier „Beitreten“. Ein Klick und du bist an der digitalen Tafel dabei.', e: 'joy' },
   { target: 'naechste', title: 'Deine nächste Stunde', text: 'Hier stehen Tag, Uhrzeit und das Thema der nächsten Stunde.', e: 'focus' },
@@ -815,6 +820,12 @@ const tourSteps = (vn: string): TourStep[] => [
   { target: 'stundenplan', title: 'Stundenplan', text: 'Alle deine Termine auf einen Blick.', e: 'curious' },
   { target: 'unterlagen', title: 'Unterlagen', text: 'Hier sind alle Tafelbilder aus unseren Stunden und die Dokumente, die ich für dich hochgeladen habe: Probetests, Übersichten, Arbeitsblätter.', e: 'proud' },
   { target: 'learnsum', title: 'LearnSum', text: 'Hier lernst du mit Karteikarten. Für jede Minute gibt es einen Sum.', e: 'idea' },
+  {
+    title: 'So lernst du mit den Karten',
+    text: `${demo.length ? 'Das sind deine Karten.' : 'Das sind nur Beispielkarten.'} Erst im Kopf beantworten, dann umdrehen und ehrlich bewerten. Danach wischst du einfach nach oben zur nächsten Karte, wie in einem Feed.`,
+    e: 'focus',
+    demo: <TourFeedDemo cards={demo} />,
+  },
   { target: 'shop', title: 'Sumi-Shop', text: 'Mit deinen Sums öffnest du Kisten. Was drin ist, landet in meinem Schrank, und du kannst es mir anziehen. Während der Stunde hat der Shop zu.', e: 'celebrate' },
   { title: 'Das war’s schon!', text: `Oben bei „Tutorial“ kannst du dir alles jederzeit noch mal zeigen lassen. Viel Spaß${an(vn)}!`, e: 'joy' },
 ];

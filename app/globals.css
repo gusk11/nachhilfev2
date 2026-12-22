@@ -91,3 +91,19 @@ textarea:not(.auth-field):not(.dark-bg-input) {
 @keyframes ls-hop { 30% { transform: translateY(-14px) scale(1.04, .96); } 60% { transform: translateY(0) scale(.97, 1.03); } }
 @media (prefers-reduced-motion: reduce) { .ls-kiste, .ls-kiste *, .ls-ring *, .ls-gewinn, .ls-hop { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
 @media (prefers-reduced-motion: reduce) { .ls-anim { animation: none !important; } }
+/* Tutorial: Feed-Vorführung, drei Karten nach oben wischen, dann von vorn */
+.ls-demo-band { animation: ls-demo-band 7.5s cubic-bezier(.6, 0, .25, 1) infinite; }
+@keyframes ls-demo-band {
+  0%, 22% { transform: translateY(0); }
+  30%, 52% { transform: translateY(-240px); }
+  60%, 82% { transform: translateY(-480px); }
+  90%, 100% { transform: translateY(-720px); }
+}
+.ls-demo-finger { opacity: 0; animation: ls-demo-finger 2.5s ease-in-out infinite; }
+@keyframes ls-demo-finger {
+  0%, 48% { opacity: 0; transform: translateY(0) scale(.8); }
+  55% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 1; transform: translateY(-110px) scale(1); }
+  90%, 100% { opacity: 0; transform: translateY(-130px) scale(.8); }
+}
+@media (prefers-reduced-motion: reduce) { .ls-demo-band, .ls-demo-finger { animation: none; } }

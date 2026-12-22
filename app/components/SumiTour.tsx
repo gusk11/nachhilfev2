@@ -6,7 +6,7 @@ import { Mascot, type Expression } from './Mascot';
 // Kurze Einführung: Sumi zeigt nacheinander auf die Werkzeuge der Seite.
 // Ziele werden über data-tour="…" gefunden; fehlt eins (z. B. keine Stunde live), wird der Schritt übersprungen.
 
-export type TourStep = { target?: string; title: string; text: React.ReactNode; e?: Expression };
+export type TourStep = { target?: string; title: string; text: React.ReactNode; e?: Expression; demo?: React.ReactNode };
 
 type Rect = { x: number; y: number; w: number; h: number };
 const PAD = 8;
@@ -66,7 +66,7 @@ export function SumiTour({ steps, onClose }: { steps: TourStep[]; onClose: () =>
 
   // Sprechblase unter das Ziel, wenn dort Platz ist, sonst darüber; ohne Ziel in die Mitte
   const W = Math.min(360, vw - 24);
-  let box: React.CSSProperties = { left: (vw - W) / 2, top: vh / 2 - 110, width: W };
+  let box: React.CSSProperties = { left: (vw - W) / 2, top: step.demo ? Math.max(12, vh / 2 - 250) : vh / 2 - 110, width: W };
   if (rect) {
     const left = Math.max(12, Math.min(rect.x + rect.w / 2 - W / 2, vw - W - 12));
     box = rect.y + rect.h + 230 < vh ? { left, top: rect.y + rect.h + 12, width: W } : { left, top: Math.max(12, rect.y - 12), width: W, transform: 'translateY(-100%)' };
@@ -86,6 +86,7 @@ export function SumiTour({ steps, onClose }: { steps: TourStep[]; onClose: () =>
       {/* Klicks außerhalb nicht durchlassen */}
       <div className="fixed inset-0" onClick={(e) => e.stopPropagation()} />
       <div className="fixed bg-white rounded-2xl shadow-2xl p-4 transition-all duration-300" style={box}>
+        {step.demo && <div className="mb-3">{step.demo}</div>}
         <div className="flex items-start gap-3">
           <Mascot key={i} size={46} expression={step.e ?? 'wink'} />
           <div className="min-w-0 flex-1">
