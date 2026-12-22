@@ -185,11 +185,13 @@ details.why[open] summary::after{transform:rotate(45deg)}
 
 /* Stimmen */
 .voices .head{margin-inline:auto;text-align:center}
-.rail{display:flex;align-items:flex-start;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:8px clamp(16px,6vw,80px) 18px;scrollbar-width:none;
+.rail{display:flex;align-items:center;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:8px calc(50% - min(280px,41vw)) 18px;scrollbar-width:none;
 -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .rail::-webkit-scrollbar{display:none}
-.vc{margin:0;flex:0 0 min(340px,78vw);scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 28px rgba(17,53,75,.06)}
-.vc.big{flex-basis:min(600px,86vw);border-color:#c9dde4}
+.vc{margin:0;flex:0 0 min(560px,82vw);scroll-snap-align:center;filter:blur(3px);opacity:.4;transform:scale(.92);transition:filter .6s,opacity .6s,transform .6s;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 28px rgba(17,53,75,.06)}
+.vc.big{border-color:#c9dde4}
+.vc.on{filter:none;opacity:1;transform:none;cursor:default}
+.vc:not(.on) *{pointer-events:none}
 .vp{display:flex;align-items:center;gap:14px}
 .ini{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 22px var(--f-head);color:#fff;flex:none}
 .vp b{display:block;font-size:18px}.vp div span{color:var(--muted);font-size:14px}
@@ -601,19 +603,28 @@ const voices = [
 const rail = $('rail');
 rail.innerHTML = voices.map(v => `<figure class="vc${v.big ? ' big' : ''}"><div class="vp"><span class="ini" style="background:${v.c}" aria-hidden="true">${esc(v.n[0])}</span><div><b>${esc(v.n)}</b><span>${esc(v.r)}</span></div></div>${v.res ? `<span class="res">${esc(v.res)}</span>` : ''}<blockquote>${esc(v.t)}</blockquote>${v.big ? '<button type="button" class="more">Ganzen Text lesen</button>' : ''}</figure>`).join('');
 const cards = [...rail.children];
-let ri = 2, hold = false;
-const showV = (i, smooth = true) => { ri = (i + cards.length) % cards.length; const c = cards[ri]; rail.scrollTo({ left: c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' }); };
+let ri = 2, hover = false, pauseUntil = 0;
+const mark2 = () => cards.forEach((c, i) => c.classList.toggle('on', i === ri));
+const showV = (i, smooth = true) => { ri = (i + cards.length) % cards.length; mark2(); const c = cards[ri]; rail.scrollTo({ left: c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' }); };
+const nudge = () => pauseUntil = Date.now() + 9000;
 requestAnimationFrame(() => showV(2, false));
-$('rprev').addEventListener('click', () => { hold = true; showV(ri - 1); });
-$('rnext').addEventListener('click', () => { hold = true; showV(ri + 1); });
-rail.addEventListener('click', e => { const m = e.target.closest('.more'); if (m) { hold = true; const f = m.closest('.vc'); f.classList.toggle('open'); m.textContent = f.classList.contains('open') ? 'Weniger anzeigen' : 'Ganzen Text lesen'; } });
-rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); hold = true; showV(ri + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); hold = true; showV(ri - 1); } });
-for (const ev of ['pointerenter', 'focusin', 'touchstart']) rail.addEventListener(ev, () => hold = true, { passive: true });
-rail.addEventListener('pointerleave', () => hold = false);
-rail.addEventListener('scroll', () => { const mid = rail.scrollLeft + rail.clientWidth / 2; let b = 0, d = 1e9; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; b = i; } }); ri = b; }, { passive: true });
+$('rprev').addEventListener('click', () => { nudge(); showV(ri - 1); });
+$('rnext').addEventListener('click', () => { nudge(); showV(ri + 1); });
+rail.addEventListener('click', e => {
+  const f = e.target.closest('.vc'); if (!f) return;
+  const k = cards.indexOf(f); if (k !== ri) { nudge(); return showV(k); }
+  const m = e.target.closest('.more'); if (m) { nudge(); f.classList.toggle('open'); m.textContent = f.classList.contains('open') ? 'Weniger anzeigen' : 'Ganzen Text lesen'; }
+});
+rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); nudge(); showV(ri + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(); showV(ri - 1); } });
+rail.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+rail.addEventListener('pointerleave', () => hover = false);
+rail.addEventListener('touchstart', nudge, { passive: true });
+let scrollT;
+rail.addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(() => { const mid = rail.scrollLeft + rail.clientWidth / 2; let b = 0, d = 1e9; cards.forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; b = i; } }); if (b !== ri) { ri = b; mark2(); } }, 120); }, { passive: true });
 let railSeen = false;
 new IntersectionObserver(es => railSeen = es[0].isIntersecting).observe(rail);
-if (!reduce) setInterval(() => { if (railSeen && !hold && !document.hidden) showV(ri + 1); }, 5000);
+const openCard = () => cards[ri].classList.contains('open');
+if (!reduce) setInterval(() => { if (railSeen && !hover && !openCard() && Date.now() > pauseUntil && !document.hidden) showV(ri + 1); }, 6500);
 addEventListener('claude:export', e => e.detail?.setRows?.('#rail', voices.map(v => ({ Name: v.n, Rolle: v.r, Ergebnis: v.res || '', Text: v.t }))));
 
 /* Stationen: Sumi hüpft von Kreis zu Kreis */
