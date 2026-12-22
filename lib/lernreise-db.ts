@@ -133,7 +133,7 @@ export async function readLasers(room: string) {
   return r.map((a) => ({ who: a.who as string, name: (a.name as string) ?? '', x: Number(a.x), y: Number(a.y), btn: (a.btn as string) === 'down' ? 'down' : 'up', t: Number(a.t) }));
 }
 
-export type Lesson = { room: string; title: string; path: string; studentIds: number[]; status: string; createdAt: number };
+export type Lesson = { room: string; title: string; path: string; studentIds: number[]; status: string; createdAt: number; liveSince?: number | null; durationMin?: number | null };
 const toLesson = (r: Record<string, unknown>): Lesson => ({
   room: r.room as string,
   title: r.title as string,
@@ -141,6 +141,8 @@ const toLesson = (r: Record<string, unknown>): Lesson => ({
   studentIds: (r.student_ids as number[]) ?? [],
   status: r.status as string,
   createdAt: Number(r.created_at),
+  liveSince: r.live_since == null ? null : Number(r.live_since),
+  durationMin: r.duration_min == null ? null : Number(r.duration_min),
 });
 
 export async function createLesson(room: string, title: string, path: string, studentIds: number[], status: string) {
@@ -152,6 +154,44 @@ export async function createLesson(room: string, title: string, path: string, st
 export async function setLessonStatus(room: string, status: string) {
   await ensure();
   await db()`UPDATE lernreise_lessons SET status = ${status} WHERE room = ${room}`;
+  // Beginn merken (für das automatische Ende). Nach einer kurzen Unterbrechung läuft die alte Zeit weiter,
+  // nach mehr als 12 Stunden zählt es als neue Stunde.
+  if (status === 'live') {
+    await ensureDays();
+    await db()`UPDATE lernreise_lessons SET live_since = ${NOW()}
+               WHERE room = ${room} AND (live_since IS NULL OR live_since < ${NOW() - 12 * 3600e3})`;
+  }
+}
+
+// ---- Automatisches Ende: Stunde schließt sich Dauer + Nachlauf nach dem Start (Lehrer stellt den Nachlauf ein) ----
+const SETTINGS_ROOM = '_einstellungen';
+export const AUTO_END_DEFAULT = 30;
+
+/** Nachlauf in Minuten nach Stundenende; 0 = nie automatisch beenden */
+export async function getAutoEndMin(): Promise<number> {
+  const v = await getKvValue(SETTINGS_ROOM, 'autoEndMin');
+  const n = Number(v);
+  return v === null || !Number.isFinite(n) ? AUTO_END_DEFAULT : Math.max(0, Math.min(600, Math.round(n)));
+}
+export async function setAutoEndMin(min: number) {
+  await writeKv(SETTINGS_ROOM, { autoEndMin: Math.max(0, Math.min(600, Math.round(min))) });
+}
+
+let lastSweep = 0;
+/** Live-Stunden beenden, deren Dauer + Nachlauf vorbei ist. Läuft höchstens einmal pro Minute. */
+export async function endOverdueLessons() {
+  if (Date.now() - lastSweep < 60e3) return;
+  lastSweep = Date.now();
+  try {
+    await ensureDays();
+    const after = await getAutoEndMin();
+    if (!after) return;
+    await db()`UPDATE lernreise_lessons SET status = 'ended'
+               WHERE status = 'live'
+                 AND COALESCE(live_since, created_at) + (COALESCE(duration_min, 60) + ${after}) * 60000 < ${NOW()}`;
+  } catch {
+    lastSweep = 0;
+  }
 }
 
 export async function getLesson(room: string): Promise<Lesson | null> {
@@ -162,12 +202,14 @@ export async function getLesson(room: string): Promise<Lesson | null> {
 
 export async function listLessons(): Promise<Lesson[]> {
   await ensure();
+  await endOverdueLessons();
   const r = await db()`SELECT * FROM lernreise_lessons WHERE status <> 'ended' ORDER BY created_at DESC LIMIT 30`;
   return r.map(toLesson);
 }
 
 export async function liveLessonsFor(studentId: number): Promise<Lesson[]> {
   await ensure();
+  await endOverdueLessons();
   const r = await db()`SELECT * FROM lernreise_lessons WHERE status = 'live' AND ${studentId} = ANY(student_ids) ORDER BY created_at DESC`;
   return r.map(toLesson);
 }
@@ -485,6 +527,8 @@ function ensureDays() {
           title TEXT, created_at BIGINT NOT NULL, PRIMARY KEY (room, day))`;
       const c = await sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'lernreise_lessons' AND column_name = 'duration_min'`;
       if (!c.length) await sql`ALTER TABLE lernreise_lessons ADD COLUMN IF NOT EXISTS duration_min INTEGER`;
+      const ls = await sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'lernreise_lessons' AND column_name = 'live_since'`;
+      if (!ls.length) await sql`ALTER TABLE lernreise_lessons ADD COLUMN IF NOT EXISTS live_since BIGINT`;
     })().catch((e) => {
       daysReady = null;
       throw e;

@@ -76,6 +76,8 @@ export default function LearnSumPage() {
         setShop(j.shop ?? null);
         if (j.time) setTime(j.time);
         setLive(!!j.live);
+        // vom Dashboard mit ?shop=1: Shop gleich öffnen
+        if (j.shop && !j.live && new URLSearchParams(window.location.search).get('shop')) setShopOpen(true);
         setNow(Date.now());
       })
       .catch((e) => setError(`Konnte nicht geladen werden (${e instanceof Error ? e.name : String(e).slice(0, 160)}).`));

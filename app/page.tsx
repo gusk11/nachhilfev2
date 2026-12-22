@@ -41,12 +41,6 @@ export default function Landing() {
           <span className="flex items-center gap-3 font-medium"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5h16q1 0 1 1v9q0 1-1 1H4q-1 0-1-1V6q0-1 1-1ZM8 20l2-5m6 5-2-5M7 10h5" /></svg> Lehrer</span>
           <span aria-hidden>→</span>
         </Link>
-        <div className="pt-4 mt-2 border-t border-[var(--line)]">
-          <a href="/landing" className="okto-dark flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3q4 4 4 9t-4 9q-4-4-4-9t4-9Z" /></svg>
-            Neu hier? Zur Webseite
-          </a>
-        </div>
       </div>
       )}
     </AuthShell>

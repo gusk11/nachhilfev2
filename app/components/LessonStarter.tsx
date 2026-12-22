@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PATHS } from '@/app/lernreise/paths';
 
-type Lesson = { room: string; title: string; path: string; studentIds: number[]; status: string; pausedAt?: { step: number; station: string | null; t: number } | null };
+type Lesson = { room: string; title: string; path: string; studentIds: number[]; status: string; createdAt?: number; liveSince?: number | null; durationMin?: number | null; pausedAt?: { step: number; station: string | null; t: number } | null };
 
 export function LessonStarter({ students, onClose }: { students: { id: number; name: string }[]; onClose: () => void }) {
   const [title, setTitle] = useState('');
@@ -13,10 +13,15 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [autoEnd, setAutoEnd] = useState<number | null>(null); // Nachlauf in Minuten, 0 = aus
 
   const load = useCallback(async () => {
     const r = await fetch('/api/lernreise/lessons?list=1');
-    if (r.ok) setLessons((await r.json()).lessons);
+    if (r.ok) {
+      const j = await r.json();
+      setLessons(j.lessons);
+      if (typeof j.autoEndMin === 'number') setAutoEnd(j.autoEndMin);
+    }
   }, []);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Liste beim Öffnen laden
@@ -58,6 +63,21 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
     }).catch(() => null);
     if (!r?.ok) setErr(`Status konnte nicht geändert werden (${r?.status ?? 'keine Verbindung'}).`);
     await load();
+  };
+  const saveAutoEnd = async (n: number) => {
+    setAutoEnd(n);
+    const r = await fetch('/api/lernreise/lessons', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ autoEndMin: n }),
+    }).catch(() => null);
+    if (!r?.ok) setErr('Einstellung konnte nicht gespeichert werden.');
+  };
+  const endsAt = (l: Lesson) => {
+    if (l.status !== 'live' || !autoEnd) return null;
+    const start = l.liveSince ?? l.createdAt;
+    if (!start) return null;
+    return new Date(start + ((l.durationMin ?? 60) + autoEnd) * 60000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   };
   const names = (ids: number[]) => ids.map((i) => students.find((s) => s.id === i)?.name).filter(Boolean).join(', ') || 'niemand zugeordnet';
   const btn = 'px-3 py-1.5 rounded-lg text-sm border border-[var(--line)] hover:border-[var(--ink)] bg-white';
@@ -122,7 +142,20 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
             </button>
           </div>
           {err && <p className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
+          {autoEnd !== null && (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-[var(--muted)]">Automatisch beenden</span>
+              <select value={autoEnd} onChange={(e) => void saveAutoEnd(Number(e.target.value))} className="px-2 py-1.5" aria-label="Automatisch beenden">
+                {[0, 15, 30, 45, 60, 90, 120].map((m) => (
+                  <option key={m} value={m}>
+                    {m ? `${m} Min. nach Stundenende` : 'nie (nur von Hand)'}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <p className="text-xs text-[var(--muted)]">
+            Stundenende = Start + Dauer. Danach verschwindet „Beitreten“ bei den Schülern von selbst.{' '}
             „Vorbereiten“ legt den Raum an: Tafel zeichnen und PDFs/Bilder hochladen, ohne dass Schüler ihn sehen. Später auf „Live schalten“.
           </p>
         </div>
@@ -135,6 +168,7 @@ export function LessonStarter({ students, onClose }: { students: { id: number; n
                   <div className="font-medium truncate">{l.title}</div>
                   <div className="text-xs text-[var(--muted)]">
                     {l.status === 'live' ? '● live' : l.status === 'paused' ? '❚❚ unterbrochen' : '○ vorbereitet'} · {names(l.studentIds)}
+                    {endsAt(l) && <> · endet {endsAt(l)} Uhr</>}
                   </div>
                   {l.status === 'paused' && l.pausedAt && (
                     <div className="text-xs text-[var(--steel)] truncate">

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
-import { createLesson, deleteLesson, getKvValue, getLesson, lessonHistory, listLessons, liveLessonsFor, markLessonHeld, setLessonDuration, setLessonStatus, writeKv } from '@/lib/lernreise-db';
+import { createLesson, deleteLesson, getAutoEndMin, getKvValue, setAutoEndMin, getLesson, lessonHistory, listLessons, liveLessonsFor, markLessonHeld, setLessonDuration, setLessonStatus, writeKv } from '@/lib/lernreise-db';
 import { PATHS } from '@/app/lernreise/paths';
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
       const lessons = await Promise.all(
         (await listLessons()).map(async (l) => (l.status === 'paused' ? { ...l, pausedAt: await getKvValue(l.room, 'pausedAt') } : l)),
       );
-      return NextResponse.json({ lessons });
+      return NextResponse.json({ lessons, autoEndMin: await getAutoEndMin() });
     }
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   } catch (e) {
@@ -63,12 +63,19 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PATCH: Status ändern (prep | live | paused | ended), nur Lehrer.
+// PATCH: Status ändern (prep | live | paused | ended) oder { autoEndMin }, nur Lehrer.
 // paused = Stunde unterbrochen: Raum bleibt komplett erhalten, Schüler sehen einen Hinweis, Fortsetzen = wieder live.
 export async function PATCH(req: NextRequest) {
   const me = await who();
   if (me?.role !== 'teacher') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const b = await req.json();
+  // Nachlauf fürs automatische Ende (Minuten nach Stundenende, 0 = aus)
+  if (b && 'autoEndMin' in b && b.room === undefined) {
+    const n = Number(b.autoEndMin);
+    if (!Number.isFinite(n) || n < 0 || n > 600) return NextResponse.json({ error: 'bad' }, { status: 400 });
+    await setAutoEndMin(n);
+    return NextResponse.json({ autoEndMin: await getAutoEndMin() });
+  }
   if (typeof b.room !== 'string' || !/^[a-zA-Z0-9_-]{1,40}$/.test(b.room) || !['prep', 'live', 'paused', 'ended'].includes(b.status))
     return NextResponse.json({ error: 'bad' }, { status: 400 });
   await setLessonStatus(b.room, b.status);

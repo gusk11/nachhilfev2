@@ -9,13 +9,14 @@ import { accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionV
 import { GlassIconButton } from '@/app/components/GlassEffect';
 import RichContent from '@/app/components/RichContent';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
-import { FilmIntro } from '@/app/components/FilmIntro';
+import { SumiTour, TourButton, type TourStep } from '@/app/components/SumiTour';
+import { SumiDeko } from '@/app/components/SumiDeko';
 import { LiveLessonLink } from '@/app/components/LiveLessonLink';
 import { Loading } from '@/app/components/Logo';
 import TafelArchiv from '@/app/components/TafelArchiv';
 import { Icon } from '@/app/components/Icons';
 import { dayKey, reviewItems, streak, todayPlan, type CardState } from '@/lib/srs';
-import { goalProgress, type LsCfg } from '@/lib/learnsome-shop';
+import { goalProgress, type LsCfg, type Shop } from '@/lib/learnsome-shop';
 
 interface Quiz {
   id: number;
@@ -139,11 +140,16 @@ export default function StudentDashboard() {
 
   // LearnSum: was heute zu wiederholen ist (FSRS)
   const [today, setToday] = useState<{ total: number; due: number; fresh: number; lesson: number; streak: number; cards: number; goal: ReturnType<typeof goalProgress> } | null>(null);
+  const [shop, setShop] = useState<Shop | null>(null); // Sumis Sachen (nur mit Shop-Beta)
+  const [live, setLive] = useState(false);
+  const [tour, setTour] = useState(false);
   useEffect(() => {
     fetch(`/api/learnsome?day=${dayKey(Date.now())}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; time?: { today: number } } | null) => {
+      .then((j: { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; time?: { today: number }; shop?: Shop | null; live?: boolean } | null) => {
         if (!j) return;
+        setShop(j.shop ?? null);
+        setLive(!!j.live);
         const items = reviewItems(j.decks);
         const now = Date.now();
         const plan = todayPlan(items, j.cards ?? {}, now, j.weak);
@@ -287,15 +293,28 @@ export default function StudentDashboard() {
         }}
       />
 
+      {tour && <SumiTour steps={TOUR} onClose={() => setTour(false)} />}
       <nav className="shadow-lg relative z-10" style={{ background: 'var(--okto-panel)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Mascot size={34} listen follow />
+            {shop ? <SumiDeko size={34} equipped={shop.equipped} listen follow /> : <Mascot size={34} listen follow />}
             <h1 className="text-lg sm:text-2xl font-bold text-white drop-shadow whitespace-nowrap truncate">Mein Dashboard</h1>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <LiveLessonLink />
-            <FilmIntro />
+            <span data-tour="beitreten" className="inline-flex empty:hidden"><LiveLessonLink /></span>
+            {shop && (
+              <button
+                data-tour="shop"
+                onClick={() => router.push(`/student/${params.id}/learnsome?shop=1`)}
+                disabled={live}
+                aria-label="Sumi-Shop"
+                title={live ? 'Während der Stunde ist der Shop geschlossen' : 'Sumi-Shop'}
+                className="w-10 h-10 grid place-items-center rounded-lg border border-[var(--line)] bg-white text-[var(--ink)] disabled:opacity-40"
+              >
+                <Icon name="gift" size={18} />
+              </button>
+            )}
+            <TourButton onClick={() => setTour(true)} />
             <button
               onClick={handleLogout}
               aria-label="Abmelden"
@@ -313,6 +332,7 @@ export default function StudentDashboard() {
         {/* Nächste Stunde */}
         {nextLesson && (
           <div
+            data-tour="naechste"
             className={`rounded-2xl shadow-2xl p-6 border-l-4 mb-6 ${nextLesson.is_changed ? 'border-red-400' : 'border-white/40'}`}
             style={{
               background: 'var(--okto-panel)',
@@ -359,6 +379,7 @@ export default function StudentDashboard() {
         )}
         {today && today.cards > 0 && (
           <button
+            data-tour="heute"
             onClick={() => router.push(`/student/${params.id}/learnsome${today.total ? '?heute=1' : ''}`)}
             className={`w-full text-left rounded-2xl shadow-2xl p-5 mb-8 flex items-center gap-4 border-l-4 ${today.goal && !today.goal.done ? 'border-red-400 ring-2 ring-red-400/70' : 'border-emerald-300'}`}
             style={{ background: 'var(--okto-panel)', boxShadow: '0 10px 40px rgba(0,0,0,0.3)' }}
@@ -417,30 +438,38 @@ export default function StudentDashboard() {
 
         {/* Icon-Tab-Leiste */}
         <div className="mb-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <span data-tour="stundenplan">
             <GlassIconButton
               icon={<Icon name="cal" size={30} stroke={1.6} />}
               label="Mein Stundenplan"
               isActive={openSection === 'schedule'}
               onClick={() => toggleSection('schedule')}
             />
+            </span>
+            <span data-tour="dokumente">
             <GlassIconButton
               icon={<Icon name="books" size={30} stroke={1.6} />}
               label="Verfügbare Dokumente"
               isActive={openSection === 'availableDocuments'}
               onClick={() => toggleSection('availableDocuments')}
             />
+            </span>
             {/* „Dateien hochladen“ ist für Schüler vorerst ausgeblendet (der Bereich darunter bleibt im Code) */}
+            <span data-tour="tafelbilder">
             <GlassIconButton
               icon={<Icon name="image" size={30} stroke={1.6} />}
               label="Tafelbilder"
               isActive={openSection === 'tafelbilder'}
               onClick={() => toggleSection('tafelbilder')}
             />
+            </span>
+            <span data-tour="learnsum">
             <GlassIconButton
               icon={<Icon name="sparkle" size={30} stroke={1.6} />}
               label="LearnSum"
               onClick={() => router.push(`/student/${params.id}/learnsome`)}
             />
+            </span>
         </div>
 
         {/* Content Sections */}
@@ -757,3 +786,17 @@ export default function StudentDashboard() {
     </div>
   );
 }
+
+/* Tutorial: Sumi zeigt einmal alle Werkzeuge. Schritte ohne Ziel auf der Seite werden übersprungen. */
+const TOUR: TourStep[] = [
+  { title: 'Hey, ich bin Sumi!', text: 'Ich zeig dir ganz kurz, was du hier alles findest. Mit „Weiter“ geht’s los.', e: 'wink' },
+  { target: 'beitreten', title: 'Stunde beitreten', text: 'Läuft gerade eine Stunde, erscheint hier „Beitreten“. Ein Klick und du bist an der digitalen Tafel dabei.', e: 'joy' },
+  { target: 'naechste', title: 'Deine nächste Stunde', text: 'Hier stehen Tag, Uhrzeit und das Thema der nächsten Stunde.', e: 'focus' },
+  { target: 'heute', title: 'LearnSum · Heute', text: 'Das sind die Karten, die du heute wiederholen solltest. Ich frag dich kurz ab, bevor du es vergisst.', e: 'idea' },
+  { target: 'stundenplan', title: 'Stundenplan', text: 'Alle deine Termine auf einen Blick.', e: 'curious' },
+  { target: 'dokumente', title: 'Dokumente', text: 'Probetests, Übersichten und Arbeitsblätter, die ich für dich hochgeladen habe.', e: 'focus' },
+  { target: 'tafelbilder', title: 'Tafelbilder', text: 'Alles, was wir in den Stunden an die Tafel gebracht haben. Perfekt zum Nachschauen.', e: 'proud' },
+  { target: 'learnsum', title: 'LearnSum', text: 'Hier lernst du mit Karteikarten. Für jede Minute gibt es einen Sum.', e: 'idea' },
+  { target: 'shop', title: 'Sumi-Shop', text: 'Mit deinen Sums kannst du mir Hüte, Früchte und mehr kaufen oder Kisten öffnen. Während der Stunde hat der Shop zu.', e: 'celebrate' },
+  { title: 'Das war’s schon!', text: 'Oben bei „Tutorial“ kannst du dir alles jederzeit noch mal zeigen lassen. Viel Spaß!', e: 'joy' },
+];
