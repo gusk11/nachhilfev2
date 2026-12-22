@@ -534,7 +534,7 @@ function order(n: number, seed: string) {
    Aufbau wie der Biberbau in Castor: links Sumi zum Anprobieren, rechts die Sachen; Antippen = anprobieren,
    im Schrank Antippen = anziehen/ausziehen. Kisten öffnen sich in einem eigenen Bild (BoxOpening). */
 type Tab = 'kisten' | Slot | 'meins';
-const TABS: [Tab, string][] = [['kisten', 'Kisten'], ['kopf', 'Kopf'], ['hals', 'Hals'], ['extra', 'Daneben'], ['meins', 'Mein Schrank']];
+const TABS: [Tab, string][] = [['kisten', 'Kisten'], ['kopf', 'Kopf'], ['hals', 'Hals'], ['extra', 'Daneben'], ['meins', 'Schrank']];
 const RAR_ORDER = { g: 0, s: 1, e: 2, l: 3 } as const;
 
 function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; onShop: (s: Shop) => void; onClose: () => void }) {
@@ -610,26 +610,25 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
         }}
         disabled={busy === x.id}
         title={x.name}
-        className={`relative rounded-2xl p-1.5 pb-2 flex flex-col items-center text-center transition-colors ${sel === x.id ? 'bg-[#eef5f7] ring-2 ring-[var(--ink)]' : 'hover:bg-[#f6f5f1]'}`}
+        aria-label={`${x.name}, ${RARITY[x.rarity].name}${w ? ', angezogen' : o ? ', im Schrank' : ''}`}
+        className={`ls-kachel relative flex flex-col items-center pt-1 pb-1.5 rounded-2xl transition-transform hover:-translate-y-0.5 ${sel === x.id ? 'bg-[#eef5f7]' : ''} ${w ? 'an' : ''}`}
       >
-        <RarityFrame rarity={x.rarity} size={84}>
-          <ItemPic id={x.id} size={44} />
+        <RarityFrame rarity={x.rarity} size={78}>
+          <ItemPic id={x.id} size={42} />
         </RarityFrame>
-        <span className="mt-0.5 text-[12.5px] leading-tight font-medium text-[var(--ink)] line-clamp-2">{x.name}</span>
-        <span className="mt-0.5 text-[11px] font-medium inline-flex items-center gap-1" style={{ color: o ? '#2f6e45' : RARITY[x.rarity].color }}>
-          {w ? 'angezogen' : o ? 'im Schrank' : x.lehrer ? 'vom Lehrer' : (
+        <span className="h-4 mt-0.5 text-[11px] font-semibold inline-flex items-center gap-0.5 text-[#9a6f10]">
+          {!o && !x.lehrer && (
             <>
-              <SumCoin size={13} />
+              <SumCoin size={12} />
               {x.price}
             </>
           )}
         </span>
-        {w && <span className="absolute top-1.5 right-1.5 h-5 w-5 rounded-full bg-[#2f6e45] text-white text-[11px] flex items-center justify-center">✓</span>}
       </button>
     );
   };
 
-  let action: React.ReactNode = <p className="text-sm text-[var(--muted)] text-center">Tipp etwas an, dann probiert Sumi es an.</p>;
+  let action: React.ReactNode = <p className="text-sm text-[var(--muted)] sm:text-center">Antippen zum Anprobieren</p>;
   if (it) {
     const fehlt = it.price - have;
     action = owned ? (
@@ -678,16 +677,13 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
                 </>
               ) : (
                 <>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--steel)]">Sumi-Shop · Beta</div>
-                  <div className="text-lg leading-tight" style={{ fontFamily: 'var(--f-head)' }}>Sumis Schrank</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--steel)]">Beta</div>
+                  <div className="text-lg leading-tight" style={{ fontFamily: 'var(--f-head)' }}>Sumi-Shop</div>
                 </>
               )}
             </div>
             {action}
             {msg && <p className="text-sm text-[#9c3b2e] sm:text-center">{msg}</p>}
-          </div>
-          <div className="hidden sm:block mt-auto w-full text-xs text-[var(--muted)] text-center leading-relaxed">
-            Jede Minute Lernen im Feed gibt einen Sum, ob richtig oder falsch. Extra-Sums gibt es für Stunden und Tests.
           </div>
         </aside>
 
@@ -697,20 +693,18 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9a6f10] bg-[#fdf6e3] rounded-full pl-1 pr-3 py-1">
               <SumCoin size={22} /> {have} Sums
             </span>
-            <span className="text-xs text-[var(--muted)]">{shop.owned.length} von {ITEMS.length} Sachen</span>
             <button onClick={onClose} className="ml-auto h-9 w-9 rounded-full hover:bg-[#f3f2ee] text-2xl leading-none text-[var(--muted)] hover:text-[var(--ink)]" aria-label="Schließen">
               ×
             </button>
           </div>
-          <div className="shrink-0 flex gap-1.5 px-4 sm:px-5 py-3 overflow-x-auto">
+          <div className="shrink-0 mx-4 sm:mx-5 my-3 p-1 flex gap-1 rounded-full bg-[#f3f2ee] overflow-x-auto">
             {TABS.map(([id, label]) => (
               <button
                 key={id}
                 onClick={() => setTab(id)}
-                className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm border ${tab === id ? 'okto-dark border-transparent' : 'bg-white border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'}`}
+                className={`flex-1 shrink-0 px-3 py-1.5 rounded-full text-sm transition-colors ${tab === id ? 'bg-white text-[var(--ink)] font-medium shadow-sm' : 'text-[var(--muted)] hover:text-[var(--ink)]'}`}
               >
                 {label}
-                {id === 'meins' && shop.owned.length > 0 && <span className="ml-1 opacity-70">{shop.owned.length}</span>}
               </button>
             ))}
           </div>
@@ -720,18 +714,15 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
                 {BOXES.map((box) => {
                   const can = have >= box.price && left > 0;
                   return (
-                    <div key={box.id} className="rounded-2xl border border-[var(--line)] p-4 flex flex-col items-center text-center">
+                    <div
+                      key={box.id}
+                      className="rounded-2xl p-4 flex flex-col items-center text-center bg-[#f8f7f3]"
+                      title={(Object.entries(box.odds) as [keyof typeof RARITY, number][]).map(([r, n]) => `${RARITY[r].name} ${n} %`).join(' · ')}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/learnsum/shop/${box.id}-1.webp`} alt="" width={120} height={120} className="-my-1" />
-                      <div className="font-medium">{box.name}</div>
-                      <div className="text-xs text-[var(--muted)] mb-2">{box.note}</div>
-                      <div className="flex gap-1.5 flex-wrap justify-center mb-3">
-                        {(Object.entries(box.odds) as [keyof typeof RARITY, number][]).map(([r, n]) => (
-                          <span key={r} className="text-[11px] px-1.5 py-0.5 rounded-full border" style={{ color: RARITY[r].color, borderColor: RARITY[r].color }}>
-                            {RARITY[r].name} {n} %
-                          </span>
-                        ))}
-                      </div>
+                      <img src={`/learnsum/shop/${box.id}-1.webp`} alt="" width={150} height={150} className="-my-2 transition-transform hover:-rotate-3" />
+                      <div className="font-medium mt-1">{box.name}</div>
+                      <div className="text-xs text-[var(--muted)] mb-3">{box.note}</div>
                       <button
                         disabled={!!busy || !can}
                         onClick={() => openBox(box)}
@@ -746,13 +737,13 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
                     </div>
                   );
                 })}
-                <p className="sm:col-span-2 text-xs text-[var(--muted)] text-center">In Kisten ist immer etwas, das du noch nicht hast. Sumi zieht es gleich an.</p>
+                <p className="sm:col-span-2 text-xs text-[var(--muted)] text-center">Immer etwas Neues drin</p>
               </div>
             ) : (
               <>
-                {tab === 'meins' && list.length > 0 && <p className="px-1 pb-2 text-xs text-[var(--muted)]">Antippen = anziehen oder ausziehen</p>}
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
-                  {list.length === 0 && <p className="col-span-full px-1 text-sm text-[var(--muted)]">Noch leer. Schau bei den Kisten vorbei!</p>}
+                {tab === 'meins' && list.length > 0 && <p className="px-1 pb-2 text-xs text-[var(--muted)]">Antippen = anziehen / ausziehen</p>}
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-1 gap-y-2">
+                  {list.length === 0 && <p className="col-span-full px-1 text-sm text-[var(--muted)]">Noch leer</p>}
                   {list.map(tile)}
                 </div>
               </>

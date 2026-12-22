@@ -86,6 +86,7 @@ textarea:not(.auth-field):not(.dark-bg-input) {
 .ls-ring .r-glow { position: absolute; inset: -8%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 40%, transparent), transparent); }
 .ls-ring.r-s .r-strahlen { opacity: .35; } .ls-ring.r-e .r-strahlen { opacity: .7; } .ls-ring.r-l .r-strahlen { opacity: 1; }
 @keyframes ls-dreh { to { transform: rotate(360deg); } }
+.ls-kachel.an img { filter: drop-shadow(0 0 4px #7fd08a) drop-shadow(0 0 1px #2f6e45); }
 .ls-gewinn { animation: ls-win .45s cubic-bezier(.2, 1.4, .4, 1) both; }
 @keyframes ls-win { 0% { opacity: 0; transform: scale(.5) translateY(20px); } 100% { opacity: 1; transform: none; } }
 .ls-hop { animation: ls-hop .5s cubic-bezier(.3, 1.6, .5, 1); }
