@@ -28,7 +28,7 @@ Branch: `claude/modest-archimedes-w4xoap` (alles gepusht). **Seit 23.12. abends 
   - **Ergebnis Chemie:** Sek I 54 % (83 %), GK 63 % (89 %), LK 57 % (84 %). Lücken: Komplexchemie (LK-Pflicht), Redoxgleichungen/Manganometrie, pH von Salzlösungen, Sulfat-/Ammonium-Nachweis, Amine, Chromatographie, Redoxreihe. Empfehlung: Vorstationen „Stoffmenge & Konzentration“ und „Redox als Elektronenübergang“; C2 (Oxidationszahlen) vor C7.
 
 ## Offen / nächste Schritte
-1. **Gustav vor Go-live:** Supabase-GitHub-Integration (Arbeitsordner `lernwelt`), in Vercel `LERNWELT_POSTGRES_URL` selbst eintragen (nie im Chat), dann Merge auf `main` freigeben.
+1. **Gustav vor Go-live:** Supabase-GitHub-Integration (Arbeitsordner `lernwelt`), in Vercel `LERNWELT_POSTGRES_URL` selbst eintragen (nie im Chat). Der Code ist schon auf `main`; mit der Variable wird `/abi` erreichbar.
 2. **Testlauf `ch9-1` freigeben**, dann alle Pfade 7–12 mit Agenten bauen (PLAN-7-12.md).
 3. **Schüler-Lernpfad live mit einem Schülerkonto prüfen** (Umbau seit Merge dacc3a1).
 4. **Animationen:** restliche Szenen im festgelegten Stil entlang der Lehrpläne bauen (Vorschläge: Normalverteilung/Sigma-Regeln, Hauptsatz, Abstand Punkt–Ebene, Matrizen/Übergänge, Titration, galvanische Zelle, Energiediagramm). Dann in die Pfad-Stationen einbinden (bisher nur Werkstatt).
