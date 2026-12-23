@@ -197,4 +197,6 @@ body.okto-skin :is(button, a).rounded-2xl { transition: transform .2s cubic-bezi
 @keyframes ch-tropf { from { transform: translateY(0); opacity: 1; } to { transform: translateY(30px); opacity: 0; } }
 .ch-blase { animation: ch-steig 1.8s ease-in infinite; }
 @keyframes ch-steig { from { transform: translateY(0); opacity: .9; } to { transform: translateY(-70px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ch-tropfen, .ch-blase { animation: none; } }
+.ch-flocke { animation: ch-sinke 2.2s ease-in infinite; }
+@keyframes ch-sinke { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(70px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ch-tropfen, .ch-blase, .ch-flocke { animation: none; } }

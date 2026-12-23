@@ -51,9 +51,16 @@ export function Becher({ farbe, fuellung = 0.55, label, wert, buerette, niedersc
       <g clipPath="url(#ch-becher)">
         <rect x={bx} y={fy} width={bw} height={by + bh - fy} fill={farbe} style={{ transition: 'fill .4s, y .4s' }} opacity={0.85} />
         <rect x={bx} y={fy} width={bw} height={4} fill="#fff" opacity={0.35} />
-        {niederschlag && <ellipse cx={bx + bw / 2} cy={by + bh - 4} rx={bw / 2 - 10} ry={9} fill={niederschlag} />}
+        {niederschlag && (
+          <g>
+            <ellipse cx={bx + bw / 2} cy={by + bh - 4} rx={bw / 2 - 10} ry={9} fill={niederschlag} stroke="#aebbc0" strokeWidth={1.5} />
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              <circle key={i} cx={bx + 20 + i * 12} cy={fy + 8} r={2.2} fill={niederschlag} stroke="#aebbc0" strokeWidth={0.8} className="ch-flocke" style={{ animationDelay: `-${(i * 0.71) % 2.2}s` }} />
+            ))}
+          </g>
+        )}
         {blasen &&
-          [0, 1, 2, 3, 4].map((i) => <circle key={i} cx={bx + 25 + i * 15} cy={by + bh - 12} r={3 + (i % 2)} fill="none" stroke="#fff" strokeWidth={1.5} className="ch-blase" style={{ animationDelay: `${i * 0.35}s` }} />)}
+          [0, 1, 2, 3, 4].map((i) => <circle key={i} cx={bx + 25 + i * 15} cy={by + bh - 12} r={3 + (i % 2)} fill="none" stroke="#fff" strokeWidth={1.5} className="ch-blase" style={{ animationDelay: `-${i * 0.35}s` }} />)}
       </g>
       <path d={`M${bx} ${by - 4} L${bx + 4} ${by} L${bx + 4} ${by + bh - 10} Q${bx + 4} ${by + bh} ${bx + 14} ${by + bh} L${bx + bw - 14} ${by + bh} Q${bx + bw - 4} ${by + bh} ${bx + bw - 4} ${by + bh - 10} L${bx + bw - 4} ${by}`} fill="none" stroke="#7d8a8f" strokeWidth={3} strokeLinejoin="round" />
       {wert && (
