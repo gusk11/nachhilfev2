@@ -26,7 +26,7 @@ In einer Cloud-Sitzung entfällt der Arbeitsordner, dort reicht der eigene Branc
 ## Stand
 | Pfad | Stand |
 |---|---|
-| `m6` Integralrechnung | 7 Stationen, 4 Prüfungsaufgaben, Zahlen nachgerechnet. Auftrag A ist gebaut (roter Faden, 8 neue Animationen), wartet auf Gustavs Durchsicht. Übersicht in `pruefung/m6.md`. |
+| `m6` Integralrechnung | 7 Stationen, 4 Prüfungsaufgaben, Zahlen nachgerechnet. Auftrag A ist gebaut (roter Faden, 8 neue Animationen), die Animationen hat Gustav am 23.12. gutgeheißen. Danach kamen Auto, Häuser, Akku, Beet und Planschbecken ins Bild, das hat er noch nicht gesehen. Übersicht in `pruefung/m6.md`. |
 | `c7` Elektrochemie | nur Station Galvanische Zelle, 1 Prüfungsaufgabe |
 | `m1`, `c5` | Inhalte da, aber größtenteils älterer, zu schneller Aufbau |
 | `ch9-1` | Testlauf Klasse 9, wartet auf Freigabe, einige Szenen fehlen |

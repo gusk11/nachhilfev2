@@ -25,56 +25,109 @@ const Achsen = ({ x0, x1, y, x, oben, unten }: { x0: number; x1: number; y: numb
 /** Formelzeilen mit festem Platz: nichts springt, wenn eine dazukommt */
 const Zeile = ({ tex, deck }: { tex: string; deck: number }) => <div className="absolute inset-0 text-center text-[16px]" style={{ opacity: deck }}><K tex={tex} /></div>;
 
-/* ---------- Station 1: Graph von F rutscht um C, die Steigung bleibt ---------- */
+/* ---------- Kleine Bilder für den Alltagsbezug ---------- */
+/** Auto von der Seite, x ist die Mitte, y die Straße */
+const Auto = ({ x, y, farbe = C.gelb, deck = 1 }: { x: number; y: number; farbe?: string; deck?: number }) => (
+  <g transform={`translate(${x.toFixed(2)} ${y})`} opacity={deck}>
+    <path d="M-17,-5V-11Q-17,-13 -14,-13.5L-9,-20Q-8,-21 -6,-21H4Q6,-21 7,-20L11,-14L15,-12.5Q17,-12 17,-10V-5Z" fill={farbe} />
+    <path d="M-9.5,-14L-6,-18.5H-1.5V-14ZM0.5,-14V-18.5H4L7.5,-14Z" fill="#fff" />
+    {[-9, 9].map((r) => <circle key={r} cx={r} cy={-4} r={4} fill={C.text} stroke="#fff" strokeWidth={1.2} />)}
+  </g>
+);
+const Ampel = ({ x, y }: { x: number; y: number }) => (
+  <g>
+    <path d={`M${x},${y}V${y - 26}`} stroke={C.text} strokeWidth={2.4} />
+    <rect x={x - 6} y={y - 50} width={12} height={28} rx={3} fill={C.text} />
+    {[['#6b3a34', 44], ['#6b5a34', 36], ['#6fd06f', 28]].map(([f, d]) => <circle key={d} cx={x} cy={y - Number(d)} r={3} fill={String(f)} />)}
+  </g>
+);
+const Sonne = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
+    <path d={Array.from({ length: 8 }, (_, k) => (k * Math.PI) / 4).map((w) => `M${(11 * Math.cos(w)).toFixed(1)},${(11 * Math.sin(w)).toFixed(1)}L${(15 * Math.cos(w)).toFixed(1)},${(15 * Math.sin(w)).toFixed(1)}`).join('')} stroke={C.gelb} strokeWidth={2} strokeLinecap="round" />
+    <circle r={8} fill={C.gelb} />
+  </g>
+);
+/** Haus oder Garage mit Solarplatten auf dem Dach, x ist die Mitte, y der Boden */
+const Haus = ({ x, y, garage, deck = 1 }: { x: number; y: number; garage?: boolean; deck?: number }) => {
+  const b = garage ? 17 : 23, w = garage ? 15 : 20, d = garage ? 8 : 16;
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={deck} strokeLinejoin="round">
+      <rect x={-b + 3} y={-w} width={2 * b - 6} height={w} fill="#f1eee7" stroke={C.text} strokeWidth={1.5} />
+      <path d={`M${-b - 2},${-w}L${-b + 7},${-w - d}H${b - 7}L${b + 2},${-w}Z`} fill={garage ? C.gelb : C.blau} stroke={C.text} strokeWidth={1.5} />
+      <path d={`M${-b + 2.5},${-w - d / 2}H${b - 2.5}M0,${-w}V${-w - d}`} stroke="#fff" strokeWidth={1.2} />
+      {garage ? <path d="M-9,0V-10H9V0M-9,-5H9" fill="none" stroke={C.text} strokeWidth={1.3} /> : <path d="M-4,0V-11H4V0M9,-13h5v5h-5z" fill="#fff" stroke={C.text} strokeWidth={1.3} />}
+    </g>
+  );
+};
+
+/* ---------- Station 1: Graph von F rutscht um C, die Steigung bleibt. Darunter fährt das Auto. ---------- */
 export function StammfunktionC() {
-  const W = 340, H = 226, X0 = 46, Y0 = 158;
+  const W = 340, H = 296, X0 = 46, Y0 = 158, STR = 274, TE = 2.4;
   const gx = (x: number) => X0 + x * 108, gy = (y: number) => Y0 - y * 17.5;
+  const sx = (m: number) => 20 + (m + 3) * 25; // Straße: 25 Einheiten je Meter
   const steigung = (cx: number, c: number) => `M${gx(cx - 0.62)},${gy(1 + c - 1.24)}L${gx(cx + 0.62)},${gy(1 + c + 1.24)}`;
   return (
     <Buehne
       titel="Wo ist das Auto gestartet?"
-      dauer={25}
+      dauer={30}
       schritte={[
-        { ab: 0, text: 'Das Auto hat die Geschwindigkeit $v(t) = 2t$. Startet es an der Ampel, ist sein Weg $s(t) = t^2$.' },
-        { ab: 4, text: 'Bei $t = 1$ hat der Graph die Steigung $2$. Das ist genau $v(1)$.' },
-        { ab: 8, text: 'Startet das Auto $3$ Meter hinter der Ampel, rutscht der ganze Graph um $3$ nach oben.' },
-        { ab: 12.5, text: 'Startet es $3$ Meter vor der Ampel, rutscht der Graph um $3$ nach unten.' },
-        { ab: 17, text: 'Die Steigung bei $t = 1$ ist überall $2$. Die Geschwindigkeit verrät also nicht, wo das Auto gestartet ist.' },
-        { ab: 21.5, text: 'Darum schreibt man $s(t) = t^2 + C$. Das $C$ ist hier der Startpunkt.' },
+        { ab: 0, text: 'Das Auto startet an der Ampel und wird schneller: $v(t) = 2t$. Sein Weg ist $s(t) = t^2$.' },
+        { ab: 4.5, text: 'Bei $t = 1$ hat der Graph die Steigung $2$. Das ist genau $v(1)$.' },
+        { ab: 8.5, text: 'Startet das Auto $3$ Meter hinter der Ampel, rutscht der ganze Graph um $3$ nach oben.' },
+        { ab: 14.5, text: 'Startet es $3$ Meter vor der Ampel, rutscht der Graph um $3$ nach unten.' },
+        { ab: 21, text: 'Bei $t = 1$ sind alle drei Autos gleich schnell. Der Tacho verrät also nicht, wo sie gestartet sind.' },
+        { ab: 26, text: 'Darum schreibt man $s(t) = t^2 + C$. Das $C$ ist hier der Startpunkt.' },
       ]}
     >
       {(t) => {
         const u = (von: number, bis: number) => sanft(fenster(t, von, bis));
-        const c = bahn(t, [[8.4, 0], [10.4, 3], [12.9, 3], [15.2, -3]]);
-        const alle = u(17.3, 18.3);
+        const c = bahn(t, [[9.4, 0], [10.8, 3], [15.4, 3], [17.2, -3]]);
+        // Fahrzeit: gleichmäßig beim Fahren, damit das Auto wirklich schneller wird
+        const z = t < 4.5 ? TE * fenster(t, 0.8, 3.6)
+          : t < 11 ? bahn(t, [[4.6, TE], [5.6, 1], [8.6, 1], [9.2, 0]])
+          : t < 14.5 ? 2.3 * fenster(t, 11.1, 13.7)
+          : t < 17.4 ? bahn(t, [[14.6, 2.3], [15.2, 0]])
+          : t < 21 ? TE * fenster(t, 17.5, 20.1)
+          : bahn(t, [[21.1, TE], [21.9, 0], [22.1, 0], [23.6, 1], [26.2, 1], [27.4, 0]]);
+        const alle = u(21.9, 22.3), xEnde = t < 4.5 ? Math.max(0.01, z) : c > 1 ? lerp(2.45, 2.3, Math.min(1, (c - 1) / 2)) : 2.45;
         return (
           <>
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Graph von s(t) = t² + C mit C = ${komma(c, 1)}. Die Steigung bei t = 1 ist 2.`}>
-              <Achsen x0={X0 - 8} x1={326} y={Y0} x={X0} oben={8} unten={H - 12} />
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Graph von s(t) = t² + C mit C = ${komma(c, 1)}, darunter eine Straße mit Ampel. Das Auto ist ${komma(z * z + c, 1)} Meter von der Ampel entfernt.`}>
+              <Achsen x0={X0 - 8} x1={326} y={Y0} x={X0} oben={8} unten={214} />
               <Wort x={326} y={Y0 - 9} farbe={C.leise} anker="end" gross={12}>t in s</Wort>
               <Wort x={X0 + 10} y={16} farbe={C.leise} anker="start" gross={12}>s in m</Wort>
               {[1, 2].map((v) => <text key={v} x={gx(v)} y={Y0 + 16} fontSize={13} textAnchor="middle" fill={C.text}>{v}</text>)}
               {[-3, 3].map((v) => <text key={v} x={X0 - 9} y={gy(v) + 4} fontSize={13} textAnchor="end" fill={C.text}>{komma(v)}</text>)}
               <Wort x={X0 - 9} y={Y0 - 5} anker="end" gross={11} farbe={C.leise}>Ampel</Wort>
               {/* Spuren der früheren Lagen */}
-              {([[0, u(8.4, 9.4)], [3, u(12.9, 14)]] as const).map(([k, deck]) => (
+              {([[0, u(9.4, 10.2)], [3, u(15.4, 16.4)]] as const).map(([k, deck]) => (
                 <g key={k} opacity={deck}>
                   <path d={kurve((x) => x * x + k, gx, gy, 0, k ? 2.3 : 2.45)} fill="none" stroke={C.blauHell} strokeWidth={3} strokeLinecap="round" />
                   <g opacity={alle}>
                     <path d={steigung(1, k)} stroke={C.gruen} strokeWidth={2.6} strokeLinecap="round" />
-                    <circle cx={gx(1)} cy={gy(1 + k)} r={5} fill={C.gelb} stroke={C.halo} strokeWidth={1.5} />
+                    <circle cx={gx(z)} cy={gy(z * z + k)} r={5} fill={C.gelb} stroke={C.halo} strokeWidth={1.5} />
                   </g>
                 </g>
               ))}
-              <path d={kurve((x) => x * x + c, gx, gy, 0, 0.01 + (c > 1 ? lerp(2.45, 2.3, Math.min(1, (c - 1) / 2)) - 0.01 : 2.44) * u(0.4, 2.4))} fill="none" stroke={C.blau} strokeWidth={3} strokeLinecap="round" />
-              <g opacity={u(4.3, 5.2)}>
-                <path d={steigung(1, c)} stroke={C.gruen} strokeWidth={3} strokeLinecap="round" />
-                <circle cx={gx(1)} cy={gy(1 + c)} r={5.5} fill={C.gelb} stroke={C.halo} strokeWidth={1.5} />
-              </g>
+              <path d={kurve((x) => x * x + c, gx, gy, 0, xEnde)} fill="none" stroke={C.blau} strokeWidth={3} strokeLinecap="round" />
+              <path d={steigung(1, c)} stroke={C.gruen} strokeWidth={3} strokeLinecap="round" opacity={u(5.6, 6.4)} />
+              <circle cx={gx(z)} cy={gy(z * z + c)} r={5.5} fill={C.gelb} stroke={C.halo} strokeWidth={1.5} />
+              {/* Straße */}
+              <path d={`M6,${STR + 1.5}H334`} stroke="#c9c7c0" strokeWidth={5} strokeLinecap="round" />
+              <Ampel x={sx(0)} y={STR - 1} />
+              {[-3, 3].map((m) => (
+                <g key={m} opacity={m > 0 ? u(9.4, 10.2) : u(15.4, 16.4)}>
+                  <path d={`M${sx(m)},${STR - 1}v7`} stroke={C.text} strokeWidth={2} />
+                  <text x={m < 0 ? 4 : sx(m)} y={STR + 19} fontSize={12} textAnchor={m < 0 ? 'start' : 'middle'} fill={C.text}>{m < 0 ? '3 m davor' : '3 m dahinter'}</text>
+                </g>
+              ))}
+              {[0, 3].map((k) => <Auto key={k} x={sx(z * z + k)} y={STR - 1} deck={alle} />)}
+              <Auto x={sx(z * z + c)} y={STR - 1} />
+              <Wort x={334} y={STR - 36} anker="end" gross={13} farbe={GOLDTEXT}>{`t = ${komma(z, 1)} s`}</Wort>
             </svg>
             <div className="h-8 flex justify-center gap-6 text-[16px]">
-              <span style={{ opacity: u(1.6, 2.4) }}><K tex={t >= 21.5 ? `\\textcolor{${C.blau}}{s(t) = t^2 + C}` : `\\textcolor{${C.blau}}{s(t) = t^2${Math.abs(c) < 0.05 ? '' : ` ${c > 0 ? '+' : '-'} ${tz(komma(Math.abs(c), Number.isInteger(c) ? 0 : 1))}`}}`} /></span>
-              <span style={{ opacity: u(5, 5.8) }}><K tex={`\\textcolor{${C.gruen}}{s'(1) = 2}`} /></span>
+              <span style={{ opacity: u(1.6, 2.4) }}><K tex={t >= 26 ? `\\textcolor{${C.blau}}{s(t) = t^2 + C}` : `\\textcolor{${C.blau}}{s(t) = t^2${Math.abs(c) < 0.05 ? '' : ` ${c > 0 ? '+' : '-'} ${tz(komma(Math.abs(c), Number.isInteger(c) ? 0 : 1))}`}}`} /></span>
+              <span style={{ opacity: u(6, 6.8) }}><K tex={`\\textcolor{${C.gruen}}{s'(1) = 2}`} /></span>
             </div>
           </>
         );
@@ -246,7 +299,7 @@ export function TankBilanz() {
 /* ---------- Station 4: Faktor und Summe am Solardach ---------- */
 export function SolarSumme() {
   // Fläche unter k·(1 − x²/16) von −4 bis 4 ist k · 16/3: Dach 4, Garage 2
-  const W = 340, H = 196, Y0 = 170;
+  const W = 340, H = 286, Y0 = 260, BODEN = 74;
   const dach: F = (x) => 0.75 * (1 - (x * x) / 16), garage: F = (x) => 0.375 * (1 - (x * x) / 16);
   const gx = (x: number) => 170 + x * 36, gy = (y: number) => Y0 - y * 78;
   return (
@@ -263,26 +316,33 @@ export function SolarSumme() {
     >
       {(t) => {
         const u = (von: number, bis: number) => sanft(fenster(t, von, bis));
+        const sonne = u(0.3, 2.6);
         const zwei = u(4.4, 6.8), g = u(12.4, 14.8);
         const f1: F = dach, f2: F = (x) => dach(x) * (1 + zwei), f3: F = (x) => f2(x) + garage(x) * g;
         return (
           <>
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Leistung über der Uhrzeit: ein Dach mit 4, ein zweites mit 4 und die Garage mit 2 Kilowattstunden übereinander">
-              <path d={flaeche(f1, gx, gy, -4, 4)} fill={C.blauHell} opacity={u(1.6, 2.6)} />
+              {/* Die Sonne wandert, während der Graph entsteht */}
+              <Sonne x={lerp(26, 314, sonne)} y={50 - 32 * Math.sin(Math.PI * sonne)} />
+              <path d={`M10,${BODEN}H330`} stroke="#c9c7c0" strokeWidth={3} strokeLinecap="round" />
+              <Haus x={80} y={BODEN} />
+              <Haus x={170} y={BODEN + 14 * (1 - u(4.2, 5))} deck={u(4.2, 5)} />
+              <Haus x={258} y={BODEN + 14 * (1 - u(12.2, 13))} garage deck={u(12.2, 13)} />
+              <path d={flaeche(f1, gx, gy, -4, 4)} fill={C.blauHell} opacity={u(2.4, 3.2)} />
               {zwei > 0 && <path d={flaeche(f2, gx, gy, -4, 4, f1)} fill="#dff1f7" />}
               {g > 0 && <path d={flaeche(f3, gx, gy, -4, 4, f2)} fill={C.gelbHell} />}
-              <Achsen x0={16} x1={330} y={Y0} x={gx(-4)} oben={10} unten={Y0 + 6} />
-              <Wort x={gx(-4) + 9} y={16} anker="start" gross={12} farbe={C.leise}>Leistung in kW</Wort>
+              <Achsen x0={16} x1={330} y={Y0} x={gx(-4)} oben={100} unten={Y0 + 6} />
+              <Wort x={gx(-4) + 9} y={106} anker="start" gross={12} farbe={C.leise}>Leistung in kW</Wort>
               {([['8 Uhr', -4], ['12 Uhr', 0], ['16 Uhr', 4]] as const).map(([n, v]) => <text key={n} x={gx(v)} y={Y0 + 17} fontSize={12.5} textAnchor="middle" fill={C.text}>{n}</text>)}
-              <path d={kurve(f1, gx, gy, -4, -4 + 0.01 + 7.99 * u(0.3, 1.8))} fill="none" stroke={C.blau} strokeWidth={3} strokeLinecap="round" />
+              <path d={kurve(f1, gx, gy, -4, -4 + 0.01 + 7.99 * sonne)} fill="none" stroke={C.blau} strokeWidth={3} strokeLinecap="round" />
               {zwei > 0 && <path d={kurve(f2, gx, gy, -4, 4)} fill="none" stroke={C.blau} strokeWidth={3} strokeLinecap="round" />}
               {g > 0 && <path d={kurve(f3, gx, gy, -4, 4)} fill="none" stroke={C.gelb} strokeWidth={3} strokeLinecap="round" />}
-              <Wort x={gx(0)} y={gy(0.3)} gross={19} farbe={C.blau} deck={u(2, 2.8)}>4</Wort>
+              <Wort x={gx(0)} y={gy(0.3)} gross={19} farbe={C.blau} deck={u(2.6, 3.4)}>4</Wort>
               <Wort x={gx(0)} y={gy(1.03)} gross={19} farbe={C.blau} deck={u(6.4, 7.2)}>4</Wort>
               <Wort x={gx(0)} y={gy(1.6)} gross={17} farbe={GOLDTEXT} deck={u(14.4, 15.2)}>2</Wort>
             </svg>
             <div className="relative h-9">
-              <Zeile tex={`\\textstyle\\int f = 4`} deck={u(2.4, 3.2) * (1 - u(8.5, 9))} />
+              <Zeile tex={`\\textstyle\\int f = 4`} deck={u(2.8, 3.6) * (1 - u(8.5, 9))} />
               <Zeile tex={`\\textstyle\\int 2f = 2 \\cdot \\int f = 8`} deck={u(9, 9.8) * (1 - u(16.5, 17))} />
               <Zeile tex={`\\textstyle\\int (2f + g) = 2 \\cdot \\int f + \\int g = 10`} deck={u(17, 18)} />
             </div>
@@ -302,13 +362,13 @@ export function IntegralSymmetrie() {
   return (
     <Buehne
       titel="Nur die halbe Arbeit"
-      dauer={24}
+      dauer={27}
       schritte={[
-        { ab: 0, text: 'Von $0$ bis $3$ ist die Fläche $5$. Wie groß ist das Integral von $-3$ bis $3$?' },
-        { ab: 3.5, text: 'Der Graph ist achsensymmetrisch. Klapp die Fläche an der $y$-Achse um, sie passt genau.' },
+        { ab: 0, text: 'Am Nachmittag liefert das Dach $5$ kWh. Wie viel ist es von $-3$ bis $3$, also am ganzen Tag?' },
+        { ab: 3.5, text: 'Der Vormittag ist das Spiegelbild. Der Graph ist achsensymmetrisch: Klapp die Fläche um, sie passt genau.' },
         { ab: 8, text: 'Beide Teile liegen über der Achse. Das Integral ist $2 \\cdot 5 = 10$.' },
-        { ab: 11.5, text: 'Dieser Graph ist punktsymmetrisch. Dreh die Fläche um den Ursprung, sie passt auch.' },
-        { ab: 18, text: 'Jetzt liegt der linke Teil unter der Achse und zählt negativ: $5 - 5 = 0$.' },
+        { ab: 11.5, text: 'Jetzt ein Akku: erst entladen, dann laden. Der Graph ist punktsymmetrisch: Dreh die Fläche um den Ursprung.' },
+        { ab: 18, text: 'Der linke Teil zählt negativ: $5 - 5 = 0$. Der Akku ist am Ende so voll wie am Anfang.' },
       ]}
     >
       {(t) => {
@@ -316,6 +376,7 @@ export function IntegralSymmetrie() {
         const zweite = t >= 12, f = zweite ? ungerade : gerade;
         const da = zweite ? u(12, 13) : 1 - u(11.5, 12);
         const klapp = u(4.2, 6.6), dreh = u(14.4, 17), rot = u(18.2, 19);
+        const x = -3 + 6 * fenster(t, 19.4, 24.4), akku = 8 - 5 * Math.cos((Math.PI * x) / 6), lauf = u(18.6, 19.2);
         const teil = flaeche(f, gx, gy, 0, 3);
         return (
           <>
@@ -326,19 +387,38 @@ export function IntegralSymmetrie() {
                 {zweite && dreh > 0 && <path d={teil} fill={C.gelbHell} opacity={0.9} transform={`translate(${X0} ${Y0}) rotate(${-180 * dreh}) scale(${1 - 0.36 * Math.sin(Math.PI * dreh)}) translate(${-X0} ${-Y0})`} />}
                 {zweite && rot > 0 && <path d={teil} fill="#f5c9c1" opacity={rot} transform={`rotate(180 ${X0} ${Y0})`} />}
               </g>
-              <Achsen x0={14} x1={330} y={Y0} x={X0} oben={8} unten={H - 8} />
+              <Achsen x0={14} x1={330} y={Y0} x={X0} oben={8} unten={zweite ? H - 8 : Y0 + 6} />
               <g fontSize={13} fill={C.text} textAnchor="middle">
                 <text x={gx(3)} y={Y0 + 17}>3</text>
                 <text x={gx(-3)} y={Y0 + (zweite ? -9 : 17)}>−3</text>
               </g>
               <path d={kurve(f, gx, gy, -3, 3)} fill="none" stroke={C.blau} strokeWidth={3} strokeLinecap="round" opacity={zweite ? da : Math.min(da, u(0.2, 1))} />
+              {!zweite && (
+                <g opacity={da}>
+                  <path d="M50,208H290" stroke="#c9c7c0" strokeWidth={3} strokeLinecap="round" />
+                  <Haus x={X0} y={207} />
+                  <Sonne x={X0 + 92 * Math.cos(Math.PI * klapp)} y={190 - 46 * Math.sin(Math.PI * klapp)} />
+                  <Wort x={gx(-2)} y={150} gross={12.5} farbe={C.leise}>Vormittag</Wort>
+                  <Wort x={gx(2)} y={150} gross={12.5} farbe={C.leise}>Nachmittag</Wort>
+                </g>
+              )}
+              {zweite && (
+                <g opacity={da}>
+                  <rect x={34} y={28} width={74} height={34} rx={6} fill="#fff" stroke={C.text} strokeWidth={2} />
+                  <rect x={109} y={38} width={5} height={14} rx={2} fill={C.text} />
+                  <rect x={38} y={32} width={6.6 * akku} height={26} rx={3} fill={x > -3 && x < 0 ? C.rot : C.gruen} />
+                  <Wort x={71} y={20} gross={13}>{`Akku: ${komma(akku, Math.abs(akku - Math.round(akku)) < 0.03 ? 0 : 1)} kWh`}</Wort>
+                </g>
+              )}
+              {zweite && <path d={`M${gx(x)},${Y0}V${gy(f(x))}`} stroke={C.gelb} strokeWidth={3} opacity={lauf} />}
+              {zweite && <circle cx={gx(x)} cy={gy(f(x))} r={5} fill={C.gelb} stroke={C.halo} strokeWidth={1.5} opacity={lauf} />}
               <Wort x={gx(1.6)} y={gy(0.62)} gross={20} farbe={C.blau} deck={zweite ? da : da * u(0.8, 1.6)}>5</Wort>
               <Wort x={gx(-1.6)} y={gy(0.62)} gross={20} farbe={GOLDTEXT} deck={zweite ? 0 : da * u(6.4, 7.2)}>5</Wort>
               <Wort x={gx(-1.7)} y={gy(-0.62) + 12} gross={20} farbe={C.rot} deck={rot}>−5</Wort>
             </svg>
             <div className="relative h-9">
               <Zeile tex={`\\textstyle\\int_{-3}^{3} f(x)\\,\\mathrm dx = 5 + 5 = \\textcolor{${C.lila}}{10}`} deck={u(8.3, 9.1) * (1 - u(11.5, 12))} />
-              <Zeile tex={`\\textstyle\\int_{-3}^{3} f(x)\\,\\mathrm dx = 5 - 5 = \\textcolor{${C.lila}}{0}`} deck={u(19, 20)} />
+              <Zeile tex={`\\textstyle\\int_{-3}^{3} f(x)\\,\\mathrm dx = 5 - 5 = \\textcolor{${C.lila}}{0}`} deck={u(24.6, 25.4)} />
             </div>
           </>
         );
@@ -351,6 +431,8 @@ export function IntegralSymmetrie() {
 export function FlaecheZwischen() {
   const W = 340, H = 226, X0 = 36, Y0 = 156;
   const gx = (x: number) => X0 + x * 66, gy = (y: number) => Y0 - y * 38;
+  // Blumen: x und Lage zwischen g (0) und f (1). Sie blühen auf, wenn der Streifen vorbeikommt.
+  const BLUMEN: [number, number, string][] = [[0.55, 0.5, C.rot], [1, 0.75, C.gelb], [1.15, 0.28, C.lila], [1.55, 0.55, C.rot], [2.55, 0.8, C.lila], [2.45, 0.22, C.gelb], [2.9, 0.5, C.rot], [3.4, 0.55, C.lila]];
   return (
     <Buehne
       titel="Ein Beet zwischen zwei Wegen"
@@ -359,7 +441,7 @@ export function FlaecheZwischen() {
         { ab: 0, text: 'Das Beet liegt zwischen den Wegen $f$ und $g$ (Angaben in Metern). Wie groß ist es?' },
         { ab: 3.5, text: 'Nimm einen schmalen Streifen. Er ist so hoch wie der Abstand: oben minus unten.' },
         { ab: 9, text: 'Der Streifen wandert von einer Schnittstelle zur anderen. Zusammen füllen alle Streifen das Beet.' },
-        { ab: 15.5, text: 'Das Integral zählt alle Streifen zusammen. Das Beet ist $8$ m² groß.' },
+        { ab: 15.5, text: 'Das Integral zählt alle Streifen zusammen. Das bepflanzte Beet ist $8$ m² groß.' },
         { ab: 20, text: 'Schieb beide Graphen nach unten: Jeder Streifen bleibt gleich hoch. Wo die $x$-Achse liegt, ist egal.' },
       ]}
     >
@@ -376,13 +458,24 @@ export function FlaecheZwischen() {
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Fläche zwischen zwei Graphen, ein Streifen bei x = ${komma(x, 1)} mit der Höhe ${komma(h, 1)}`}>
               <path d={flaeche(f, gx, gy, 0, 4, g)} fill={C.gitter} opacity={0.55 * u(2, 3)} />
               <path d={flaeche(f, gx, gy, 0, gefuellt, g)} fill={C.blauHell} />
+              {[f, g].map((h, k) => <path key={k} d={kurve(h, gx, gy, 0, 0.01 + 3.99 * u(0.3 + 0.5 * k, 1.8 + 0.5 * k))} fill="none" stroke="#e3d3b4" strokeWidth={13} strokeLinecap="round" />)}
+              {BLUMEN.map(([bx, l, farbe]) => {
+                const gr = sanft(fenster(gefuellt, bx, bx + 0.35));
+                return gr > 0 && (
+                  <g key={bx} transform={`translate(${gx(bx)} ${gy(lerp(g(bx), f(bx), l)).toFixed(1)}) scale(${gr})`}>
+                    <path d="M0,2V12M0,9Q5,8 6,4" fill="none" stroke={C.gruen} strokeWidth={2} strokeLinecap="round" />
+                    {[0, 1, 2, 3, 4].map((n) => <circle key={n} cx={4 * Math.cos(n * 1.2566)} cy={4 * Math.sin(n * 1.2566)} r={2.9} fill={farbe} />)}
+                    <circle r={2.4} fill="#fff" />
+                  </g>
+                );
+              })}
               <Achsen x0={14} x1={330} y={Y0} x={X0} oben={8} unten={H - 6} />
               {[2, 4].map((v) => <text key={v} x={gx(v) + (v === 4 ? 6 * ab : 0)} y={Y0 + 16} fontSize={13} textAnchor="middle" fill={C.text} opacity={v === 4 ? 1 : 1 - u(20.4, 21)}>{v}</text>)}
               <path d={flaeche(f, gx, gy, Math.max(0, x - b), Math.min(4, x + b), g)} fill={C.gelb} opacity={streifen * 0.85} />
               <path d={kurve(f, gx, gy, 0, 0.01 + 3.99 * u(0.3, 1.8))} fill="none" stroke={C.blau} strokeWidth={3} strokeLinecap="round" />
               <path d={kurve(g, gx, gy, 0, 0.01 + 3.99 * u(0.8, 2.3))} fill="none" stroke={C.gruen} strokeWidth={3} strokeLinecap="round" />
-              <Wort x={gx(3)} y={gy(f(3)) - 11} farbe={C.blau} kursiv gross={16} deck={u(1.6, 2.4)}>f</Wort>
-              <Wort x={gx(3.25)} y={gy(g(3.25)) + 19} farbe={C.gruen} kursiv gross={16} deck={u(1.8, 2.6)}>g</Wort>
+              <Wort x={gx(3)} y={gy(f(3)) - 14} farbe={C.blau} kursiv gross={16} deck={u(1.6, 2.4)}>f</Wort>
+              <Wort x={gx(3.25)} y={gy(g(3.25)) + 23} farbe={C.gruen} kursiv gross={16} deck={u(1.8, 2.6)}>g</Wort>
               <Wort x={gx(x) + 11} y={gy((f(x) + g(x)) / 2 + 0.35 * ab) + 5} anker="start" gross={16} farbe={GOLDTEXT} deck={streifen * (1 - u(9, 9.4)) + u(16.9, 17.6)}>{komma(h, Math.abs(h - 3) < 0.01 ? 0 : 1)}</Wort>
             </svg>
             <div className="relative h-9">

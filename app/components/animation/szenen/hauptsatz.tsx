@@ -20,26 +20,38 @@ export function Hauptsatz() {
       titel="Integrale berechnen"
       dauer={25}
       schritte={[
-        { ab: 0, text: 'Wie groß ist die Fläche unter $f$ von $1$ bis $3$?' },
+        { ab: 0, text: 'Wie viel Wasser kommt von Minute $1$ bis $3$ ins Becken? Das ist die Fläche unter der Rate $f$.' },
         { ab: 3.4, text: 'Dafür brauchst du eine Stammfunktion $F$. Abgeleitet ergibt sie $f$.' },
-        { ab: 7, text: 'Obere Grenze einsetzen: $F(3)$ ist hier die ganze Fläche von $0$ bis $3$.' },
-        { ab: 12, text: 'Untere Grenze einsetzen: $F(1)$ ist das Stück davor. Das wollen wir nicht.' },
-        { ab: 16, text: 'Also abziehen. Übrig bleibt genau die Fläche von $1$ bis $3$.' },
+        { ab: 7, text: 'Obere Grenze einsetzen: $F(3)$ ist hier das ganze Wasser von $0$ bis $3$.' },
+        { ab: 12, text: 'Untere Grenze einsetzen: $F(1)$ ist das Wasser, das vorher schon da war.' },
+        { ab: 16, text: 'Also abziehen. Übrig bleibt genau das Wasser von $1$ bis $3$.' },
         { ab: 20.5, text: 'Das ist der Hauptsatz: Stammfunktion bilden, obere minus untere Grenze.' },
       ]}
     >
       {(t) => {
         const u = (von: number, bis: number) => sanft(fenster(t, von, bis));
         const bis = bahn(t, [[7.4, 0], [10, 3]]);
+        const menge = 0.1 * bis ** 3 + 0.5 * bis;
         const stueck = u(12.4, 13.4), weg = u(16.4, 18.2);
         const frage = u(2, 2.8) * (1 - u(7, 7.6)), rest = u(18, 18.8);
         return (
           <>
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Graph von f. Von der Fläche 0 bis 3 wird das Stück 0 bis 1 abgezogen, übrig bleibt die Fläche von 1 bis 3.">
+              {/* Planschbecken: 10 Einheiten je Liter, das Wasser von vorher liegt unten */}
+              <path d="M40,20H64V29" fill="none" stroke="#9aa3a8" strokeWidth={7} strokeLinejoin="round" />
+              {bis > 0.02 && bis < 2.98 && <rect x={64 - bis * 0.8 - 1} y={30} width={2 + bis * 1.6} height={48 - 10 * menge} fill={C.blau} opacity={0.65} />}
+              <rect x={51} y={78 - 10 * menge} width={90} height={10 * menge} fill={C.blau} opacity={0.42} />
+              <rect x={51} y={78 - 6} width={90} height={6} fill={C.gelb} opacity={stueck} />
+              <path d="M47,34Q47,81 53,81H139Q145,81 145,34" fill="none" stroke={C.rot} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+              <g fontSize={13} fontWeight={700}>
+                <text x={96} y={62} textAnchor="middle" fill={C.text} opacity={bis > 0 ? 1 - weg : 0}>{menge.toFixed(1).replace('.', ',')} Liter</text>
+                <text x={96} y={62} textAnchor="middle" fill={C.lila} opacity={rest}>3,6 Liter neu</text>
+                <text x={96} y={99} textAnchor="middle" fontSize={12} fill="#8f5d08" opacity={stueck}>0,6 schon da</text>
+              </g>
               {bis > 0 && <path d={flaeche(Math.min(1, bis), bis)} fill={C.blauHell} />}
               {bis > 0 && <path d={flaeche(0, Math.min(1, bis))} fill={C.blauHell} opacity={1 - stueck} />}
               <path d={flaeche(0, 1)} fill={C.gelbHell} opacity={stueck * (1 - weg)} />
-              <path d={`M${gx(-0.2)},${Y0}H${gx(3.4)}M${X0},${Y0 + 8}V8`} fill="none" stroke={C.achse} strokeWidth={1.6} strokeLinecap="round" />
+              <path d={`M${gx(-0.2)},${Y0}H${gx(3.4)}M${X0},${Y0 + 8}V6`} fill="none" stroke={C.achse} strokeWidth={1.6} strokeLinecap="round" />
               <g fontSize={13} fill={C.text} textAnchor="middle">
                 {[1, 2, 3].map((v) => <text key={v} x={gx(v)} y={Y0 + 17} fontWeight={v === 2 ? 400 : 700}>{v}</text>)}
               </g>
