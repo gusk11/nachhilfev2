@@ -108,37 +108,38 @@ textarea:not(.auth-field):not(.dark-bg-input) {
 }
 @media (prefers-reduced-motion: reduce) { .ls-demo-band, .ls-demo-finger { animation: none; } }
 
-/* ---- Glass-Icons (LearnSum-Farben): gedrehte Farbkachel hinten, Milchglas vorne ---- */
-.glass-ico { --s: 76px; --r: 20px; --rx: 0deg; --ry: 0deg; --gx: 30%; --gy: 20%; position: relative; display: inline-block; width: var(--s); height: var(--s); perspective: 400px; flex-shrink: 0; animation: g-rein .55s cubic-bezier(.2,.9,.3,1.3) both; }
+/* ---- Glass-Icons im iOS-Stil: farbige Kachel mit Glanzkante, weißes Icon. Reagiert auf Maus, Druck und Tippen ---- */
+.glass-ico { --s: 76px; --r: 22px; --rx: 0deg; --ry: 0deg; --gx: 30%; --gy: 20%; position: relative; display: inline-block; width: var(--s); height: var(--s); perspective: 400px; flex-shrink: 0; animation: g-rein .55s cubic-bezier(.2,.9,.3,1.3) both; }
 .glass-ico.sm { --s: 38px; --r: 11px; animation: none; }
-@media (max-width: 639px) { .glass-ico.lg { --s: 64px; --r: 17px; } }
-.glass-ico.t-petrol { --g: linear-gradient(135deg, #5aa3b8, #2f6f84); --gs: rgba(47,111,132,.45); }
-.glass-ico.t-hell { --g: linear-gradient(135deg, #7fb6c6, #3b7d92); --gs: rgba(59,125,146,.4); }
-.glass-ico.t-gold { --g: linear-gradient(135deg, #e6b54a, #c4862a); --gs: rgba(196,134,42,.45); }
-.glass-ico .g-back { position: absolute; inset: 0; border-radius: var(--r); background: var(--g); transform: rotate(15deg); transition: transform .35s cubic-bezier(.83,0,.17,1), box-shadow .35s; box-shadow: .35em -.35em .7em rgba(0,0,0,.08), 0 8px 18px -8px var(--gs); }
-.glass-ico .g-front { position: absolute; inset: 0; border-radius: var(--r); display: grid; place-items: center; overflow: hidden; color: #fff;
-  background: rgba(255,255,255,.18); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5); transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .3s cubic-bezier(.83,0,.17,1); }
-.glass-ico .g-front > svg { position: relative; z-index: 1; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.18)); transition: transform .3s; }
-.glass-ico .g-glanz { position: absolute; inset: 0; background: radial-gradient(circle at var(--gx) var(--gy), rgba(255,255,255,.55), rgba(255,255,255,0) 55%); opacity: .5; transition: opacity .3s; pointer-events: none; }
+@media (max-width: 639px) { .glass-ico.lg { --s: 64px; --r: 18px; } }
+.glass-ico.t-petrol { --g: linear-gradient(160deg, #6fb4c8, #2f6f84 70%, #285f72); --gs: rgba(47,111,132,.5); }
+.glass-ico.t-hell { --g: linear-gradient(160deg, #9ccbd8, #4a8ea3 70%, #3d7d91); --gs: rgba(59,125,146,.45); }
+.glass-ico.t-gold { --g: linear-gradient(160deg, #f3cd70, #d69a35 70%, #c4862a); --gs: rgba(196,134,42,.5); }
+.glass-ico.t-rot { --g: linear-gradient(160deg, #f08a7a, #d24b3a 70%, #b93a2b); --gs: rgba(210,75,58,.5); }
+.glass-ico .g-back { display: none; }
+.glass-ico .g-front { position: absolute; inset: 0; border-radius: var(--r); display: grid; place-items: center; overflow: hidden; color: #fff; background: var(--g);
+  box-shadow: 0 10px 22px -9px var(--gs), 0 2px 4px rgba(20,30,40,.08), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -6px 14px rgba(0,0,0,.12);
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .25s cubic-bezier(.3,1.4,.5,1), box-shadow .25s; }
+.glass-ico .g-front::before { content: ""; position: absolute; left: 1px; right: 1px; top: 1px; height: 52%; border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 45% 45% / calc(var(--r) - 1px) calc(var(--r) - 1px) 22% 22%; background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.04)); pointer-events: none; }
+.glass-ico .g-front > svg { position: relative; z-index: 1; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.22)); transition: transform .3s; }
+.glass-ico .g-glanz { position: absolute; inset: 0; background: radial-gradient(circle at var(--gx) var(--gy), rgba(255,255,255,.45), rgba(255,255,255,0) 55%); opacity: 0; transition: opacity .3s; pointer-events: none; }
 @media (hover: hover) {
-  .glass-ico:hover .g-back, .glass-ico-btn:hover .g-back { transform: rotate(25deg) translate3d(-.3em,-.3em,.3em); }
-  .glass-ico:hover .g-front, .glass-ico-btn:hover .g-front { transform: translateZ(1.6em) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .12s ease-out; }
+  .glass-ico:hover .g-front, .glass-ico-btn:hover .g-front { transform: translateY(-3px) scale(1.05) rotateX(var(--rx)) rotateY(var(--ry)); box-shadow: 0 16px 28px -10px var(--gs), 0 2px 4px rgba(20,30,40,.08), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -6px 14px rgba(0,0,0,.12); transition: transform .12s ease-out, box-shadow .2s; }
   .glass-ico:hover .g-front > svg { transform: scale(1.08); }
-  .glass-ico:hover .g-glanz { opacity: 1; }
+  .glass-ico:hover .g-glanz, .glass-ico-btn:hover .g-glanz { opacity: 1; }
 }
-.glass-ico.an .g-back { transform: rotate(25deg) translate3d(-.3em,-.3em,.3em); box-shadow: .35em -.35em .7em rgba(0,0,0,.1), 0 12px 24px -8px var(--gs); }
-.glass-ico.an .g-front { transform: translateZ(1.6em) rotateX(var(--rx)) rotateY(var(--ry)); }
-.glass-ico.an .g-glanz { opacity: 1; }
+.glass-ico.an .g-front { transform: translateY(-3px) scale(1.05) rotateX(var(--rx)) rotateY(var(--ry)); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--gs), 0 14px 26px -10px var(--gs), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -6px 14px rgba(0,0,0,.12); }
 .glass-ico:active .g-front, .glass-ico-btn:active .g-front { transform: scale(.9) !important; transition: transform .08s; }
 .glass-ico.pop .g-front > svg { animation: g-pop .45s cubic-bezier(.3,1.6,.5,1); }
 .glass-ico.pop::after { content: ""; position: absolute; inset: -4px; border-radius: calc(var(--r) + 4px); border: 2px solid var(--gs); animation: g-ring .5s ease-out forwards; pointer-events: none; }
-.glass-ico-tab:focus-visible .g-front { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5), 0 0 0 3px rgba(47,111,132,.45); }
+.glass-ico.ruf .g-front { animation: g-ruf 2.4s ease-in-out infinite; }
+.glass-ico-tab:focus-visible .g-front { box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(47,111,132,.6); }
 .glass-ico-btn { padding: 1px; background: none; border: 0; cursor: pointer; }
 @keyframes g-rein { from { opacity: 0; transform: translateY(10px) scale(.7); } }
 @keyframes g-pop { 0% { transform: scale(1); } 35% { transform: scale(.75) rotate(-8deg); } 70% { transform: scale(1.2) rotate(4deg); } 100% { transform: scale(1); } }
 @keyframes g-ring { from { opacity: 1; transform: scale(.9); } to { opacity: 0; transform: scale(1.35); } }
-@media (prefers-reduced-motion: reduce) { .glass-ico, .glass-ico * , .glass-ico::after { animation: none !important; transition: none !important; } }
+@keyframes g-ruf { 0%, 70%, 100% { box-shadow: 0 10px 22px -9px var(--gs), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -6px 14px rgba(0,0,0,.12), 0 0 0 0 rgba(210,75,58,.45); } 85% { box-shadow: 0 10px 22px -9px var(--gs), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -6px 14px rgba(0,0,0,.12), 0 0 0 9px rgba(210,75,58,0); } }
+@media (prefers-reduced-motion: reduce) { .glass-ico, .glass-ico *, .glass-ico::after { animation: none !important; transition: none !important; } }
 
 /* ---- Fokus-Timer: feste Größe, optional mit Dokument daneben ---- */
 .fokus-timer-box { --ls-line: var(--line, #deddd8); --ls-ink: var(--ink, #161719); --ls-muted: var(--muted, #6b6d72); font-family: var(--f-body, inherit); }
@@ -149,3 +150,6 @@ textarea:not(.auth-field):not(.dark-bg-input) {
   .fokus-mit-doc { grid-template-columns: 720px minmax(0, 1fr); align-items: start; }
   .fokus-mit-doc .fokus-doc { position: sticky; top: 16px; height: calc(100dvh - 56px - 48px); }
 }
+
+/* Platz für die Scrollleiste immer freihalten: sonst springt die Seite seitlich, wenn ein Bereich aufgeht und sie länger wird */
+html { scrollbar-gutter: stable; }

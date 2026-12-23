@@ -145,6 +145,21 @@ export default function StudentDashboard() {
   const [shop, setShop] = useState<Shop | null>(null); // Sumis Sachen (nur mit Shop-Beta)
   const [live, setLive] = useState(false);
   const [tour, setTour] = useState(false);
+  const [tourFertig, setTourFertig] = useState(true); // erst nach dem Lesen wissen wir es; bis dahin nicht rot blinken
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        setTourFertig(localStorage.getItem(`sumi-tour-fertig-${studentId}`) === '1');
+      } catch {}
+    }, 0);
+    return () => clearTimeout(t);
+  }, [studentId]);
+  const tourGeschafft = () => {
+    setTourFertig(true);
+    try {
+      localStorage.setItem(`sumi-tour-fertig-${studentId}`, '1');
+    } catch {}
+  };
   const [demo, setDemo] = useState<DemoCard[]>([]); // eigene Karten für die Vorführung in der Tour
   const [vn, setVn] = useState(''); // Vorname: Sumi spricht den Schüler persönlich an
   // Sumis Sachen oben im Kopf: sofort der zuletzt bekannte Stand, dann schnell vom Server (ohne auf den Feed zu warten)
@@ -325,7 +340,7 @@ export default function StudentDashboard() {
         }}
       />
 
-      {tour && <SumiTour steps={tourSteps(vn, demo)} onClose={() => setTour(false)} />}
+      {tour && <SumiTour steps={tourSteps(vn, demo)} onClose={() => setTour(false)} onDone={tourGeschafft} />}
       <nav className="shadow-lg relative z-10" style={{ background: 'var(--okto-panel)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -334,6 +349,7 @@ export default function StudentDashboard() {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <span data-tour="beitreten" className="inline-flex empty:hidden"><LiveLessonLink /></span>
+            {tourFertig && <GlassIconHeaderButton onClick={() => setTour(true)} label="Tutorial" title="Tutorial: Sumi zeigt dir die Seite" tone="gold" icon={<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8M12 17h.01" /></svg>} />}
             <GlassIconHeaderButton onClick={handleLogout} label="Abmelden" tone="gold" icon={<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>} />
           </div>
         </div>
@@ -501,14 +517,18 @@ export default function StudentDashboard() {
               title="Fokus-Timer"
               onClick={() => router.push(`/student/${params.id}/fokus`)}
             />
-            <GlassIconButton
-              icon={<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8M12 17h.01" /></svg>}
-              label="Tutorial"
-              tone="hell"
-              delay={280}
-              title="Tutorial: Sumi zeigt dir die Seite"
-              onClick={() => setTour(true)}
-            />
+            {/* Tutorial steht rot in der Leiste, bis es einmal ganz durchgeklickt wurde; danach klein oben neben Abmelden */}
+            {!tourFertig && (
+              <GlassIconButton
+                icon={<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8M12 17h.01" /></svg>}
+                label="Tutorial"
+                tone="rot"
+                ruf
+                delay={280}
+                title="Tutorial: Sumi zeigt dir die Seite"
+                onClick={() => setTour(true)}
+              />
+            )}
         </div>
 
         {/* Content Sections */}

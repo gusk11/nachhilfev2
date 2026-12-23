@@ -12,7 +12,8 @@ export type TourStep = { target?: string; title: string; text: React.ReactNode; 
 type Rect = { x: number; y: number; w: number; h: number };
 const PAD = 8;
 
-export function SumiTour({ steps, onClose }: { steps: TourStep[]; onClose: () => void }) {
+/** `onDone` läuft, wenn der Schüler die Tour bis zum letzten Schritt durchgeklickt hat (nicht beim Überspringen). */
+export function SumiTour({ steps, onClose, onDone }: { steps: TourStep[]; onClose: () => void; onDone?: () => void }) {
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
   const [vw, setVw] = useState(0);
@@ -107,7 +108,12 @@ export function SumiTour({ steps, onClose }: { steps: TourStep[]; onClose: () =>
               Zurück
             </button>
           )}
-          <button onClick={() => (last ? onClose() : setI(i + 1))} className="okto-dark px-4 py-1.5 rounded-lg text-sm font-medium" autoFocus>
+          <button
+            onClick={() => {
+              if (!last) return setI(i + 1);
+              onDone?.();
+              onClose();
+            }} className="okto-dark px-4 py-1.5 rounded-lg text-sm font-medium" autoFocus>
             {last ? 'Los geht’s' : 'Weiter'}
           </button>
         </div>

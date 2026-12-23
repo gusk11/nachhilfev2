@@ -73,13 +73,13 @@ export const GlassButton: React.FC<{
   </div>
 );
 
-export type GlassTone = 'petrol' | 'hell' | 'gold';
+export type GlassTone = 'petrol' | 'hell' | 'gold' | 'rot';
 
 /**
- * Glass-Icon (LearnSum-Farben): farbige, schräg gedrehte Rückseite, davor Milchglas mit weißem Icon.
+ * Glass-Icon im iOS-Stil (LearnSum-Farben): farbige Kachel mit Glanzkante, weißes Icon.
  * Reagiert auf die Maus (neigt sich, Lichtreflex folgt), beim Drücken (gibt nach) und beim Tippen (ploppt auf).
  */
-export function GlassIcon({ icon, tone = 'petrol', size = 'lg', active = false, delay = 0 }: { icon: React.ReactNode; tone?: GlassTone; size?: 'lg' | 'sm'; active?: boolean; delay?: number }) {
+export function GlassIcon({ icon, tone = 'petrol', size = 'lg', active = false, delay = 0, ruf = false }: { icon: React.ReactNode; tone?: GlassTone; size?: 'lg' | 'sm'; active?: boolean; delay?: number; ruf?: boolean }) {
   const ref = React.useRef<HTMLSpanElement>(null);
   const move = (e: React.PointerEvent) => {
     const el = ref.current;
@@ -108,7 +108,7 @@ export function GlassIcon({ icon, tone = 'petrol', size = 'lg', active = false, 
   return (
     <span
       ref={ref}
-      className={`glass-ico ${size} t-${tone}${active ? ' an' : ''}`}
+      className={`glass-ico ${size} t-${tone}${active ? ' an' : ''}${ruf ? ' ruf' : ''}`}
       style={{ animationDelay: `${delay}ms` }}
       onPointerMove={move}
       onPointerLeave={leave}
@@ -147,7 +147,8 @@ export const GlassIconButton: React.FC<{
   delay?: number;
   disabled?: boolean;
   title?: string;
-}> = ({ emoji, icon, label, onClick, isActive, tone = 'petrol', delay = 0, disabled = false, title }) => (
+  ruf?: boolean;
+}> = ({ emoji, icon, label, onClick, isActive, tone = 'petrol', delay = 0, disabled = false, title, ruf = false }) => (
   <div
     onClick={disabled ? undefined : onClick}
     title={title}
@@ -164,7 +165,7 @@ export const GlassIconButton: React.FC<{
     aria-label={label}
     aria-pressed={isActive}
   >
-    <GlassIcon icon={icon ?? <span className="text-3xl">{emoji}</span>} tone={tone} active={isActive} delay={delay} />
+    <GlassIcon icon={icon ?? <span className="text-3xl">{emoji}</span>} tone={tone} active={isActive} delay={delay} ruf={ruf} />
     <div className={`mt-2.5 text-center text-xs sm:text-[13px] whitespace-nowrap transition-colors ${isActive ? 'text-[#2f6f84] font-semibold' : 'text-[var(--ink,#161719)] font-medium'}`}>{label}</div>
   </div>
 );
