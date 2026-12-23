@@ -7,18 +7,175 @@
 
 | Bereich | Pfade | Stationen |
 |---|---|---|
+| Klasse 5 Mathe | 8 | 45 |
+| Klasse 6 Mathe | 8 | 39 |
 | Klasse 7 Mathe | 4 | 30 |
 | Klasse 8 Mathe | 4 | 31 |
 | Klasse 9 Mathe | 5 | 25 |
 | Klasse 7 Chemie | 3 | 15 |
 | Klasse 8 Chemie | 5 | 30 |
 | Klasse 9 Chemie | 4 | 29 |
+| Klasse 10 Mathe | 7 | 42 |
+| Klasse 10 Chemie | 6 | 35 |
 | Grundlagen fürs Abi | 7 | 42 |
 | Klasse 11/12 Mathe | 10 | 76 |
 | Klasse 11/12 Chemie | 11 | 78 |
-| **Zusammen** | **53** | **356** |
+| **Zusammen** | **82** | **517** |
 
-**Geteilte Pfade:** ma7-2, ma9-1, m1 und c9. m1 hätte sonst 19 Stationen.
+**Geteilte Pfade:** ma5-1, ma5-2, ma5-4, ma6-1, ma6-2, ma6-3, ma7-2, ma9-1, ma10-1, ma10-4, ch10-2, ch10-3, m1 und c9.
+
+Chemie beginnt erst in Klasse 7. In den Klassen 5, 6 und 10 ist alles neu, darum steht dort kein „(neu)“.
+
+## Klasse 5 Mathe
+
+### ma5-1 · Rechnen mit natürlichen Zahlen
+*geteilt, Teil 1*
+
+1. Große Zahlen und Stellenwerttafel
+2. Zahlenstrahl, vergleichen, ordnen
+3. Runden, schätzen, Überschlag
+4. Geschickt addieren und subtrahieren
+5. Geschickt multiplizieren
+6. Potenzen und Quadratzahlen
+
+### ma5-1b · Teilen, Teiler und Gleichungen
+*geteilt, Teil 2*
+
+1. Dividieren
+2. Teiler und Teilbarkeit
+3. Primzahlen und Primfaktoren
+4. Gleichungen durch Überlegen lösen
+
+### ma5-2 · Brüche
+*geteilt, Teil 1*
+
+1. Teile vom Ganzen
+2. Brüche am Zahlenstrahl, gemischte Zahlen
+3. Erweitern und Kürzen
+4. Brüche vergleichen
+
+### ma5-2b · Dezimalzahlen und Prozent
+*geteilt, Teil 2*
+
+1. Dezimalzahlen in der Stellenwerttafel
+2. Bruch, Dezimalzahl, Prozent
+3. Vergleichen und runden
+4. Addieren und Subtrahieren
+5. Mal und geteilt
+6. Arithmetisches Mittel
+
+### ma5-3 · Geometrie in der Ebene
+*Messen und Zeichnen im Heft*
+
+1. Koordinatensystem
+2. Parallel und senkrecht
+3. Winkel und Winkelarten
+4. Winkel messen und zeichnen
+5. Scheitel- und Nebenwinkel
+6. Stufen- und Wechselwinkel
+7. Achsensymmetrie
+8. Spiegeln an einer Geraden
+9. Punktsymmetrie, Verschieben, Drehen
+
+### ma5-4 · Umfang und Flächeninhalt
+*geteilt, Teil 1*
+
+1. Umfang
+2. Flächeninhalt
+3. Flächeneinheiten
+4. Zusammengesetzte Figuren
+
+### ma5-4b · Quader und Volumen
+*geteilt, Teil 2; Schrägbild im Heft*
+
+1. Quader und Netz
+2. Schrägbild
+3. Ansichten
+4. Oberfläche
+5. Volumen
+6. Volumeneinheiten und Hohlmaße
+
+### ma5-5 · Größen im Alltag
+
+1. Zeit
+2. Masse und Länge
+3. Fläche und Volumen
+4. Sinnvoll runden
+5. Schätzen
+6. Sachaufgaben zerlegen
+
+## Klasse 6 Mathe
+
+### ma6-1 · Rechnen mit Brüchen
+*geteilt, Teil 1*
+
+1. Brüche, Dezimalzahlen, Prozente
+2. Addieren und Subtrahieren
+3. Multiplizieren
+4. Dividieren
+
+### ma6-1b · Dezimalzahlen und Gleichungen
+*geteilt, Teil 2*
+
+1. Dezimalzahlen multiplizieren
+2. Dezimalzahlen dividieren
+3. Rechengesetze und Vorrang
+4. Mengen und gebrochene Zahlen
+5. Gleichungen und Ungleichungen
+6. Sachaufgaben
+
+### ma6-2 · Zuordnungen und Häufigkeiten
+*geteilt, Teil 1*
+
+1. Was ist eine Zuordnung?
+2. Mehrdeutig, eindeutig, eineindeutig
+3. Diagramme lesen und zeichnen
+4. Absolute und relative Häufigkeit
+
+### ma6-2b · Direkt und indirekt proportional
+*geteilt, Teil 2*
+
+1. Direkt proportional erkennen
+2. Dreisatz direkt
+3. Graph und Gleichung
+4. Indirekt proportional erkennen
+5. Dreisatz indirekt
+6. Welche Art?
+
+### ma6-3 · Dreiecke
+*geteilt, Teil 1; Konstruktionen im Heft*
+
+1. Winkelsumme
+2. Gleichschenklig und gleichseitig
+3. Welche Seiten ergeben ein Dreieck?
+4. Konstruieren mit SSS und SWS
+5. Konstruieren mit WSW und SsW
+6. Besondere Linien
+
+### ma6-3b · Vierecke und Flächen
+*geteilt, Teil 2*
+
+1. Haus der Vierecke
+2. Umfang und Parallelogramm
+3. Dreiecksfläche
+4. Trapez, Drachen, zusammengesetzte Flächen
+
+### ma6-4 · Prismen
+*Zeichnen im Heft*
+
+1. Prismen erkennen
+2. Netz
+3. Schrägbild
+4. Oberfläche
+5. Volumen
+6. Zusammengesetzte Körper
+
+### ma6-5 · Anteile
+*kurzer Pfad*
+
+1. Anteil als Bruch und Prozent
+2. Kreisdiagramme
+3. Flächen- und Volumenanteile
 
 ## Klasse 7 Mathe
 
@@ -277,6 +434,135 @@
 4. Warum Alkohole so hoch sieden
 5. Glycerin
 6. Vom Alkohol zum Aldehyd
+
+## Klasse 10 Mathe
+
+### ma10-1 · Wachstum und Zerfall
+*geteilt, Teil 1; Modell mit Reglern statt Rechner*
+
+1. Linear oder exponentiell?
+2. Wachstumsfaktor
+3. Zerfall und Halbwertszeit
+4. Graph verschieben
+5. Modell zu Messwerten finden
+
+### ma10-1b · Periodische Vorgänge
+*geteilt, Teil 2*
+
+1. Einheitskreis
+2. Bogenmaß
+3. Sinuskurve
+4. Höhe und Mitte
+5. Tempo und Start
+
+### ma10-2 · Zufallsgrößen
+
+1. Zufallsgröße und Verteilung
+2. Stabdiagramm und Histogramm
+3. Genau, höchstens, mindestens
+4. Erwartungswert
+5. Faire und unfaire Glücksspiele
+6. Varianz und Standardabweichung
+7. Zufallsaussagen bewerten
+
+### ma10-3 · Sinussatz und Kosinussatz
+
+1. Flächenformel
+2. Sinussatz: Seite berechnen
+3. Sinussatz: Winkel berechnen
+4. Kosinussatz: Seite berechnen
+5. Kosinussatz: Winkel berechnen
+6. Welcher Satz passt?
+7. Pyramide: Längen und Winkel
+8. Kegel und Pyramide: Volumen und Oberfläche
+
+### ma10-4 · Umkehren und Logarithmus
+*geteilt, Teil 1*
+
+1. Rückwärts rechnen
+2. Umkehrfunktion
+3. Logarithmus
+4. Exponentialgleichungen
+5. Logarithmusfunktion
+6. Die Zahl e und ln
+
+### ma10-4b · Funktionen und Folgen
+*geteilt, Teil 2*
+
+1. Grundfunktionen
+2. Steckbriefe
+3. Funktionen verknüpfen
+4. Funktionen verketten
+5. Kreis mit Parameter
+6. Zahlenfolgen
+7. Schranken
+8. Grenzwert einer Folge
+
+### ma10-5 · Zinsen und Kredit
+*kurzer Pfad*
+
+1. Zinseszins
+2. Kredit mit gleicher Tilgung
+3. Kredit mit gleicher Rate
+
+## Klasse 10 Chemie
+
+### ch10-1 · Von der Essigsäure zu den Estern
+
+1. Vom Ethanol zum Essig
+2. Ethansäure und ihre saure Lösung
+3. Neutralisation und unedle Metalle
+4. Milch-, Oxal- und Acrylsäure
+5. Ester entstehen
+6. Ester als Aromastoffe
+7. Ester spalten
+8. Chemisches Gleichgewicht
+
+### ch10-2 · Fette und Kohlenhydrate
+*geteilt, Teil 1*
+
+1. Nährstoffe und Wasser
+2. Fette sind Ester
+3. Gesättigt und ungesättigt
+4. Glucose, Fructose, Saccharose
+5. Zucker nachweisen
+6. Stärke
+
+### ch10-2b · Eiweiße und Ernährung
+*geteilt, Teil 2*
+
+1. Aminosäuren
+2. Eiweiße
+3. Stoff- und Energiewechsel
+4. Zusatzstoffe und Meldungen prüfen
+
+### ch10-3 · Ionen nachweisen
+*geteilt, Teil 1*
+
+1. Flammenfärbung
+2. Phosphorsalzperle
+3. Halogenide
+4. Sulfat und Carbonat
+5. Indikatoren und Teststäbchen
+
+### ch10-3b · Titration
+*geteilt, Teil 2*
+
+1. Stoffmengenkonzentration
+2. Titration mit Indikator
+3. Titration auswerten
+4. Leitfähigkeitstitration
+5. Alltagsprodukt untersuchen
+
+### ch10-4 · Kunststoffe
+
+1. Thermoplaste, Duroplaste, Elastomere
+2. Kunststoffe untersuchen
+3. Polymerisation
+4. Polykondensation
+5. Biokunststoffe
+6. Vermeiden und verwerten
+7. Funktionale Kunststoffe
 
 ## Grundlagen fürs Abi
 
@@ -575,13 +861,9 @@
 9. Farbstoffe und Indikatoren (freiwillig, LK)
 10. Arzneimittel (freiwillig, LK)
 
-## Klasse 10: noch nicht recherchiert
-Nur die Lernbereiche aus dem Lehrplan, Stationen fehlen noch.
-
-- **Mathe:** Wachstum und periodische Vorgänge · Diskrete Zufallsgrößen · Sinussatz und Kosinussatz · Funktionale Zusammenhänge (Umkehrfunktion, Logarithmus, Folgen) · Zinsrechnung
-- **Chemie:** Von der Essigsäure zu den Estern · Lebensmittel · Analytik und Titration · Kunststoffe
-
 ## Beim Einbau beachten
+- Die Stufen 5 und 6 fehlen in `themen.ts` noch.
+- Kosinus über 90° entsteht in ma10-1b; ma10-3 und ma10-4b bauen darauf auf.
 - m1 teilen: Karten, Übungen und gespeicherte Fortschritte der verschobenen Stationen müssen mit umziehen. Übungen umhängen laut Dossier m1.
 - m5 mit LK am Ende: Der Baum mit bedingten Wahrscheinlichkeiten kommt im GK ohne das Fachwort aus.
 - c7: Die Redoxreihe bleibt vorn, obwohl sie LK ist, weil das Potenzial darauf aufbaut. Der GK bekommt dazu eine Karte in „Elektrodenpotenzial“.

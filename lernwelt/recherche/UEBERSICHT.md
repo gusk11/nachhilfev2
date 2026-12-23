@@ -1,7 +1,7 @@
 # Übersicht der Themenrecherche (Stand 23.12.2026)
 
-47 Themen, je ein Dossier in diesem Ordner. Jedes enthält: Umfang laut Lehrplan, Stationen, Einstiegsfrage, kleine Schritte, typische Fehler, einfache Fragen mit je zwei Varianten, eine ganze Aufgabe, Bildideen.
-Nicht dabei: m6 (Muster), ch9-1 (schon gebaut), Klasse 10.
+66 Themen, je ein Dossier in diesem Ordner. Jedes enthält: Umfang laut Lehrplan, Stationen, Einstiegsfrage, kleine Schritte, typische Fehler, einfache Fragen mit je zwei Varianten, eine ganze Aufgabe, Bildideen.
+Nicht dabei: m6 (Muster) und ch9-1 (schon gebaut). Sonst sind Klasse 5 bis 12 komplett.
 
 **Was geprüft ist:** alle Dossiers ganz gelesen, Umfang mit unserer Lehrplan-Zusammenfassung verglichen, Rechnungen nachgerechnet (ein Teil mit eigenem Skript).
 **Was nicht geprüft ist:** Die Quellen wurden nur als Suchtreffer gesehen, keine Seite im Original. Sachwerte (Dichten, Körpergröße, Bauwerke, Elektrodenpotenziale) vor dem Bauen nachschlagen. Kein sächsisches Prüfungsformat an Originalen geprüft. Tipps und Erklärungen je Frage fehlen oft noch.
@@ -46,6 +46,30 @@ Nicht dabei: m6 (Muster), ch9-1 (schon gebaut), Klasse 10.
 | Schrägbild mit 45° und halber Tiefe? | Ja |
 | Klasse 7: Wörter homogen/heterogen; Klasse 8: Oxidationsmittel; Bromonium-Ion in c8 | Erst im Alltag erklären, dann Wort nennen; Bromonium nur LK |
 | Beweise und Strahlensätze | Kurz, ein Beweis je Satz; Strahlensätze über ähnliche Dreiecke |
+
+### Klasse 5, 6 und 10: kleinere Fragen
+Hier mache ich ohne Antwort nach der Empfehlung weiter.
+
+| Frage | Empfehlung |
+|---|---|
+| Periodische Dezimalzahlen (nennt unsere Lehrplan-Zusammenfassung nicht) | Eine Karte in ma6-1, weil 1 : 3 dort von selbst auftaucht |
+| „Indirekt proportional“ oder „antiproportional“? | Lehrplanwort „indirekt“, das andere einmal nennen |
+| Stufen- und Wechselwinkel in Klasse 5 | Kurz zeigen |
+| Winkel messen und zeichnen | Im Heft; in der App ein Geodreieck zum Ziehen |
+| Trapez: mindestens oder genau ein Paar paralleler Seiten? | Mindestens ein Paar |
+| Brüche eingeben | Zwei Felder; bei halb gekürzten Brüchen eigene Rückmeldung |
+| Schätzaufgaben | Ein Bereich zählt als richtig |
+| Fehling und Tollens: Gleichungen abfragen? | Nein, nur Beobachtung und Bedeutung |
+| Polyamid mit voller Strukturformel? | Nein, als Kästchen |
+| Lebensmittel-Dokumentation | Als Heftauftrag zum Abhaken |
+| Produkt- und Quotientenregel beim Logarithmus in Klasse 10? | Nein, erst in mg1 |
+| Kredit: Formel für die gleiche Rate? | Nein, nur Tabelle |
+| Tabellenkalkulation (Zinsen) | Formeln in der App lesen, selbst tippen am eigenen Rechner |
+| Zufallsaussagen bewerten | Auswahlfragen und eine offene Aufgabe zum Abhaken |
+| Herleitung von Sinus- und Kosinussatz | Als Bild, nicht abfragen |
+| Schreibweisen V(X), f⁻¹, ℚ₊, SsW | Mit Schulbuch oder Tafelwerk abgleichen |
+| Klasse 8 „Heuristische Strategien“ | In die Sachaufgaben einbauen |
+| Klasse 9 „Moderne Rechentechnik“ | Weglassen, weil die App keinen Rechner hat |
 
 ## 2. Beste Bildidee je Thema
 
@@ -117,6 +141,29 @@ Mehrere Bilder lassen sich doppelt nutzen: Kristall unter dem Hammer (ch7-2, ch8
 | ch9-2 | Ein goldenes Calcium wandert durch Ofen, Eimer und Wand (Kalkkreislauf) |
 | ch9-3 | Turm der Raffinerie: farbige Teilchen steigen und bleiben auf verschiedenen Böden |
 | ch9-4 | Gärballon: Zucker und Hefe, Blasen, das Kalkwasser wird trüb |
+
+### Klasse 5, 6 und 10
+| Thema | Bildidee |
+|---|---|
+| ma5-1 | Kilometerzähler springt um; Kugel rollt vom Rundungshügel |
+| ma5-2 | Pizzaviertel legen sich zu Ganzen zusammen |
+| ma5-3 | Eine Kreuzung gleitet auf die andere: gleiche Winkel |
+| ma5-4 | Geschenkpapier klappt zum Netz auf; 1 l Milch füllt genau einen dm-Würfel |
+| ma5-5 | Bus fährt auf der Zeitleiste |
+| ma6-1 | Kuchenblech in zwei Richtungen teilen; Saft füllt Glas für Glas |
+| ma6-2 | Aquarium füllt sich, daneben wächst die Gerade |
+| ma6-3 | Drei abgerissene Papier-Ecken werden ein gestreckter Winkel |
+| ma6-4 | Dreiecksschachtel klappt auf |
+| ma6-5 | Kinderreihe biegt sich zum Kreisdiagramm |
+| ma10-1 | Fahrradventil zeichnet die Sinuskurve; Teetasse kühlt ab |
+| ma10-2 | Wippe: Der Keil rutscht zum Erwartungswert |
+| ma10-3 | Kreisbogen schneidet die Grundlinie zweimal: zwei Dreiecke |
+| ma10-4 | Radtour-Graph klappt um; derselbe Pullover an zwei Kassen, 72 € und 70 € |
+| ma10-5 | Münzstapel, auf dem auch die Zinsen Zinsen bekommen |
+| ch10-1 | OH und H lösen sich als Wassertropfen |
+| ch10-2 | Drei Fettsäuren docken an Glycerin an |
+| ch10-3 | Leitfähigkeit fällt und steigt wieder: V-Kurve neben dem Becherglas |
+| ch10-4 | Drei Netze: Lineal, Haargummi, Pfannengriff |
 
 ## 3. Vor dem Bauen
 1. Antworten auf die fünf Hauptfragen, dann Stationen in `lib/lernwelt/themen.ts` anpassen.
