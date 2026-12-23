@@ -9,8 +9,8 @@ Stand 23.12.2026, Antworten von Gustav auf die Rückfragen. Eigenes Unterprojekt
 | 1 | Zugang | öffentlich, kostenlos |
 | 2 | Anmeldung | Name + PIN, keine E-Mail (vorerst). Stand serverseitig, nutzbar auf mehreren Geräten |
 | 3 | Werbung | Inhalte der Landingpage (nachhilfev2 `/landing`) erscheinen bei der Anmeldung; im Verlauf immer wieder subtil, aber klar. Keine Preise |
-| 4 | Hosting | Unterordner dieses Repos, eigenes Vercel-Projekt (Root Directory `lernwelt`), eigene Domain |
-| 5 | Datenbank | neues, getrenntes Supabase-Projekt |
+| 4 | Hosting | Läuft in dieser App unter `/abi` (Code in `app/abi`, `app/api/abi`, `lib/lernwelt`, `app/components/lernwelt`), damit Sumi, Lernpfad-Bausteine, Items und Shop geteilt werden. Eigene Domain zeigt später auf `/abi` |
+| 5 | Datenbank | eigenes Supabase-Projekt **LearnSum-Abi**, per GitHub verbunden. Migrationen in `lernwelt/supabase/migrations`. Verbindung über `LERNWELT_POSTGRES_URL` (nie die LearnSum-Datenbank) |
 | 6 | Startauswahl | Abi-Jahr; Fächer (Mathe, Chemie); GK oder LK **je Fach**. Inhalte: gesamter Lehrplan der Oberstufe (11/12), GK und LK getrennt |
 | 7 | Sums | wie vorgeschlagen: Station 5 (+Bonus bei 100 %), Übungsaufgabe 1–3 je Schwierigkeit, Karteikarten pro Minute |
 | 8 | Shop | erstmal dieselben 48 Items und Kisten |
@@ -29,5 +29,13 @@ Stand 23.12.2026, Antworten von Gustav auf die Rückfragen. Eigenes Unterprojekt
 - Quellen- und Prüfregeln: `castor/QUELLEN.md` (Q1–Q5, A1–A8): Fakten selbst formulieren, keine Lehrplantexte wörtlich.
 
 ## Offen
-- Lehrplan-PDFs (schulportal.sachsen.de) und IQB-Pool (iqb.hu-berlin.de) sind in der Arbeitsumgebung gesperrt: Freigabe beantragt.
-- Name der Lernwelt und Domain.
+- Name: Arbeitsname „LearnSum Abi“. Domain offen.
+
+## Anmeldung (Stand Gerüst)
+- Name + 4-stellige PIN. PIN nur als scrypt-Hash, Sitzung als zufälliges Token im Cookie `lw_sitzung` (180 Tage), in der DB nur als SHA-256.
+- Neuer Name: erst Rückfrage „Konto anlegen?“, damit Tippfehler kein zweites Konto erzeugen.
+- 5 falsche PINs → 15 Minuten Sperre für diesen Namen. Bekannte Schwäche: Fremde können so einen Namen kurz sperren. Später ggf. zusätzlich pro IP begrenzen.
+- Freundescode aus Namensanfang + 4 Ziffern (z. B. LENA-1859), Freundschaft gilt in beide Richtungen.
+
+## Lokal testen
+`LERNWELT_POSTGRES_URL` in `.env.local` auf eine lokale Postgres-Datenbank setzen, Migration einspielen, dann `/abi` öffnen.
