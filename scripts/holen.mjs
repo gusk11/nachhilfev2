@@ -19,7 +19,7 @@ if (vorher === nachher) {
   process.exit(0);
 }
 console.log(`\nNeu auf ${branch}:\n`);
-console.log(sh(`git log --format="  • %s  (%cr)" ${vorher}..${nachher}`));
+console.log(sh(`git log --format="%s  (%cr)" ${vorher}..${nachher}`).replace(/^/gm, '  • '));
 console.log('\nGeänderte Dateien:\n');
 console.log(sh(`git diff --stat ${vorher} ${nachher}`).replace(/^/gm, '  '));
 
