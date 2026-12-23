@@ -13,16 +13,16 @@ export const M6: Station[] = [
     aufgaben: [
       {
         typ: 'mc',
-        frage: "Eine Funktion $F$ wurde abgeleitet. Heraus kam $F'(x) = 2x$. Welche Funktion war $F$?",
-        optionen: ['$F(x) = x^2$', '$F(x) = 2$', '$F(x) = 2x^2$', '$F(x) = x$'],
+        frage: 'Ein Auto fährt an einer Ampel los. Der Tacho zeigt nur, wie schnell es ist: $v(t) = 2t$ ($t$ in Sekunden, $v$ in Metern pro Sekunde). Wo ist das Auto nach $t$ Sekunden?',
+        optionen: ['$s(t) = t^2$', '$s(t) = 2$', '$s(t) = 2t^2$', '$s(t) = t$'],
         richtig: 0,
-        tipp: 'Leite jede Antwort ab.',
-        erklaerung: 'Die Ableitung von $x^2$ ist $2x$. Du bist gerade rückwärts gegangen: von der Ableitung zur Funktion.',
+        tipp: 'Die Geschwindigkeit ist die Ableitung des Weges. Leite jede Antwort ab.',
+        erklaerung: 'Die Ableitung von $t^2$ ist $2t$. Du bist gerade rückwärts gegangen: von der Geschwindigkeit zum Weg.',
       },
       {
         typ: 'info',
         titel: 'Der Name dafür: Stammfunktion',
-        text: "$F$ heißt Stammfunktion von $f$, wenn $F'(x) = f(x)$ gilt. Ableiten führt von $F$ zu $f$. Integrieren führt zurück von $f$ zu $F$.",
+        text: "Der Weg $s$ ist eine Stammfunktion der Geschwindigkeit $v$. Allgemein: $F$ heißt Stammfunktion von $f$, wenn $F'(x) = f(x)$ gilt. Ableiten führt von $F$ zu $f$. Integrieren führt zurück von $f$ zu $F$.",
       },
       {
         typ: 'rezept',
@@ -50,45 +50,33 @@ export const M6: Station[] = [
         erklaerung: "$\\frac{8}{4} = 2$, also $F(x) = 2x^4$. Probe: $F'(x) = 8x^3$.",
       },
       {
-        typ: 'entdecken',
+        typ: 'animation',
         titel: 'Gibt es nur eine Stammfunktion?',
-        text: 'Verschiebe den Graphen von $F(x) = x^2 + C$ nach oben und unten. Achte auf die Tangente bei $x = 1$.',
-        regler: [{ name: 'C', min: -3, max: 3, schritt: 0.5, start: 0 }],
-        bild: (p) => ({
-          hoehe: 150, x: [-3, 3], y: [-4, 6],
-          kurven: [{ f: (x) => x * x + p.C, farbe: PETROL, label: 'F' }],
-          linien: [{ x1: -0.5, y1: 1 + p.C - 3, x2: 2.5, y2: 1 + p.C + 3, farbe: GOLD }],
-          punkte: [{ x: 1, y: 1 + p.C, farbe: GOLD }],
-        }),
-        anzeige: (p) => t`$C = ${String(p.C).replace('.', '{,}')}$, Steigung bei $x = 1$: $2$`,
-        auftraege: [
-          { text: 'Schiebe den Graphen auf $C = 2$.', pruefe: (p) => p.C === 2 },
-          { text: 'Schiebe ihn auf $C = -2$.', pruefe: (p) => p.C === -2 },
-        ],
-        merke: 'Die Steigung bleibt gleich. Darum sind alle Funktionen $x^2 + C$ Stammfunktionen von $2x$.',
+        anim: 'stammfunktion-c',
       },
       {
         typ: 'mc',
-        frage: t`Alle Stammfunktionen zusammen schreibt man als unbestimmtes Integral, zum Beispiel $\int 2x\,\mathrm dx = x^2 + C$. Was ist $\int (4x + 1)\,\mathrm dx$?`,
+        frage: t`Alle Stammfunktionen zusammen schreibt man als unbestimmtes Integral, zum Beispiel $\int 2x\,\mathrm dx = x^2 + C$. Das $C$ steht für jede beliebige Zahl. Was ist $\int (4x + 1)\,\mathrm dx$?`,
         optionen: ['$2x^2 + x + C$', '$4 + C$', '$4x^2 + x + C$', '$2x^2 + C$'],
         richtig: 0,
         tipp: 'Jeden Summanden einzeln. Was ergibt abgeleitet $1$?',
-        erklaerung: 'Aus $4x$ wird $2x^2$, aus $1$ wird $x$. Das $C$ steht für jede beliebige Zahl.',
+        erklaerung: 'Aus $4x$ wird $2x^2$, aus $1$ wird $x$. Das $C$ gehört immer dazu.',
       },
       {
         typ: 'info',
         titel: 'Das passende C finden',
-        text: `Ist ein Wert von $F$ bekannt, kannst du $C$ ausrechnen. Beispiel: $f(x) = 2x$ und $F(1) = 4$.
-$F(x) = x^2 + C$
+        text: `Weißt du einmal, wo das Auto ist, kannst du $C$ ausrechnen. Beispiel: $v(t) = 2t$, und nach $1$ Sekunde ist das Auto $4$ Meter hinter der Ampel.
+$s(t) = t^2 + C$
 $1^2 + C = 4$
-$C = 3$`,
+$C = 3$
+Das Auto ist $3$ Meter hinter der Ampel gestartet.`,
       },
       {
         typ: 'eingabe',
-        frage: '$F$ ist die Stammfunktion von $f(x) = 6x$ mit $F(2) = 10$. Wie groß ist $C$?',
+        frage: 'Ein Motorrad fährt mit $v(t) = 6t$. Nach $2$ Sekunden ist es $10$ Meter hinter der Ampel. Wie groß ist $C$ in $s(t) = 3t^2 + C$?',
         loesung: -2,
-        tipp: '$F(x) = 3x^2 + C$. Setz $x = 2$ ein.',
-        erklaerung: '$3 \\cdot 4 + C = 10$, also $C = -2$ und $F(x) = 3x^2 - 2$.',
+        tipp: 'Setz $t = 2$ ein. Es muss $10$ herauskommen.',
+        erklaerung: '$3 \\cdot 4 + C = 10$, also $C = -2$. Das Motorrad ist $2$ Meter vor der Ampel gestartet.',
       },
       {
         typ: 'mc',
@@ -105,10 +93,10 @@ $C = 3$`,
       },
       {
         typ: 'eingabe',
-        frage: 'Ein Auto fährt mit $v(t) = 6t + 2$ ($t$ in Sekunden, $v$ in Metern pro Sekunde). Bei $t = 0$ ist es $5$ Meter von einer Ampel entfernt und fährt von ihr weg. Wie viele Meter ist es nach $3$ Sekunden entfernt?',
+        frage: 'Ein Auto fährt mit $v(t) = 6t + 2$ ($t$ in Sekunden, $v$ in Metern pro Sekunde). Es startet $5$ Meter hinter der Ampel. Wie viele Meter ist es nach $3$ Sekunden hinter der Ampel?',
         loesung: 38,
         tipp: '$s(t)$ ist eine Stammfunktion von $v(t)$. Mit $s(0) = 5$ findest du $C$.',
-        erklaerung: '$s(t) = 3t^2 + 2t + 5$, also $s(3) = 27 + 6 + 5 = 38$. Das Auto ist nach $3$ Sekunden $38$ Meter von der Ampel entfernt.',
+        erklaerung: '$s(t) = 3t^2 + 2t + 5$, also $s(3) = 27 + 6 + 5 = 38$. Tacho und Startpunkt zusammen verraten also, wo das Auto ist: $38$ Meter hinter der Ampel.',
       },
     ],
   },
@@ -119,21 +107,25 @@ $C = 3$`,
     aufgaben: [
       {
         typ: 'mc',
-        frage: t`Bisher galt: Exponent um $1$ erhöhen, dann durch ihn teilen. Warum klappt das bei $f(x) = \frac{1}{x} = x^{-1}$ nicht?`,
-        optionen: ['Der neue Exponent ist $0$, und durch $0$ darf man nicht teilen.', 'Negative Exponenten kann man nie integrieren.', 'Der neue Exponent ist $-2$, das ergibt keinen Sinn.', 'Es klappt doch, heraus kommt $x^0 = 1$.'],
+        frage: t`Jonas sagt: „Exponent plus $1$, dann durch ihn teilen, das klappt immer.“ Er probiert es mit $f(x) = \frac{1}{x} = x^{-1}$. Was passiert?`,
+        optionen: ['Es klappt nicht: Der neue Exponent ist $0$, und durch $0$ darf man nicht teilen.', 'Es klappt nicht: Negative Exponenten kann man nie integrieren.', 'Es klappt nicht: Der neue Exponent ist $-2$.', 'Es klappt, heraus kommt $x^0 = 1$.'],
         richtig: 0,
         tipp: 'Rechne den neuen Exponenten aus: $-1 + 1$.',
-        erklaerung: t`Für $x^{-1}$ braucht man eine eigene Regel. Andere negative Exponenten wie $x^{-2}$ gehen ganz normal.`,
+        erklaerung: t`Für $x^{-1}$ hilft Jonas’ Trick nicht. Andere negative Exponenten wie $x^{-2}$ gehen ganz normal. Wo klappt der Trick noch, und wo nicht?`,
       },
       {
         typ: 'info',
         titel: 'Vier Stammfunktionen zum Merken',
-        text: t`$\int e^x\,\mathrm dx = e^x + C$
+        text: t`Hier hilft der Trick nicht. Diese vier lernst du auswendig:
+$\int e^x\,\mathrm dx = e^x + C$
 $\int \frac{1}{x}\,\mathrm dx = \ln|x| + C$
 $\int \sin x\,\mathrm dx = -\cos x + C$
-$\int \cos x\,\mathrm dx = \sin x + C$
-
-Beim Sinus steht ein Minus, denn die Ableitung von $\cos x$ ist $-\sin x$.`,
+$\int \cos x\,\mathrm dx = \sin x + C$`,
+      },
+      {
+        typ: 'animation',
+        titel: 'Woher kommt das Minus beim Sinus?',
+        anim: 'sinus-stamm',
       },
       {
         typ: 'mc',
@@ -154,7 +146,7 @@ Beim Sinus steht ein Minus, denn die Ableitung von $\cos x$ ist $-\sin x$.`,
       {
         typ: 'rezept',
         titel: 'Wurzeln und Brüche integrieren',
-        wann: t`Wenn $x$ unter einer Wurzel oder als Potenz im Nenner steht.`,
+        wann: t`Hier klappt der Trick wieder, wenn du erst umschreibst: $x$ steht unter einer Wurzel oder als Potenz im Nenner.`,
         schritte: [t`Als Potenz schreiben: $\sqrt{x} = x^{\frac12}$, $\frac{1}{x^3} = x^{-3}$.`, 'Exponent um $1$ erhöhen.', 'Durch den neuen Exponenten teilen.', 'Probe: Ableiten.'],
         beispiel: {
           aufgabe: t`Bilde eine Stammfunktion von $f(x) = \sqrt{x}$.`,
@@ -178,7 +170,7 @@ Beim Sinus steht ein Minus, denn die Ableitung von $\cos x$ ist $-\sin x$.`,
       },
       {
         typ: 'mc',
-        frage: t`Jonas soll $f(x) = x \cdot e^x$ integrieren. Er schreibt $F(x) = \frac12 x^2 \cdot e^x$. Was sagst du dazu?`,
+        frage: t`Jonas hat noch einen Trick: jeden Faktor einzeln integrieren. Für $f(x) = x \cdot e^x$ schreibt er $F(x) = \frac12 x^2 \cdot e^x$. Was sagst du dazu?`,
         optionen: ['Falsch, ein Produkt darf man nicht Faktor für Faktor integrieren.', 'Richtig, beide Faktoren sind richtig integriert.', 'Fast richtig, es fehlt nur das $C$.', t`Falsch, aus $e^x$ wird $x\,e^{x-1}$.`],
         richtig: 0,
         tipp: 'Leite sein Ergebnis mit der Produktregel ab.',
@@ -186,7 +178,7 @@ Beim Sinus steht ein Minus, denn die Ableitung von $\cos x$ ist $-\sin x$.`,
       },
       {
         typ: 'zuordnung',
-        frage: 'Welcher Weg passt? Noch nicht rechnen.',
+        frage: 'Klappt Jonas’ Trick mit dem Exponenten? Wähle den passenden Weg, ohne zu rechnen.',
         zeilen: [
           { label: '$5x^2 + x$', optionen: ['direkt: Exponent plus 1', 'erst als Potenz schreiben', 'gemerkte Stammfunktion'], richtig: 0 },
           { label: t`$\frac{4}{x^3}$`, optionen: ['direkt: Exponent plus 1', 'erst als Potenz schreiben', 'gemerkte Stammfunktion'], richtig: 1 },
@@ -194,7 +186,7 @@ Beim Sinus steht ein Minus, denn die Ableitung von $\cos x$ ist $-\sin x$.`,
           { label: t`$\sqrt[3]{x}$`, optionen: ['direkt: Exponent plus 1', 'erst als Potenz schreiben', 'gemerkte Stammfunktion'], richtig: 1 },
         ],
         tipp: t`Steht im Nenner nur $x$ oder eine höhere Potenz von $x$?`,
-        erklaerung: t`$\frac{4}{x^3} = 4x^{-3}$ und $\sqrt[3]{x} = x^{\frac13}$ schreibst du erst um. Bei $\frac{2}{x}$ hilft nur der Logarithmus.`,
+        erklaerung: t`$\frac{4}{x^3} = 4x^{-3}$ und $\sqrt[3]{x} = x^{\frac13}$ schreibst du erst um. Bei $\frac{2}{x}$ hilft nur der Logarithmus. Der Trick klappt also bei allen Potenzen außer $x^{-1}$.`,
       },
       {
         typ: 'rezept',
@@ -233,21 +225,20 @@ Beim Sinus steht ein Minus, denn die Ableitung von $\cos x$ ist $-\sin x$.`,
     aufgaben: [
       {
         typ: 'eingabe',
-        frage: 'Aus einem Wasserhahn fließen $3$ Liter pro Minute. Wie viele Liter sind das in $4$ Minuten?',
+        frage: 'Ein leerer Tank wird gefüllt. Die Anzeige verrät nur, wie schnell das Wasser läuft: $3$ Liter pro Minute. Wie viele Liter sind nach $4$ Minuten im Tank?',
         grafik: { hoehe: 190, x: [-0.5, 5], y: [-0.5, 5], kurven: [], linien: [{ x1: 0, y1: 3, x2: 4, y2: 3, farbe: PETROL, breite: 3 }], achseX: 't in min', achseY: 'l/min' },
         loesung: 12,
         tipp: 'Jede Minute kommen $3$ Liter dazu.',
         erklaerung: '$3 \\cdot 4 = 12$ Liter. Das ist genau die Fläche des Rechtecks unter der Linie: Höhe $3$, Breite $4$.',
       },
       {
-        typ: 'info',
-        titel: 'Die Fläche ist die Menge',
-        text: 'Trägst du die Rate über der Zeit auf, dann ist die Fläche darunter die Menge. Das gilt auch, wenn sich die Rate ändert. Hier steigt sie gleichmäßig von $0$ auf $4$ Liter pro Minute. Die Dreiecksfläche ist $\\frac12 \\cdot 2 \\cdot 4 = 4$, also sind $4$ Liter geflossen.',
-        grafik: { hoehe: 190, x: [-0.5, 3], y: [-0.5, 5], kurven: [], linien: [{ x1: 0, y1: 0, x2: 2, y2: 4, farbe: PETROL, breite: 3 }], flaechen: [{ f: (x) => 2 * x, von: 0, bis: 2 }], achseX: 't in min', achseY: 'l/min' },
+        typ: 'animation',
+        titel: 'Und wenn der Hahn zugedreht wird?',
+        anim: 'tank',
       },
       {
         typ: 'eingabe',
-        frage: 'Ein Hahn wird langsam zugedreht. Die Rate fällt gleichmäßig von $6$ auf $0$ Liter pro Minute. Wie viele Liter fließen in den $4$ Minuten?',
+        frage: 'Der Tank ist wieder leer. Diesmal fällt die Rate gleichmäßig von $6$ auf $0$ Liter pro Minute. Wie viele Liter sind nach $4$ Minuten im Tank?',
         grafik: { hoehe: 190, x: [-0.5, 5], y: [-0.5, 7], kurven: [], linien: [{ x1: 0, y1: 6, x2: 4, y2: 0, farbe: PETROL, breite: 3 }], achseX: 't in min', achseY: 'l/min' },
         loesung: 12,
         tipp: 'Welche Figur liegt unter der Linie?',
@@ -256,33 +247,31 @@ Beim Sinus steht ein Minus, denn die Ableitung von $\cos x$ ist $-\sin x$.`,
       {
         typ: 'info',
         titel: 'Das Zeichen dafür',
-        text: t`Die Fläche unter dem Graphen von $r$ zwischen $0$ und $4$ schreibt man so:
+        text: t`Das Wasser, das von $t = 0$ bis $t = 4$ in den Tank läuft, schreibt man so:
 $\int_0^4 r(t)\,\mathrm dt$
-Unten steht der Anfang, oben das Ende. Das gilt auch, wenn der Graph krumm ist.`,
+Unten steht der Anfang, oben das Ende. Gemeint ist die Fläche unter der Rate $r$, auch wenn der Graph krumm ist.`,
         grafik: { hoehe: 190, x: [-0.5, 5], y: [-0.5, 5], kurven: [{ f: (x) => 1 + 0.9 * x - 0.15 * x * x + 0.5 * Math.sin(1.6 * x), farbe: PETROL, label: 'r', labelX: 4.5 }], flaechen: [{ f: (x) => 1 + 0.9 * x - 0.15 * x * x + 0.5 * Math.sin(1.6 * x), von: 0, bis: 4 }], achseX: 't in min', achseY: 'l/min' },
       },
       {
         typ: 'mc',
-        frage: t`$v(t)$ ist die Geschwindigkeit eines Autos in Metern pro Sekunde. Was gibt $\int_0^5 v(t)\,\mathrm dt$ an?`,
-        optionen: ['Den Weg in den ersten $5$ Sekunden in Metern.', 'Die Geschwindigkeit nach $5$ Sekunden.', 'Die Beschleunigung nach $5$ Sekunden.', 'Die mittlere Geschwindigkeit in den ersten $5$ Sekunden.'],
+        frage: t`Im Tank sind schon $20$ Liter. Dann läuft Wasser mit der Rate $r(t)$ zu ($t$ in Minuten, $r$ in Litern pro Minute). Was gibt $\int_0^5 r(t)\,\mathrm dt$ an?`,
+        optionen: ['Wie viele Liter in den ersten $5$ Minuten dazukommen.', 'Wie viele Liter nach $5$ Minuten im Tank sind.', 'Wie schnell das Wasser nach $5$ Minuten läuft.', 'Wie viele Liter im Mittel pro Minute dazukommen.'],
         richtig: 0,
-        tipp: 'Meter pro Sekunde mal Sekunden: Welche Einheit bleibt?',
-        erklaerung: t`Geschwindigkeit mal Zeit ergibt Weg. Die Grenzen $0$ und $5$ sagen, von wann bis wann.`,
+        tipp: 'Die Fläche zeigt nur, was fließt. Weiß sie etwas von den $20$ Litern?',
+        erklaerung: 'Das Integral zählt nur die Änderung. Die $20$ Liter vom Anfang kommen extra dazu.',
       },
       {
-        typ: 'info',
-        titel: 'Unter der Achse zählt negativ',
-        text: t`Ist die Rate negativ, fließt Wasser ab. Diese Fläche zählt mit Minus. Hier kommen erst $2$ Liter dazu, dann gehen $2$ Liter weg. Die Bilanz:
-$\int_0^4 (2 - t)\,\mathrm dt = 2 - 2 = 0$.`,
-        grafik: { hoehe: 190, x: [-0.5, 5], y: [-3, 3], kurven: [], linien: [{ x1: 0, y1: 2, x2: 4, y2: -2, farbe: PETROL, breite: 3 }], flaechen: [{ f: (x) => 2 - x, von: 0, bis: 2 }, { f: (x) => 2 - x, von: 2, bis: 4, farbe: ROT }], achseX: 't in min', achseY: 'l/min' },
+        typ: 'animation',
+        titel: 'Wasser läuft ab',
+        anim: 'tank-bilanz',
       },
       {
         typ: 'eingabe',
-        frage: t`Lies die Flächen ab und berechne $\int_0^3 (4 - 2t)\,\mathrm dt$.`,
-        grafik: { hoehe: 190, x: [-0.5, 4], y: [-3, 5], kurven: [], linien: [{ x1: 0, y1: 4, x2: 3, y2: -2, farbe: PETROL, breite: 3 }], flaechen: [{ f: (x) => 4 - 2 * x, von: 0, bis: 2 }, { f: (x) => 4 - 2 * x, von: 2, bis: 3, farbe: ROT }], achseX: 't' },
+        frage: t`Erst läuft Wasser zu, dann ab: $r(t) = 4 - 2t$. Um wie viele Liter ändert sich der Inhalt in $3$ Minuten? Lies die Flächen ab: $\int_0^3 (4 - 2t)\,\mathrm dt$.`,
+        grafik: { hoehe: 190, x: [-0.5, 4], y: [-3, 5], kurven: [], linien: [{ x1: 0, y1: 4, x2: 3, y2: -2, farbe: PETROL, breite: 3 }], flaechen: [{ f: (x) => 4 - 2 * x, von: 0, bis: 2 }, { f: (x) => 4 - 2 * x, von: 2, bis: 3, farbe: ROT }], achseX: 't in min', achseY: 'l/min' },
         loesung: 3,
         tipp: 'Zwei Dreiecke. Das zweite liegt unter der Achse.',
-        erklaerung: t`Oben $\frac12 \cdot 2 \cdot 4 = 4$, unten $\frac12 \cdot 1 \cdot 2 = 1$. Also $4 - 1 = 3$.`,
+        erklaerung: t`Oben $\frac12 \cdot 2 \cdot 4 = 4$, unten $\frac12 \cdot 1 \cdot 2 = 1$. Also $4 - 1 = 3$. Es sind $3$ Liter mehr im Tank.`,
       },
       {
         typ: 'rezept',
@@ -296,19 +285,31 @@ $\int_0^4 (2 - t)\,\mathrm dt = 2 - 2 = 0$.`,
       },
       {
         typ: 'mc',
-        frage: t`Welcher Ansatz passt? Um $10$ Uhr sind $200$ Personen in einem Park. $r(t)$ gibt an, wie viele Personen pro Stunde dazukommen ($t$ in Stunden nach $10$ Uhr). Wie viele sind um $13$ Uhr im Park?`,
+        frage: t`Welcher Ansatz passt? Um $10$ Uhr sind $200$ Liter im Tank. $r(t)$ gibt an, wie viele Liter pro Stunde dazukommen ($t$ in Stunden nach $10$ Uhr). Wie viele Liter sind um $13$ Uhr im Tank?`,
         optionen: [t`$200 + \int_0^3 r(t)\,\mathrm dt$`, t`$\int_0^3 r(t)\,\mathrm dt$`, '$200 + r(3)$', t`$200 + \int_{10}^{13} r(t)\,\mathrm dt$`],
         richtig: 0,
-        tipp: 'Wann beginnt $t$ zu zählen? Und waren schon Personen da?',
-        erklaerung: 'Anfangsbestand plus Änderung. $t = 0$ ist $10$ Uhr, also ist $13$ Uhr $t = 3$. Nur das Integral allein wären die neu dazugekommenen Personen.',
+        tipp: 'Wann beginnt $t$ zu zählen? Und war schon Wasser im Tank?',
+        erklaerung: 'Anfangsbestand plus Änderung. $t = 0$ ist $10$ Uhr, also ist $13$ Uhr $t = 3$. Das Integral allein wäre nur das neue Wasser.',
       },
       {
         typ: 'eingabe',
-        frage: 'In einem Speicher sind $500$ m³ Wasser. Der Zufluss steigt $10$ Stunden lang gleichmäßig von $0$ auf $40$ m³ pro Stunde und bleibt dann $5$ Stunden gleich. Wie viele m³ sind nach $15$ Stunden im Speicher?',
-        grafik: { hoehe: 190, x: [-1, 17], y: [-5, 50], kurven: [], linien: [{ x1: 0, y1: 0, x2: 10, y2: 40, farbe: PETROL, breite: 3 }, { x1: 10, y1: 40, x2: 15, y2: 40, farbe: PETROL, breite: 3 }], achseX: 't in h', achseY: 'm³/h' },
+        frage: 'Jetzt alles zusammen: In einem großen Tank sind $500$ Liter. Der Zufluss steigt $10$ Minuten lang gleichmäßig von $0$ auf $40$ Liter pro Minute und bleibt dann $5$ Minuten gleich. Wie viele Liter sind nach $15$ Minuten im Tank?',
+        grafik: { hoehe: 190, x: [-1, 17], y: [-5, 50], kurven: [], linien: [{ x1: 0, y1: 0, x2: 10, y2: 40, farbe: PETROL, breite: 3 }, { x1: 10, y1: 40, x2: 15, y2: 40, farbe: PETROL, breite: 3 }], achseX: 't in min', achseY: 'l/min' },
         loesung: 900,
         tipp: 'Ein Dreieck und ein Rechteck. Den Anfangsbestand nicht vergessen.',
-        erklaerung: t`Dreieck $\frac12 \cdot 10 \cdot 40 = 200$, Rechteck $5 \cdot 40 = 200$. Nach $15$ Stunden sind $500 + 200 + 200 = 900$ m³ im Speicher.`,
+        erklaerung: t`Dreieck $\frac12 \cdot 10 \cdot 40 = 200$, Rechteck $5 \cdot 40 = 200$. Nach $15$ Minuten sind $500 + 200 + 200 = 900$ Liter im Tank. Aus Anfang und Rate kennst du den Inhalt.`,
+      },
+      {
+        typ: 'zuordnung',
+        lk: true,
+        frage: t`Das klappt nicht nur mit Wasser. Welche Größe ergibt das Integral über die Zeit?`,
+        zeilen: [
+          { label: '$v(t)$ in Metern pro Sekunde', optionen: ['Weg', 'Energie', 'Ladung'], richtig: 0 },
+          { label: '$P(t)$ in Watt', optionen: ['Weg', 'Energie', 'Ladung'], richtig: 1 },
+          { label: '$I(t)$ in Ampere', optionen: ['Weg', 'Energie', 'Ladung'], richtig: 2 },
+        ],
+        tipp: t`Nimm die Einheit mal Sekunden. $1\,\text{W} \cdot 1\,\text{s} = 1\,\text{J}$ und $1\,\text{A} \cdot 1\,\text{s} = 1\,\text{C}$.`,
+        erklaerung: 'Geschwindigkeit mal Zeit ist Weg, Leistung mal Zeit ist Energie, Stromstärke mal Zeit ist Ladung. Die Fläche hat immer die Einheit „Hochachse mal Rechtsachse“.',
       },
     ],
   },
@@ -319,19 +320,24 @@ $\int_0^4 (2 - t)\,\mathrm dt = 2 - 2 = 0$.`,
     aufgaben: [
       {
         typ: 'eingabe',
-        frage: 'Die linke Fläche unter dem Graphen ist $5$, die rechte ist $3$. Wie groß ist das Integral von $0$ bis $6$?',
-        grafik: { hoehe: 190, x: [-0.5, 7], y: [-0.5, 4], kurven: [{ f: (x) => 0.3 + 2.7 * Math.exp(-((x - 1.37) ** 2) / 2), farbe: PETROL, label: 'f' }], flaechen: [{ f: (x) => 0.3 + 2.7 * Math.exp(-((x - 1.37) ** 2) / 2), von: 0, bis: 2 }, { f: (x) => 0.3 + 2.7 * Math.exp(-((x - 1.37) ** 2) / 2), von: 2, bis: 6, farbe: GOLD }], texte: [{ x: 1.1, y: 1.3, text: '5', groesse: 18, mitte: true }, { x: 3.1, y: 0.4, text: '3', groesse: 18, mitte: true }] },
+        frage: 'Wie viel Strom liefert ein Solardach am Tag? Die Fläche unter der Leistung ist die Energie: bis zur ersten Wolke bei $t = 2$ sind es $5$ kWh, danach noch $3$ kWh. Wie viele kWh sind es von $t = 0$ bis $t = 6$?',
+        grafik: { hoehe: 190, x: [-0.5, 7], y: [-0.5, 4], kurven: [{ f: (x) => 0.3 + 2.7 * Math.exp(-((x - 1.37) ** 2) / 2), farbe: PETROL, label: 'f', labelX: 2.4 }], achseX: 't in h', achseY: 'kW', flaechen: [{ f: (x) => 0.3 + 2.7 * Math.exp(-((x - 1.37) ** 2) / 2), von: 0, bis: 2 }, { f: (x) => 0.3 + 2.7 * Math.exp(-((x - 1.37) ** 2) / 2), von: 2, bis: 6, farbe: GOLD }], texte: [{ x: 1.1, y: 1.3, text: '5', groesse: 18, mitte: true }, { x: 3.1, y: 0.4, text: '3', groesse: 18, mitte: true }] },
         loesung: 8,
         tipp: 'Beide Flächen liegen nebeneinander über der Achse.',
         erklaerung: t`$5 + 3 = 8$. Als Regel:
-$\int_0^6 f(x)\,\mathrm dx = \int_0^2 f(x)\,\mathrm dx + \int_2^6 f(x)\,\mathrm dx$.`,
+$\int_0^6 f(t)\,\mathrm dt = \int_0^2 f(t)\,\mathrm dt + \int_2^6 f(t)\,\mathrm dt$`,
       },
       {
         typ: 'eingabe',
-        frage: t`Es gilt $\int_1^7 f(x)\,\mathrm dx = 10$ und $\int_1^4 f(x)\,\mathrm dx = 4$. Wie groß ist $\int_4^7 f(x)\,\mathrm dx$?`,
+        frage: t`Am nächsten Tag ist $\int_1^7 f(t)\,\mathrm dt = 10$ und $\int_1^4 f(t)\,\mathrm dt = 4$. Wie viele kWh kommen von $t = 4$ bis $t = 7$?`,
         loesung: 6,
         tipp: 'Das Ganze minus das bekannte Stück.',
         erklaerung: '$10 - 4 = 6$. Du kannst ein Integral an jeder Stelle teilen.',
+      },
+      {
+        typ: 'animation',
+        titel: 'Noch ein Dach und eine Garage',
+        anim: 'solar-summe',
       },
       {
         typ: 'info',
@@ -343,17 +349,17 @@ Dreimal so hoch heißt dreimal so viel Fläche.`,
       },
       {
         typ: 'eingabe',
-        frage: t`Es gilt $\int_0^3 f(x)\,\mathrm dx = 4$ und $\int_0^3 g(x)\,\mathrm dx = -1$. Berechne $\int_0^3 \big(2f(x) + 3g(x)\big)\,\mathrm dx$.`,
+        frage: t`Ein Dach liefert $\int_0^3 f(t)\,\mathrm dt = 4$. Ein Kühlschrank verbraucht Strom, darum ist $\int_0^3 g(t)\,\mathrm dt = -1$. Berechne die Bilanz für zwei Dächer und drei Kühlschränke: $\int_0^3 \big(2f(t) + 3g(t)\big)\,\mathrm dt$.`,
         loesung: 5,
         tipp: 'Erst zerlegen, dann die Faktoren nach vorn ziehen.',
-        erklaerung: '$2 \\cdot 4 + 3 \\cdot (-1) = 8 - 3 = 5$.',
+        erklaerung: '$2 \\cdot 4 + 3 \\cdot (-1) = 8 - 3 = 5$. Es bleiben $5$ kWh übrig.',
       },
       {
         typ: 'info',
         titel: 'Grenzen tauschen',
-        text: t`Vertauschst du die Grenzen, ändert sich das Vorzeichen:
+        text: t`Läuft ein Film rückwärts, wird aus Laden Entladen. Beim Integral ist es genauso: Vertauschst du die Grenzen, ändert sich das Vorzeichen.
 $\int_b^a f(x)\,\mathrm dx = -\int_a^b f(x)\,\mathrm dx$
-Sind beide Grenzen gleich, ist das Integral $0$, denn die Fläche hat keine Breite.`,
+Sind beide Grenzen gleich, ist das Integral $0$, denn es vergeht keine Zeit.`,
       },
       {
         typ: 'mc',
@@ -364,20 +370,19 @@ Sind beide Grenzen gleich, ist das Integral $0$, denn die Fläche hat keine Brei
         erklaerung: '$-7 + 0 = -7$.',
       },
       {
+        typ: 'animation',
+        titel: 'Vormittag und Nachmittag',
+        text: 'Leg $t = 0$ auf $12$ Uhr mittags. Dann liegt der Vormittag links und der Nachmittag rechts der $y$-Achse.',
+        anim: 'integral-symmetrie',
+      },
+      {
         typ: 'mc',
-        frage: t`Wie groß ist $\int_{-2}^{2} x^3\,\mathrm dx$? Schau auf das Bild, du musst nicht rechnen.`,
-        grafik: { hoehe: 190, x: [-2.6, 2.6], y: [-9, 9], kurven: [{ f: (x) => x ** 3, farbe: PETROL, label: 'f', labelX: 1.7 }], flaechen: [{ f: (x) => x ** 3, von: 0, bis: 2 }, { f: (x) => x ** 3, von: -2, bis: 0, farbe: ROT }] },
+        frage: t`Ein Akku entlädt sich vor $12$ Uhr und lädt danach: $p(t) = t^3$. Wie groß ist die Bilanz $\int_{-2}^{2} t^3\,\mathrm dt$? Schau auf das Bild, du musst nicht rechnen.`,
+        grafik: { hoehe: 190, x: [-2.6, 2.6], y: [-9, 9], kurven: [{ f: (x) => x ** 3, farbe: PETROL, label: 'p', labelX: 1.7 }], achseX: 't', achseY: 'p', flaechen: [{ f: (x) => x ** 3, von: 0, bis: 2 }, { f: (x) => x ** 3, von: -2, bis: 0, farbe: ROT }] },
         optionen: ['$0$', '$8$', '$4$', '$16$'],
         richtig: 0,
         tipp: 'Die linke Fläche zählt negativ. Wie groß ist sie im Vergleich zur rechten?',
         erklaerung: 'Der Graph ist punktsymmetrisch zum Ursprung. Links und rechts liegen gleich große Flächen mit verschiedenem Vorzeichen, sie heben sich auf.',
-      },
-      {
-        typ: 'eingabe',
-        frage: t`Der Graph von $f$ ist achsensymmetrisch zur $y$-Achse, und es gilt $\int_0^3 f(x)\,\mathrm dx = 5$. Wie groß ist $\int_{-3}^{3} f(x)\,\mathrm dx$?`,
-        loesung: 10,
-        tipp: 'Die linke Hälfte ist das Spiegelbild der rechten.',
-        erklaerung: 'Beide Hälften sind gleich groß und haben dasselbe Vorzeichen: $2 \\cdot 5 = 10$.',
       },
       {
         typ: 'mc',
@@ -394,10 +399,10 @@ Sind beide Grenzen gleich, ist das Integral $0$, denn die Fläche hat keine Brei
       },
       {
         typ: 'eingabe',
-        frage: t`Der Graph von $f$ ist achsensymmetrisch zur $y$-Achse. Es gilt $\int_0^4 f(x)\,\mathrm dx = 6$ und $\int_0^1 f(x)\,\mathrm dx = 2$. Berechne $\int_{-4}^{1} f(x)\,\mathrm dx$.`,
+        frage: t`An einem klaren Tag ist die Leistung des Dachs achsensymmetrisch, $t = 0$ ist $12$ Uhr. Es gilt $\int_0^4 f(t)\,\mathrm dt = 6$ und $\int_0^1 f(t)\,\mathrm dt = 2$. Wie viele kWh liefert das Dach von $8$ Uhr bis $13$ Uhr?`,
         loesung: 8,
-        tipp: 'Teile bei $0$. Das linke Stück bekommst du über die Symmetrie.',
-        erklaerung: t`$\int_{-4}^{0} f(x)\,\mathrm dx = 6$ wegen der Symmetrie. Dazu kommt das Stück von $0$ bis $1$: $6 + 2 = 8$.`,
+        tipp: t`Gesucht ist $\int_{-4}^{1} f(t)\,\mathrm dt$. Teile bei $0$. Das linke Stück bekommst du über die Symmetrie.`,
+        erklaerung: t`$\int_{-4}^{0} f(t)\,\mathrm dt = 6$ wegen der Symmetrie. Dazu kommt das Stück von $0$ bis $1$: $6 + 2 = 8$ kWh. Eine Stammfunktion hast du dafür nicht gebraucht.`,
       },
     ],
   },
@@ -407,8 +412,18 @@ Sind beide Grenzen gleich, ist das Integral $0$, denn die Fläche hat keine Brei
     kurz: 'Integrale mit der Stammfunktion berechnen',
     aufgaben: [
       {
+        typ: 'mc',
+        frage: t`Ein Planschbecken wird gefüllt. Die Rate ist $r(t) = 0{,}3t^2 + 0{,}5$ ($t$ in Minuten, $r$ in Litern pro Minute). Wie viel Wasser kommt zwischen $t = 1$ und $t = 3$ dazu? Dreiecke passen hier nicht, also schätze erst einmal.`,
+        grafik: { hoehe: 200, x: [-0.3, 3.5], y: [-0.4, 4], kurven: [{ f: (x) => (x < 0 ? NaN : 0.3 * x * x + 0.5), farbe: PETROL, label: 'r', labelX: 2.6 }], flaechen: [{ f: (x) => 0.3 * x * x + 0.5, von: 1, bis: 3 }], achseX: 't in min', achseY: 'l/min' },
+        optionen: ['etwa $3{,}5$ Liter', 'etwa $1$ Liter', 'etwa $7$ Liter', 'etwa $10$ Liter'],
+        richtig: 0,
+        tipp: 'Die Fläche ist $2$ breit. Wie hoch ist sie ungefähr in der Mitte?',
+        erklaerung: t`In der Mitte ist die Rate $r(2) = 1{,}7$. Das ergibt etwa $2 \cdot 1{,}7 = 3{,}4$ Liter. Gleich rechnest du es genau aus.`,
+      },
+      {
         typ: 'animation',
-        titel: 'Fläche unter einem Graphen berechnen',
+        titel: 'Wie viel Wasser ist es genau?',
+        text: 'Die Kurve ist die Rate von eben, hier heißt sie $f$.',
         anim: 'hauptsatz',
         ersatz: t`Bilde eine Stammfunktion $F$ von $f$. Dann ist $\int_a^b f(x)\,\mathrm dx = F(b) - F(a)$: alles bis zur oberen Grenze minus alles bis zur unteren.`,
       },
@@ -418,7 +433,7 @@ Sind beide Grenzen gleich, ist das Integral $0$, denn die Fläche hat keine Brei
         wann: t`Für Integrale mit zwei Grenzen: $\int_a^b f(x)\,\mathrm dx$.`,
         schritte: ['Stammfunktion $F$ bilden.', 'Obere und untere Grenze einsetzen.', 'Abziehen: $F(b) - F(a)$. Negative Werte in Klammern setzen.'],
         beispiel: {
-          aufgabe: t`Berechne $\int_1^3 2x\,\mathrm dx$.`,
+          aufgabe: t`Wasser fließt mit der Rate $f(x) = 2x$. Wie viel ist es von $1$ bis $3$? Berechne $\int_1^3 2x\,\mathrm dx$.`,
           loesung: ['$F(x) = x^2$', '$F(3) = 9$ und $F(1) = 1$', t`$\int_1^3 2x\,\mathrm dx = \big[x^2\big]_1^3 = 9 - 1 = 8$`],
         },
       },
@@ -438,6 +453,14 @@ Sind beide Grenzen gleich, ist das Integral $0$, denn die Fläche hat keine Brei
         erklaerung: '$F(2) = 8 - 4 = 4$ und $F(-1) = -1 - 1 = -2$. Also $4 - (-2) = 6$.',
       },
       {
+        typ: 'mc',
+        frage: t`Jonas berechnet $\int_{-1}^{2} 3x^2\,\mathrm dx$ mit $F(x) = x^3$. Er schreibt: $8 - 1 = 7$. Wo steckt der Fehler?`,
+        optionen: ['Er hat ein Minus verloren: $F(-1) = -1$. Richtig ist $8 - (-1) = 9$.', 'Die Stammfunktion ist falsch.', 'Er muss die untere minus die obere Grenze rechnen.', 'Es gibt keinen Fehler.'],
+        richtig: 0,
+        tipp: 'Rechne $(-1)^3$ aus und setz das Ergebnis in Klammern ein.',
+        erklaerung: '$(-1)^3 = -1$, also $8 - (-1) = 9$. Mit Klammern um negative Werte passiert dir das nicht.',
+      },
+      {
         typ: 'eingabe',
         frage: t`Berechne $\int_{-1}^{2} (2x - 2)\,\mathrm dx$. Achte auf das Vorzeichen.`,
         loesung: -3,
@@ -446,15 +469,15 @@ Sind beide Grenzen gleich, ist das Integral $0$, denn die Fläche hat keine Brei
       },
       {
         typ: 'mc',
-        frage: t`$F$ ist eine Stammfunktion der stetigen Funktion $f$. Es gilt $F(1) = 5$ und $F(4) = 3$. Wie groß ist $\int_1^4 f(x)\,\mathrm dx$?`,
+        frage: t`Das Becken hat ein Loch. $F(t)$ gibt an, wie viele Liter nach $t$ Minuten darin sind, $r$ ist die Rate. Es gilt $F(1) = 5$ und $F(4) = 3$. Wie groß ist $\int_1^4 r(t)\,\mathrm dt$?`,
         optionen: ['$-2$', '$2$', '$8$', 'Das geht nicht, weil man $C$ nicht kennt.'],
         richtig: 0,
         tipp: 'Obere Grenze minus untere Grenze. Das Ergebnis darf auch negativ sein.',
-        erklaerung: '$F(4) - F(1) = 3 - 5 = -2$. Das $C$ brauchst du nie, es fällt beim Abziehen weg.',
+        erklaerung: '$F(4) - F(1) = 3 - 5 = -2$. Es sind $2$ Liter weniger im Becken. Das $C$ brauchst du nie, es fällt beim Abziehen weg.',
       },
       {
         typ: 'mc',
-        frage: 'Welcher Ansatz passt? $r(t)$ gibt an, wie viele Liter pro Minute in ein Becken fließen. Gesucht ist, wie schnell das Wasser nach $5$ Minuten zufließt.',
+        frage: 'Welcher Ansatz passt? $r(t)$ gibt an, wie viele Liter pro Minute ins Becken fließen. Gesucht ist, wie schnell das Wasser nach $5$ Minuten zufließt.',
         optionen: ['$r(5)$', t`$\int_0^5 r(t)\,\mathrm dt$`, "$r'(5)$", '$R(5)$ mit einer Stammfunktion $R$'],
         richtig: 0,
         tipp: 'Ist eine Menge gesucht oder die Rate selbst?',
@@ -462,10 +485,10 @@ Sind beide Grenzen gleich, ist das Integral $0$, denn die Fläche hat keine Brei
       },
       {
         typ: 'eingabe',
-        frage: 'Wasser fließt mit der Rate $r(t) = 12 - 0{,}6t$ in ein Becken ($t$ in Minuten, $r$ in Litern pro Minute). Wie viele Liter kommen in den ersten $10$ Minuten dazu?',
+        frage: 'Das Loch ist geflickt. Jetzt fließt Wasser mit der Rate $r(t) = 12 - 0{,}6t$ ins Becken ($t$ in Minuten, $r$ in Litern pro Minute). Wie viele Liter kommen in den ersten $10$ Minuten dazu?',
         loesung: 90,
         tipp: t`Aus einer Rate wird mit dem Integral eine Menge: $\int_0^{10} r(t)\,\mathrm dt$.`,
-        erklaerung: t`$\big[12t - 0{,}3t^2\big]_0^{10} = 120 - 30 = 90$. Es kommen $90$ Liter dazu.`,
+        erklaerung: t`$\big[12t - 0{,}3t^2\big]_0^{10} = 120 - 30 = 90$. Es kommen $90$ Liter dazu, ganz ohne Schätzen.`,
       },
       {
         typ: 'animation',
@@ -501,12 +524,12 @@ Sind beide Grenzen gleich, ist das Integral $0$, denn die Fläche hat keine Brei
     aufgaben: [
       {
         typ: 'mc',
-        frage: t`Es ist $\int_0^4 (x - 2)\,\mathrm dx = 0$. Ist der Inhalt der gefärbten Fläche auch $0$?`,
+        frage: t`Die gefärbten Stücke im Garten sollen Rollrasen bekommen (Angaben in Metern), die $x$-Achse ist ein Weg. Jonas rechnet $\int_0^4 (x - 2)\,\mathrm dx = 0$ und kauft keinen Rasen. Stimmt das?`,
         grafik: { hoehe: 190, x: [-0.5, 4.8], y: [-3, 3], kurven: [{ f: (x) => x - 2, farbe: PETROL, label: 'f', labelX: 4.3 }], flaechen: [{ f: (x) => x - 2, von: 0, bis: 2, farbe: ROT }, { f: (x) => x - 2, von: 2, bis: 4 }] },
-        optionen: ['Nein, er ist $4$. Nur in der Bilanz heben sich beide Teile auf.', 'Ja, denn das Integral ist immer der Flächeninhalt.', 'Nein, er ist $2$. Die Fläche unter der Achse zählt nicht mit.', 'Das kann man ohne Stammfunktion nicht sagen.'],
+        optionen: ['Nein, er braucht $4$ m². Nur in der Bilanz heben sich beide Teile auf.', 'Ja, denn das Integral ist immer der Flächeninhalt.', 'Nein, er braucht $2$ m². Die Fläche unter der Achse zählt nicht mit.', 'Das kann man ohne Stammfunktion nicht sagen.'],
         richtig: 0,
         tipp: 'Berechne beide Dreiecke einzeln.',
-        erklaerung: 'Jedes Dreieck hat den Inhalt $2$, zusammen $4$. Ein Flächeninhalt ist nie negativ, ein Integral schon.',
+        erklaerung: 'Jedes Dreieck ist $2$ m² groß, zusammen $4$ m². Ein Flächeninhalt ist nie negativ, ein Integral schon.',
       },
       {
         typ: 'rezept',
@@ -520,19 +543,25 @@ Sind beide Grenzen gleich, ist das Integral $0$, denn die Fläche hat keine Brei
       },
       {
         typ: 'eingabe',
-        frage: 'Berechne den Inhalt der Fläche zwischen dem Graphen von $f(x) = 3x^2 - 3$ und der $x$-Achse von $0$ bis $2$.',
+        frage: 'Wie viele m² Rollrasen braucht diese Fläche? Sie liegt zwischen dem Graphen von $f(x) = 3x^2 - 3$ und der $x$-Achse von $0$ bis $2$.',
         grafik: { hoehe: 190, x: [-0.5, 2.5], y: [-4, 10], kurven: [{ f: (x) => 3 * x * x - 3, farbe: PETROL, label: 'f', labelX: 1.7 }], flaechen: [{ f: (x) => 3 * x * x - 3, von: 0, bis: 1, farbe: ROT }, { f: (x) => 3 * x * x - 3, von: 1, bis: 2 }] },
         loesung: 6,
         tipp: 'Die Nullstelle ist $x = 1$. Stammfunktion: $F(x) = x^3 - 3x$.',
         erklaerung: t`Von $0$ bis $1$ kommt $-2$ heraus, von $1$ bis $2$ kommt $4$ heraus. $A = 2 + 4 = 6$. Wer $2$ hat, hat über die Nullstelle hinweg integriert.`,
       },
       {
-        typ: 'info',
-        titel: 'Zwischen zwei Graphen',
-        text: t`An jeder Stelle ist die Fläche so hoch wie der Abstand der Graphen: oberer minus unterer. Liegt $f$ oben, gilt:
-$A = \int_a^b \big(f(x) - g(x)\big)\,\mathrm dx$
- Wo die $x$-Achse verläuft, ist egal.`,
-        grafik: { hoehe: 190, x: [-0.5, 2.6], y: [-0.5, 5], kurven: [{ f: (x) => 2 * x, farbe: PETROL, label: 'f', labelX: 1.2 }, { f: (x) => x * x, farbe: GOLD, label: 'g', labelX: 1.2 }], flaechen: [{ f: (x) => 2 * x, g: (x) => x * x, von: 0, bis: 2 }] },
+        typ: 'mc',
+        frage: t`Jonas sucht den Inhalt der Fläche zwischen $f(x) = x^2 - 4$ und der $x$-Achse von $0$ bis $3$. Er rechnet $\int_0^3 (x^2 - 4)\,\mathrm dx = -3$ und sagt: „Betrag nehmen, also $3$ m².“ Was sagst du dazu?`,
+        grafik: { hoehe: 190, x: [-0.5, 3.6], y: [-5, 6], kurven: [{ f: (x) => x * x - 4, farbe: PETROL, label: 'f', labelX: 2.6 }], flaechen: [{ f: (x) => x * x - 4, von: 0, bis: 2, farbe: ROT }, { f: (x) => x * x - 4, von: 2, bis: 3 }] },
+        optionen: ['Falsch, er muss erst an der Nullstelle $x = 2$ teilen und dann die Beträge nehmen.', 'Richtig, der Betrag macht aus dem Integral den Flächeninhalt.', 'Falsch, der Inhalt ist $-3$ m².', 'Falsch, er darf nur das Stück über der Achse nehmen.'],
+        richtig: 0,
+        tipp: 'Was haben sich die beiden Teile in seinem Integral schon gegenseitig weggenommen?',
+        erklaerung: t`Von $0$ bis $2$ kommt $-\frac{16}{3}$ heraus, von $2$ bis $3$ kommt $\frac73$ heraus. $A = \frac{16}{3} + \frac73 = \frac{23}{3} \approx 7{,}7$ m². Der Betrag am Ende kommt zu spät.`,
+      },
+      {
+        typ: 'animation',
+        titel: 'Eine Fläche zwischen zwei Graphen',
+        anim: 'flaeche-zwischen',
       },
       {
         typ: 'rezept',
@@ -546,7 +575,7 @@ $A = \int_a^b \big(f(x) - g(x)\big)\,\mathrm dx$
       },
       {
         typ: 'eingabe',
-        frage: 'Berechne den Inhalt der Fläche, die die Graphen von $f(x) = x + 2$ und $g(x) = x^2$ einschließen.',
+        frage: 'Ein Beet liegt zwischen den Graphen von $f(x) = x + 2$ und $g(x) = x^2$. Wie viele m² ist es groß?',
         grafik: { hoehe: 190, x: [-2.2, 3], y: [-1, 6], kurven: [{ f: (x) => x + 2, farbe: PETROL, label: 'f', labelX: 0.3 }, { f: (x) => x * x, farbe: GOLD, label: 'g', labelX: -1.6 }], flaechen: [{ f: (x) => x + 2, g: (x) => x * x, von: -1, bis: 2 }] },
         loesung: 4.5,
         toleranz: 0.01,
@@ -555,7 +584,8 @@ $A = \int_a^b \big(f(x) - g(x)\big)\,\mathrm dx$
       },
       {
         typ: 'mc',
-        frage: 'Welcher Ansatz passt? Die Graphen von $f$ und $g$ schneiden sich bei $x = -1$, $x = 1$ und $x = 3$. Bei $x = 1$ wechselt, welcher oben liegt. Gesucht ist der Inhalt der gesamten eingeschlossenen Fläche.',
+        frage: 'Welcher Ansatz passt? Die Graphen von $f$ und $g$ schneiden sich bei $x = -1$, $x = 1$ und $x = 3$. Bei $x = 1$ wechselt, welcher oben liegt. Gesucht ist der Inhalt beider Beete zusammen.',
+        grafik: { hoehe: 200, x: [-1.7, 3.7], y: [-0.5, 5], kurven: [{ f: (x) => 0.5 * x + 2 + 0.4 * (x + 1) * (x - 1) * (x - 3), farbe: PETROL, label: 'f', labelX: -0.45 }, { f: (x) => 0.5 * x + 2, farbe: GOLD, label: 'g', labelX: 2.1 }], flaechen: [{ f: (x) => 0.5 * x + 2 + 0.4 * (x + 1) * (x - 1) * (x - 3), g: (x) => 0.5 * x + 2, von: -1, bis: 1 }, { f: (x) => 0.5 * x + 2 + 0.4 * (x + 1) * (x - 1) * (x - 3), g: (x) => 0.5 * x + 2, von: 1, bis: 3 }] },
         optionen: [
           t`$\left|\int_{-1}^{1} (f(x) - g(x))\,\mathrm dx\right| + \left|\int_{1}^{3} (f(x) - g(x))\,\mathrm dx\right|$`,
           t`$\int_{-1}^{3} (f(x) - g(x))\,\mathrm dx$`,
@@ -568,14 +598,14 @@ $A = \int_a^b \big(f(x) - g(x)\big)\,\mathrm dx$
       },
       {
         typ: 'eingabe',
-        frage: t`Bestimme $k > 0$ so, dass die Fläche zwischen dem Graphen von $f(x) = 2x$ und der $x$-Achse von $0$ bis $k$ den Inhalt $9$ hat.`,
+        frage: t`Es sind noch $9$ m² Rollrasen übrig. Sie sollen die Fläche zwischen $f(x) = 2x$ und der $x$-Achse von $0$ bis $k$ genau bedecken. Wie groß ist $k$?`,
         loesung: 3,
         tipp: t`Rechne wie immer, nur mit $k$ als oberer Grenze: $\int_0^k 2x\,\mathrm dx = 9$.`,
-        erklaerung: '$k^2 - 0^2 = 9$, also $k = 3$. Die Lösung $-3$ fällt weg, weil $k > 0$ sein soll.',
+        erklaerung: '$k^2 - 0^2 = 9$, also $k = 3$. Die Lösung $-3$ fällt weg, denn die Fläche geht von $0$ aus nach rechts.',
       },
       {
         typ: 'eingabe',
-        frage: t`Der Querschnitt eines Tunnels wird durch $f(x) = 3 - \frac34 x^2$ und die $x$-Achse begrenzt (Angaben in Metern). Der Tunnel ist $10$ Meter lang. Wie viele m³ Luft passen hinein?`,
+        frage: t`Zum Schluss ein Folientunnel für Tomaten. Sein Querschnitt wird durch $f(x) = 3 - \frac34 x^2$ und die $x$-Achse begrenzt (Angaben in Metern). Der Tunnel ist $10$ Meter lang. Wie viele m³ Luft passen hinein?`,
         grafik: { hoehe: 190, x: [-3, 3], y: [-0.5, 4], kurven: [{ f: (x) => (Math.abs(x) > 2 ? NaN : 3 - 0.75 * x * x), farbe: PETROL }], flaechen: [{ f: (x) => 3 - 0.75 * x * x, von: -2, bis: 2 }] },
         loesung: 80,
         tipp: 'Erst die Nullstellen, dann die Querschnittsfläche, dann mal Länge.',
@@ -591,7 +621,7 @@ $A = \int_a^b \big(f(x) - g(x)\big)\,\mathrm dx$
     aufgaben: [
       {
         typ: 'mc',
-        frage: 'Die Fläche unter dem Graphen von $f(x) = 2$ zwischen $0$ und $5$ dreht sich einmal um die $x$-Achse. Welcher Körper entsteht?',
+        frage: 'Wie viel Wasser passt in eine Vase? Wir fangen mit der einfachsten an: Die Fläche unter $f(x) = 2$ zwischen $0$ und $5$ dreht sich einmal um die $x$-Achse. Welcher Körper entsteht?',
         grafik: { hoehe: 190, x: [-0.5, 6], y: [-3, 3], kurven: [{ f: () => 2, farbe: PETROL, label: 'f', labelX: 5.5 }], flaechen: [{ f: () => 2, von: 0, bis: 5 }] },
         optionen: ['Ein liegender Zylinder mit Radius $2$ und Höhe $5$.', 'Ein Kegel mit Radius $2$ und Höhe $5$.', 'Ein Quader mit den Seiten $2$ und $5$.', 'Ein liegender Zylinder mit Radius $5$ und Höhe $2$.'],
         richtig: 0,
@@ -599,31 +629,39 @@ $A = \int_a^b \big(f(x) - g(x)\big)\,\mathrm dx$
         erklaerung: t`Der Abstand zur Achse ist überall $2$, das ist der Radius. Das Volumen ist $\pi \cdot 2^2 \cdot 5 = 20\pi$.`,
       },
       {
-        typ: 'info',
-        titel: 'Viele dünne Scheiben',
-        text: t`Ist $f$ nicht konstant, schneidest du den Körper in dünne Scheiben. Jede ist ein Kreis mit Radius $f(x)$ und Fläche $\pi \cdot f(x)^2$. Das Integral zählt alle zusammen:
-$V = \pi \int_a^b f(x)^2\,\mathrm dx$.`,
-        grafik: { hoehe: 190, x: [-0.5, 5], y: [-3, 3], kurven: [{ f: (x) => (x < 0 ? NaN : Math.sqrt(x)), farbe: PETROL, label: 'f', labelX: 4.6 }, { f: (x) => (x < 0 ? NaN : -Math.sqrt(x)), farbe: PETROL, gestrichelt: true }], rechtecke: [{ x1: 2.4, y1: -Math.sqrt(2.5), x2: 2.6, y2: Math.sqrt(2.5), farbe: GOLD }] },
+        typ: 'animation',
+        titel: 'Eine Vase mit rundem Bauch',
+        anim: 'rotationskoerper',
       },
       {
         typ: 'mc',
-        frage: 'Der Graph von $f(x) = x^2$ dreht sich um die $x$-Achse. Wie groß ist die Schnittfläche bei $x = 3$?',
+        frage: t`Jonas berechnet die gerade Vase von eben ($f(x) = 2$, von $0$ bis $5$) so: $V = \pi \int_0^5 2\,\mathrm dx = 10\pi$. Als Zylinder sind es aber $20\pi$. Was hat er vergessen?`,
+        optionen: [t`Er muss $f(x)$ quadrieren: $\pi \int_0^5 2^2\,\mathrm dx = 20\pi$.`, t`Er muss auch das $\pi$ quadrieren.`, t`Die obere Grenze muss $10$ sein.`, t`Nichts, der Zylinder ist falsch gerechnet.`],
+        richtig: 0,
+        tipp: 'Jede Scheibe ist ein Kreis. Wie groß ist eine Kreisfläche mit Radius $2$?',
+        erklaerung: t`Die Kreisfläche ist $\pi \cdot 2^2$, nicht $\pi \cdot 2$. Also erst quadrieren, dann integrieren.`,
+      },
+      {
+        typ: 'mc',
+        frage: 'Bei einer anderen Vase ist $f(x) = x^2$. Wie groß ist die Scheibe bei $x = 3$?',
         optionen: [t`$81\pi$`, t`$9\pi$`, t`$18\pi$`, t`$81$`],
         richtig: 0,
         tipp: 'Der Radius bei $x = 3$ ist $f(3)$.',
         erklaerung: t`Radius $f(3) = 9$, Kreisfläche $\pi \cdot 9^2 = 81\pi$.`,
       },
       {
-        typ: 'info',
-        titel: 'Ein Beispiel zum Nachrechnen',
-        text: t`$f(x) = x$ dreht sich zwischen $0$ und $3$ um die $x$-Achse. Erst quadrieren, dann integrieren:
-$V = \pi \int_0^3 x^2\,\mathrm dx$
-$V = \pi \cdot \Big[\frac13 x^3\Big]_0^3 = 9\pi$
-Es ist ein Kegel mit Radius $3$ und Höhe $3$.`,
+        typ: 'rezept',
+        titel: 'Volumen eines Rotationskörpers',
+        wann: t`Wenn sich eine Fläche um die $x$-Achse dreht: $V = \pi \int_a^b f(x)^2\,\mathrm dx$.`,
+        schritte: ['$f(x)$ quadrieren und vereinfachen.', 'Integrieren und die Grenzen einsetzen.', t`Mal $\pi$ nehmen.`],
+        beispiel: {
+          aufgabe: 'Ein Trichter: $f(x) = x$ dreht sich zwischen $0$ und $3$ um die $x$-Achse.',
+          loesung: ['$f(x)^2 = x^2$', t`$\int_0^3 x^2\,\mathrm dx = \Big[\frac13 x^3\Big]_0^3 = 9$`, t`$V = 9\pi$`],
+        },
       },
       {
         typ: 'eingabe',
-        frage: t`Der Graph von $f(x) = \sqrt{x}$ dreht sich zwischen $0$ und $4$ um die $x$-Achse. Das Volumen ist $a \cdot \pi$. Wie groß ist $a$?`,
+        frage: t`Eine Schale: Der Graph von $f(x) = \sqrt{x}$ dreht sich zwischen $0$ und $4$ um die $x$-Achse. Das Volumen ist $a \cdot \pi$. Wie groß ist $a$?`,
         loesung: 8,
         tipp: t`$(\sqrt{x})^2 = x$`,
         erklaerung: t`$\int_0^4 x\,\mathrm dx = \Big[\frac12 x^2\Big]_0^4 = 8$, also $V = 8\pi$.`,
@@ -651,12 +689,12 @@ Es ist ein Kegel mit Radius $3$ und Höhe $3$.`,
       },
       {
         typ: 'eingabe',
-        frage: t`Eine Vase entsteht, wenn sich der Graph von $f(x) = \sqrt{2x + 1}$ zwischen $0$ und $6$ um die $x$-Achse dreht (Angaben in Zentimetern, Wanddicke egal). Wie viele cm³ Wasser passen hinein? Runde auf ganze cm³.`,
+        frage: t`Jetzt die richtige Vase. Sie entsteht, wenn sich der Graph von $f(x) = \sqrt{2x + 1}$ zwischen $0$ und $6$ um die $x$-Achse dreht (Angaben in Zentimetern, Wanddicke egal). Wie viele cm³ Wasser passen hinein? Runde auf ganze cm³.`,
         grafik: { hoehe: 190, x: [-0.5, 7], y: [-5, 5], kurven: [{ f: (x) => (x < 0 || x > 6 ? NaN : Math.sqrt(2 * x + 1)), farbe: PETROL }, { f: (x) => (x < 0 || x > 6 ? NaN : -Math.sqrt(2 * x + 1)), farbe: PETROL }], linien: [{ x1: 0, y1: -1, x2: 0, y2: 1, farbe: PETROL, breite: 3 }] },
         loesung: 132,
         toleranz: 0.5,
         tipp: t`$f(x)^2 = 2x + 1$. Am Ende mal $\pi$.`,
-        erklaerung: t`$\pi \cdot \big[x^2 + x\big]_0^6 = 42\pi \approx 131{,}9$. In die Vase passen etwa $132$ cm³ Wasser.`,
+        erklaerung: t`$\pi \cdot \big[x^2 + x\big]_0^6 = 42\pi \approx 131{,}9$. In die Vase passen etwa $132$ cm³ Wasser, das ist ungefähr ein kleines Glas.`,
       },
     ],
   },

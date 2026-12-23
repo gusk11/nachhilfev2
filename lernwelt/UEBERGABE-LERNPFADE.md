@@ -26,13 +26,13 @@ In einer Cloud-Sitzung entfällt der Arbeitsordner, dort reicht der eigene Branc
 ## Stand
 | Pfad | Stand |
 |---|---|
-| `m6` Integralrechnung | 7 Stationen, 4 Prüfungsaufgaben, Zahlen nachgerechnet. Noch nicht auf die neuen Regeln 2 und 4 gebracht (roter Faden, mehr Animationen). |
+| `m6` Integralrechnung | 7 Stationen, 4 Prüfungsaufgaben, Zahlen nachgerechnet. Auftrag A ist gebaut (roter Faden, 8 neue Animationen), wartet auf Gustavs Durchsicht. Übersicht in `pruefung/m6.md`. |
 | `c7` Elektrochemie | nur Station Galvanische Zelle, 1 Prüfungsaufgabe |
 | `m1`, `c5` | Inhalte da, aber größtenteils älterer, zu schneller Aufbau |
 | `ch9-1` | Testlauf Klasse 9, wartet auf Freigabe, einige Szenen fehlen |
 | alle anderen | nur Titel und Stationen in `lib/lernwelt/themen.ts` |
 
-**Im Browser geprüft:** m6 am PC bis zur Mitte von Station 2, dazu Station Hauptsatz und die Animation der galvanischen Zelle in einem älteren Durchgang. **Nicht angesehen:** der Rest von m6, die Handyansicht, neue Karteikarten und Prüfungsaufgaben. `pruefe-pfade`, `tsc` und `eslint` liefen am 23.12. ohne Fehler.
+**Im Browser geprüft:** m6 komplett am PC und in Handybreite. **Nicht angesehen:** neue Karteikarten und Prüfungsaufgaben. `pruefe-pfade`, `tsc` und `eslint` liefen am 23.12. ohne Fehler.
 
 ## Aufträge (unabhängig voneinander)
 **A · m6 zum Muster machen (zuerst, die anderen orientieren sich daran).** Dateien: `inhalte/m6-integral.ts`, neu `szenen/integral.tsx`.
