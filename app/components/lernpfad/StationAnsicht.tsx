@@ -173,7 +173,7 @@ export function StationAnsicht({
               </h2>
               <p className="text-[var(--muted)] mt-1">
                 <Tex
-                  text={`${richtig.filter(Boolean).length} von ${gewertet} Aufgaben auf Anhieb richtig · ${prozent} %`}
+                  text={`${richtig.filter(Boolean).length} von ${gewertet} Aufgaben auf Anhieb richtig · ${prozent}\u00a0%`}
                 />
               </p>
               <MascotSay
