@@ -150,7 +150,7 @@ export function Start({ name, deko: dekoStart, inventar, sekunden, faellig, weit
             <div className="mt-2 text-xs text-[var(--muted)]">Tippen zum Anziehen oder Ablegen</div>
           </>
         ) : (
-          <p className="mt-1 text-sm text-[var(--muted)]">Am Ende jedes Pfads wartet ein Item für Sumi. Schaff alle Stationen und zieh es ihm an.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Am Ende mancher Pfade wartet ein Item für Sumi, etwa alle drei Tage, wenn du 45 Minuten am Tag je Fach lernst.</p>
         )}
       </section>
 

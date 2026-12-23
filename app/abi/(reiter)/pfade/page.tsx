@@ -11,7 +11,7 @@ export default async function PfadeSeite() {
   const faecher = (Object.entries(s.faecher) as [Fach, Kurs][]).map(([fach, kurs]) => ({
     fach,
     kurs,
-    pfade: pfadeFuer(fach, kurs).map((p) => ({ id: p.id, titel: p.titel, item: p.item, stationen: p.stationen.length, fertig: erledigt[p.id] ?? 0 })),
+    pfade: pfadeFuer(fach, kurs).map((p) => ({ id: p.id, titel: p.titel, stufe: p.stufe, item: p.item, stationen: p.stationen.length, fertig: erledigt[p.id] ?? 0 })),
   }));
   return <PfadListe faecher={faecher} />;
 }

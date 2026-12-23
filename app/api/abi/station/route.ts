@@ -29,10 +29,10 @@ export async function POST(req: Request) {
     await buche(`station:${p.id}:${station}`, SUMS_STATION);
     if (proz === 100) await buche(`station100:${p.id}:${station}`, SUMS_BONUS);
 
-    // Pfad komplett? Dann gibt es das Item am Ziel.
+    // Pfad komplett? Dann gibt es das Item am Ziel (nur Pfade mit Item, siehe verteileItems in themen.ts).
     const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from lw_station where spieler_id = ${s.id} and pfad = ${p.id} and fertig_am is not null and station = any(${p.stationen.map((x) => x.id)})`;
     let item: string | null = null;
-    if (n >= p.stationen.length) {
+    if (p.item && n >= p.stationen.length) {
       const r = await sql`insert into lw_inventar (spieler_id, item) values (${s.id}, ${p.item}) on conflict do nothing returning item`;
       if (r.length) item = p.item;
     }

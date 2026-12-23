@@ -2,29 +2,16 @@
 
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-import { Durchstosspunkt, Schnittgerade, SpiegelungPunkt, Spurpunkte } from '@/app/components/animation/szenen/vektoren';
-import { Gleichgewicht } from '@/app/components/animation/szenen/chemie';
-import { BinomialSigma, GaltonBrett, GrosseZahlen } from '@/app/components/animation/szenen/stochastik';
-import { AbleitungEntsteht, Integralfunktion, RiemannSummen, SekanteTangente } from '@/app/components/animation/szenen/analysis';
+import { SpiegelungPunkt } from '@/app/components/animation/szenen/vektoren';
+import { GaltonBrett } from '@/app/components/animation/szenen/stochastik';
+import { ANIMATIONEN } from '@/app/components/animation/register';
 
 // Werkstatt für Animationen (nicht verlinkt). ?nur=<id> zeigt eine einzelne Animation (für Aufnahmen).
 const ALLE: Record<string, React.ReactNode> = {
-  sekante: <SekanteTangente />,
-  ableitung: <AbleitungEntsteht />,
-  riemann: <RiemannSummen />,
-  integralfunktion: <Integralfunktion />,
-  spurpunkte: <Spurpunkte />,
-  durchstoss: <Durchstosspunkt />,
-  schnittgerade: <Schnittgerade />,
-  'spiegel-b3': <SpiegelungPunkt stil="b3" />,
+  ...Object.fromEntries(Object.entries(ANIMATIONEN).map(([id, A]) => [id, A()])),
+  // Stil-Varianten (nur Werkstatt)
   'spiegel-manim': <SpiegelungPunkt stil="manim" />,
-  'spiegel-buch': <SpiegelungPunkt stil="buch" />,
   'spiegel-tiefe': <SpiegelungPunkt stil="tiefe" />,
-  'spiegel-neon': <SpiegelungPunkt stil="neon" />,
-  gleichgewicht: <Gleichgewicht />,
-  'grosse-zahlen': <GrosseZahlen />,
-  'binomial-sigma': <BinomialSigma />,
-  'galton-bunt': <GaltonBrett variante="bunt" />,
   'galton-konfetti': <GaltonBrett variante="konfetti" />,
   'galton-ruhig': <GaltonBrett variante="ruhig" />,
 };

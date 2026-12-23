@@ -19,10 +19,14 @@ export function PfadSeite({
   pfad,
   kurs,
   stand: start,
+  naechster,
   itemDa,
   name,
 }: {
-  pfad: { id: string; titel: string; item: string; stationen: StationDef[] };
+  /** item: nur manche Pfade haben eins (etwa alle 2¼ h Lernzeit im Fach) */
+  pfad: { id: string; titel: string; stufe: string; item: string | null; stationen: StationDef[] };
+  /** ohne eigenes Item: der nächste Pfad, an dessen Ende eins wartet */
+  naechster: { titel: string; item: string } | null;
   kurs: 'GK' | 'LK';
   stand: Stand;
   itemDa: boolean;
@@ -80,15 +84,22 @@ export function PfadSeite({
       <Lernzeit />
       <section className="rounded-2xl bg-white border border-[var(--line)] p-5">
         <Link href="/abi/pfade" className="text-xs uppercase tracking-widest text-[var(--steel)]">
-          ← Pfade · {kurs}
+          ← Pfade · {pfad.stufe === '11/12' ? kurs : `Klasse ${pfad.stufe}`}
         </Link>
         <div className="flex items-center gap-3 mt-1">
           <h1 className="flex-1 text-2xl" style={{ fontFamily: 'var(--f-head)' }}>
             {pfad.titel}
           </h1>
-          <span className="ls-rahmen r-e" style={{ width: 52, height: 52, '--rc': '#7b4fc9' } as React.CSSProperties} title="Item am Ziel">
-            <img src={`/learnsum/items/${pfad.item}.webp`} alt="Item am Ziel" width={30} height={30} style={{ filter: item ? '' : 'grayscale(1) opacity(.5)' }} />
-          </span>
+          {pfad.item ? (
+            <span className="ls-rahmen r-e" style={{ width: 52, height: 52, '--rc': '#7b4fc9' } as React.CSSProperties} title="Item am Ziel">
+              <img src={`/learnsum/items/${pfad.item}.webp`} alt="Item am Ziel" width={30} height={30} style={{ filter: item ? '' : 'grayscale(1) opacity(.5)' }} />
+            </span>
+          ) : naechster ? (
+            <span className="flex flex-col items-center max-w-[86px] text-center" title={`Das nächste Item wartet am Ende von „${naechster.titel}“`}>
+              <img src={`/learnsum/items/${naechster.item}.webp`} alt="" width={26} height={26} style={{ filter: 'grayscale(1) opacity(.45)' }} />
+              <span className="text-[10px] leading-tight text-[var(--muted)] mt-0.5">nächstes Item: {naechster.titel}</span>
+            </span>
+          ) : null}
         </div>
         <div className="mt-3 flex gap-1.5" aria-label={`${fertig} von ${inhalt.length} Stationen geschafft`}>
           {inhalt.map((s, i) => (
@@ -101,13 +112,13 @@ export function PfadSeite({
           </button>
         ) : (
           <MascotSay expression="celebrate" size={52} className="mt-4">
-            Pfad geschafft, {vn}! Das Item gehört jetzt dir. Alle Stationen kannst du jederzeit wiederholen.
+            Pfad geschafft, {vn}!{pfad.item ? ' Das Item gehört jetzt dir.' : ''} Die Karten dazu sind jetzt in deiner Wiederholung. Alle Stationen kannst du jederzeit wiederholen.
           </MascotSay>
         )}
       </section>
 
       <div className="overflow-x-hidden">
-        <PfadWeg stationen={inhalt} done={done} beste={beste} ziel="Item am Ziel" onOeffnen={setOffen} />
+        <PfadWeg stationen={inhalt} done={done} beste={beste} ziel={pfad.item ? 'Item am Ziel' : 'Ziel'} onOeffnen={setOffen} />
       </div>
 
       {st && offen !== null && (

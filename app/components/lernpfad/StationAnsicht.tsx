@@ -26,7 +26,7 @@ export function StationAnsicht({
 }) {
   const [i, setI] = useState(0);
   const [richtig, setRichtig] = useState<boolean[]>([]);
-  const zaehlt = (a: Station["aufgaben"][number]) => a.typ !== "info" && a.typ !== "entdecken";
+  const zaehlt = (a: Station["aufgaben"][number]) => !["info", "entdecken", "animation", "rezept"].includes(a.typ);
   const gewertet = st.aufgaben.filter(zaehlt).length;
   const ende = i >= st.aufgaben.length;
   const prozent = gewertet
