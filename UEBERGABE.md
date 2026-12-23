@@ -35,8 +35,8 @@ Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_mod
 - LearnSum mobil: weicheres Feed-Scrolling, Karteikarten per Wischen blättern; Schüler-Header kompakt.
 - Test-User hat das Analysis-Deck (`content/learnsome/test/analysis.json`). Nico/Tilman: Decks in `content/learnsome/{nico,tilman}/` (Learn-Some-Tab, nicht Stundenauswahl).
 
-## Lernwelt „LearnSum Abi“ (23.12., Branch `claude/modest-archimedes-w4xoap`)
-Eigene Übergabe mit offenen Punkten: `lernwelt/UEBERGABE.md`.
+## Lernwelt „LearnSum Abi“
+Liegt seit 23.12.2026 im eigenen Repo `gusk11/learnsum-lernpfade` (Vercel-Projekt `learnsum-lernpfade`). Hier nichts mehr dazu bauen.
 
 ## Offen / nächste Schritte
 - Wünsche Gustav (18.12.), noch offen: (Pause und seitenweiter Laserpointer sind gebaut, im Browser noch nicht durchgetestet.)

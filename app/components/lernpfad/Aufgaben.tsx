@@ -1,15 +1,11 @@
 'use client';
 
 import katex from 'katex';
-import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { MascotSay, mascot } from '@/app/components/Mascot';
 import { an } from '@/lib/vorname';
 import { Raum, type Szene } from './Raum';
-import { Becher, Protolyse, type BecherProps, type ProtolyseProps } from './Chemie';
 import { GOLD, Graph, PETROL, ROT, type Flaeche, type Kurve, type Linie, type Punkt, type Rechteck, type Text } from './Graph';
-
-const Animation = dynamic(() => import('@/app/components/animation/register').then((m) => m.Animation), { ssr: false, loading: () => <div className="h-64 rounded-2xl bg-[#f4f6f7] animate-pulse" /> });
 
 // Aufgabenarten eines Lernpfads. Jede Aufgabe meldet über onFertig, ob sie im ersten Versuch richtig war.
 
@@ -25,24 +21,16 @@ export type GraphBild = {
   schritt?: [number, number];
   hoehe?: number;
   titel?: string;
-  achseX?: string;
-  achseY?: string;
 };
 /** Ein Regler: name ist der Schlüssel in den Werten, label wird als Formel gezeigt */
 export type Regler = { name: string; label?: string; min: number; max: number; schritt: number; start: number; einheit?: string };
 export type Werte = Record<string, number>;
 /** ein 2D-Graph oder eine 3D-Szene */
-export type Darstellung = GraphBild | { raum: Szene } | { becher: BecherProps } | { protolyse: ProtolyseProps };
+export type Darstellung = GraphBild | { raum: Szene };
 type Bild = Darstellung | Darstellung[];
 
-/** lk: nur im Leistungskurs */
-export type Aufgabe = AufgabeArt & { lk?: boolean };
-type AufgabeArt =
+export type Aufgabe =
   | { typ: 'info'; titel: string; text: string; grafik?: Bild }
-  /** eine Animation aus animation/register.tsx, mit kurzem Satz davor */
-  | { typ: 'animation'; titel: string; text?: string; anim: string }
-  /** Rezept: Vorgehen in Schritten, dann ein Beispiel, das Schritt für Schritt aufgedeckt wird */
-  | { typ: 'rezept'; titel: string; wann: string; schritte: string[]; beispiel?: { aufgabe: string; loesung: string[] } }
   /** Erklären mit Reglern: nicht gewertet */
   | { typ: 'entdecken'; titel: string; text: string; regler: Regler[]; bild: (p: Werte) => Bild; anzeige?: (p: Werte) => string; merke?: string }
   /** Regler so einstellen, dass pruefe(p) stimmt */
@@ -78,17 +66,7 @@ export function Bilder({ bild, className = '' }: { bild: Bild; className?: strin
   const liste = Array.isArray(bild) ? bild : [bild];
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      {liste.map((g, i) =>
-        'raum' in g ? (
-          <Raum key={i} {...g.raum} />
-        ) : 'becher' in g ? (
-          <Becher key={i} {...g.becher} />
-        ) : 'protolyse' in g ? (
-          <Protolyse key={i} {...g.protolyse} />
-        ) : (
-          <Graph key={i} {...g} className="border border-[var(--line)]" />
-        ),
-      )}
+      {liste.map((g, i) => ('raum' in g ? <Raum key={i} {...g.raum} /> : <Graph key={i} {...g} className="border border-[var(--line)]" />))}
     </div>
   );
 }
@@ -202,20 +180,6 @@ export function AufgabeKarte({ a, vn, onFertig }: { a: Aufgabe; vn: string; onFe
           </button>
         </>
       )}
-      {a.typ === 'animation' && (
-        <>
-          <div className="text-xs uppercase tracking-widest text-[var(--steel)] mb-2">Anschauen</div>
-          <h2 className="text-2xl mb-2" style={{ fontFamily: 'var(--f-head)' }}>
-            <Tex text={a.titel} />
-          </h2>
-          {a.text && <p className="text-[16px] leading-relaxed text-[#34363a] mb-3"><Tex text={a.text} /></p>}
-          <Animation id={a.anim} />
-          <button onClick={() => onFertig(true)} className="mt-5 w-full okto-dark py-3 rounded-xl font-medium">
-            Weiter
-          </button>
-        </>
-      )}
-      {a.typ === 'rezept' && <Rezept a={a} onFertig={() => onFertig(true)} />}
       {a.typ === 'entdecken' && <Entdecken a={a} onFertig={() => onFertig(true)} />}
       {a.typ === 'anpassen' && <Anpassen a={a} gesperrt={ergebnis !== null} onAntwort={pruefe} />}
       {a.typ === 'graphwahl' && <GraphWahl a={a} gesperrt={ergebnis !== null} versuch={versuche} onAntwort={pruefe} />}
@@ -227,51 +191,6 @@ export function AufgabeKarte({ a, vn, onFertig }: { a: Aufgabe; vn: string; onFe
       {a.typ === 'tangente' && <Tangente a={a} gesperrt={ergebnis !== null} onAntwort={pruefe} />}
       {fb}
     </div>
-  );
-}
-
-/** Rezept: erst das Vorgehen, dann ein Beispiel zum Aufdecken */
-function Rezept({ a, onFertig }: { a: Extract<Aufgabe, { typ: 'rezept' }>; onFertig: () => void }) {
-  const [offen, setOffen] = useState(0);
-  const loesung = a.beispiel?.loesung ?? [];
-  const fertig = offen >= loesung.length;
-  return (
-    <>
-      <div className="text-xs uppercase tracking-widest text-[var(--steel)] mb-2">Rezept</div>
-      <h2 className="text-2xl mb-1" style={{ fontFamily: 'var(--f-head)' }}>
-        <Tex text={a.titel} />
-      </h2>
-      <p className="text-[15px] text-[#55595f] mb-3"><Tex text={a.wann} /></p>
-      <ol className="flex flex-col gap-2 mb-4">
-        {a.schritte.map((s, i) => (
-          <li key={i} className="flex gap-3 items-start text-[16px] leading-snug">
-            <span className="shrink-0 w-6 h-6 rounded-full bg-[#1F9CC0] text-white text-[12px] font-bold grid place-items-center mt-0.5">{i + 1}</span>
-            <span><Tex text={s} /></span>
-          </li>
-        ))}
-      </ol>
-      {a.beispiel && (
-        <div className="rounded-xl bg-[#f6f8f9] border border-[var(--line)] p-4">
-          <div className="text-xs uppercase tracking-widest text-[var(--steel)] mb-1">Beispiel</div>
-          <p className="text-[16px] mb-2"><Tex text={a.beispiel.aufgabe} /></p>
-          {loesung.slice(0, offen).map((l, i) => (
-            <p key={i} className="ls-pop text-[16px] leading-snug mt-1.5 flex gap-2">
-              <span className="text-[#1F9CC0] font-bold">{i + 1}.</span>
-              <span><Tex text={l} /></span>
-            </p>
-          ))}
-        </div>
-      )}
-      {fertig ? (
-        <button onClick={onFertig} className="mt-5 w-full okto-dark py-3 rounded-xl font-medium" autoFocus>
-          Verstanden
-        </button>
-      ) : (
-        <button onClick={() => setOffen(offen + 1)} className="mt-5 w-full rounded-xl py-3 font-medium border border-[#1F9CC0] text-[#1F9CC0]" autoFocus>
-          {offen === 0 ? 'Beispiel lösen' : 'Nächster Schritt'}
-        </button>
-      )}
-    </>
   );
 }
 
@@ -526,7 +445,7 @@ function GraphWahl({ a, gesperrt, versuch, onAntwort }: { a: Extract<Aufgabe, { 
               className={`relative p-1.5 rounded-xl border-2 transition-colors ${zeig ? (ok ? 'border-[#2f6e45] bg-[#e8f5ea]' : 'border-[#c44] bg-[#fbeae7]') : 'border-[var(--line)] bg-white hover:border-[var(--ink)]'}`}
               aria-label={`Graph ${String.fromCharCode(65 + k)}`}
             >
-              {'raum' in g ? <Raum {...g.raum} hoehe={g.raum.hoehe ?? 240} /> : 'becher' in g || 'protolyse' in g ? <Bilder bild={g} /> : <Graph {...g} hoehe={g.hoehe ?? 220} />}
+              {'raum' in g ? <Raum {...g.raum} hoehe={g.raum.hoehe ?? 240} /> : <Graph {...g} hoehe={g.hoehe ?? 220} />}
               <span className="absolute top-2 right-2.5 text-sm font-bold text-[var(--ink)] bg-white/90 rounded-md px-1.5">{String.fromCharCode(65 + k)}</span>
             </button>
           );
