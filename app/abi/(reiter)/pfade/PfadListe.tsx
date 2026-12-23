@@ -25,7 +25,7 @@ export function PfadListe({ faecher }: { faecher: F[] }) {
       )}
       {[...new Set(f.pfade.map((p) => p.stufe))].map((stufe) => (
         <section key={stufe} className="flex flex-col gap-3">
-          <h2 className="text-xs uppercase tracking-widest text-[var(--steel)] mt-2">{stufe === '11/12' ? `Abitur · ${f.kurs}` : `Grundlagen · Klasse ${stufe}`}</h2>
+          <h2 className="text-xs uppercase tracking-widest text-[var(--steel)] mt-2">{stufe === '11/12' ? `Abitur · ${f.kurs}` : stufe === 'G' ? 'Grundlagen fürs Abi' : `Grundlagen · Klasse ${stufe}`}</h2>
           {f.pfade
             .filter((p) => p.stufe === stufe)
             .map((p, k) => (

@@ -5,6 +5,7 @@ import { Gleichgewicht } from './szenen/chemie';
 import { Ionenbindung } from './szenen/chemie8';
 import { GalvanischeZelle } from './szenen/elektrochemie';
 import { Hauptsatz } from './szenen/hauptsatz';
+import { FlaecheZwischen, IntegralSymmetrie, Rotationskoerper, SinusStamm, SolarSumme, StammfunktionC, TankBilanz, TankFuellen } from './szenen/integral';
 import { Pythagoras } from './szenen/geometrie';
 import { Titration } from './szenen/titration';
 import { PhZehn } from './szenen/vergleich';
@@ -35,6 +36,14 @@ export const ANIMATIONEN: Record<string, () => React.ReactNode> = {
   pythagoras: () => <Pythagoras />,
   'galvanische-zelle': () => <GalvanischeZelle />,
   hauptsatz: () => <Hauptsatz />,
+  'stammfunktion-c': () => <StammfunktionC />,
+  'sinus-stamm': () => <SinusStamm />,
+  tank: () => <TankFuellen />,
+  'tank-bilanz': () => <TankBilanz />,
+  'solar-summe': () => <SolarSumme />,
+  'integral-symmetrie': () => <IntegralSymmetrie />,
+  'flaeche-zwischen': () => <FlaecheZwischen />,
+  rotationskoerper: () => <Rotationskoerper />,
 };
 
 export function Animation({ id }: { id: string }) {

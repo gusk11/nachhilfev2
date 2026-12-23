@@ -21,11 +21,11 @@ Baue den Lernpfad `<id>` („<Titel>“) der LearnSum-Lernwelt fertig. Arbeite a
 
 **Fertig** ist der Pfad erst, wenn „Fertig heißt“ aus der Vorlage stimmt.
 
-**Antwort (höchstens 20 Zeilen):** Stationen mit Anzahl der Elemente, Ergebnis der drei Prüfbefehle, was nicht geprüft ist, neue Animationen, offene Fragen und neue Merksatz-Vorschläge.
+**Antwort (höchstens 20 Zeilen):** zuerst der Link zur Abnahmeseite `/lernwelt-vorschau/abnahme/<id>` auf der Vercel-Vorschau des Branches, dann Stationen mit Anzahl der Elemente, Ergebnis der drei Prüfbefehle, was nicht geprüft ist, neue Animationen, offene Fragen und neue Merksatz-Vorschläge.
 
 ---
 ## Ablauf
 1. Höchstens 3 bis 4 Pfade gleichzeitig, sonst kommt die Durchsicht nicht hinterher.
 2. Danach liest die Hauptsitzung jeden Pfad gegen und rechnet Stichproben nach. Ein Agentenbericht ist kein Beweis.
 3. Dabei alle neuen Animationen auf einheitlichen Stil ansehen.
-4. Gustav schaut den Pfad an. Erst nach seinem Ja geht etwas auf `main`.
+4. Gustav nimmt den Pfad über die Abnahmeseite ab (siehe `VORLAGEN.md`, „Abnahme“). Erst nach seinem Ja geht etwas auf `main`.

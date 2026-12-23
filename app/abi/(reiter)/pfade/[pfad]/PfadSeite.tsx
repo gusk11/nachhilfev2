@@ -84,7 +84,7 @@ export function PfadSeite({
       <div className="grid grid-cols-1 gap-4 lg:gap-6 lg:grid-cols-[320px_minmax(0,1fr)] items-start">
       <section className="rounded-2xl bg-white border border-[var(--line)] p-5 lg:sticky lg:top-20">
         <Link href="/abi/pfade" className="text-xs uppercase tracking-widest text-[var(--steel)]">
-          ← Pfade · {pfad.stufe === '11/12' ? kurs : `Klasse ${pfad.stufe}`}
+          ← Pfade · {pfad.stufe === '11/12' ? kurs : pfad.stufe === 'G' ? 'Grundlagen' : `Klasse ${pfad.stufe}`}
         </Link>
         <div className="flex items-center gap-3 mt-1">
           <h1 className="flex-1 text-2xl" style={{ fontFamily: 'var(--f-head)' }}>

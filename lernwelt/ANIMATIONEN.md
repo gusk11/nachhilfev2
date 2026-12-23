@@ -96,3 +96,4 @@ A7. **Besondere Punkte bleiben stehen** (Punkt mit kurzem Namen), sobald sie erk
 A8. **Vorwissen gehört in die Station**, nicht in die Animation. Höchstens ein Satz zur Erinnerung.
 A9. **Schluss: das ganze Bild mit den wichtigen Namen.** Merksatz nur aus `MERKSAETZE.md`. Vergleich mit einem zweiten Fall nur blass dahinter.
 A10. **So viele Schritte, wie der Vorgang braucht** (meist 4 bis 7), je Schritt ein kurzer Satz.
+A11. **Alltagsbezug sichtbar machen.** Auto, Tank, Haus oder Akku werden gezeichnet und laufen gleichzeitig mit dem Graphen, mit denselben Zahlen und Farben. Bezugspunkte (Ampel, „3 m davor“) stehen im Bild. Einfache Form, höchstens ein solches Bild je Szene, über, unter oder neben dem Graphen. Vorlagen: `stammfunktion-c`, `solar-summe`, `tank` in `szenen/integral.tsx`. (Gustav, 23.12.2026)
