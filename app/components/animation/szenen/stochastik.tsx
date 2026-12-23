@@ -1,6 +1,6 @@
 'use client';
 
-import { Buehne, fenster, sanft } from '../Zeit';
+import { Buehne, K, fenster, sanft, tz } from '../Zeit';
 
 // Stochastik: Galton-Brett, Binomialverteilung. Zufall mit festem Startwert, damit jede Schleife gleich aussieht.
 
@@ -43,9 +43,9 @@ export function GaltonBrett({ variante = 'bunt' }: { variante?: 'bunt' | 'konfet
       dauer={dauer}
       standbild={0.85}
       schritte={[
-        { ab: 0, text: 'Jede Kugel trifft auf 8 Nägel und fällt jeweils mit p = 0,5 nach links oder rechts.' },
-        { ab: 4, text: 'Die Anzahl k der Rechts-Sprünge bestimmt das Fach: 0 bis 8.' },
-        { ab: 10.5, text: 'Gestrichelt: was B(8; 0,5) erwartet, P(X = k) = (8 über k) · 0,5⁸. Die Stichprobe weicht nur wenig ab.' },
+        { ab: 0, text: 'Jede Kugel trifft auf 8 Nägel und fällt jeweils mit $p=0{,}5$ nach links oder rechts.' },
+        { ab: 4, text: 'Die Anzahl $k$ der Rechts-Sprünge bestimmt das Fach: $0$ bis $8$.' },
+        { ab: 10.5, text: 'Gestrichelt: was $B(8;\\,0{,}5)$ erwartet, $P(X=k)=\\binom{8}{k}\\cdot 0{,}5^8$. Die Stichprobe weicht nur wenig ab.' },
       ]}
     >
       {(t) => {
@@ -134,9 +134,9 @@ export function GrosseZahlen() {
       standbild={0.85}
       schritte={[
         { ab: 0, text: 'Ein Würfel wird immer wieder geworfen. Gezählt wird, wie oft eine Sechs fällt.' },
-        { ab: 2, text: 'Am Anfang schwankt die relative Häufigkeit h stark: Nach 10 Würfen ist h = 0,4.' },
-        { ab: 5.5, text: 'Der Trichter zeigt, wo h in 95 % der Fälle liegt: p ± 1,96·√(p(1 − p)/n). Er wird enger.' },
-        { ab: 10, text: 'Für große n stabilisiert sich h bei der Wahrscheinlichkeit p = 1/6 ≈ 0,167.' },
+        { ab: 2, text: 'Am Anfang schwankt die relative Häufigkeit $h$ stark: Nach 10 Würfen ist $h=0{,}4$.' },
+        { ab: 5.5, text: 'Der Trichter zeigt, wo $h$ in 95 % der Fälle liegt: $p \\pm 1{,}96\\sqrt{\\frac{p(1-p)}{n}}$. Er wird enger.' },
+        { ab: 10, text: 'Für große $n$ stabilisiert sich $h$ bei der Wahrscheinlichkeit $p=\\frac16\\approx 0{,}167$.' },
       ]}
     >
       {(t) => {
@@ -177,7 +177,7 @@ export function GrosseZahlen() {
               ))}
             </div>
             <div className="text-center text-[15px] mt-1">
-              n = <b>{n}</b> · Sechsen: <b>{sechsen}</b> · h = <b style={{ color: '#e4572e' }}>{zk(HAEUF[n - 1])}</b>
+              <K tex={`n = ${n} \\qquad \\text{Sechsen: } ${sechsen} \\qquad h = \\textcolor{#e4572e}{${tz(zk(HAEUF[n - 1]))}}`} />
             </div>
           </>
         );
@@ -202,10 +202,10 @@ export function BinomialSigma() {
       dauer={dauer}
       standbild={0.9}
       schritte={[
-        { ab: 0, text: 'X ~ B(n; 0,3). Erwartungswert μ = n·p, Standardabweichung σ = √(n·p·(1 − p)).' },
-        { ab: 2.5, text: 'Wächst n, wandert μ nach rechts. Die Verteilung wird breiter und flacher.' },
-        { ab: 8, text: 'Die farbigen Säulen liegen in [μ − 2σ; μ + 2σ]. Zusammen ergeben sie immer etwa 95 %.' },
-        { ab: 11.5, text: 'Faustregel (für σ > 3): P(|X − μ| ≤ 2σ) ≈ 95,4 %.' },
+        { ab: 0, text: '$X \\sim B(n;\\,0{,}3)$. Erwartungswert $\\mu = n\\cdot p$, Standardabweichung $\\sigma=\\sqrt{n\\cdot p\\cdot(1-p)}$.' },
+        { ab: 2.5, text: 'Wächst $n$, wandert $\\mu$ nach rechts. Die Verteilung wird breiter und flacher.' },
+        { ab: 8, text: 'Die farbigen Säulen liegen in $[\\mu-2\\sigma;\\,\\mu+2\\sigma]$. Zusammen ergeben sie immer etwa 95 %.' },
+        { ab: 11.5, text: 'Faustregel (für $\\sigma>3$): $P(|X-\\mu|\\le 2\\sigma)\\approx 95{,}4\\,\\%$.' },
       ]}
     >
       {(t) => {
@@ -241,9 +241,9 @@ export function BinomialSigma() {
               ))}
             </svg>
             <div className="grid grid-cols-3 text-center text-sm mt-1">
-              <div>n = <b>{n}</b></div>
-              <div>σ = <b>{zk(sigma, 2)}</b></div>
-              <div style={{ color: band > 0 ? '#5b5fc7' : undefined }}>{band > 0 ? <>P = <b>{zk(drin * 100, 1)} %</b></> : <>μ = <b>{zk(mu, 1)}</b></>}</div>
+              <K tex={`n = ${n}`} />
+              <K tex={`\\sigma = ${tz(zk(sigma, 2))}`} />
+              <K tex={band > 0 ? `\\textcolor{#5b5fc7}{P = ${tz(zk(drin * 100, 1))}\\,\\%}` : `\\mu = ${tz(zk(mu, 1))}`} />
             </div>
           </>
         );

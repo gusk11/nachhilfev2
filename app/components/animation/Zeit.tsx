@@ -1,5 +1,6 @@
 'use client';
 
+import katex from 'katex';
 import { useEffect, useRef, useState } from 'react';
 
 // Zeitsteuerung für Animationen: läuft in Schleife, nur wenn sichtbar; bei „weniger Bewegung“ ein Standbild.
@@ -27,13 +28,24 @@ export function bahn(t: number, punkte: [number, number][]) {
 }
 
 /** Koordinaten wie P(3|−1|4) nie umbrechen */
+/** Formel mit KaTeX (für Messwerte unter dem Bild). Farben mit \\textcolor{#hex}{…} */
+export function K({ tex, className }: { tex: string; className?: string }) {
+  return <span className={`anim-k whitespace-nowrap ${className ?? ''}`} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
+}
+/** Zahl als TeX: Dezimalkomma ohne Abstand, echtes Minus */
+export const tz = (v: string | number) => String(v).replace(/,/g, '{,}').replace(/−/g, '-');
+
+/** Schritt-Text: $…$ wird mit KaTeX gesetzt (bricht nie um), im Fließtext bleiben Zahl und Einheit zusammen */
 function Satz({ text }: { text: string }) {
   return (
     <>
-      {text
-        // Zahl und Einheit (95,4 %, 30 s, 76,4°) bleiben zusammen
-        .replace(/(\d) (%|s\b|ml\b|mol\b|g\b)/g, '$1\u00a0$2')
-        .split(/([A-Za-z]′?\([^)]*\))/).map((teil, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{teil}</span> : teil))}
+      {text.split(/(\$[^$]+\$)/g).map((teil, i) =>
+        teil.length > 2 && teil.startsWith('$') && teil.endsWith('$') ? (
+          <span key={i} className="whitespace-nowrap" dangerouslySetInnerHTML={{ __html: katex.renderToString(teil.slice(1, -1), { throwOnError: false }) }} />
+        ) : (
+          <span key={i}>{teil.replace(/(\d) (%|s\b|ml\b|mol\b|g\b)/g, '$1\u00a0$2')}</span>
+        ),
+      )}
     </>
   );
 }

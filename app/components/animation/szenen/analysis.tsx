@@ -1,7 +1,7 @@
 'use client';
 
 import { Graph } from '@/app/components/lernpfad/Graph';
-import { Buehne, bahn, fenster, lerp, sanft } from '../Zeit';
+import { Buehne, K, bahn, tz, fenster, lerp, sanft } from '../Zeit';
 
 // Analysis: Ableitung und Integral als Bewegung. Farben: f Petrol, f′ Grün, Bewegtes Gold, negative Fläche Rot.
 const PETROL = '#2f6f84', GOLD = '#c98a22', GRUEN = '#2f8a55', ROT = '#d24b3a', LILA = '#7b4fc9';
@@ -23,9 +23,9 @@ export function SekanteTangente() {
       dauer={12}
       standbild={0.8}
       schritte={[
-        { ab: 0, text: 'Die Sekante durch P(1|0,5) und Q(1 + h|f(1 + h)) hat die Steigung (f(1 + h) − f(1)) / h.' },
-        { ab: 2.5, text: 'Q rückt an P heran: h wird kleiner, die Sekante dreht sich.' },
-        { ab: 7, text: 'Für h → 0 wird die Sekante zur Tangente: f′(1) = 1.' },
+        { ab: 0, text: 'Die Sekante durch $P(1\\,|\\,0{,}5)$ und $Q(1+h\\,|\\,f(1+h))$ hat die Steigung $\\frac{f(1+h)-f(1)}{h}$.' },
+        { ab: 2.5, text: '$Q$ rückt an $P$ heran: $h$ wird kleiner, die Sekante dreht sich.' },
+        { ab: 7, text: 'Für $h \\to 0$ wird die Sekante zur Tangente: $f\'(1) = 1$.' },
       ]}
     >
       {(t) => {
@@ -45,7 +45,7 @@ export function SekanteTangente() {
               texte={h > 0.3 ? [{ x: x0 + h / 2, y: f(x0) - 0.35, text: 'h', farbe: '#5f5f5c', mitte: true }] : []}
             />
             <div className="mt-2 text-center text-[15px]">
-              h = <b>{z(h)}</b> · Steigung m = <b style={{ color: tangente ? GRUEN : GOLD }}>{z(m, 3)}</b>
+              <K tex={`h = ${tz(z(h))} \\qquad m = \\textcolor{${tangente ? GRUEN : GOLD}}{${tz(z(m, 3))}}`} />
             </div>
           </>
         );
@@ -69,13 +69,13 @@ export function AbleitungEntsteht() {
       dauer={dauer}
       standbild={0.43}
       schritte={[
-        { ab: 0, text: 'Ein Punkt fährt über den Graphen von f. Die Tangente zeigt die Steigung.' },
-        { ab: 0.6, text: 'f steigt: Die Steigung ist positiv, f′ liegt über der x-Achse.' },
-        { ab: A_HOCH[0], text: 'Hochpunkt bei x = −1: waagerechte Tangente, f′(−1) = 0.' },
-        { ab: A_HOCH[1], text: 'f fällt: f′ liegt unter der x-Achse.' },
-        { ab: A_WENDE[0], text: 'Bei x = 0 fällt f am stärksten (Wendestelle): Tiefpunkt von f′.' },
-        { ab: A_TIEF[0], text: 'Tiefpunkt bei x = 1: wieder f′(1) = 0. Danach steigt f, also f′ > 0.' },
-        { ab: A_ENDE, text: 'Extremstellen von f sind Nullstellen von f′, Wendestellen von f sind Extremstellen von f′.' },
+        { ab: 0, text: 'Ein Punkt fährt über den Graphen von $f$. Die Tangente zeigt die Steigung.' },
+        { ab: 0.6, text: '$f$ steigt: Die Steigung ist positiv, $f\'$ liegt über der $x$-Achse.' },
+        { ab: A_HOCH[0], text: 'Hochpunkt bei $x=-1$: waagerechte Tangente, $f\'(-1)=0$.' },
+        { ab: A_HOCH[1], text: '$f$ fällt: $f\'$ liegt unter der $x$-Achse.' },
+        { ab: A_WENDE[0], text: 'Bei $x=0$ fällt $f$ am stärksten (Wendestelle): Tiefpunkt von $f\'$.' },
+        { ab: A_TIEF[0], text: 'Tiefpunkt bei $x=1$: wieder $f\'(1)=0$. Danach steigt $f$, also $f\'>0$.' },
+        { ab: A_ENDE, text: 'Extremstellen von $f$ sind Nullstellen von $f\'$, Wendestellen von $f$ sind Extremstellen von $f\'$.' },
       ]}
     >
       {(t) => {
@@ -103,7 +103,7 @@ export function AbleitungEntsteht() {
               punkte={[{ x, y: m, farbe }]}
             />
             <div className="text-center text-[15px] mt-1">
-              Steigung f′({z(x, 1)}) = <b style={{ color: farbe }}>{z(m, 2)}</b>
+              <K tex={`f'(${tz(z(x, 1))}) = \\textcolor{${farbe}}{${tz(z(m, 2))}}`} />
             </div>
           </>
         );
@@ -123,9 +123,9 @@ export function RiemannSummen() {
       dauer={13}
       standbild={0.9}
       schritte={[
-        { ab: 0, text: 'Die Fläche unter f auf [0; 3] wird mit Rechtecken angenähert: unten Untersumme, oben Obersumme.' },
+        { ab: 0, text: 'Die Fläche unter $f$ auf $[0;\\,3]$ wird mit Rechtecken angenähert: unten Untersumme, oben Obersumme.' },
         { ab: 2.5, text: 'Mehr und schmalere Rechtecke: Der Unterschied (gold) wird kleiner.' },
-        { ab: 9.5, text: 'Für n → ∞ treffen sich beide im Integral: ∫₀³ f(x) dx = 4,2.' },
+        { ab: 9.5, text: 'Für $n \\to \\infty$ treffen sich beide im Integral: $\\int_0^3 f(x)\\,\\mathrm dx = 4{,}2$.' },
       ]}
     >
       {(t) => {
@@ -145,11 +145,11 @@ export function RiemannSummen() {
           <>
             <Graph x={[-0.4, 3.4]} y={[-0.4, 3.6]} hoehe={250} rechtecke={unter} kurven={[{ f, farbe: PETROL, breite: 2.6, label: 'f', labelX: 3.1 }]} />
             <div className="mt-2 grid grid-cols-3 text-center text-sm">
-              <div>n = <b>{n}</b></div>
-              <div style={{ color: PETROL }}>U = <b>{z(U, 3)}</b></div>
-              <div style={{ color: GOLD }}>O = <b>{z(O, 3)}</b></div>
+              <K tex={`n = ${n}`} />
+              <K tex={`\\textcolor{${PETROL}}{U = ${tz(z(U, 3))}}`} />
+              <K tex={`\\textcolor{${GOLD}}{O = ${tz(z(O, 3))}}`} />
             </div>
-            <div className="text-center text-xs text-[var(--muted)] mt-0.5">Differenz O − U = {z(O - U, 3)} · exakt {z(exakt)}</div>
+            <div className="text-center text-xs text-[var(--muted)] mt-0.5"><K tex={`O - U = ${tz(z(O - U, 3))} \\qquad \\int_0^3 f(x)\\,\\mathrm dx = ${tz(z(exakt))}`} /></div>
           </>
         );
       }}
@@ -171,12 +171,12 @@ export function Integralfunktion() {
       dauer={14}
       standbild={0.55}
       schritte={[
-        { ab: 0, text: 'I(x) = ∫₀ˣ f(t) dt mit f(t) = 1,5·cos t: Die Fläche von 0 bis x wird mitgezählt.' },
-        { ab: 0.6, text: 'Fläche über der Achse zählt positiv: I wächst.' },
-        { ab: I_HALT[0], text: 'Bei x = π/2 wechselt f das Vorzeichen: I hat dort ein Maximum.' },
-        { ab: I_HALT[1] + 0.2, text: 'Fläche unter der Achse zählt negativ (rot): I nimmt ab, bei x = π ist I wieder 0.' },
-        { ab: I_HALT[2], text: 'Bei x = 3π/2 ist I minimal. Danach kommt wieder positive Fläche dazu.' },
-        { ab: I_ENDE, text: 'Es gilt I′ = f: Nullstellen von f sind Extremstellen von I.' },
+        { ab: 0, text: '$I(x)=\\int_0^x f(t)\\,\\mathrm dt$ mit $f(t)=1{,}5\\cos t$: Die Fläche von $0$ bis $x$ wird mitgezählt.' },
+        { ab: 0.6, text: 'Fläche über der Achse zählt positiv: $I$ wächst.' },
+        { ab: I_HALT[0], text: 'Bei $x=\\frac{\\pi}{2}$ wechselt $f$ das Vorzeichen: $I$ hat dort ein Maximum.' },
+        { ab: I_HALT[1] + 0.2, text: 'Fläche unter der Achse zählt negativ (rot): $I$ nimmt ab, bei $x=\\pi$ ist $I$ wieder $0$.' },
+        { ab: I_HALT[2], text: 'Bei $x=\\frac{3\\pi}{2}$ ist $I$ minimal. Danach kommt wieder positive Fläche dazu.' },
+        { ab: I_ENDE, text: 'Es gilt $I\'=f$: Nullstellen von $f$ sind Extremstellen von $I$.' },
       ]}
     >
       {(t) => {
@@ -195,7 +195,7 @@ export function Integralfunktion() {
             <Graph x={[-0.4, 6.7]} y={[-1.8, 1.8]} hoehe={160} flaechen={flaechen} kurven={[{ f, farbe: PETROL, label: 'f', labelX: 6.4 }]} linien={[{ x1: x, y1: -1.8, x2: x, y2: 1.8, farbe: GOLD, breite: 1.6 }]} />
             <Graph x={[-0.4, 6.7]} y={[-1.8, 1.8]} hoehe={160} className="mt-1" kurven={[{ f: (u) => (u <= x ? I(u) : NaN), farbe: LILA, breite: 2.6, label: 'I', labelX: 0.2 }]} punkte={[{ x, y: I(x), farbe: GOLD }]} />
             <div className="text-center text-[15px] mt-1">
-              I({z(x, 2)}) = <b style={{ color: Math.abs(I(x)) < 0.005 ? LILA : I(x) > 0 ? PETROL : ROT }}>{z(I(x), 2)}</b>
+              <K tex={`I(${tz(z(x, 2))}) = \\textcolor{${Math.abs(I(x)) < 0.005 ? LILA : I(x) > 0 ? PETROL : ROT}}{${tz(z(I(x), 2))}}`} />
             </div>
           </>
         );

@@ -1,6 +1,6 @@
 'use client';
 
-import { Buehne, fenster, sanft } from '../Zeit';
+import { Buehne, K, fenster, sanft, tz } from '../Zeit';
 import { FARBEN, Raum3D, add, dot, einheit, kreuz, misch, mul, sub, type Obj, type Stil, type V3 } from '../Raum3D';
 
 // Vektorgeometrie: Spiegelung, Abstand, Lagebeziehungen. Zahlen so gewählt, dass alles glatt aufgeht.
@@ -27,12 +27,12 @@ export function SpiegelungPunkt({ stil = 'buch' }: { stil?: Stil }) {
       standbild={0.62}
       dunkel={stil === 'neon'}
       schritte={[
-        { ab: 0, text: 'Ebene E: x₁ − 2x₂ + 2x₃ = 4 und der Punkt P(3|−1|4).' },
-        { ab: 2, text: 'Der Normalenvektor n = (1|−2|2) steht senkrecht auf E. |n| = 3.' },
-        { ab: 4, text: 'Die Lotgerade durch P läuft in Richtung n: g: x = P + t·n.' },
-        { ab: 5.5, text: 'P wandert auf der Lotgeraden bis zur Ebene: Lotfußpunkt F(2|1|2), bei t = −1.' },
-        { ab: 8, text: 'Genauso weit weiter (t = −2): Spiegelpunkt P′(1|3|0).' },
-        { ab: 10.5, text: '|PF| = |FP′| = |n| = 3. Der Abstand von P zu E ist 3.' },
+        { ab: 0, text: 'Ebene $E\\colon x_1-2x_2+2x_3=4$ und der Punkt $P(3\\,|\\,{-1}\\,|\\,4)$.' },
+        { ab: 2, text: 'Der Normalenvektor $\\vec n=\\left(\\begin{smallmatrix}1\\\\-2\\\\2\\end{smallmatrix}\\right)$ steht senkrecht auf $E$, $|\\vec n|=3$.' },
+        { ab: 4, text: 'Die Lotgerade durch $P$ läuft in Richtung $\\vec n$: $g\\colon \\vec x=\\vec p+t\\cdot\\vec n$.' },
+        { ab: 5.5, text: '$P$ wandert auf der Lotgeraden bis zur Ebene: Lotfußpunkt $F(2\\,|\\,1\\,|\\,2)$ bei $t=-1$.' },
+        { ab: 8, text: 'Genauso weit weiter ($t=-2$): Spiegelpunkt $P\'(1\\,|\\,3\\,|\\,0)$.' },
+        { ab: 10.5, text: '$|\\overline{PF}|=|\\overline{FP\'}|=|\\vec n|=3$. Der Abstand von $P$ zu $E$ ist $3$.' },
       ]}
     >
       {(t) => {
@@ -70,7 +70,8 @@ export function SpiegelungPunkt({ stil = 'buch' }: { stil?: Stil }) {
 }
 
 const z = (v: number) => (Math.round(v * 100) / 100).toString().replace('.', ',').replace('-', '−');
-const fmt = (p: V3) => `(${p.map(z).join('|')})`;
+/** Punkt als TeX: (x | y | z) mit Dezimalkomma */
+const fmt = (p: V3) => `(${p.map((v) => tz(z(v))).join('\\,|\\,')})`;
 /** Rechteckiger Ebenenausschnitt um m, aufgespannt von den Richtungen a und b */
 const patch = (m: V3, a: V3, b: V3, la: number, lb: number): V3[] => {
   const A = mul(la, einheit(a)), B = mul(lb, einheit(b));
@@ -93,10 +94,10 @@ export function Durchstosspunkt({ stil = 'tiefe' }: { stil?: Stil }) {
       standbild={0.75}
       dunkel={stil === 'neon'}
       schritte={[
-        { ab: 0, text: 'E: x₁ − 2x₂ + 2x₃ = 4 und die Gerade g: x = (3|0|2) + t·(1|1|−1).' },
-        { ab: 2.5, text: 'Ein Punkt X(t) läuft auf g. Seine Koordinaten hängen von t ab: (3 + t|t|2 − t).' },
-        { ab: 6.5, text: 'Einsetzen in E: (3 + t) − 2t + 2(2 − t) = 4, also 7 − 3t = 4 und t = 1.' },
-        { ab: 9, text: 'Für t = 1 liegt X in E: Durchstoßpunkt S(4|1|1). Hinter E ist g gestrichelt.' },
+        { ab: 0, text: '$E\\colon x_1-2x_2+2x_3=4$ und $g\\colon \\vec x=\\left(\\begin{smallmatrix}3\\\\0\\\\2\\end{smallmatrix}\\right)+t\\cdot\\left(\\begin{smallmatrix}1\\\\1\\\\-1\\end{smallmatrix}\\right)$.' },
+        { ab: 2.5, text: 'Ein Punkt $X$ läuft auf $g$. Seine Koordinaten hängen von $t$ ab: $X(3+t\\,|\\,t\\,|\\,2-t)$.' },
+        { ab: 6.5, text: 'Einsetzen in $E$: $(3+t)-2t+2(2-t)=4$, also $7-3t=4$ und $t=1$.' },
+        { ab: 9, text: 'Für $t=1$ liegt $X$ in $E$: Durchstoßpunkt $S(4\\,|\\,1\\,|\\,1)$. Hinter $E$ ist $g$ gestrichelt.' },
       ]}
     >
       {(t) => {
@@ -115,8 +116,8 @@ export function Durchstosspunkt({ stil = 'tiefe' }: { stil?: Stil }) {
         return (
           <>
             <Raum3D objekte={o} stil={stil} L={6} schwenk={Math.sin((t / dauer) * Math.PI * 2) * 8} drehung={-15} neigung={35} hoehe={320} mitte={DS} zoom={1.1} pruefe={[DV]} pruefeEbene={[N]} />
-            <div className="text-center text-[15px] mt-1" style={{ color: F.text }}>
-              {t < 2.5 ? ' ' : auf ? <>S = <b style={{ color: F.lila }}>{fmt(DS)}</b></> : <>X = <b style={{ color: F.gold }}>{fmt(X)}</b> · Probe: {z(X[0] - 2 * X[1] + 2 * X[2])} {Math.abs(X[0] - 2 * X[1] + 2 * X[2] - 4) < 0.05 ? '=' : '≠'} 4</>}
+            <div className="text-center text-[13px] mt-1" style={{ color: F.text }}>
+              {t < 2.5 ? '\u00a0' : auf ? <K tex={`S\\textcolor{${F.lila}}{${fmt(DS)}}`} /> : <K tex={`X\\textcolor{${F.gold}}{${fmt(X)}} \\quad x_1 - 2x_2 + 2x_3 = ${tz(z(X[0] - 2 * X[1] + 2 * X[2]))} ${Math.abs(X[0] - 2 * X[1] + 2 * X[2] - 4) < 0.05 ? '=' : '\\neq'} 4`} />}
             </div>
           </>
         );
@@ -147,11 +148,11 @@ export function Schnittgerade({ stil = 'tiefe' }: { stil?: Stil }) {
       standbild={0.8}
       dunkel={stil === 'neon'}
       schritte={[
-        { ab: 0, text: 'E₁: x₁ − 2x₂ + 2x₃ = 4 mit n₁ = (1|−2|2).' },
-        { ab: 2, text: 'E₂: x₁ + x₂ = 3 mit n₂ = (1|1|0). Die Ebenen sind nicht parallel, also schneiden sie sich.' },
-        { ab: 5, text: 'Die Schnittgerade liegt in beiden Ebenen, also senkrecht zu n₁ und n₂: Richtung n₁ × n₂ = (−2|2|3).' },
-        { ab: 8.5, text: 'Mit dem gemeinsamen Punkt F(2|1|2): s: x = (2|1|2) + t·(−2|2|3).' },
-        { ab: 11, text: 'Schnittwinkel: cos α = |n₁ · n₂| / (|n₁| · |n₂|) = 1 / (3·√2), also α ≈ 76,4°.' },
+        { ab: 0, text: '$E_1\\colon x_1-2x_2+2x_3=4$ mit $\\vec n_1=\\left(\\begin{smallmatrix}1\\\\-2\\\\2\\end{smallmatrix}\\right)$.' },
+        { ab: 2, text: '$E_2\\colon x_1+x_2=3$ mit $\\vec n_2=\\left(\\begin{smallmatrix}1\\\\1\\\\0\\end{smallmatrix}\\right)$. Die Ebenen sind nicht parallel, also schneiden sie sich.' },
+        { ab: 5, text: 'Die Schnittgerade liegt in beiden Ebenen, also senkrecht zu $\\vec n_1$ und $\\vec n_2$: Richtung $\\vec n_1\\times\\vec n_2=\\left(\\begin{smallmatrix}-2\\\\2\\\\3\\end{smallmatrix}\\right)$.' },
+        { ab: 8.5, text: 'Mit dem gemeinsamen Punkt $F(2\\,|\\,1\\,|\\,2)$: $s\\colon \\vec x=\\left(\\begin{smallmatrix}2\\\\1\\\\2\\end{smallmatrix}\\right)+t\\cdot\\left(\\begin{smallmatrix}-2\\\\2\\\\3\\end{smallmatrix}\\right)$.' },
+        { ab: 11, text: 'Schnittwinkel: $\\cos\\alpha=\\frac{|\\vec n_1\\cdot\\vec n_2|}{|\\vec n_1|\\cdot|\\vec n_2|}=\\frac{1}{3\\sqrt2}$, also $\\alpha\\approx 76{,}4^\\circ$.' },
       ]}
     >
       {(t) => {
@@ -193,7 +194,7 @@ export function Spurpunkte({ stil = 'tiefe' }: { stil?: Stil }) {
   const S1: V3 = [6, 0, 0], S2: V3 = [0, 4, 0], S3: V3 = [0, 0, 2];
   const sp = [S1, S2, S3];
   const name = ['S₁', 'S₂', 'S₃'];
-  const txt = ['x₂ = x₃ = 0: 2x₁ = 12, also S₁(6|0|0).', 'x₁ = x₃ = 0: 3x₂ = 12, also S₂(0|4|0).', 'x₁ = x₂ = 0: 6x₃ = 12, also S₃(0|0|2).'];
+  const txt = ['$x_2=x_3=0$: $2x_1=12$, also $S_1(6\\,|\\,0\\,|\\,0)$.', '$x_1=x_3=0$: $3x_2=12$, also $S_2(0\\,|\\,4\\,|\\,0)$.', '$x_1=x_2=0$: $6x_3=12$, also $S_3(0\\,|\\,0\\,|\\,2)$.'];
   return (
     <Buehne
       titel="Spurpunkte und Spurdreieck"
@@ -201,9 +202,9 @@ export function Spurpunkte({ stil = 'tiefe' }: { stil?: Stil }) {
       standbild={0.8}
       dunkel={stil === 'neon'}
       schritte={[
-        { ab: 0, text: 'E: 2x₁ + 3x₂ + 6x₃ = 12. Spurpunkte sind die Schnittpunkte mit den Achsen.' },
+        { ab: 0, text: '$E\\colon 2x_1+3x_2+6x_3=12$. Spurpunkte sind die Schnittpunkte mit den Achsen.' },
         ...txt.map((text, i) => ({ ab: 1.5 + i * 2.2, text })),
-        { ab: 8.3, text: 'Die Verbindungslinien sind die Spurgeraden. Das Spurdreieck zeigt die Lage von E.' },
+        { ab: 8.3, text: 'Die Verbindungslinien sind die Spurgeraden. Das Spurdreieck zeigt die Lage von $E$.' },
       ]}
     >
       {(t) => {

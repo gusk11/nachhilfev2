@@ -13,6 +13,9 @@ Bausteine: `app/components/animation/Zeit.tsx` (Bühne, Zeitsteuerung) und `Raum
 5. **Weniger Bewegung:** Bei `prefers-reduced-motion` erscheint ein aussagekräftiges Standbild (`standbild`), das Abspielen ist dann eine bewusste Entscheidung.
 6. **Nur sichtbare Animationen laufen** (IntersectionObserver), damit das Handy nicht heiß wird.
 7. **Koordinaten und Formeln brechen nie um**, z. B. P(3|−1|4) bleibt zusammen.
+8a. **Formeln in LaTeX.** Schritt-Texte schreiben Formeln in `$…$`, die Bühne setzt sie mit KaTeX. Messwerte unter dem Bild laufen über `<K tex=…/>`, Zahlen über `tz()` (Dezimalkomma `{,}`, echtes Minus). Vektoren als Spalten (`smallmatrix`), Punkte als P(3 | −1 | 4). Nur Beschriftungen *im* SVG bleiben einfache Schrift.
+    *Gefunden:* Ableitungsstriche (f') brechen einfache Anführungszeichen im Code. `tz` darf nur auf Zahlen angewandt werden, sonst wird `\,` zerstört.
+8b. **Breitenprüfung automatisch:** `breite.js` spult jede Animation in 0,5-s-Schritten durch und meldet jede Formel, die aus der Karte ragt.
 8. **Beschriftungen bleiben im Bild** und überdecken sich nicht. Labels haben einen Rand in der Hintergrundfarbe.
 
 ## Farben haben eine Bedeutung (in allen Stilen gleich)

@@ -203,4 +203,5 @@ body.okto-skin :is(button, a).rounded-2xl { transition: transform .2s cubic-bezi
 
 /* Animations-Bühne */
 .anim-text { animation: anim-ein .35s ease-out; }
+.anim-text .katex, .anim-k .katex { font-size: 1.04em; }
 @keyframes anim-ein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
