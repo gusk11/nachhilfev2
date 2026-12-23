@@ -6,17 +6,17 @@ Ziel: Für jeden Pfad liegt ein geprüftes Dossier bereit. Wer den Pfad baut, mu
 | Paket | Pfade |
 |---|---|
 | 1 | mg1, mg2, mg3, mg4 (Grundlagen Mathe fürs Abi) |
-| 2 | cg1, cg2, cg3 (Grundlagen Chemie fürs Abi), c6 Energetik |
-| 3 | m1 Differentialrechnung, m7 Normalverteilung, m8 Beurteilende Statistik |
-| 4 | m2 Matrizen, m4 Abstände und Winkel, m9 Weitere Anwendungen |
-| 5 | c5 Säuren und Basen, c7 Elektrochemie, c3 Komplexverbindungen |
+| 2 | cg1, cg2, cg3 (Grundlagen Chemie fürs Abi), c6 Energetik, c4 Kinetik und Gleichgewicht |
+| 3 | m1 Differentialrechnung, m7 Normalverteilung, m8 Beurteilende Statistik, m5 Wahrscheinlichkeit |
+| 4 | m2 Matrizen, m4 Abstände und Winkel, m9 Weitere Anwendungen, m3 Vektoren |
+| 5 | c5 Säuren und Basen, c7 Elektrochemie, c3 Komplexverbindungen, c2 Redoxreaktionen |
 | 6 | c1 Atombau und Bindung, c8 Organik, c9 Kunst- und Naturstoffe, c10 Farbstoffe |
 | 7 | ma7-1, ma7-2, ma7-3, ma8-1, ma8-2 |
 | 8 | ma8-3, ma8-4, ma9-1, ma9-2, ma9-3, ma9-4 |
 | 9 | ch7-1, ch7-2, ch7-3, ch8-1, ch8-2 |
 | 10 | ch8-3, ch8-4, ch8-5, ch9-2, ch9-3, ch9-4 |
 
-Nicht dabei: m3, m5, c2, c4 (werden gerade gebaut), m6, ch9-1 (gebaut), Klasse 10 (später).
+Nicht dabei: m6, ch9-1 (gebaut), Klasse 10 (später).
 
 ## Quellen
 1. **Zuerst das Repo:** `lehrplan/lehrplan-mathe.md` oder `lehrplan-chemie.md` (maßgeblich für den Umfang), `THEMEN.md`, `PLAN-7-12.md` (Katalog), `lehrplan/abgleich-*.md`, `lehrplan/simpleclub-*.md` (nur Themenliste), Videoauswertungen `lehrplan/kanaele-*.md` und `auftraege/VIDEOANALYSE-ERGEBNIS-CODEX.md`. Stationen der Oberstufe und Grundlagen stehen in `lib/lernwelt/themen.ts`. Gibt es schon Inhalte (m1, c5, c7), diese lesen und die Lücken nennen.
