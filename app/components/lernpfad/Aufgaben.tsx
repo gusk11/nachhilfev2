@@ -56,7 +56,8 @@ export type Darstellung = GraphBild | { raum: Szene } | { becher: BecherProps } 
 export type Bild = Darstellung | Darstellung[];
 
 /** lk: nur im Leistungskurs · erklaerung: Mini-Erklärung nach der Lösung (sonst erscheint der Tipp) */
-export type Aufgabe = AufgabeArt & { lk?: boolean; erklaerung?: string };
+/** varianten: dieselbe Frage mit anderen Zahlen, von leicht nach normal. Kommen, wenn die Frage nicht auf Anhieb klappte. */
+export type Aufgabe = AufgabeArt & { lk?: boolean; erklaerung?: string; varianten?: Aufgabe[] };
 type AufgabeArt =
   | { typ: 'info'; titel: string; text: string; grafik?: Bild }
   /** eine Animation aus animation/register.tsx. ersatz und ersatzBild: solange es die Szene noch nicht gibt */
