@@ -30,7 +30,10 @@ export function bahn(t: number, punkte: [number, number][]) {
 function Satz({ text }: { text: string }) {
   return (
     <>
-      {text.split(/([A-Za-z]′?\([^)]*\))/).map((teil, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{teil}</span> : teil))}
+      {text
+        // Zahl und Einheit (95,4 %, 30 s, 76,4°) bleiben zusammen
+        .replace(/(\d) (%|s\b|ml\b|mol\b|g\b)/g, '$1\u00a0$2')
+        .split(/([A-Za-z]′?\([^)]*\))/).map((teil, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{teil}</span> : teil))}
     </>
   );
 }

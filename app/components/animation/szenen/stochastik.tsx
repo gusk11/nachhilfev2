@@ -105,3 +105,149 @@ export function GaltonBrett({ variante = 'bunt' }: { variante?: 'bunt' | 'konfet
     </Buehne>
   );
 }
+
+const zk = (v: number, n = 3) => (Math.round(v * 10 ** n) / 10 ** n).toString().replace('.', ',');
+
+// Gesetz der großen Zahlen: 600 Würfe, gezählt wird die Sechs.
+// Startwert 323 per Suche: am Anfang deutlich daneben (h₁₀ = 0,4), später ein paar Ausreißer aus dem 95-%-Trichter, am Ende nah an 1/6.
+const WUERFE = 600;
+const r1 = zufall(323);
+const AUGEN = Array.from({ length: WUERFE }, () => 1 + Math.floor(r1() * 6));
+const HAEUF: number[] = [];
+AUGEN.reduce((k, a, i) => {
+  const neu = k + (a === 6 ? 1 : 0);
+  HAEUF[i] = neu / (i + 1);
+  return neu;
+}, 0);
+
+export function GrosseZahlen() {
+  const dauer = 15;
+  const W = 340, H = 250, l = 34, r = 10, o = 12, u = 28;
+  const p = 1 / 6;
+  // Wurzel-Skala auf der n-Achse: die ersten Würfe bekommen Platz
+  const sx = (n: number) => l + (Math.sqrt(n) / Math.sqrt(WUERFE)) * (W - l - r);
+  const sy = (h: number) => o + (1 - h / 0.5) * (H - o - u);
+  return (
+    <Buehne
+      titel="Gesetz der großen Zahlen"
+      dauer={dauer}
+      standbild={0.85}
+      schritte={[
+        { ab: 0, text: 'Ein Würfel wird immer wieder geworfen. Gezählt wird, wie oft eine Sechs fällt.' },
+        { ab: 2, text: 'Am Anfang schwankt die relative Häufigkeit h stark: Nach 10 Würfen ist h = 0,4.' },
+        { ab: 5.5, text: 'Der Trichter zeigt, wo h in 95 % der Fälle liegt: p ± 1,96·√(p(1 − p)/n). Er wird enger.' },
+        { ab: 10, text: 'Für große n stabilisiert sich h bei der Wahrscheinlichkeit p = 1/6 ≈ 0,167.' },
+      ]}
+    >
+      {(t) => {
+        const n = Math.max(1, Math.round(WUERFE * sanft(fenster(t, 0.5, 10)) ** 2));
+        const trichter = sanft(fenster(t, 5.5, 6.5));
+        const pfad = HAEUF.slice(0, n).map((h, i) => `${i ? 'L' : 'M'}${sx(i + 1).toFixed(1)},${sy(h).toFixed(1)}`).join('');
+        const tr = (s: number) => Array.from({ length: 60 }, (_, i) => { const m = 1 + ((WUERFE - 1) * i * i) / 59 / 59; return `${i ? 'L' : 'M'}${sx(m).toFixed(1)},${sy(Math.max(0, Math.min(0.5, p + s * 1.96 * Math.sqrt((p * (1 - p)) / m)))).toFixed(1)}`; }).join('');
+        const letzte = AUGEN.slice(Math.max(0, n - 12), n);
+        const sechsen = Math.round(HAEUF[n - 1] * n);
+        return (
+          <>
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`relative Häufigkeit nach ${n} Würfen`}>
+              {[0.1, 0.2, 0.3, 0.4, 0.5].map((h) => (
+                <g key={h}>
+                  <line x1={l} x2={W - r} y1={sy(h)} y2={sy(h)} stroke="#e7e5df" />
+                  <text x={l - 5} y={sy(h) + 4} fontSize={10} textAnchor="end" fill="#8f8e89">{zk(h, 1)}</text>
+                </g>
+              ))}
+              {[1, 10, 50, 100, 200, 400, 600].map((m) => (
+                <text key={m} x={sx(m)} y={H - 10} fontSize={10} textAnchor="middle" fill="#8f8e89">{m}</text>
+              ))}
+              <text x={W - r} y={H - 0} fontSize={10} textAnchor="end" fill="#8f8e89">n</text>
+              {trichter > 0 && (
+                <path d={`${tr(1)}${tr(-1).replace('M', 'M')}`} fill="none" stroke="#5b5fc7" strokeOpacity={0.5 * trichter} strokeWidth={1.4} strokeDasharray="4 3" />
+              )}
+              <line x1={l} x2={W - r} y1={sy(p)} y2={sy(p)} stroke="#29bf9f" strokeWidth={1.6} />
+              <text x={sx(3)} y={sy(p) + 14} fontSize={11} fill="#1f9a80" fontWeight={600}>p = 1/6</text>
+              <line x1={l} x2={l} y1={o} y2={H - u} stroke="#2b2b28" />
+              <line x1={l} x2={W - r} y1={H - u} y2={H - u} stroke="#2b2b28" />
+              <path d={pfad} fill="none" stroke="#e4572e" strokeWidth={2} strokeLinejoin="round" />
+              <circle cx={sx(n)} cy={sy(HAEUF[n - 1])} r={4.5} fill="#e4572e" stroke="#fff" strokeWidth={1.5} />
+            </svg>
+            <div className="flex justify-center gap-1 mt-1" aria-hidden>
+              {letzte.map((a, i) => (
+                <span key={n - letzte.length + i} className="w-6 h-6 rounded-md grid place-items-center text-xs font-bold" style={{ background: a === 6 ? '#e4572e' : BUNT[a + 1], color: '#fff', opacity: 0.45 + (0.55 * (i + 1)) / letzte.length }}>
+                  {a}
+                </span>
+              ))}
+            </div>
+            <div className="text-center text-[15px] mt-1">
+              n = <b>{n}</b> · Sechsen: <b>{sechsen}</b> · h = <b style={{ color: '#e4572e' }}>{zk(HAEUF[n - 1])}</b>
+            </div>
+          </>
+        );
+      }}
+    </Buehne>
+  );
+}
+
+// Binomialverteilung B(n; 0,3) für wachsendes n mit 2σ-Umgebung
+export function BinomialSigma() {
+  const dauer = 15;
+  const p = 0.3;
+  const W = 340, H = 230, l = 12, r = 12, o = 14, u = 30;
+  const NMAX = 100;
+  const sx = (k: number) => l + ((k + 0.5) / (NMAX * 0.5 + 1)) * (W - l - r);
+  const yMax = 0.28;
+  const sy = (q: number) => o + (1 - q / yMax) * (H - o - u);
+  const stufen = [10, 20, 30, 50, 75, 100];
+  return (
+    <Buehne
+      titel="Binomialverteilung und σ-Regeln"
+      dauer={dauer}
+      standbild={0.9}
+      schritte={[
+        { ab: 0, text: 'X ~ B(n; 0,3). Erwartungswert μ = n·p, Standardabweichung σ = √(n·p·(1 − p)).' },
+        { ab: 2.5, text: 'Wächst n, wandert μ nach rechts. Die Verteilung wird breiter und flacher.' },
+        { ab: 8, text: 'Die farbigen Säulen liegen in [μ − 2σ; μ + 2σ]. Zusammen ergeben sie immer etwa 95 %.' },
+        { ab: 11.5, text: 'Faustregel (für σ > 3): P(|X − μ| ≤ 2σ) ≈ 95,4 %.' },
+      ]}
+    >
+      {(t) => {
+        const i = Math.min(stufen.length - 1, Math.floor(fenster(t, 0.8, 10.5) * stufen.length));
+        const n = stufen[i];
+        const mu = n * p, sigma = Math.sqrt(n * p * (1 - p));
+        const band = sanft(fenster(t, 8, 9));
+        const P = Array.from({ length: n + 1 }, (_, k) => binom(n, k) * p ** k * (1 - p) ** (n - k));
+        const lo = Math.ceil(mu - 2 * sigma), hi = Math.floor(mu + 2 * sigma);
+        const drin = P.slice(Math.max(0, lo), hi + 1).reduce((a, b) => a + b, 0);
+        const bw = Math.max(1.5, (W - l - r) / (NMAX * 0.5 + 1) - 1);
+        return (
+          <>
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`B(${n}; 0,3)`}>
+              {band > 0 && <rect x={sx(mu - 2 * sigma) - bw / 2} y={o} width={sx(mu + 2 * sigma) - sx(mu - 2 * sigma) + bw} height={H - o - u} fill="#5b5fc7" opacity={0.08 * band} rx={4} />}
+              {P.map((q, k) => {
+                if (k > NMAX * 0.5) return null;
+                const innen = k >= lo && k <= hi;
+                const farbe = band > 0 && innen ? BUNT[Math.round(((k - lo) / Math.max(1, hi - lo)) * 8)] : band > 0 ? '#cfcdc6' : '#2e86ab';
+                return <rect key={k} x={sx(k) - bw / 2} y={sy(q)} width={bw} height={sy(0) - sy(q)} fill={farbe} rx={1} />;
+              })}
+              <line x1={sx(mu)} x2={sx(mu)} y1={o} y2={H - u} stroke="#2b2b28" strokeDasharray="3 3" />
+              <text x={sx(mu)} y={o + 2} dy={8} dx={4} fontSize={11} fill="#2b2b28" fontWeight={600}>μ = {zk(mu, 1)}</text>
+              {band > 0 && (
+                <g opacity={band}>
+                  <line x1={sx(mu - 2 * sigma)} x2={sx(mu + 2 * sigma)} y1={H - u + 8} y2={H - u + 8} stroke="#5b5fc7" strokeWidth={1.4} />
+                  <text x={sx(mu - 2 * sigma) + 4} y={o + 30} fontSize={10.5} fill="#5b5fc7" fontWeight={600}>μ ± 2σ</text>
+                </g>
+              )}
+              <line x1={l} x2={W - r} y1={sy(0)} y2={sy(0)} stroke="#2b2b28" />
+              {[0, 10, 20, 30, 40, 50].map((k) => (
+                <text key={k} x={sx(k)} y={H - 4} fontSize={10} textAnchor="middle" fill="#8f8e89">{k}</text>
+              ))}
+            </svg>
+            <div className="grid grid-cols-3 text-center text-sm mt-1">
+              <div>n = <b>{n}</b></div>
+              <div>σ = <b>{zk(sigma, 2)}</b></div>
+              <div style={{ color: band > 0 ? '#5b5fc7' : undefined }}>{band > 0 ? <>P = <b>{zk(drin * 100, 1)} %</b></> : <>μ = <b>{zk(mu, 1)}</b></>}</div>
+            </div>
+          </>
+        );
+      }}
+    </Buehne>
+  );
+}

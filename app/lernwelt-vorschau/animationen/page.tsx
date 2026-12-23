@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { Durchstosspunkt, Schnittgerade, SpiegelungPunkt, Spurpunkte } from '@/app/components/animation/szenen/vektoren';
-import { GaltonBrett } from '@/app/components/animation/szenen/stochastik';
+import { BinomialSigma, GaltonBrett, GrosseZahlen } from '@/app/components/animation/szenen/stochastik';
 import { AbleitungEntsteht, Integralfunktion, RiemannSummen, SekanteTangente } from '@/app/components/animation/szenen/analysis';
 
 // Werkstatt für Animationen (nicht verlinkt). ?nur=<id> zeigt eine einzelne Animation (für Aufnahmen).
@@ -18,6 +18,8 @@ const ALLE: Record<string, React.ReactNode> = {
   'spiegel-buch': <SpiegelungPunkt stil="buch" />,
   'spiegel-tiefe': <SpiegelungPunkt stil="tiefe" />,
   'spiegel-neon': <SpiegelungPunkt stil="neon" />,
+  'grosse-zahlen': <GrosseZahlen />,
+  'binomial-sigma': <BinomialSigma />,
   'galton-bunt': <GaltonBrett variante="bunt" />,
   'galton-konfetti': <GaltonBrett variante="konfetti" />,
   'galton-ruhig': <GaltonBrett variante="ruhig" />,
