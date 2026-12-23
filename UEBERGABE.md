@@ -36,7 +36,7 @@ Repo: gusk11/nachhilfev2 · Next.js 16.2.6 (AGENTS.md beachten: Docs in node_mod
 - Test-User hat das Analysis-Deck (`content/learnsome/test/analysis.json`). Nico/Tilman: Decks in `content/learnsome/{nico,tilman}/` (Learn-Some-Tab, nicht Stundenauswahl).
 
 ## Lernwelt „LearnSum Abi“ (23.12., Branch `claude/modest-archimedes-w4xoap`)
-Eigene Übergabe mit offenen Punkten: `lernwelt/UEBERGABE.md`.
+Eigene Übergabe mit Stand und offenen Punkten: `lernwelt/UEBERGABE.md` (seit 23.12. abends auf `main`, Testlauf Kl. 7–12 wartet auf Freigabe).
 
 ## Offen / nächste Schritte
 - Wünsche Gustav (18.12.), noch offen: (Pause und seitenweiter Laserpointer sind gebaut, im Browser noch nicht durchgetestet.)
