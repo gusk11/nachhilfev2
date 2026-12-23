@@ -21,7 +21,7 @@ In einer Cloud-Sitzung entfällt der Arbeitsordner, dort reicht der eigene Branc
 - Regeln stehen in `VORLAGEN.md` (gemeinsam festgelegt). Kurz: Alltagsfrage als roter Faden, viel visualisieren und animieren, viele einfache Rechnungen, Rezept nur bei mehreren festen Schritten, kein „Wie im Abi“ in der Station.
 - Gefallen haben: Alltagsbeispiele und Bestandsaufgaben, Jonas' Rechenfehler, „Welcher Weg passt?“, die Merkliste der Stammfunktionen, Wurzeln und Brüche, der Aufbau mit der Tafel, das Zelldiagramm.
 - Nicht gefallen haben: überladene Bilder, zu viele Zeichen auf Teilchen, abgeschnittene Bilder oder Scrollen, mehrere Formeln in einer Zeile, unnötige Herleitungen, starres Schema.
-- Er schaut die Stationen selbst durch. Antworten an ihn: Deutsch, einfach, kurz.
+- Er nimmt je Pfad alle Animationen und Bilder ab, über `/lernwelt-vorschau/abnahme/<id>` (Regeln in `VORLAGEN.md`). Die Fragen prüfen die Agenten. Antworten an ihn: Deutsch, einfach, kurz.
 
 ## Stand
 | Pfad | Stand |

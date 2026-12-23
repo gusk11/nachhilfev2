@@ -17,3 +17,10 @@ Jede Frage hat Tipp und Erklärung und ist mit dem Vorherigen lösbar. Merksätz
 **Reihenfolge:** Erst werden die Pfade fertig. Karteikarten entstehen danach aus den fertigen Inhalten (je Karte eine konkrete Frage, kurze Antwort).
 
 **Fertig heißt:** Umfang passt zum Lehrplan, Zahlen sind nachgerechnet, `pruefe-pfade`, `tsc` und `eslint` laufen ohne neue Fehler, jede Station wurde am PC und in Handybreite durchgeklickt.
+
+## Abnahme (festgelegt am 23.12.2026)
+Gustav prüft nicht jede Frage, sondern alle Animationen und Bilder eines Pfads. Sie stehen gesammelt und nummeriert auf `/lernwelt-vorschau/abnahme/<id>` (A1, A2 … Animationen, B1, B2 … Bilder). Die Seite entsteht von selbst aus dem Pfad.
+
+- Wer einen Pfad baut, schickt am Ende den Link zu dieser Seite auf der Vercel-Vorschau seines Branches.
+- Fragen, Zahlen, Lösungen und Umfang prüfen die Agenten: erst der bauende, danach ein anderer (Auftrag G). Unsicheres kommt als kurze Liste zu Gustav.
+- Die Abnahme der Bilder ersetzt diese Prüfung nicht. Auf `main` geht ein Pfad erst nach Gustavs Ja.
