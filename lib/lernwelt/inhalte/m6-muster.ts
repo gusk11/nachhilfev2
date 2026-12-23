@@ -4,7 +4,7 @@ import { GOLD, PETROL, ROT } from '@/app/components/lernpfad/Graph';
 import { nurWo, z } from '@/lib/lernpfade/helfer';
 
 // Muster für Lernpfade: M6 · Integralrechnung, neu aufgebaut (Vergleich: m6-integral.ts).
-// Je Station: Alltagsfrage → ausprobieren → eine Idee merken → leichte Fragen → ganze Aufgabe, die die Frage beantwortet.
+// Je Station: Bild mit Frage dazu → ausprobieren → eine Idee merken → leichte Fragen → ganze Aufgabe, die die Frage beantwortet.
 // Tipps geben nur einen Denkanstoß, der volle Weg steht in der Erklärung.
 // Rechenwerte sind in lernwelt/pruefung/m6-muster.md nachgerechnet. lk: true nur im Leistungskurs.
 const t = String.raw;
@@ -29,11 +29,12 @@ export const M6_MUSTER: Station[] = [
     aufgaben: [
       {
         typ: 'mc',
-        frage: 'Ein Auto fährt an einer Ampel los. Der Bordcomputer kennt nur die Geschwindigkeit $v(t) = 2t$. Welche Funktion gibt den Weg $s(t)$ seit der Ampel an?',
+        frage: 'Ein Auto fährt an der Ampel los. Welche Funktion gibt seinen Weg $s(t)$ an?',
+        grafik: { skizze: 'm6-auto-spur' },
         optionen: ['$s(t) = t^2$', '$s(t) = 2$', '$s(t) = 2t^2$', '$s(t) = t$'],
         richtig: 0,
-        tipp: 'Die Ableitung des Weges ist die Geschwindigkeit. Prüfe damit jede Antwort.',
-        erklaerung: 'Die Ableitung von $t^2$ ist $2t$, das passt. Du bist gerade rückwärts gegangen: von der Ableitung zur Funktion.',
+        tipp: 'Lies im Bild ab, wie weit das Auto nach $2$ und nach $3$ Sekunden ist.',
+        erklaerung: "Nach $1$, $2$ und $3$ Sekunden sind es $1$, $4$ und $9$ Meter, also $s(t) = t^2$.\nDie Geschwindigkeit ist die Ableitung: $v(t) = 2t$. Kennst du nur $v$, musst du rückwärts gehen. Darum geht es jetzt.",
         varianten: [
           vm(t`Ein Fahrrad fährt immer gleich schnell: $v(t) = 5$. Welche Funktion gibt den Weg $s(t)$ seit dem Start an?`, ['$5t$', '$5$', '$5t^2$', '$t + 5$'], t`Welche Antwort ergibt abgeleitet die Geschwindigkeit?`, t`Die Ableitung von $5t$ ist $5$, das passt.`),
           vm(t`Ein Roller fährt an der Ampel los: $v(t) = 4t$. Welche Funktion gibt den Weg $s(t)$ seit der Ampel an?`, ['$2t^2$', '$4t^2$', '$4$', '$4t$'], t`Leite jede Antwort ab und vergleiche mit $v(t)$.`, t`Die Ableitung von $2t^2$ ist $4t$, das passt.`),
@@ -204,6 +205,7 @@ $s(5) = 50 + 15 + 6 = 71$`),
       {
         typ: 'mc',
         frage: t`Eine Sonnenblume ist $5$ cm hoch. Danach wächst sie mit der Geschwindigkeit $w(t) = 3\sqrt{t}$ ($t$ in Wochen, $w$ in cm pro Woche). Du willst ihre Höhe nach $4$ Wochen wissen. Was brauchst du?`,
+        grafik: { skizze: 'm6-sonnenblume' },
         optionen: ['Eine Stammfunktion von $w$', 'Die Ableitung von $w$', 'Den Wert $w(4)$', 'Die Nullstellen von $w$'],
         richtig: 0,
         tipp: 'Denk an das Auto: Wie kamst du von der Geschwindigkeit zum Weg?',
@@ -395,14 +397,15 @@ $F(x) = -\frac14 \cos(4x)$, also $a = -0{,}25$.`,
     aufgaben: [
       {
         typ: 'eingabe',
-        frage: t`Regen läuft in eine leere Regentonne. Du weißt nur, wie schnell: $3$ Liter pro Minute. Wie viele Liter sind nach $4$ Minuten in der Tonne?`,
+        frage: t`Im Garten steht ein leerer Wassertank. Du drehst den Hahn auf und weißt nur, wie schnell das Wasser läuft: $3$ Liter pro Minute. Wie viele Liter sind nach $4$ Minuten im Tank?`,
+        grafik: { skizze: 'm6-tank-start' },
         loesung: 12,
         tipp: t`Wie viel kommt in jeder einzelnen Minute dazu?`,
         erklaerung: t`$3 \cdot 4 = 12$ Liter
-Aber echter Regen wird stärker und schwächer. Wie bekommst du dann die Menge heraus? Das klärt diese Station.`,
+Aber was ist, wenn das Wasser mal schneller und mal langsamer läuft? Wie bekommst du dann die Menge heraus? Das klärt diese Station.`,
         varianten: [
-          vz(t`In einen leeren Eimer laufen $5$ Liter pro Minute. Wie viele Liter sind es nach $2$ Minuten?`, 10, t`Was kommt in einer Minute dazu?`, t`$5 \cdot 2 = 10$ Liter`),
-          vz(t`In ein leeres Aquarium laufen $4$ Liter pro Minute. Wie viele Liter sind es nach $6$ Minuten?`, 24, t`Stell dir das Rechteck unter der Rate vor.`, t`Höhe mal Breite: $4 \cdot 6 = 24$ Liter`),
+          vz(t`In einen leeren Tank laufen $5$ Liter pro Minute. Wie viele Liter sind es nach $2$ Minuten?`, 10, t`Was kommt in einer Minute dazu?`, t`$5 \cdot 2 = 10$ Liter`),
+          vz(t`In einen leeren Tank laufen $4$ Liter pro Minute. Wie viele Liter sind es nach $6$ Minuten?`, 24, t`Stell dir das Rechteck unter der Rate vor.`, t`Höhe mal Breite: $4 \cdot 6 = 24$ Liter`),
         ],
       },
       {
@@ -429,7 +432,7 @@ Aber echter Regen wird stärker und schwächer. Wie bekommst du dann die Menge h
       },
       {
         typ: 'eingabe',
-        frage: 'Ein anderer Hahn wird langsam zugedreht. Die Rate fällt gleichmäßig von $6$ auf $0$ Liter pro Minute. Wie viele Liter fließen in den $5$ Minuten?',
+        frage: 'Der Tank ist wieder leer. Diesmal wird der Hahn langsam zugedreht: Die Rate fällt gleichmäßig von $6$ auf $0$ Liter pro Minute. Wie viele Liter sind nach $5$ Minuten im Tank?',
         grafik: { hoehe: 190, x: [-0.5, 6], y: [-0.5, 7], linien: [{ x1: 0, y1: 6, x2: 5, y2: 0, farbe: PETROL, breite: 3 }], flaechen: [{ f: (x) => 6 - 1.2 * x, von: 0, bis: 5 }], achseX: 't in min', achseY: 'l/min' },
         loesung: 15,
         tipp: 'Welche Figur liegt unter der Linie?',
@@ -456,7 +459,7 @@ Unten steht der Anfang, oben das Ende. Das heißt bestimmtes Integral.`,
         tipp: 'Welche Einheit entsteht, wenn du Meter pro Sekunde mit Sekunden malnimmst?',
         erklaerung: 'Geschwindigkeit mal Zeit ergibt den Weg, hier in Metern. Die Grenzen $0$ und $5$ sagen, von wann bis wann.',
         varianten: [
-          vm(t`$r(t)$ gibt an, wie viele Liter pro Minute in einen Eimer laufen. Was gibt $\int_0^3 r(t)\,\mathrm dt$ an?`, ['Wie viele Liter in den ersten $3$ Minuten dazukommen', 'Wie schnell das Wasser nach $3$ Minuten läuft', 'Wie stark sich die Rate in $3$ Minuten ändert', 'Wie viele Liter im Mittel pro Minute dazukommen'], t`Rate mal Zeit: Was kommt dabei heraus?`, t`Die Fläche unter der Rate ist die Menge.`),
+          vm(t`$r(t)$ gibt an, wie viele Liter pro Minute in den Tank laufen. Was gibt $\int_0^3 r(t)\,\mathrm dt$ an?`, ['Wie viele Liter in den ersten $3$ Minuten dazukommen', 'Wie schnell das Wasser nach $3$ Minuten läuft', 'Wie stark sich die Rate in $3$ Minuten ändert', 'Wie viele Liter im Mittel pro Minute dazukommen'], t`Rate mal Zeit: Was kommt dabei heraus?`, t`Die Fläche unter der Rate ist die Menge.`),
           vm(t`$v(t)$ ist die Geschwindigkeit eines Fahrrads in Metern pro Sekunde. Was gibt $\int_2^6 v(t)\,\mathrm dt$ an?`, ['Den Weg von $t = 2$ bis $t = 6$', 'Den Weg in den ersten $6$ Sekunden', 'Die Geschwindigkeit nach $6$ Sekunden', 'Die mittlere Geschwindigkeit von $t = 2$ bis $t = 6$'], t`Achte auf beide Grenzen.`, t`Geschwindigkeit mal Zeit ist Weg. Die Grenzen sagen, von wann bis wann.`),
         ],
       },
@@ -525,13 +528,13 @@ $9 - 4 = 5$`, { grafik: { hoehe: 190, x: [-0.5, 6], y: [-5, 7], linien: [{ x1: 0
         tipp: 'Wann beginnt $t$ zu zählen? Und waren schon Personen da?',
         erklaerung: 'Anfangsbestand plus Änderung. $t = 0$ ist $10$ Uhr, also ist $13$ Uhr $t = 3$. Das Integral allein wären nur die neu dazugekommenen Personen.',
         varianten: [
-          vm(t`Welcher Ansatz passt? In einem Eimer sind $5$ Liter. $r(t)$ gibt an, wie viele Liter pro Minute dazukommen. Wie viele Liter sind nach $4$ Minuten im Eimer?`, [t`$5 + \int_0^4 r(t)\,\mathrm dt$`, t`$\int_0^4 r(t)\,\mathrm dt$`, '$5 + r(4)$', t`$5 \cdot \int_0^4 r(t)\,\mathrm dt$`], t`War der Eimer am Anfang leer?`, t`Anfangsbestand plus Änderung.`),
+          vm(t`Welcher Ansatz passt? Im Tank sind $5$ Liter. $r(t)$ gibt an, wie viele Liter pro Minute dazukommen. Wie viele Liter sind nach $4$ Minuten im Tank?`, [t`$5 + \int_0^4 r(t)\,\mathrm dt$`, t`$\int_0^4 r(t)\,\mathrm dt$`, '$5 + r(4)$', t`$5 \cdot \int_0^4 r(t)\,\mathrm dt$`], t`War der Tank am Anfang leer?`, t`Anfangsbestand plus Änderung.`),
           vm(t`Welcher Ansatz passt? Um $8$ Uhr stehen $120$ Autos im Parkhaus. $r(t)$ gibt an, wie viele pro Stunde dazukommen ($t$ in Stunden nach $8$ Uhr). Wie viele stehen um $12$ Uhr dort?`, [t`$120 + \int_0^4 r(t)\,\mathrm dt$`, t`$\int_0^4 r(t)\,\mathrm dt$`, '$120 + r(4)$', t`$120 + \int_8^{12} r(t)\,\mathrm dt$`], t`Welche Uhrzeit gehört zu $t = 0$?`, t`$12$ Uhr ist $t = 4$. Zum Anfangsbestand kommt das Integral dazu.`),
         ],
       },
       {
         typ: 'eingabe',
-        frage: 'Zurück zur Regentonne. $50$ Liter sind schon drin. Dann regnet es: $10$ Minuten lang steigt der Zufluss gleichmäßig von $0$ auf $4$ Liter pro Minute, danach bleibt er $5$ Minuten gleich. Wie viele Liter kommen dazu?',
+        frage: 'Zurück zum Tank im Garten. $50$ Liter sind schon drin. Du drehst den Hahn auf: $10$ Minuten lang steigt der Zufluss gleichmäßig von $0$ auf $4$ Liter pro Minute, danach bleibt er $5$ Minuten gleich. Wie viele Liter kommen dazu?',
         grafik: { hoehe: 190, x: [-1, 17], y: [-0.5, 5], linien: [{ x1: 0, y1: 0, x2: 10, y2: 4, farbe: PETROL, breite: 3 }, { x1: 10, y1: 4, x2: 15, y2: 4, farbe: PETROL, breite: 3 }], flaechen: [{ f: (x) => 0.4 * x, von: 0, bis: 10 }, { f: () => 4, von: 10, bis: 15 }], achseX: 't in min', achseY: 'l/min' },
         loesung: 40,
         tipp: 'Zerlege die Fläche in zwei Figuren, die du kennst.',
@@ -539,28 +542,28 @@ $9 - 4 = 5$`, { grafik: { hoehe: 190, x: [-0.5, 6], y: [-5, 7], linien: [{ x1: 0
 Rechteck: $5 \cdot 4 = 20$
 Es kommen $40$ Liter dazu.`,
         varianten: [
-          vz(t`Es beginnt zu regnen. $4$ Minuten lang steigt der Zufluss gleichmäßig von $0$ auf $3$ Liter pro Minute, dann bleibt er $2$ Minuten gleich. Wie viele Liter kommen dazu?`, 12, t`Mach eine Skizze und zerlege die Fläche.`, t`Dreieck: $\frac12 \cdot 4 \cdot 3 = 6$
+          vz(t`Du drehst den Hahn am Tank auf. $4$ Minuten lang steigt der Zufluss gleichmäßig von $0$ auf $3$ Liter pro Minute, dann bleibt er $2$ Minuten gleich. Wie viele Liter kommen dazu?`, 12, t`Mach eine Skizze und zerlege die Fläche.`, t`Dreieck: $\frac12 \cdot 4 \cdot 3 = 6$
 Rechteck: $2 \cdot 3 = 6$
 Zusammen: $12$ Liter`),
-          vz(t`Es beginnt zu regnen. $6$ Minuten lang steigt der Zufluss gleichmäßig von $0$ auf $5$ Liter pro Minute, dann bleibt er $4$ Minuten gleich. Wie viele Liter kommen dazu?`, 35, t`Wie sieht der Graph in den ersten Minuten aus, wie danach?`, t`Dreieck: $\frac12 \cdot 6 \cdot 5 = 15$
+          vz(t`Du drehst den Hahn am Tank auf. $6$ Minuten lang steigt der Zufluss gleichmäßig von $0$ auf $5$ Liter pro Minute, dann bleibt er $4$ Minuten gleich. Wie viele Liter kommen dazu?`, 35, t`Wie sieht der Graph in den ersten Minuten aus, wie danach?`, t`Dreieck: $\frac12 \cdot 6 \cdot 5 = 15$
 Rechteck: $4 \cdot 5 = 20$
 Zusammen: $35$ Liter`),
         ],
       },
       {
         typ: 'eingabe',
-        frage: 'Nach dem Regen aus der letzten Aufgabe gießt du den Garten. $20$ Minuten lang fließen $3$ Liter pro Minute aus der Tonne. Wie viele Liter sind am Ende noch drin?',
+        frage: 'In den Tank mit $50$ Litern sind also $40$ Liter dazugekommen. Der Zulauf ist zu, und du gießt den Garten: $20$ Minuten lang fließen $3$ Liter pro Minute aus dem Tank. Wie viele Liter sind am Ende noch drin?',
         loesung: 30,
         tipp: 'Geh das Rezept durch: Was war am Anfang da, was kam dazu, was ging weg?',
         erklaerung: t`Anfang: $50$ Liter
-Regen: $+40$ Liter
+Zulauf: $+40$ Liter
 Gießen: $20 \cdot (-3) = -60$ Liter
 $50 + 40 - 60 = 30$
-Es sind noch $30$ Liter in der Tonne.`,
+Es sind noch $30$ Liter im Tank.`,
         varianten: [
-          vz(t`In einer Regentonne sind $20$ Liter. Durch Regen kommen $15$ Liter dazu. Dann fließen $5$ Minuten lang $2$ Liter pro Minute ab. Wie viele Liter sind am Ende drin?`, 25, t`Sammle erst alles, was dazukommt und was weggeht.`, t`Abfluss: $5 \cdot 2 = 10$ Liter
+          vz(t`Im Tank sind $20$ Liter. Erst kommen $15$ Liter dazu. Dann fließen $5$ Minuten lang $2$ Liter pro Minute ab. Wie viele Liter sind am Ende drin?`, 25, t`Sammle erst alles, was dazukommt und was weggeht.`, t`Abfluss: $5 \cdot 2 = 10$ Liter
 $20 + 15 - 10 = 25$`),
-          vz(t`In einer Regentonne sind $60$ Liter. $10$ Minuten lang steigt der Zufluss gleichmäßig von $0$ auf $6$ Liter pro Minute. Danach regnet es nicht mehr, und $12$ Minuten lang fließen $4$ Liter pro Minute ab. Wie viele Liter sind am Ende drin?`, 42, t`Zufluss und Abfluss getrennt berechnen. Welche Figuren sind es?`, t`Zufluss: $\frac12 \cdot 10 \cdot 6 = 30$
+          vz(t`Im Tank sind $60$ Liter. $10$ Minuten lang steigt der Zufluss gleichmäßig von $0$ auf $6$ Liter pro Minute. Danach ist der Hahn zu, und $12$ Minuten lang fließen $4$ Liter pro Minute ab. Wie viele Liter sind am Ende drin?`, 42, t`Zufluss und Abfluss getrennt berechnen. Welche Figuren sind es?`, t`Zufluss: $\frac12 \cdot 10 \cdot 6 = 30$
 Abfluss: $12 \cdot 4 = 48$
 $60 + 30 - 48 = 42$`),
         ],
@@ -1356,6 +1359,19 @@ Es passen etwa $88$ cm³ hinein.`, { toleranz: 0.5 }),
     aufgaben: [
       {
         typ: 'mc',
+        frage: t`Um $9$ Uhr sind $30$ Personen im Museum. $r(t)$ gibt an, wie viele Personen pro Stunde dazukommen ($t$ in Stunden nach $9$ Uhr). Wie viele sind um $11$ Uhr da?`,
+        grafik: { skizze: 'm6-museum' },
+        optionen: [t`$30 + \int_0^2 r(t)\,\mathrm dt$`, t`$\int_0^2 r(t)\,\mathrm dt$`, '$30 + r(2)$', t`$30 + \int_9^{11} r(t)\,\mathrm dt$`],
+        richtig: 0,
+        tipp: 'Was war am Anfang da? Und wie lange läuft die Zeit?',
+        erklaerung: 'Anfangsbestand plus Änderung. $11$ Uhr ist $t = 2$, weil $t$ ab $9$ Uhr zählt.',
+        varianten: [
+          vm(t`Ein Akku ist zu $20$ Prozent voll. $r(t)$ gibt an, wie viele Prozentpunkte pro Stunde dazukommen. Wie voll ist er nach $3$ Stunden?`, [t`$20 + \int_0^3 r(t)\,\mathrm dt$`, t`$\int_0^3 r(t)\,\mathrm dt$`, '$20 + r(3)$', t`$20 \cdot \int_0^3 r(t)\,\mathrm dt$`], t`Anfang und Änderung, wie gehören sie zusammen?`, t`Anfangsbestand plus Integral der Rate.`),
+          vm(t`Um $14$ Uhr sind $500$ Liter im Tank. $r(t)$ ist die Änderungsrate in Litern pro Stunde ($t$ in Stunden nach $14$ Uhr). Weil Wasser abfließt, ist sie negativ. Wie viele Liter sind um $18$ Uhr drin?`, [t`$500 + \int_0^4 r(t)\,\mathrm dt$`, t`$500 - \int_0^4 r(t)\,\mathrm dt$`, t`$500 + \int_{14}^{18} r(t)\,\mathrm dt$`, t`$\int_0^4 r(t)\,\mathrm dt$`], t`Welches Vorzeichen hat das Integral hier schon von selbst?`, t`$18$ Uhr ist $t = 4$. Das Integral ist negativ, also wird es beim Addieren von selbst weniger.`),
+        ],
+      },
+      {
+        typ: 'mc',
         frage: t`Welche Funktion ist eine Stammfunktion von $f(x) = 4e^x - \frac{2}{x}$ für $x > 0$?`,
         optionen: [t`$4e^x - 2\ln x$`, t`$4e^x + \frac{2}{x^2}$`, t`$4x\,e^{x-1} - 2\ln x$`, t`$4e^x - \ln x$`],
         richtig: 0,
@@ -1366,18 +1382,6 @@ Probe: $(4e^x - 2\ln x)' = 4e^x - \frac{2}{x}$.`,
           vm(t`Welche Funktion ist eine Stammfunktion von $f(x) = e^x + \frac{3}{x}$ für $x > 0$?`, [t`$e^x + 3\ln x$`, t`$e^x - \frac{3}{x^2}$`, t`$x\,e^{x-1} + 3\ln x$`, t`$e^x + \ln x$`], t`Denk an die Merkliste.`, t`$e^x$ bleibt, aus $\frac3x$ wird $3\ln x$.`),
           vm(t`Welche Funktion ist eine Stammfunktion von $f(x) = 6\sin x - \frac{1}{x^2}$?`, [t`$-6\cos x + \frac1x$`, t`$6\cos x + \frac1x$`, t`$-6\cos x - \frac1x$`, t`$-6\cos x - \ln(x^2)$`], t`Achte bei beiden Summanden auf das Vorzeichen.`, t`Aus $\sin x$ wird $-\cos x$.
 Aus $-x^{-2}$ wird $x^{-1} = \frac1x$.`),
-        ],
-      },
-      {
-        typ: 'mc',
-        frage: t`Um $9$ Uhr sind $30$ Personen im Museum. $r(t)$ gibt an, wie viele Personen pro Stunde dazukommen ($t$ in Stunden nach $9$ Uhr). Wie viele sind um $11$ Uhr da?`,
-        optionen: [t`$30 + \int_0^2 r(t)\,\mathrm dt$`, t`$\int_0^2 r(t)\,\mathrm dt$`, '$30 + r(2)$', t`$30 + \int_9^{11} r(t)\,\mathrm dt$`],
-        richtig: 0,
-        tipp: 'Was war am Anfang da? Und wie lange läuft die Zeit?',
-        erklaerung: 'Anfangsbestand plus Änderung. $11$ Uhr ist $t = 2$, weil $t$ ab $9$ Uhr zählt.',
-        varianten: [
-          vm(t`Ein Akku ist zu $20$ Prozent voll. $r(t)$ gibt an, wie viele Prozentpunkte pro Stunde dazukommen. Wie voll ist er nach $3$ Stunden?`, [t`$20 + \int_0^3 r(t)\,\mathrm dt$`, t`$\int_0^3 r(t)\,\mathrm dt$`, '$20 + r(3)$', t`$20 \cdot \int_0^3 r(t)\,\mathrm dt$`], t`Anfang und Änderung, wie gehören sie zusammen?`, t`Anfangsbestand plus Integral der Rate.`),
-          vm(t`Um $14$ Uhr sind $500$ Liter im Tank. $r(t)$ ist die Änderungsrate in Litern pro Stunde ($t$ in Stunden nach $14$ Uhr). Weil Wasser abfließt, ist sie negativ. Wie viele Liter sind um $18$ Uhr drin?`, [t`$500 + \int_0^4 r(t)\,\mathrm dt$`, t`$500 - \int_0^4 r(t)\,\mathrm dt$`, t`$500 + \int_{14}^{18} r(t)\,\mathrm dt$`, t`$\int_0^4 r(t)\,\mathrm dt$`], t`Welches Vorzeichen hat das Integral hier schon von selbst?`, t`$18$ Uhr ist $t = 4$. Das Integral ist negativ, also wird es beim Addieren von selbst weniger.`),
         ],
       },
       {

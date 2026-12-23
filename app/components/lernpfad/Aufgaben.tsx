@@ -205,18 +205,22 @@ const TON = { offen: 'bg-white border-[var(--line)]', gut: 'bg-[#e8f5ea] border-
 /** Sumis Rückmeldung direkt unter der Aufgabe, Farbe zeigt richtig oder falsch. Sie wächst nur nach unten, die Aufgabe springt nicht. */
 function Fuss({ ziel, mimik = 'curious', ton = 'offen', titel, text, knopf, onKnopf, aktiv = true, autoNach }: { ziel: HTMLElement | null; mimik?: Expression; ton?: keyof typeof TON; titel?: string; text?: React.ReactNode; knopf: string; onKnopf: () => void; aktiv?: boolean; /** Sekunden, nach denen es von selbst weitergeht */ autoNach?: number }) {
   if (!ziel) return null;
+  // Nur ein Hinweis, nichts zu drücken: steht einfach unter der Aufgabe. Sonst bleibt die Leiste unten sichtbar (data-fest).
+  const hinweis = ton === 'offen' && !aktiv;
   return createPortal(
-    <div className={`rounded-2xl border transition-colors duration-300 shadow-[0_-8px_24px_-12px_rgba(20,40,60,.18)] ${ton === 'offen' && !aktiv ? 'px-4 py-2' : 'p-4 sm:p-5'} ${TON[ton]}`} data-ton={ton}>
-      <div className={`flex items-center ${ton === 'offen' && !aktiv ? 'gap-3' : 'gap-4 min-h-[72px]'}`} aria-live="polite">
-        <Mascot size={ton === 'offen' && !aktiv ? 36 : 64} expression={mimik} />
+    <div className={`rounded-2xl border transition-colors duration-300 shadow-[0_-8px_24px_-12px_rgba(20,40,60,.18)] ${hinweis ? 'px-4 py-2' : 'p-3 sm:p-5'} ${TON[ton]}`} data-ton={ton} data-fest={hinweis ? undefined : ''}>
+      <div className={`flex items-center ${hinweis ? 'gap-3' : 'gap-3 sm:gap-4 sm:min-h-[72px]'}`} aria-live="polite">
+        {/* am Handy klein, damit die Leiste wenig verdeckt */}
+        <span className={hinweis ? '' : 'sm:hidden'}><Mascot size={36} expression={mimik} /></span>
+        {!hinweis && <span className="hidden sm:block"><Mascot size={64} expression={mimik} /></span>}
         <div className="flex-1 min-w-0 max-h-[26dvh] overflow-y-auto">
-          {titel && <div className={`text-xl font-semibold ${ton === 'gut' ? 'text-[#2f6e45]' : ton === 'falsch' ? 'text-[#a85a10]' : ''}`}>{titel}</div>}
+          {titel && <div className={`text-lg sm:text-xl font-semibold ${ton === 'gut' ? 'text-[#2f6e45]' : ton === 'falsch' ? 'text-[#a85a10]' : ''}`}>{titel}</div>}
           {text && <div className="text-[16px] leading-snug">{text}</div>}
         </div>
       </div>
       {/* Der Knopf kommt erst, wenn es weitergeht. So bleibt die Leiste schmal und verdeckt nichts. */}
       {aktiv && (
-        <button onClick={onKnopf} autoFocus className="okto-dark relative overflow-hidden mt-3 w-full h-14 rounded-xl text-lg font-semibold">
+        <button onClick={onKnopf} autoFocus className="okto-dark relative overflow-hidden mt-2 sm:mt-3 w-full h-12 sm:h-14 rounded-xl text-lg font-semibold">
           {knopf}
           {autoNach && <Ablauf onEnde={onKnopf} sekunden={autoNach} />}
         </button>

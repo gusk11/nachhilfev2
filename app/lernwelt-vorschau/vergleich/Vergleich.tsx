@@ -71,7 +71,7 @@ export function Vergleich() {
         </div>
       </div>
       {st && spielt && (
-        <StationAnsicht key={spielt + st.id} st={st} nr={ids.indexOf(id) + 1} vn="" wiederholen={spielt === 'neu'} onZu={() => setSpielt(null)} onFertig={() => {}} />
+        <StationAnsicht key={spielt + st.id} st={st} nr={ids.indexOf(id) + 1} vn="" wiederholen onZu={() => setSpielt(null)} onFertig={() => {}} />
       )}
     </main>
   );

@@ -25,7 +25,7 @@ Von Hand geprüft: $2x^{-3}$ (Stammfunktion $-x^{-2}$), Ansatz- und Verständnis
 ## Geändert gegenüber m6-integral.ts
 - Mehr selbst ausprobieren: 10 Reglerkarten (vorher keiner).
 - Tipps geben nur einen Denkanstoß. Vorher stand dort oft die Stammfunktion oder die Nullstelle.
-- Lange Aufgaben sind in zwei Karten zerlegt (Auto, Sonnenblume, Regentonne, Planschbecken, Tunnel, Vase).
+- Lange Aufgaben sind in zwei Karten zerlegt (Auto, Sonnenblume, Wassertank, Planschbecken, Tunnel, Vase).
 - Je Karte eine Regel, zum Beispiel Faktor und Summe getrennt.
 - Rückblickfragen aus früheren Stationen, am Ende eine gemischte Runde.
 - Zwei Varianten zu jeder Frage.

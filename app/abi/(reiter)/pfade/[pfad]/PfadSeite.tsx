@@ -124,6 +124,7 @@ export function PfadSeite({
           st={st}
           nr={offen + 1}
           vn={vn}
+          wiederholen
           onZu={() => setOffen(null)}
           onFertig={(p) => geschafft(offen, p)}
           onNaechste={naechste < 0 ? undefined : () => {

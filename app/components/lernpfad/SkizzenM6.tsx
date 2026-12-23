@@ -1,5 +1,6 @@
 // Standbilder für den Pfad m6: [Höhe, Beschreibung, Bild], Breite 340. Eingebunden in Skizzen.tsx.
 import { farben } from '@/app/components/animation/stil';
+import { SKIZZEN_M6_START } from './SkizzenM6Start';
 
 const C = farben();
 type Abb = (v: number) => number;
@@ -95,6 +96,7 @@ function IntegralfunktionBild() {
 }
 
 export const SKIZZEN_M6 = {
+  ...SKIZZEN_M6_START,
   'm6-flaeche-frage': [168, 'Graph von f mit der Fläche von a bis b.', <Flaeche key="a" frage />],
   'm6-flaeche': [168, 'Die Fläche von a bis b ist F(b) − F(a). Das Stück davor ist abgezogen.', <Flaeche key="b" frage={false} />],
   'm6-gerade-frage': [152, 'Die Gerade y = x − 1 von 0 bis 2.', <Gerade key="e" frage />],

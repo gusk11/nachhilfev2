@@ -10,7 +10,9 @@ import { an } from '@/lib/vorname';
 
 /** Merkt sich für diesen Besuch, ob die Tafel offen ist (auch in der nächsten Station) */
 let tafelOffen = true;
+/** Wiederholungen je Frage und insgesamt je Station */
 const MAX_NOCHMAL = 2;
+const MAX_GESAMT = 5;
 
 /** Eine Station: Aufgaben nacheinander als Karten, oben Fortschritt, am Ende Auswertung. */
 export function StationAnsicht({
@@ -49,16 +51,17 @@ export function StationAnsicht({
   const gewertet = st.aufgaben.filter(zaehlt).length;
   const anzahl = st.aufgaben.length;
   const ende = i >= anzahl + nochmal.length;
+  const durch = i >= anzahl; // alle Karten einmal gesehen
   const nr0 = i < anzahl ? i : nochmal[i - anzahl];
-  const rueckblick = i >= anzahl;
+  const rueckblick = durch;
   // wievielte Wiederholung dieser Frage: 0 = leichte Variante, 1 = zweite. Ohne Varianten kommt die Frage selbst.
   const runde = rueckblick ? nochmal.slice(0, i - anzahl).filter((n) => n === nr0).length : 0;
   const aufgabe = rueckblick ? (st.aufgaben[nr0]?.varianten?.[runde] ?? st.aufgaben[nr0]) : st.aufgaben[nr0];
   const weiter = (erster: boolean) => {
     if (zaehlt(st.aufgaben[nr0])) {
       if (!rueckblick) setRichtig((r) => [...r, erster]);
-      // höchstens MAX_NOCHMAL Wiederholungen je Frage, damit niemand festhängt
-      if (wiederholen && !erster && nochmal.filter((n) => n === nr0).length < MAX_NOCHMAL) setNochmal([...nochmal, nr0]);
+      // begrenzt, damit niemand festhängt
+      if (wiederholen && !erster && nochmal.length < MAX_GESAMT && nochmal.filter((n) => n === nr0).length < MAX_NOCHMAL) setNochmal([...nochmal, nr0]);
     }
     setI(i + 1);
   };
@@ -76,12 +79,12 @@ export function StationAnsicht({
     };
   }, [onZu]);
   useEffect(() => {
-    if (ende) {
-      onFertig(prozent);
-      mascot("celebrate");
-    }
-    // nur beim Erreichen des Endes
+    // schon vor den Wiederholungen melden: Wer dort abbricht, behält die Station
+    if (durch) onFertig(prozent);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [durch]);
+  useEffect(() => {
+    if (ende) mascot("celebrate");
   }, [ende]);
 
   return (
@@ -150,8 +153,8 @@ export function StationAnsicht({
               fuss={fuss}
               onFertig={weiter}
             />
-            {/* Rückmeldung direkt unter der Aufgabe; ist die Aufgabe lang, bleibt sie unten sichtbar */}
-            <div ref={setFuss} className="sticky bottom-0 mt-3 z-10" />
+            {/* Direkt unter der Aufgabe. Rückmeldung und Knopf bleiben unten sichtbar, reine Hinweise verdecken nichts */}
+            <div ref={setFuss} className="mt-3 z-10 has-[[data-fest]]:sticky has-[[data-fest]]:bottom-0" />
           </div>
           {/* Tafel nur, wo Platz daneben ist. Ausgeblendet bleibt sie im Speicher, damit nichts Gezeichnetes verschwindet. */}
           <div className={`hidden py-5 min-h-0 ${tafel ? 'md:block' : ''}`}>

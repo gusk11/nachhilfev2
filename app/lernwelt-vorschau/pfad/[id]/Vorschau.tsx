@@ -72,6 +72,7 @@ export function Vorschau({ id, titel, stufe, fach, item }: { id: string; titel: 
           st={inhalt[offen]}
           nr={offen + 1}
           vn=""
+          wiederholen
           onZu={() => setOffen(null)}
           onNaechste={naechste < 0 ? undefined : () => {
             setOffen(null);
