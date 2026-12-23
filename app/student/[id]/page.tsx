@@ -6,10 +6,10 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
-import { GlassIconButton, GlassIconHeaderButton } from '@/app/components/GlassEffect';
+import { GlassIconButton } from '@/app/components/GlassEffect';
 import RichContent from '@/app/components/RichContent';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
-import { SumiTour, TourButton, type TourStep } from '@/app/components/SumiTour';
+import { SumiTour, type TourStep } from '@/app/components/SumiTour';
 import { an, vorname } from '@/lib/vorname';
 import { TourFeedDemo, type DemoCard } from '@/app/components/TourFeedDemo';
 import { SumiDeko } from '@/app/components/SumiDeko';
@@ -334,24 +334,6 @@ export default function StudentDashboard() {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <span data-tour="beitreten" className="inline-flex empty:hidden"><LiveLessonLink /></span>
-            {shop && (
-              <GlassIconHeaderButton
-                data-tour="shop"
-                onClick={() => router.push(`/student/${params.id}/learnsome?shop=1`)}
-                disabled={live}
-                label="Sumi-Shop"
-                title={live ? 'Während der Stunde ist der Shop geschlossen' : 'Sumi-Shop'}
-                tone="gold"
-                icon={<Icon name="gift" size={18} stroke={1.9} />}
-              />
-            )}
-            <TourButton onClick={() => setTour(true)} />
-            <GlassIconHeaderButton
-              onClick={handleLogout}
-              label="Abmelden"
-              tone="hell"
-              icon={<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>}
-            />
           </div>
         </div>
       </nav>
@@ -466,7 +448,7 @@ export default function StudentDashboard() {
         )}
 
         {/* Icon-Tab-Leiste */}
-        <div className="mb-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <div className="mb-8 grid grid-cols-3 justify-items-center gap-x-3 gap-y-5 max-w-[300px] mx-auto sm:max-w-none sm:flex sm:flex-wrap sm:items-start sm:justify-center sm:gap-6">
             <span data-tour="stundenplan">
             <GlassIconButton
               icon={<Icon name="cal" size={30} stroke={1.6} />}
@@ -497,6 +479,34 @@ export default function StudentDashboard() {
               onClick={() => router.push(`/student/${params.id}/learnsome`)}
             />
             </span>
+            {shop && (
+              <span data-tour="shop">
+                <GlassIconButton
+                  icon={<Icon name="gift" size={30} stroke={1.6} />}
+                  label="Shop"
+                  tone="gold"
+                  delay={210}
+                  disabled={live}
+                  title={live ? 'Während der Stunde ist der Shop geschlossen' : 'Sumi-Shop'}
+                  onClick={() => router.push(`/student/${params.id}/learnsome?shop=1`)}
+                />
+              </span>
+            )}
+            <GlassIconButton
+              icon={<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8M12 17h.01" /></svg>}
+              label="Tutorial"
+              tone="petrol"
+              delay={280}
+              title="Tutorial: Sumi zeigt dir die Seite"
+              onClick={() => setTour(true)}
+            />
+            <GlassIconButton
+              icon={<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>}
+              label="Abmelden"
+              tone="hell"
+              delay={350}
+              onClick={handleLogout}
+            />
         </div>
 
         {/* Content Sections */}

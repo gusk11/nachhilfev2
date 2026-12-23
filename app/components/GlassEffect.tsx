@@ -145,17 +145,21 @@ export const GlassIconButton: React.FC<{
   isActive?: boolean;
   tone?: GlassTone;
   delay?: number;
-}> = ({ emoji, icon, label, onClick, isActive, tone = 'petrol', delay = 0 }) => (
+  disabled?: boolean;
+  title?: string;
+}> = ({ emoji, icon, label, onClick, isActive, tone = 'petrol', delay = 0, disabled = false, title }) => (
   <div
-    onClick={onClick}
+    onClick={disabled ? undefined : onClick}
+    title={title}
+    aria-disabled={disabled || undefined}
     onKeyDown={(e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
+      if (!disabled && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         onClick?.();
       }
     }}
     tabIndex={0}
-    className="group glass-ico-tab relative cursor-pointer flex flex-col items-center outline-none"
+    className={`group glass-ico-tab relative flex flex-col items-center outline-none ${disabled ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
     role="button"
     aria-label={label}
     aria-pressed={isActive}

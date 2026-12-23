@@ -1303,41 +1303,34 @@ export default function TeacherDashboard() {
             <LogoMark size={24} />
             <span className="text-base text-[var(--ink)]" style={{ fontFamily: 'var(--f-head)' }}>Lehrer</span>
           </span>
-          <button onClick={handleLogout} className="w-10 h-10 grid place-items-center rounded-full text-[var(--muted)] hover:text-[var(--ink)]" aria-label="Abmelden" title="Abmelden">
-            <Ico d={IC.logout} />
-          </button>
         </div>
       </nav>
       {lessonStarter && <LessonStarter students={students} onClose={() => setLessonStarter(false)} />}
 
       <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 relative z-10">
-        {/* Tab-Leiste: Bereiche links, Stunde starten rechts */}
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex gap-1.5">
-            {([['schedule', IC.cal, 'Kalender'], ['stunden', IC.clock, 'Stunden'], ['students', IC.users, 'Schüler'], ['invoices', IC.receipt, 'Rechnungen'], ['tafel', IC.image, 'Tafelbilder'], ['pfade', IC.route, 'Stunden durchklicken']] as const).map(([k, d, l]) => (
-              <button
-                key={k}
-                onClick={() => toggleSection(k)}
-                aria-label={l}
-                title={l}
-                className={`h-11 px-3.5 rounded-xl border flex items-center gap-2 text-sm font-medium transition ${openSection === k ? 'bg-[var(--ink)] !text-white border-[var(--ink)] [&_svg]:!stroke-white' : 'bg-white text-[var(--ink)] border-[var(--line)]'}`}
-                style={openSection === k ? { color: '#fff' } : undefined}
-              >
-                <Ico d={d} />
-                <span className="hidden sm:inline">{l}</span>
-              </button>
-            ))}
-          </div>
-          <button
-            onClick={() => setLessonStarter(true)}
-            aria-label="Stunde starten"
-            title="Stunde starten"
-            className="okto-dark h-11 px-4 rounded-xl flex items-center gap-2 text-sm font-medium [&_svg]:!stroke-white"
-            style={{ color: '#fff' }}
-          >
-            <Ico d={IC.play} size={18} />
-            <span className="hidden sm:inline">Stunde starten</span>
-          </button>
+        {/* Glass-Icon-Leiste wie bei den Schülern: kurze, einzeilige Beschriftungen */}
+        <div className="mt-2 mb-6 grid grid-cols-4 justify-items-center gap-x-2 gap-y-5 max-w-[360px] mx-auto sm:max-w-none sm:flex sm:flex-wrap sm:items-start sm:justify-center sm:gap-6">
+          {([
+            ['schedule', IC.cal, 'Kalender', 'petrol', 'Kalender'],
+            ['stunden', IC.clock, 'Stunden', 'hell', 'Gehaltene Stunden'],
+            ['students', IC.users, 'Schüler', 'petrol', 'Schüler'],
+            ['invoices', IC.receipt, 'Rechnungen', 'gold', 'Rechnungen'],
+            ['tafel', IC.image, 'Tafel', 'hell', 'Tafelbilder'],
+            ['pfade', IC.route, 'Pfade', 'petrol', 'Stunden durchklicken'],
+          ] as const).map(([k, d, l, tone, title], i) => (
+            <GlassIconButton
+              key={k}
+              icon={<Ico d={d} size={28} />}
+              label={l}
+              title={title}
+              tone={tone}
+              delay={i * 60}
+              isActive={openSection === k}
+              onClick={() => toggleSection(k)}
+            />
+          ))}
+          <GlassIconButton icon={<Ico d={IC.play} size={26} />} label="Starten" title="Stunde starten" tone="gold" delay={360} onClick={() => setLessonStarter(true)} />
+          <GlassIconButton icon={<Ico d={IC.logout} size={26} />} label="Abmelden" tone="hell" delay={420} onClick={handleLogout} />
         </div>
 
         {/* Content Area */}
