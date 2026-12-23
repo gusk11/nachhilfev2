@@ -6,6 +6,8 @@ import { Ionenbindung } from './szenen/chemie8';
 import { GalvanischeZelle } from './szenen/elektrochemie';
 import { Hauptsatz } from './szenen/hauptsatz';
 import { FlaecheZwischen, IntegralSymmetrie, Rotationskoerper, SinusStamm, SolarSumme, StammfunktionC, TankBilanz, TankFuellen } from './szenen/integral';
+import { Ammoniak, Ausfaellen, Brause, Ester, FlascheAuf, FlascheZu, Iodwasserstoff, Katalysator, Kunstblut, Saettigung, Stoss } from './szenen/c4';
+import { Hochofen, Manganometrie, OzRost, OzWasser, Peroxid, RedoxGesamt, RedoxTeil, SilberAlu, Silberspiegel, Thermit, WeinEssig } from './szenen/c2';
 import { Pythagoras } from './szenen/geometrie';
 import { Titration } from './szenen/titration';
 import { PhZehn } from './szenen/vergleich';
@@ -44,6 +46,28 @@ export const ANIMATIONEN: Record<string, () => React.ReactNode> = {
   'integral-symmetrie': () => <IntegralSymmetrie />,
   'flaeche-zwischen': () => <FlaecheZwischen />,
   rotationskoerper: () => <Rotationskoerper />,
+  'oz-wasser': () => <OzWasser />,
+  'oz-rost': () => <OzRost />,
+  'silber-alu': () => <SilberAlu />,
+  'redox-teil': () => <RedoxTeil />,
+  'redox-gesamt': () => <RedoxGesamt />,
+  hochofen: () => <Hochofen />,
+  thermit: () => <Thermit />,
+  manganometrie: () => <Manganometrie />,
+  peroxid: () => <Peroxid />,
+  'wein-essig': () => <WeinEssig />,
+  silberspiegel: () => <Silberspiegel />,
+  'c4-brause': () => <Brause />,
+  'c4-stoss': () => <Stoss />,
+  'c4-katalysator': () => <Katalysator />,
+  'c4-flasche-zu': () => <FlascheZu />,
+  'c4-iod': () => <Iodwasserstoff />,
+  'c4-flasche-auf': () => <FlascheAuf />,
+  'c4-kunstblut': () => <Kunstblut />,
+  'c4-ammoniak': () => <Ammoniak />,
+  'c4-ester': () => <Ester />,
+  'c4-saettigung': () => <Saettigung />,
+  'c4-ausfaellen': () => <Ausfaellen />,
 };
 
 export function Animation({ id }: { id: string }) {

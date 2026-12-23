@@ -1,10 +1,11 @@
 // Ruhige Standbilder für Karten und als Platzhalter, bis eine Animation fertig ist. Nur Daten, keine Funktionen (Karten gehen als JSON durch die API).
 
+import { SKIZZEN_C2 } from './SkizzenC2';
 import { SKIZZEN_C7 } from './SkizzenC7';
 import { SKIZZEN_M6 } from './SkizzenM6';
 
 export type Saeule = { name: string; wert: number; /** Text über der Säule, sonst der Wert */ anzeige?: string; farbe?: string };
-export type SkizzeId = 'leitet' | 'leitet-frage' | 'proton' | 'proton-frage' | 'neutralisation' | 'naoh' | 'teilchen' | 'hydroxide' | 'kristall' | keyof typeof SKIZZEN_C7 | keyof typeof SKIZZEN_M6;
+export type SkizzeId = 'leitet' | 'leitet-frage' | 'proton' | 'proton-frage' | 'neutralisation' | 'naoh' | 'teilchen' | 'hydroxide' | 'kristall' | keyof typeof SKIZZEN_C2 | keyof typeof SKIZZEN_C7 | keyof typeof SKIZZEN_M6;
 
 const ROT = '#d9503f', BLAU = '#1a7f9e', LILA = '#8E5FC0', GRAU = '#7b838c', TEXT = '#161719', LEISE = '#5f5f5c', WASSER = '#e3f1f6', LINIE = '#c9d3d7';
 
@@ -191,6 +192,7 @@ const BILDER: Record<SkizzeId, [hoehe: number, text: string, bild: React.ReactNo
   teilchen: [138, 'Sauer: mehr H₃O⁺. Neutral: gleich viele. Basisch: mehr OH⁻.', <Teilchen key="g" />],
   hydroxide: [152, 'NaOH und KOH geben ein OH⁻ ab, Ca(OH)₂ gibt zwei ab.', <Hydroxide key="h" />],
   kristall: [160, 'Aus Salzlösung wird beim Eindampfen ein Kristall aus Na⁺ und Cl⁻.', <Kristall key="i" />],
+  ...SKIZZEN_C2,
   ...SKIZZEN_C7,
   ...SKIZZEN_M6,
 };
