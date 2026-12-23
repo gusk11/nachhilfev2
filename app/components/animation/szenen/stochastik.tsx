@@ -1,6 +1,8 @@
 'use client';
 
 import { Buehne, K, fenster, sanft, tz } from '../Zeit';
+import { farben } from '../stil';
+const C = farben();
 
 // Stochastik: Galton-Brett, Binomialverteilung. Zufall mit festem Startwert, damit jede Schleife gleich aussieht.
 
@@ -18,7 +20,8 @@ const binom = (n: number, k: number) => {
   for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
   return r;
 };
-export const BUNT = ['#e4572e', '#f3a712', '#e8c547', '#6cc551', '#29bf9f', '#2e86ab', '#5b5fc7', '#a24bc9', '#d93f87'];
+// Regenbogen aus manim-Farben (RED, ORANGE, GOLD, GREEN, TEAL, BLUE, BLUE_E-Violett, PURPLE, PINK), für hellen Grund leicht abgedunkelt
+export const BUNT = ['#E0533F', '#EB8A3A', '#E3B21B', '#78B04F', '#3FB89A', '#1F9CC0', '#5A6FD6', '#8E5FC0', '#D147A8'];
 
 const REIHEN = 8;
 const KUGELN = 80;
@@ -56,7 +59,7 @@ export function GaltonBrett({ variante = 'bunt' }: { variante?: 'bunt' | 'konfet
           if (s < 0) break;
           const weg = WEGE[i];
           const k = weg.reduce((a, b) => a + b, 0);
-          const farbe = variante === 'bunt' ? BUNT[k] : variante === 'konfetti' ? BUNT[(i * 5) % BUNT.length] : '#2f6f84';
+          const farbe = variante === 'bunt' ? BUNT[k] : variante === 'konfetti' ? BUNT[(i * 5) % BUNT.length] : C.blau;
           const fallZeit = REIHEN * PRO_REIHE;
           let x: number, y: number;
           if (s < fallZeit) {
@@ -92,7 +95,7 @@ export function GaltonBrett({ variante = 'bunt' }: { variante?: 'bunt' | 'konfet
             {kugeln}
             {kurve > 0 &&
               Array.from({ length: REIHEN + 1 }, (_, k) => (
-                <rect key={k} x={fach(k) - dx / 2 + 2} y={H - 30 - balkenH(k)} width={dx - 4} height={balkenH(k)} fill="none" stroke={bunt ? '#161719' : '#c98a22'} strokeWidth={2} strokeDasharray={bunt ? '4 3' : undefined} opacity={kurve} />
+                <rect key={k} x={fach(k) - dx / 2 + 2} y={H - 30 - balkenH(k)} width={dx - 4} height={balkenH(k)} fill="none" stroke={bunt ? '#161719' : C.gelb} strokeWidth={2} strokeDasharray={bunt ? '4 3' : undefined} opacity={kurve} />
               ))}
             {Array.from({ length: REIHEN + 1 }, (_, k) => (
               <text key={k} x={fach(k)} y={H - 12} textAnchor="middle" fontSize={12} fontWeight={600} fill={variante === 'bunt' ? BUNT[k] : '#5f5f5c'}>
@@ -151,33 +154,33 @@ export function GrosseZahlen() {
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`relative Häufigkeit nach ${n} Würfen`}>
               {[0.1, 0.2, 0.3, 0.4, 0.5].map((h) => (
                 <g key={h}>
-                  <line x1={l} x2={W - r} y1={sy(h)} y2={sy(h)} stroke="#e7e5df" />
-                  <text x={l - 5} y={sy(h) + 4} fontSize={10} textAnchor="end" fill="#8f8e89">{zk(h, 1)}</text>
+                  <line x1={l} x2={W - r} y1={sy(h)} y2={sy(h)} stroke={C.gitter} />
+                  <text x={l - 5} y={sy(h) + 4} fontSize={10} textAnchor="end" fill={C.leise}>{zk(h, 1)}</text>
                 </g>
               ))}
               {[1, 10, 50, 100, 200, 400, 600].map((m) => (
-                <text key={m} x={sx(m)} y={H - 10} fontSize={10} textAnchor="middle" fill="#8f8e89">{m}</text>
+                <text key={m} x={sx(m)} y={H - 10} fontSize={10} textAnchor="middle" fill={C.leise}>{m}</text>
               ))}
-              <text x={W - r} y={H - 0} fontSize={10} textAnchor="end" fill="#8f8e89">n</text>
+              <text x={W - r} y={H - 0} fontSize={10} textAnchor="end" fill={C.leise}>n</text>
               {trichter > 0 && (
-                <path d={`${tr(1)}${tr(-1).replace('M', 'M')}`} fill="none" stroke="#5b5fc7" strokeOpacity={0.5 * trichter} strokeWidth={1.4} strokeDasharray="4 3" />
+                <path d={`${tr(1)}${tr(-1).replace('M', 'M')}`} fill="none" stroke={C.lila} strokeOpacity={0.5 * trichter} strokeWidth={1.4} strokeDasharray="4 3" />
               )}
-              <line x1={l} x2={W - r} y1={sy(p)} y2={sy(p)} stroke="#29bf9f" strokeWidth={1.6} />
-              <text x={sx(3)} y={sy(p) + 14} fontSize={11} fill="#1f9a80" fontWeight={600}>p = 1/6</text>
-              <line x1={l} x2={l} y1={o} y2={H - u} stroke="#2b2b28" />
-              <line x1={l} x2={W - r} y1={H - u} y2={H - u} stroke="#2b2b28" />
-              <path d={pfad} fill="none" stroke="#e4572e" strokeWidth={2} strokeLinejoin="round" />
-              <circle cx={sx(n)} cy={sy(HAEUF[n - 1])} r={4.5} fill="#e4572e" stroke="#fff" strokeWidth={1.5} />
+              <line x1={l} x2={W - r} y1={sy(p)} y2={sy(p)} stroke={C.gruen} strokeWidth={1.6} />
+              <text x={sx(3)} y={sy(p) + 14} fontSize={11} fill={C.gruen} fontWeight={600}>p = 1/6</text>
+              <line x1={l} x2={l} y1={o} y2={H - u} stroke={C.achse} />
+              <line x1={l} x2={W - r} y1={H - u} y2={H - u} stroke={C.achse} />
+              <path d={pfad} fill="none" stroke={C.rot} strokeWidth={2} strokeLinejoin="round" />
+              <circle cx={sx(n)} cy={sy(HAEUF[n - 1])} r={4.5} fill={C.rot} stroke="#fff" strokeWidth={1.5} />
             </svg>
             <div className="flex justify-center gap-1 mt-1" aria-hidden>
               {letzte.map((a, i) => (
-                <span key={n - letzte.length + i} className="w-6 h-6 rounded-md grid place-items-center text-xs font-bold" style={{ background: a === 6 ? '#e4572e' : BUNT[a + 1], color: '#fff', opacity: 0.45 + (0.55 * (i + 1)) / letzte.length }}>
+                <span key={n - letzte.length + i} className="w-6 h-6 rounded-md grid place-items-center text-xs font-bold" style={{ background: a === 6 ? C.rot : BUNT[a + 1], color: '#fff', opacity: 0.45 + (0.55 * (i + 1)) / letzte.length }}>
                   {a}
                 </span>
               ))}
             </div>
             <div className="text-center text-[15px] mt-1">
-              <K tex={`n = ${n} \\qquad \\text{Sechsen: } ${sechsen} \\qquad h = \\textcolor{#e4572e}{${tz(zk(HAEUF[n - 1]))}}`} />
+              <K tex={`n = ${n} \\qquad \\text{Sechsen: } ${sechsen} \\qquad h = \\textcolor{${C.rot}}{${tz(zk(HAEUF[n - 1]))}}`} />
             </div>
           </>
         );
@@ -220,30 +223,30 @@ export function BinomialSigma() {
         return (
           <>
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`B(${n}; 0,3)`}>
-              {band > 0 && <rect x={sx(mu - 2 * sigma) - bw / 2} y={o} width={sx(mu + 2 * sigma) - sx(mu - 2 * sigma) + bw} height={H - o - u} fill="#5b5fc7" opacity={0.08 * band} rx={4} />}
+              {band > 0 && <rect x={sx(mu - 2 * sigma) - bw / 2} y={o} width={sx(mu + 2 * sigma) - sx(mu - 2 * sigma) + bw} height={H - o - u} fill={C.lila} opacity={0.08 * band} rx={4} />}
               {P.map((q, k) => {
                 if (k > NMAX * 0.5) return null;
                 const innen = k >= lo && k <= hi;
-                const farbe = band > 0 && innen ? BUNT[Math.round(((k - lo) / Math.max(1, hi - lo)) * 8)] : band > 0 ? '#cfcdc6' : '#2e86ab';
+                const farbe = band > 0 && innen ? BUNT[Math.round(((k - lo) / Math.max(1, hi - lo)) * 8)] : band > 0 ? '#cfcdc6' : C.blau;
                 return <rect key={k} x={sx(k) - bw / 2} y={sy(q)} width={bw} height={sy(0) - sy(q)} fill={farbe} rx={1} />;
               })}
-              <line x1={sx(mu)} x2={sx(mu)} y1={o} y2={H - u} stroke="#2b2b28" strokeDasharray="3 3" />
-              <text x={sx(mu)} y={o + 2} dy={8} dx={4} fontSize={11} fill="#2b2b28" fontWeight={600}>μ = {zk(mu, 1)}</text>
+              <line x1={sx(mu)} x2={sx(mu)} y1={o} y2={H - u} stroke={C.achse} strokeDasharray="3 3" />
+              <text x={sx(mu)} y={o + 2} dy={8} dx={4} fontSize={11} fill={C.achse} fontWeight={600}>μ = {zk(mu, 1)}</text>
               {band > 0 && (
                 <g opacity={band}>
-                  <line x1={sx(mu - 2 * sigma)} x2={sx(mu + 2 * sigma)} y1={H - u + 8} y2={H - u + 8} stroke="#5b5fc7" strokeWidth={1.4} />
-                  <text x={sx(mu - 2 * sigma) + 4} y={o + 30} fontSize={10.5} fill="#5b5fc7" fontWeight={600}>μ ± 2σ</text>
+                  <line x1={sx(mu - 2 * sigma)} x2={sx(mu + 2 * sigma)} y1={H - u + 8} y2={H - u + 8} stroke={C.lila} strokeWidth={1.4} />
+                  <text x={sx(mu - 2 * sigma) + 4} y={o + 30} fontSize={10.5} fill={C.lila} fontWeight={600}>μ ± 2σ</text>
                 </g>
               )}
-              <line x1={l} x2={W - r} y1={sy(0)} y2={sy(0)} stroke="#2b2b28" />
+              <line x1={l} x2={W - r} y1={sy(0)} y2={sy(0)} stroke={C.achse} />
               {[0, 10, 20, 30, 40, 50].map((k) => (
-                <text key={k} x={sx(k)} y={H - 4} fontSize={10} textAnchor="middle" fill="#8f8e89">{k}</text>
+                <text key={k} x={sx(k)} y={H - 4} fontSize={10} textAnchor="middle" fill={C.leise}>{k}</text>
               ))}
             </svg>
             <div className="grid grid-cols-3 text-center text-sm mt-1">
               <K tex={`n = ${n}`} />
               <K tex={`\\sigma = ${tz(zk(sigma, 2))}`} />
-              <K tex={band > 0 ? `\\textcolor{#5b5fc7}{P = ${tz(zk(drin * 100, 1))}\\,\\%}` : `\\mu = ${tz(zk(mu, 1))}`} />
+              <K tex={band > 0 ? `\\textcolor{${C.lila}}{P = ${tz(zk(drin * 100, 1))}\\,\\%}` : `\\mu = ${tz(zk(mu, 1))}`} />
             </div>
           </>
         );

@@ -61,8 +61,16 @@ Bausteine: `app/components/animation/Zeit.tsx` (Bühne, Zeitsteuerung) und `Raum
 23. **Flächen ohne Nähte:** Aneinanderliegende Rechtecke deckend tönen statt halbtransparent, sonst entstehen dunkle Streifen (Riemann bei n = 60).
 24. **Kein „−0“.** Zahlen werden gerundet, bevor das Vorzeichen bestimmt wird. Werte nahe 0 sind lila (Sonderstelle).
 
-## Entschieden
-- 3D-Stil: **Tiefe** (Perspektive, Bodengitter, Nebel). Standard für alle 3D-Szenen.
+## Allgemeiner Stil (entschieden)
+Gustav: „heller Stil, aber Farben und Smoothness von 3Blue1Brown“. Keine Einzelfragen mehr zu Beispielen; neue Szenen folgen einfach diesem Stil.
+- **Grund hell** (weiß bzw. `#fbfaf7` in 3D). Ein dunkler manim-Stil liegt als Alternative bereit (`STIL = 'manim'` in `animation/stil.ts`), ist aber nicht Standard.
+- **Farben aus manim**, für hellen Grund leicht abgedunkelt, mit fester Bedeutung (zentral in `app/components/animation/stil.ts`, `farben()`):
+  blau `#1F9CC0` = Gegebenes/Funktion · gelb `#E39B1B` = Bewegtes/Gesuchtes · grün `#5E9E45` = Vektoren, Steigung, Ableitung · rot `#E0533F` = negativ/Fehler · lila `#8E5FC0` = Ergebnis/Sonderstelle.
+  Bunte Reihen (Galton-Fächer, Würfel) nutzen den manim-Regenbogen `BUNT`.
+- **Bewegung wie manim:** `sanft()` ist die manim-Funktion `smooth` (Sigmoid, langsamer Anfang und langsames Ende). Jeder Übergang läuft darüber.
+- **3D-Stil `b3`** (Standard): Perspektive und Bodengitter wie „Tiefe“, Flächen flach getönt mit klarer Kante, Gitter hellblau, Beschriftungen in LaTeX-Schrift (KaTeX_Math kursiv).
+- **Formeln immer LaTeX** (Regel 8a), eine Idee pro Schritt, kurze Sätze.
+- Galton-Brett: Variante „bunt“ mit manim-Regenbogen ist Standard (die Farbfrage ist damit erledigt).
 
-## Offen (Gustav entscheidet)
-- Farben beim Galton-Brett: nach Fach, Konfetti oder ruhig
+## Entschieden (früher)
+- 3D-Stil: **Tiefe** – abgelöst durch `b3`, das die Tiefenwirkung übernimmt.

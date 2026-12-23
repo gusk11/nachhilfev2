@@ -44,6 +44,7 @@ export function Graph({
   onTipp,
   markiert,
   className = '',
+  dunkel = false,
   titel,
   achseX = 'x',
   achseY = 'y',
@@ -65,12 +66,15 @@ export function Graph({
   /** Tipp-Markierung (z. B. wohin der Schüler getippt hat) */
   markiert?: Punkt | null;
   className?: string;
+  /** dunkler Grund mit blauem Gitter (Animationen im Stil 3Blue1Brown) */
+  dunkel?: boolean;
   /** kleine Überschrift oben links im Graphen */
   titel?: string;
   /** Achsenbeschriftung, z. B. „V in mL“ und „pH“ */
   achseX?: string;
   achseY?: string;
 }) {
+  const T = dunkel ? '#ece9e2' : TINTE, HALO = dunkel ? '#0f1115' : '#fff', GIT = dunkel ? '#1f4b5a' : '#e8e7e3', LEISE = dunkel ? '#8b96a3' : '#8a8c90', ACHSTXT = dunkel ? '#8b96a3' : '#5f5f5c';
   const ref = useRef<SVGSVGElement>(null);
   const uid = useId().replace(/:/g, '');
   const R = 18; // Rand
@@ -85,20 +89,20 @@ export function Graph({
   const marken: React.ReactNode[] = [];
   for (let k = Math.ceil(x[0] / stx); k * stx <= x[1] + 1e-9; k++) {
     const gx = k * stx;
-    gitter.push(<line key={`gx${k}`} x1={sx(gx)} x2={sx(gx)} y1={R / 2} y2={hoehe - R / 2} stroke="#e8e7e3" strokeWidth={1} />);
+    gitter.push(<line key={`gx${k}`} x1={sx(gx)} x2={sx(gx)} y1={R / 2} y2={hoehe - R / 2} stroke={GIT} strokeWidth={1} />);
     if (k !== 0 && gx > x[0] + stx * 0.3 && gx < x[1] - stx * 0.3)
       marken.push(
-        <text key={`tx${k}`} x={sx(gx)} y={Math.min(sy(ay) + 13, hoehe - 3)} fontSize={9.5} textAnchor="middle" fill="#8a8c90">
+        <text key={`tx${k}`} x={sx(gx)} y={Math.min(sy(ay) + 13, hoehe - 3)} fontSize={9.5} textAnchor="middle" fill={LEISE}>
           {zahl(gx)}
         </text>,
       );
   }
   for (let k = Math.ceil(y[0] / sty); k * sty <= y[1] + 1e-9; k++) {
     const gy = k * sty;
-    gitter.push(<line key={`gy${k}`} y1={sy(gy)} y2={sy(gy)} x1={R / 2} x2={breite - R / 2} stroke="#e8e7e3" strokeWidth={1} />);
+    gitter.push(<line key={`gy${k}`} y1={sy(gy)} y2={sy(gy)} x1={R / 2} x2={breite - R / 2} stroke={GIT} strokeWidth={1} />);
     if (k !== 0 && gy > y[0] + sty * 0.3 && gy < y[1] - sty * 0.3)
       marken.push(
-        <text key={`ty${k}`} x={sx(ax) - 4} y={sy(gy) + 3} fontSize={9.5} textAnchor="end" fill="#8a8c90">
+        <text key={`ty${k}`} x={sx(ax) - 4} y={sy(gy) + 3} fontSize={9.5} textAnchor="end" fill={LEISE}>
           {zahl(gy)}
         </text>,
       );
@@ -152,7 +156,7 @@ export function Graph({
     <svg
       ref={ref}
       viewBox={`0 0 ${breite} ${hoehe}`}
-      className={`lp-graph w-full h-auto block rounded-xl bg-white ${onTipp ? 'cursor-crosshair' : ''} ${className}`}
+      className={`lp-graph w-full h-auto block rounded-xl ${dunkel ? 'bg-[#0f1115]' : 'bg-white'} ${onTipp ? 'cursor-crosshair' : ''} ${className}`}
       onPointerDown={tipp}
       role="img"
       aria-label={titel ?? 'Koordinatensystem'}
@@ -162,7 +166,7 @@ export function Graph({
           <rect x={R / 2} y={R / 2} width={breite - R} height={hoehe - R} />
         </clipPath>
         <marker id={`p${uid}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 10 5 0 10z" fill={TINTE} />
+          <path d="M0 0 10 5 0 10z" fill={T} />
         </marker>
         <marker id={`g${uid}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M0 0 10 5 0 10z" fill="context-stroke" />
@@ -187,10 +191,10 @@ export function Graph({
           />
         ))}
       </g>
-      <line x1={R / 2} x2={breite - R / 2} y1={sy(ay)} y2={sy(ay)} stroke={TINTE} strokeWidth={1.4} markerEnd={`url(#p${uid})`} />
-      <line y1={hoehe - R / 2} y2={R / 2} x1={sx(ax)} x2={sx(ax)} stroke={TINTE} strokeWidth={1.4} markerEnd={`url(#p${uid})`} />
-      <text x={breite - R / 2 - 2} y={sy(ay) - 5} fontSize={11} textAnchor="end" fill="#5f5f5c">{achseX}</text>
-      <text x={sx(ax) + 6} y={R / 2 + 8} fontSize={11} fill="#5f5f5c">{achseY}</text>
+      <line x1={R / 2} x2={breite - R / 2} y1={sy(ay)} y2={sy(ay)} stroke={T} strokeWidth={1.4} markerEnd={`url(#p${uid})`} />
+      <line y1={hoehe - R / 2} y2={R / 2} x1={sx(ax)} x2={sx(ax)} stroke={T} strokeWidth={1.4} markerEnd={`url(#p${uid})`} />
+      <text x={breite - R / 2 - 2} y={sy(ay) - 5} fontSize={11} textAnchor="end" fill={ACHSTXT}>{achseX}</text>
+      <text x={sx(ax) + 6} y={R / 2 + 8} fontSize={11} fill={ACHSTXT}>{achseY}</text>
       {marken}
       {titel && (
         <text x={R} y={R + 4} fontSize={12} fontWeight={600} fill={PETROL}>
@@ -224,13 +228,13 @@ export function Graph({
           if (!Number.isFinite(ly)) return null;
           const py = Math.max(R + 4, Math.min(hoehe - R - 4, sy(ly) - 8));
           return (
-            <text key={`kl${i}`} x={sx(lx)} y={py} fontSize={13} fontWeight={700} fontStyle="italic" textAnchor="middle" fill={k.farbe ?? PETROL} stroke="#fff" strokeWidth={3} paintOrder="stroke">
+            <text key={`kl${i}`} x={sx(lx)} y={py} fontSize={13} fontWeight={700} fontStyle="italic" textAnchor="middle" fill={k.farbe ?? PETROL} stroke={HALO} strokeWidth={3} paintOrder="stroke">
               {k.label}
             </text>
           );
         })}
       {texte.map((t, i) => (
-        <text key={`t${i}`} x={sx(t.x)} y={sy(t.y)} fontSize={t.groesse ?? 12} fontWeight={600} textAnchor={t.mitte ? 'middle' : 'start'} fill={t.farbe ?? TINTE} stroke="#fff" strokeWidth={3} paintOrder="stroke">
+        <text key={`t${i}`} x={sx(t.x)} y={sy(t.y)} fontSize={t.groesse ?? 12} fontWeight={600} textAnchor={t.mitte ? 'middle' : 'start'} fill={t.farbe ?? T} stroke={HALO} strokeWidth={3} paintOrder="stroke">
           {t.text}
         </text>
       ))}
@@ -239,7 +243,7 @@ export function Graph({
           <g key={`p${i}`}>
             <circle cx={sx(p.x)} cy={sy(p.y)} r={p.r ?? 5.5} fill={p.hohl ? '#fff' : (p.farbe ?? PETROL)} stroke={p.hohl ? (p.farbe ?? PETROL) : '#fff'} strokeWidth={2} />
             {p.label && (
-              <text x={sx(p.x) + 9} y={sy(p.y) - 9} fontSize={12} fontWeight={600} fill={TINTE} stroke="#fff" strokeWidth={3} paintOrder="stroke">
+              <text x={sx(p.x) + 9} y={sy(p.y) - 9} fontSize={12} fontWeight={600} fill={T} stroke={HALO} strokeWidth={3} paintOrder="stroke">
                 {p.label}
               </text>
             )}

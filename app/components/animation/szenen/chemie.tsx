@@ -4,7 +4,9 @@ import { Buehne, fenster, sanft } from '../Zeit';
 import { zufall } from './stochastik';
 
 // Chemie: Teilchenbilder. Jede Simulation ist vorab mit festem Startwert berechnet, damit jede Schleife gleich abläuft.
-const PETROL = '#2f6f84', GOLD = '#c98a22', LILA = '#7b4fc9';
+import { farben } from '../stil';
+const C = farben();
+const PETROL = C.blau, GOLD = C.gelb, LILA = C.lila;
 
 // Gleichgewicht A ⇌ B: Hinreaktion 3 % je Takt, Rückreaktion 1,5 % je Takt, also K = [B]/[A] = 2.
 const TAKT = 0.05; // s
@@ -60,7 +62,7 @@ export function Gleichgewicht() {
         const linie = (j: 0 | 1) => ANZ.slice(0, s + 1).map((a, k) => `${k ? 'L' : 'M'}${sx(k).toFixed(1)},${sy(a[j]).toFixed(1)}`).join('');
         return (
           <svg viewBox={`0 0 ${W} ${BOX + 20 + GH}`} className="w-full" role="img" aria-label={`${ANZ[s][0]} Teilchen A, ${ANZ[s][1]} Teilchen B`}>
-            <rect x={20} y={6} width={W - 40} height={BOX} rx={10} fill="#f4f8f9" stroke="#c9d6da" />
+            <rect x={20} y={6} width={W - 40} height={BOX} rx={10} fill={C.grund} stroke={C.gitter} />
             {BAHN.map((b, i) => {
               if (z[i] < 0) return null;
               const neu = i >= START ? zug : 1;
@@ -75,15 +77,15 @@ export function Gleichgewicht() {
                 </g>
               );
             })}
-            <g fontSize={11}>
+            <g fontSize={11} fill={C.text}>
               <circle cx={30} cy={BOX + 18} r={4.5} fill={PETROL} /><text x={38} y={BOX + 22}>A: <tspan fontWeight={700}>{ANZ[s][0]}</tspan></text>
               <circle cx={96} cy={BOX + 18} r={4.5} fill={GOLD} /><text x={104} y={BOX + 22}>B: <tspan fontWeight={700}>{ANZ[s][1]}</tspan></text>
-              <text x={W - 20} y={BOX + 22} textAnchor="end" fill="#5f5f5c">B : A = {ANZ[s][0] ? (ANZ[s][1] / ANZ[s][0]).toFixed(1).replace('.', ',') : '–'}</text>
+              <text x={W - 20} y={BOX + 22} textAnchor="end" fill={C.leise}>B : A = {ANZ[s][0] ? (ANZ[s][1] / ANZ[s][0]).toFixed(1).replace('.', ',') : '–'}</text>
             </g>
-            <line x1={30} x2={30} y1={BOX + 32} y2={sy(0)} stroke="#2b2b28" />
-            <line x1={30} x2={W - 10} y1={sy(0)} y2={sy(0)} stroke="#2b2b28" />
-            <text x={W - 10} y={sy(0) + 13} fontSize={10} textAnchor="end" fill="#8f8e89">Zeit</text>
-            <text x={26} y={BOX + 40} fontSize={10} textAnchor="end" fill="#8f8e89">n</text>
+            <line x1={30} x2={30} y1={BOX + 32} y2={sy(0)} stroke={C.achse} />
+            <line x1={30} x2={W - 10} y1={sy(0)} y2={sy(0)} stroke={C.achse} />
+            <text x={W - 10} y={sy(0) + 13} fontSize={10} textAnchor="end" fill={C.leise}>Zeit</text>
+            <text x={26} y={BOX + 40} fontSize={10} textAnchor="end" fill={C.leise}>n</text>
             <line x1={sx(ZUGABE)} x2={sx(ZUGABE)} y1={BOX + 32} y2={sy(0)} stroke={LILA} strokeDasharray="3 3" opacity={s >= ZUGABE ? 1 : 0} />
             {s >= ZUGABE && <text x={sx(ZUGABE) + 3} y={BOX + 42} fontSize={10} fill={LILA}>+ 30 A</text>}
             <path d={linie(0)} fill="none" stroke={PETROL} strokeWidth={2} />

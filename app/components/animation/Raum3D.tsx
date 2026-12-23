@@ -7,7 +7,7 @@ import { useId, useRef, useState } from 'react';
 // geteilt, und jedes Stück wird vor oder hinter die Ebene gelegt, die es im Bild überdeckt.
 
 export type V3 = [number, number, number];
-export type Stil = 'buch' | 'tiefe' | 'neon';
+export type Stil = 'buch' | 'tiefe' | 'neon' | 'manim' | 'b3';
 
 export type Obj =
   | { art: 'punkt'; p: V3; farbe?: string; label?: string; r?: number; hohl?: boolean; deck?: number; lot?: boolean }
@@ -30,6 +30,9 @@ export const misch = (a: V3, b: V3, x: number): V3 => add(a, mul(x, sub(b, a)));
 export const FARBEN = {
   buch: { grund: '#ffffff', achse: '#161719', text: '#161719', halo: '#ffffff', petrol: '#2f6f84', gold: '#c98a22', rot: '#d24b3a', gruen: '#2f8a55', lila: '#7b4fc9', grau: '#8f9a9e' },
   tiefe: { grund: '#f7f6f2', achse: '#3a4246', text: '#161719', halo: '#f7f6f2', petrol: '#2f6f84', gold: '#c98a22', rot: '#d24b3a', gruen: '#2f8a55', lila: '#7b4fc9', grau: '#8f9a9e' },
+  // hell mit 3Blue1Brown-Farben (Standard)
+  b3: { grund: '#fbfaf7', achse: '#2a2d33', text: '#1b1d21', halo: '#fbfaf7', petrol: '#1F9CC0', gold: '#E39B1B', rot: '#E0533F', gruen: '#5E9E45', lila: '#8E5FC0', grau: '#8f969e' },
+  manim: { grund: '#0f1115', achse: '#d9dde3', text: '#ece9e2', halo: '#0f1115', petrol: '#58C4DD', gold: '#F7D96F', rot: '#FC6255', gruen: '#83C167', lila: '#C59CF5', grau: '#7a8594' },
   neon: { grund: '#0f1d24', achse: '#9fb3bb', text: '#e9f4f7', halo: '#0f1d24', petrol: '#4fc3df', gold: '#ffc857', rot: '#ff6b5b', gruen: '#5ee08f', lila: '#b79bff', grau: '#6d828a' },
 } as const;
 export type Palette = (typeof FARBEN)[Stil];
@@ -131,7 +134,9 @@ export function Raum3D({
       const c = Math.abs(dot(einheit(n), blick));
       if (c < 0.3 || c > 0.85) console.warn(`Raum3D: Ebene mit n = (${n.join('|')}) ${c < 0.3 ? 'fast von der Kante' : 'zu frontal'} (cos = ${c.toFixed(2)})`);
     }
-  const persp = perspektive ?? (stil === 'tiefe' ? 4 : 0);
+  const raum = stil === 'tiefe' || stil === 'manim' || stil === 'b3';
+  const m3 = stil === 'manim' || stil === 'b3'; // Zeichenweise wie manim: flache Flächen mit klarer Kante, LaTeX-Schrift
+  const persp = perspektive ?? (raum ? 4 : 0);
   const D = persp * L;
   const mit = (() => {
     const [x1, x2, x3] = mitte;
@@ -155,7 +160,7 @@ export function Raum3D({
 
   // Bodengitter: ein einziger Pfad ganz hinten (nimmt nicht an der Verdeckung teil)
   let bodenPfad = '';
-  if (boden ?? stil === 'tiefe') {
+  if (boden ?? raum) {
     const P2 = (q: V3) => { const r = proj(q); return `${r.x.toFixed(1)},${r.y.toFixed(1)}`; };
     for (let i = -Math.floor(L * 0.6); i <= L; i++) {
       bodenPfad += `M${P2([i, -L * 0.6, 0])}L${P2([i, L, 0])}M${P2([-L * 0.6, i, 0])}L${P2([L, i, 0])}`;
@@ -272,7 +277,8 @@ export function Raum3D({
   }
 
   // Tiefenwirkung
-  const tiefe = stil === 'tiefe';
+  const tiefe = raum;
+  const verlauf = stil === 'tiefe';
   const dRange = L * 1.2;
   const nebel = (d: number) => (tiefe ? 0.5 + 0.5 * Math.max(0, Math.min(1, (d + dRange) / (2 * dRange))) : 1);
 
@@ -321,7 +327,7 @@ export function Raum3D({
       const p = polys[i];
       const pts = poly2d[i].map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
       const m = proj(mittel(p.ecken));
-      schichten.push(<polygon key={`p${i}`} points={pts} fill={tiefe ? `url(#vl${uid}-${i})` : p.farbe} fillOpacity={tiefe ? 1 : p.deck * nebel(m.d)} stroke={p.farbe} strokeOpacity={p.deck * 0.6} strokeWidth={0.6} strokeLinejoin="round" />);
+      schichten.push(<polygon key={`p${i}`} points={pts} fill={verlauf ? `url(#vl${uid}-${i})` : p.farbe} fillOpacity={verlauf ? 1 : p.deck * nebel(m.d) * (m3 ? 1.2 : 1)} stroke={p.farbe} strokeOpacity={m3 ? Math.min(1, p.deck * 4) : p.deck * 0.6} strokeWidth={m3 ? 1.4 : 0.6} strokeLinejoin="round" />);
     }
   }
 
@@ -351,7 +357,7 @@ export function Raum3D({
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
-        {tiefe &&
+        {verlauf &&
           polys.map((p, i) => {
             const ds = poly2d[i];
             const lo = ds.reduce((m, q) => (q.d < m.d ? q : m)), hi = ds.reduce((m, q) => (q.d > m.d ? q : m));
@@ -363,7 +369,7 @@ export function Raum3D({
             );
           })}
       </defs>
-      {bodenPfad && <path d={bodenPfad} stroke={F.grau} strokeWidth={0.6} strokeOpacity={0.35} fill="none" />}
+      {bodenPfad && <path d={bodenPfad} stroke={m3 ? '#29ABCA' : F.grau} strokeWidth={m3 ? 0.8 : 0.6} strokeOpacity={m3 ? 0.28 : 0.35} fill="none" />}
       {schichten}
       {texte.map((t, i) => {
         const q = proj(t.p);
@@ -371,7 +377,7 @@ export function Raum3D({
         const x = Math.max(12, Math.min(B - (t.dx ? 22 : 12), q.x + (t.dx ?? 0)));
         const y = Math.max(16, Math.min(H - 6, q.y + (t.dy ?? 4)));
         return (
-          <text key={`t${i}`} x={x} y={y} fontSize={t.bold ? 13.5 : 12.5} fontWeight={t.bold ? 700 : 600} fontStyle={/^x/.test(t.text) ? 'italic' : undefined} fill={t.farbe} stroke={F.halo} strokeWidth={3.2} paintOrder="stroke" textAnchor={t.dx ? 'start' : 'middle'}>
+          <text key={`t${i}`} x={x} y={y} fontSize={(t.bold ? 13.5 : 12.5) * (m3 ? 1.25 : 1)} fontWeight={m3 ? 400 : t.bold ? 700 : 600} fontFamily={m3 ? (/^[A-Za-zα-ω]/.test(t.text) ? 'KaTeX_Math, serif' : 'KaTeX_Main, serif') : undefined} fontStyle={!m3 && /^x/.test(t.text) ? 'italic' : undefined} fill={t.farbe} stroke={F.halo} strokeWidth={3.2} paintOrder="stroke" textAnchor={t.dx ? 'start' : 'middle'}>
             {t.text}
           </text>
         );

@@ -4,14 +4,18 @@ import { Graph } from '@/app/components/lernpfad/Graph';
 import { Buehne, K, bahn, tz, fenster, lerp, sanft } from '../Zeit';
 
 // Analysis: Ableitung und Integral als Bewegung. Farben: f Petrol, f′ Grün, Bewegtes Gold, negative Fläche Rot.
-const PETROL = '#2f6f84', GOLD = '#c98a22', GRUEN = '#2f8a55', ROT = '#d24b3a', LILA = '#7b4fc9';
+import { farben } from '../stil';
+// Farben aus dem gemeinsamen Stil (Bedeutung: blau gegeben, gelb bewegt, grün Steigung, rot negativ, lila Sonderstelle)
+const C = farben();
+const PETROL = C.blau, GOLD = C.gelb, GRUEN = C.gruen, ROT = C.rot, LILA = C.lila;
+const DUNKEL = C.grund !== '#ffffff';
 /** Zahl mit Komma, ohne „−0“ und ohne überflüssige Nullen */
 const z = (v: number, n = 2) => {
   const r = Number(v.toFixed(n));
   return (Object.is(r, -0) || r === 0 ? '0' : String(r)).replace('.', ',').replace('-', '−');
 };
 // deckende Tönungen statt Transparenz (Regel: aneinanderliegende Flächen ohne Nähte)
-const PETROL_HELL = '#b7d0d7', GOLD_HELL = '#ecd09c';
+const PETROL_HELL = C.blauHell, GOLD_HELL = C.gelbHell;
 
 /** Von der Sekante zur Tangente: f(x) = 0,5x², x₀ = 1, h → 0 */
 export function SekanteTangente() {
@@ -36,13 +40,14 @@ export function SekanteTangente() {
         return (
           <>
             <Graph
+              dunkel={DUNKEL}
               x={[-1.5, 3.5]}
               y={[-1, 5]}
               hoehe={250}
               kurven={[{ f, farbe: PETROL, label: 'f', labelX: -1.2 }, { f: g, farbe: tangente ? GRUEN : GOLD, breite: 2.2 }]}
-              linien={h > 0.08 ? [{ x1: x0, y1: f(x0), x2: x0 + h, y2: f(x0), farbe: '#8f9a9e', gestrichelt: true }, { x1: x0 + h, y1: f(x0), x2: x0 + h, y2: f(x0 + h), farbe: '#8f9a9e', gestrichelt: true }] : []}
+              linien={h > 0.08 ? [{ x1: x0, y1: f(x0), x2: x0 + h, y2: f(x0), farbe: C.leise, gestrichelt: true }, { x1: x0 + h, y1: f(x0), x2: x0 + h, y2: f(x0 + h), farbe: C.leise, gestrichelt: true }] : []}
               punkte={[{ x: x0, y: f(x0), farbe: PETROL, label: 'P' }, ...(h > 0.02 ? [{ x: x0 + h, y: f(x0 + h), farbe: GOLD, label: 'Q' }] : [])]}
-              texte={h > 0.3 ? [{ x: x0 + h / 2, y: f(x0) - 0.35, text: 'h', farbe: '#5f5f5c', mitte: true }] : []}
+              texte={h > 0.3 ? [{ x: x0 + h / 2, y: f(x0) - 0.35, text: 'h', farbe: C.leise, mitte: true }] : []}
             />
             <div className="mt-2 text-center text-[15px]">
               <K tex={`h = ${tz(z(h))} \\qquad m = \\textcolor{${tangente ? GRUEN : GOLD}}{${tz(z(m, 3))}}`} />
@@ -86,6 +91,7 @@ export function AbleitungEntsteht() {
         return (
           <>
             <Graph
+              dunkel={DUNKEL}
               x={[-2.5, 2.5]}
               y={[-1.6, 1.6]}
               hoehe={170}
@@ -94,12 +100,13 @@ export function AbleitungEntsteht() {
               punkte={[{ x, y: f(x), farbe: GOLD }]}
             />
             <Graph
+              dunkel={DUNKEL}
               x={[-2.5, 2.5]}
               y={[-1.6, 4]}
               hoehe={170}
               className="mt-1"
               kurven={[{ f: (u) => (u <= x ? fs(u) : NaN), farbe: GRUEN, breite: 2.6, label: "f′", labelX: -2.3 }]}
-              linien={[{ x1: x, y1: 4, x2: x, y2: -1.6, farbe: '#b9b8b3', gestrichelt: true }]}
+              linien={[{ x1: x, y1: 4, x2: x, y2: -1.6, farbe: C.leise, gestrichelt: true }]}
               punkte={[{ x, y: m, farbe }]}
             />
             <div className="text-center text-[15px] mt-1">
@@ -138,12 +145,12 @@ export function RiemannSummen() {
           const a = k * b, e = a + b;
           U += f(a) * b;
           O += f(e) * b;
-          unter.push({ x1: a, y1: f(a), x2: e + (n > 12 ? b * 0.02 : 0), y2: f(e), farbe: GOLD_HELL, deckkraft: 1, rand: n <= 12 ? '#ffffff' : undefined });
-          unter.push({ x1: a, y1: 0, x2: e + (n > 12 ? b * 0.02 : 0), y2: f(a), farbe: PETROL_HELL, deckkraft: 1, rand: n <= 12 ? '#ffffff' : undefined });
+          unter.push({ x1: a, y1: f(a), x2: e + (n > 12 ? b * 0.02 : 0), y2: f(e), farbe: GOLD_HELL, deckkraft: 1, rand: n <= 12 ? C.grund : undefined });
+          unter.push({ x1: a, y1: 0, x2: e + (n > 12 ? b * 0.02 : 0), y2: f(a), farbe: PETROL_HELL, deckkraft: 1, rand: n <= 12 ? C.grund : undefined });
         }
         return (
           <>
-            <Graph x={[-0.4, 3.4]} y={[-0.4, 3.6]} hoehe={250} rechtecke={unter} kurven={[{ f, farbe: PETROL, breite: 2.6, label: 'f', labelX: 3.1 }]} />
+            <Graph dunkel={DUNKEL} x={[-0.4, 3.4]} y={[-0.4, 3.6]} hoehe={250} rechtecke={unter} kurven={[{ f, farbe: PETROL, breite: 2.6, label: 'f', labelX: 3.1 }]} />
             <div className="mt-2 grid grid-cols-3 text-center text-sm">
               <K tex={`n = ${n}`} />
               <K tex={`\\textcolor{${PETROL}}{U = ${tz(z(U, 3))}}`} />
@@ -192,8 +199,8 @@ export function Integralfunktion() {
         }
         return (
           <>
-            <Graph x={[-0.4, 6.7]} y={[-1.8, 1.8]} hoehe={160} flaechen={flaechen} kurven={[{ f, farbe: PETROL, label: 'f', labelX: 6.4 }]} linien={[{ x1: x, y1: -1.8, x2: x, y2: 1.8, farbe: GOLD, breite: 1.6 }]} />
-            <Graph x={[-0.4, 6.7]} y={[-1.8, 1.8]} hoehe={160} className="mt-1" kurven={[{ f: (u) => (u <= x ? I(u) : NaN), farbe: LILA, breite: 2.6, label: 'I', labelX: 0.2 }]} punkte={[{ x, y: I(x), farbe: GOLD }]} />
+            <Graph dunkel={DUNKEL} x={[-0.4, 6.7]} y={[-1.8, 1.8]} hoehe={160} flaechen={flaechen} kurven={[{ f, farbe: PETROL, label: 'f', labelX: 6.4 }]} linien={[{ x1: x, y1: -1.8, x2: x, y2: 1.8, farbe: GOLD, breite: 1.6 }]} />
+            <Graph dunkel={DUNKEL} x={[-0.4, 6.7]} y={[-1.8, 1.8]} hoehe={160} className="mt-1" kurven={[{ f: (u) => (u <= x ? I(u) : NaN), farbe: LILA, breite: 2.6, label: 'I', labelX: 0.2 }]} punkte={[{ x, y: I(x), farbe: GOLD }]} />
             <div className="text-center text-[15px] mt-1">
               <K tex={`I(${tz(z(x, 2))}) = \\textcolor{${Math.abs(I(x)) < 0.005 ? LILA : I(x) > 0 ? PETROL : ROT}}{${tz(z(I(x), 2))}}`} />
             </div>

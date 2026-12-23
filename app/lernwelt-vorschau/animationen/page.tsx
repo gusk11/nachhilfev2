@@ -16,6 +16,8 @@ const ALLE: Record<string, React.ReactNode> = {
   spurpunkte: <Spurpunkte />,
   durchstoss: <Durchstosspunkt />,
   schnittgerade: <Schnittgerade />,
+  'spiegel-b3': <SpiegelungPunkt stil="b3" />,
+  'spiegel-manim': <SpiegelungPunkt stil="manim" />,
   'spiegel-buch': <SpiegelungPunkt stil="buch" />,
   'spiegel-tiefe': <SpiegelungPunkt stil="tiefe" />,
   'spiegel-neon': <SpiegelungPunkt stil="neon" />,

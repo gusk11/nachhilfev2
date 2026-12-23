@@ -25,7 +25,7 @@ export function SpiegelungPunkt({ stil = 'buch' }: { stil?: Stil }) {
       titel="Spiegelung eines Punktes an einer Ebene"
       dauer={dauer}
       standbild={0.62}
-      dunkel={stil === 'neon'}
+      dunkel={stil === 'neon' || stil === 'manim'}
       schritte={[
         { ab: 0, text: 'Ebene $E\\colon x_1-2x_2+2x_3=4$ und der Punkt $P(3\\,|\\,{-1}\\,|\\,4)$.' },
         { ab: 2, text: 'Der Normalenvektor $\\vec n=\\left(\\begin{smallmatrix}1\\\\-2\\\\2\\end{smallmatrix}\\right)$ steht senkrecht auf $E$, $|\\vec n|=3$.' },
@@ -56,9 +56,9 @@ export function SpiegelungPunkt({ stil = 'buch' }: { stil?: Stil }) {
           o.push({ art: 'winkel', s: Fp, u: U, v: N, farbe: F.text });
           o.push({ art: 'punkt', p: Fp, farbe: F.text, r: 4.5, label: 'F' });
         }
-        o.push({ art: 'punkt', p: P, farbe: F.gold, label: 'P', deck: ein, lot: stil === 'tiefe' });
+        o.push({ art: 'punkt', p: P, farbe: F.gold, label: 'P', deck: ein, lot: stil === 'tiefe' || stil === 'manim' || stil === 'b3' });
         if (zuF > 0 && !fertig) o.push({ art: 'punkt', p: pos, farbe: zuP2 > 0 ? F.lila : F.gold, r: 6.5 });
-        if (zuP2 >= 1) o.push({ art: 'punkt', p: P2, farbe: F.lila, label: 'P′', lot: stil === 'tiefe' });
+        if (zuP2 >= 1) o.push({ art: 'punkt', p: P2, farbe: F.lila, label: 'P′', lot: stil === 'tiefe' || stil === 'manim' || stil === 'b3' });
         if (fertig) {
           o.push({ art: 'text', p: add(misch(P, Fp, 0.5), mul(0.7, U)), text: '3', farbe: F.gold });
           o.push({ art: 'text', p: add(misch(Fp, P2, 0.5), mul(0.7, U)), text: '3', farbe: F.lila });
@@ -83,7 +83,7 @@ const DA: V3 = [3, 0, 2];
 const DV: V3 = [1, 1, -1];
 const DS: V3 = add(DA, DV);
 
-export function Durchstosspunkt({ stil = 'tiefe' }: { stil?: Stil }) {
+export function Durchstosspunkt({ stil = 'b3' }: { stil?: Stil }) {
   const F = FARBEN[stil];
   const dauer = 14;
   const ebene = patch(DS, U, W, 3.2, 2.6);
@@ -92,7 +92,7 @@ export function Durchstosspunkt({ stil = 'tiefe' }: { stil?: Stil }) {
       titel="Durchstoßpunkt einer Geraden"
       dauer={dauer}
       standbild={0.75}
-      dunkel={stil === 'neon'}
+      dunkel={stil === 'neon' || stil === 'manim'}
       schritte={[
         { ab: 0, text: '$E\\colon x_1-2x_2+2x_3=4$ und $g\\colon \\vec x=\\left(\\begin{smallmatrix}3\\\\0\\\\2\\end{smallmatrix}\\right)+t\\cdot\\left(\\begin{smallmatrix}1\\\\1\\\\-1\\end{smallmatrix}\\right)$.' },
         { ab: 2.5, text: 'Ein Punkt $X$ läuft auf $g$. Seine Koordinaten hängen von $t$ ab: $X(3+t\\,|\\,t\\,|\\,2-t)$.' },
@@ -131,7 +131,7 @@ export function Durchstosspunkt({ stil = 'tiefe' }: { stil?: Stil }) {
 const N2: V3 = [1, 1, 0];
 const SR: V3 = kreuz(N, N2);
 
-export function Schnittgerade({ stil = 'tiefe' }: { stil?: Stil }) {
+export function Schnittgerade({ stil = 'b3' }: { stil?: Stil }) {
   const F = FARBEN[stil];
   const dauer = 15;
   const e1 = patch(Fp, SR, kreuz(N, SR), 3, 2.4);
@@ -146,7 +146,7 @@ export function Schnittgerade({ stil = 'tiefe' }: { stil?: Stil }) {
       titel="Schnittgerade zweier Ebenen"
       dauer={dauer}
       standbild={0.8}
-      dunkel={stil === 'neon'}
+      dunkel={stil === 'neon' || stil === 'manim'}
       schritte={[
         { ab: 0, text: '$E_1\\colon x_1-2x_2+2x_3=4$ mit $\\vec n_1=\\left(\\begin{smallmatrix}1\\\\-2\\\\2\\end{smallmatrix}\\right)$.' },
         { ab: 2, text: '$E_2\\colon x_1+x_2=3$ mit $\\vec n_2=\\left(\\begin{smallmatrix}1\\\\1\\\\0\\end{smallmatrix}\\right)$. Die Ebenen sind nicht parallel, also schneiden sie sich.' },
@@ -188,7 +188,7 @@ export function Schnittgerade({ stil = 'tiefe' }: { stil?: Stil }) {
 }
 
 // Spurpunkte: E: 2x₁ + 3x₂ + 6x₃ = 12, Spurpunkte S₁(6|0|0), S₂(0|4|0), S₃(0|0|2).
-export function Spurpunkte({ stil = 'tiefe' }: { stil?: Stil }) {
+export function Spurpunkte({ stil = 'b3' }: { stil?: Stil }) {
   const F = FARBEN[stil];
   const dauer = 13;
   const S1: V3 = [6, 0, 0], S2: V3 = [0, 4, 0], S3: V3 = [0, 0, 2];
@@ -200,7 +200,7 @@ export function Spurpunkte({ stil = 'tiefe' }: { stil?: Stil }) {
       titel="Spurpunkte und Spurdreieck"
       dauer={dauer}
       standbild={0.8}
-      dunkel={stil === 'neon'}
+      dunkel={stil === 'neon' || stil === 'manim'}
       schritte={[
         { ab: 0, text: '$E\\colon 2x_1+3x_2+6x_3=12$. Spurpunkte sind die Schnittpunkte mit den Achsen.' },
         ...txt.map((text, i) => ({ ab: 1.5 + i * 2.2, text })),

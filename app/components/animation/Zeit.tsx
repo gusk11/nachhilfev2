@@ -1,6 +1,7 @@
 'use client';
 
 import katex from 'katex';
+import { STIL } from './stil';
 import { useEffect, useRef, useState } from 'react';
 
 // Zeitsteuerung für Animationen: läuft in Schleife, nur wenn sichtbar; bei „weniger Bewegung“ ein Standbild.
@@ -8,7 +9,13 @@ import { useEffect, useRef, useState } from 'react';
 /** Lokaler Fortschritt 0–1 im Zeitfenster [von, bis] */
 export const fenster = (t: number, von: number, bis: number) => Math.max(0, Math.min(1, (t - von) / (bis - von)));
 /** sanftes Ein- und Ausblenden */
-export const sanft = (x: number) => x * x * (3 - 2 * x);
+/** Weicher Übergang wie in manim (3Blue1Brown, rate_func „smooth“): langsamer Start, langsames Ende, ohne Ruck */
+const sig = (x: number) => 1 / (1 + Math.exp(-x));
+const SMOOTH_FEHLER = sig(-5);
+export const sanft = (x: number) => {
+  const t = Math.max(0, Math.min(1, x));
+  return Math.max(0, Math.min(1, (sig(10 * (t - 0.5)) - SMOOTH_FEHLER) / (1 - 2 * SMOOTH_FEHLER)));
+};
 export const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
 
 export type Schritt = { ab: number; text: string };
@@ -96,7 +103,7 @@ export function Buehne({
   dauer,
   schritte = [],
   standbild = 0.6,
-  dunkel = false,
+  dunkel = STIL === 'manim',
   children,
 }: {
   titel?: string;
@@ -110,12 +117,12 @@ export function Buehne({
   const aktiv = [...schritte].reverse().find((s) => t >= s.ab);
   const nr = aktiv ? schritte.indexOf(aktiv) : -1;
   return (
-    <div ref={ref} className={`rounded-2xl border overflow-hidden ${dunkel ? 'bg-[#0f1d24] border-[#20343d] text-white' : 'bg-white border-[var(--line)]'}`}>
-      {titel && <div className={`px-4 pt-3 text-xs font-semibold uppercase tracking-wider ${dunkel ? 'text-[#7fd3e6]' : 'text-[#2f6f84]'}`}>{titel}</div>}
-      <div className="px-2 pt-1">{children(t)}</div>
+    <div ref={ref} className={`rounded-2xl border overflow-hidden ${dunkel ? 'bg-[#0f1115] border-[#23272e] text-white' : 'bg-white border-[var(--line)]'}`}>
+      {titel && <div className={`px-4 pt-3 text-xs font-semibold uppercase tracking-wider ${dunkel ? 'text-[#58C4DD]' : 'text-[#2f6f84]'}`}>{titel}</div>}
+      <div className={`px-2 pt-1 ${dunkel ? 'text-[#ece9e2]' : 'text-[#161719]'}`}>{children(t)}</div>
       {schritte.length > 0 && (
-        <div className={`px-4 min-h-[52px] flex items-start gap-2 text-[15px] leading-snug ${dunkel ? 'text-[#e9f4f7]' : 'text-[#161719]'}`}>
-          <span className={`mt-0.5 shrink-0 w-5 h-5 rounded-full grid place-items-center text-[11px] font-bold ${dunkel ? 'bg-[#7fd3e6] text-[#0f1d24]' : 'bg-[#2f6f84] text-white'}`}>{nr + 1}</span>
+        <div className={`px-4 min-h-[52px] flex items-start gap-2 text-[15px] leading-snug ${dunkel ? 'text-[#ece9e2]' : 'text-[#161719]'}`}>
+          <span className={`mt-0.5 shrink-0 w-5 h-5 rounded-full grid place-items-center text-[11px] font-bold ${dunkel ? 'bg-[#58C4DD] text-[#0f1115]' : 'bg-[#2f6f84] text-white'}`}>{nr + 1}</span>
           <span key={nr} className="anim-text">{aktiv && <Satz text={aktiv.text} />}</span>
         </div>
       )}
@@ -127,7 +134,7 @@ export function Buehne({
             <svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1l8 5-8 5z" fill="currentColor" /></svg>
           )}
         </button>
-        <input type="range" min={0} max={dauer} step={0.01} value={t} onChange={(e) => { setT(+e.target.value); setLaeuft(false); }} className="flex-1 accent-[#2f6f84]" aria-label="Zeit" />
+        <input type="range" min={0} max={dauer} step={0.01} value={t} onChange={(e) => { setT(+e.target.value); setLaeuft(false); }} className={`flex-1 ${dunkel ? "accent-[#58C4DD]" : "accent-[#2f6f84]"}`} aria-label="Zeit" />
       </div>
     </div>
   );
