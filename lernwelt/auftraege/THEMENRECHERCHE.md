@@ -16,7 +16,29 @@ Ziel: Für jeden Pfad liegt ein geprüftes Dossier bereit. Wer den Pfad baut, mu
 | 9 | ch7-1, ch7-2, ch7-3, ch8-1, ch8-2 |
 | 10 | ch8-3, ch8-4, ch8-5, ch9-2, ch9-3, ch9-4 |
 
-Nicht dabei: m6, ch9-1 (gebaut), Klasse 10 (später).
+Nicht dabei: m6, ch9-1 (gebaut).
+
+**Zweite Runde (Gustav, 23.12.): Gymnasium Klasse 5, 6 und 10.** Chemie beginnt in Sachsen erst in Klasse 7.
+| Paket | Pfade (Zahl nach dem Strich = Lernbereich im Lehrplan) |
+|---|---|
+| 11 | ma5-1 Natürliche Zahlen, ma5-2 Brüche und Dezimalzahlen, ma5-5 Mathematik im Alltag |
+| 12 | ma5-3 Lagebeziehungen, ma5-4 Rechtecke und Quader |
+| 13 | ma6-1 Gebrochene Zahlen, ma6-2 Zuordnungen, ma6-5 Anteile |
+| 14 | ma6-3 Dreiecke und Vierecke, ma6-4 Prismen |
+| 15 | ma10-1 Wachstum und periodische Vorgänge, ma10-3 Sinussatz und Kosinussatz, ma10-5 Zinsrechnung |
+| 16 | ma10-2 Diskrete Zufallsgrößen, ma10-4 Funktionale Zusammenhänge |
+| 17 | ch10-1 Essigsäure und Ester, ch10-4 Kunststoffe |
+| 18 | ch10-2 Lebensmittel, ch10-3 Analytik |
+
+**Zusätzlich für die zweite Runde:**
+- Höchstens 10 Stationen je Pfad. Sonst zwei Pfade vorschlagen (zweiter mit `b` am Ende, z. B. `ma10-4b`), aber in derselben Datei beschreiben.
+- Kein Taschenrechner, kein Tafelwerk, keine Rechnerbefehle in der App. Zahlen, die im Kopf oder kurz schriftlich gehen. Unvermeidbare Werte (sin, lg, Tabellen, molare Massen) stehen in der Aufgabe. Regression mit Reglern zeigen.
+- Konstruktionen macht man im Heft. Die App zeigt die Schritte, danach hakt man selbst ab.
+- Jede Fassung einer Frage (Haupt, V1, V2) bekommt Lösung, drei plausible falsche Antworten mit dem Fehler dahinter, Tipp (verrät nichts) und Erklärung. Nie „geraten“ oder „verrechnet“ als Grund. V1 ist leichter, V2 gleich schwer.
+- Fassungen sprachlich einzeln lesen: „1 Zeile“, nicht „1 Zeilen“; „+ (−5)“, nicht „+ −5“; ganze, grammatisch richtige Fragen. Zahlen einer Fassung müssen geometrisch zusammenpassen.
+- Sprache passend zur Klasse. Klasse 5 und 6: kurze Sätze, keine Formel, bevor man sie gesehen hat, Gegenstände aus dem Leben von Zehn- bis Zwölfjährigen.
+- Grenze zu den Nachbarklassen nennen: was schon dran war, was erst später kommt (Dossiers der Klassen 7 bis 9 und `mg1` bis `mg4` liegen in diesem Ordner). Für Klasse 10 auch die Grenze zur Oberstufe.
+- Einstiege nicht doppeln: vorher in `recherche/UEBERSICHT.md` nachsehen.
 
 ## Quellen
 1. **Zuerst das Repo:** `lehrplan/lehrplan-mathe.md` oder `lehrplan-chemie.md` (maßgeblich für den Umfang), `THEMEN.md`, `PLAN-7-12.md` (Katalog), `lehrplan/abgleich-*.md`, `lehrplan/simpleclub-*.md` (nur Themenliste), Videoauswertungen `lehrplan/kanaele-*.md` und `auftraege/VIDEOANALYSE-ERGEBNIS-CODEX.md`. Stationen der Oberstufe und Grundlagen stehen in `lib/lernwelt/themen.ts`. Gibt es schon Inhalte (m1, c5, c7), diese lesen und die Lücken nennen.
