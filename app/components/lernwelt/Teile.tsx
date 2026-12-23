@@ -30,6 +30,7 @@ export function Kopf({ titel, sums, kuerzel }: { titel: string; sums: number; ku
 }
 
 const REITER: [string, string, React.ReactNode][] = [
+  ['/abi/heute', 'Start', <path key="h" d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />],
   ['/abi/pfade', 'Pfade', <path key="p" d="M5 19c3-6 11-2 14-12M5 19h.01M19 7h.01" />],
   ['/abi/ueben', 'Üben', <path key="u" d="M4 5h16M4 12h16M4 19h10" />],
   ['/abi/karten', 'Karten', <path key="k" d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />],
@@ -39,7 +40,7 @@ const REITER: [string, string, React.ReactNode][] = [
 export function Leiste() {
   const pfad = usePathname();
   return (
-    <nav className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-[var(--line)] grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
+    <nav className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-[var(--line)] grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
       {REITER.map(([href, name, ic]) => {
         const an = pfad.startsWith(href);
         return (

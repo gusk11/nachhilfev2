@@ -46,7 +46,7 @@ export function PfadListe({ faecher }: { faecher: F[] }) {
           </Link>
         );
       })}
-      <p className="text-xs text-center text-[var(--muted)]">Fertig zum Lernen: Differentialrechnung. Als Nächstes kommen Integralrechnung, Säuren und Basen und Elektrochemie.</p>
+      <p className="text-xs text-center text-[var(--muted)]">Fertig zum Lernen: Differentialrechnung und Säuren und Basen. Als Nächstes kommen Integralrechnung und Elektrochemie.</p>
       <Werbung klein />
     </>
   );

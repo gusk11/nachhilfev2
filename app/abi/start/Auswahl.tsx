@@ -24,7 +24,7 @@ export function Auswahl({ name, jahr, faecher }: { name: string; jahr: number | 
     setFehler('');
     const r = await fetch('/api/abi/profil', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ abi_jahr: abi, faecher: f }) });
     if (!r.ok) return setFehler((await r.json()).fehler ?? 'Speichern ging nicht.');
-    router.replace('/abi/pfade');
+    router.replace('/abi/heute');
     router.refresh();
   }
 

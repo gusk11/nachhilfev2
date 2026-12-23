@@ -191,3 +191,10 @@ body.okto-skin :is(button, a).rounded-2xl { transition: transform .2s cubic-bezi
 .ls-kachel .ls-rahmen img { transition: transform .25s ease; }
 @media (hover: hover) { .ls-kachel:hover .ls-rahmen img { transform: rotate(-6deg) scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .ls-wackel { animation: none; } }
+
+/* Chemie-Darstellungen (Lernpfade) */
+.ch-tropfen { animation: ch-tropf 1.1s ease-in infinite; }
+@keyframes ch-tropf { from { transform: translateY(0); opacity: 1; } to { transform: translateY(30px); opacity: 0; } }
+.ch-blase { animation: ch-steig 1.8s ease-in infinite; }
+@keyframes ch-steig { from { transform: translateY(0); opacity: .9; } to { transform: translateY(-70px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ch-tropfen, .ch-blase { animation: none; } }

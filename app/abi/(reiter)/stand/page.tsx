@@ -1,16 +1,12 @@
 import { aktuellerSpieler } from '@/lib/lernwelt/auth';
 import { lw } from '@/lib/lernwelt/db';
+import { tageBis } from '@/lib/lernwelt/stand';
 import { pfadeFuer, type Fach, type Kurs } from '@/lib/lernwelt/themen';
 import { MascotSay } from '@/app/components/Mascot';
 import { Werbung } from '@/app/components/lernwelt/Teile';
 import { Abmelden } from './Abmelden';
 
 // Grobe Schätzung: schriftliches Abi ab Mitte/Ende April
-async function tageBis(ziel: Date) {
-  const [{ t }] = await lw()<{ t: number }[]>`select ceil(extract(epoch from (${ziel}::timestamptz - now())) / 86400)::int as t`;
-  return Math.max(0, t);
-}
-
 export default async function StandSeite() {
   const s = (await aktuellerSpieler())!;
   const fertig = await lw()<{ pfad: string; n: number }[]>`

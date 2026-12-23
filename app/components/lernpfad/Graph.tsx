@@ -45,6 +45,8 @@ export function Graph({
   markiert,
   className = '',
   titel,
+  achseX = 'x',
+  achseY = 'y',
 }: {
   x?: [number, number];
   y?: [number, number];
@@ -65,6 +67,9 @@ export function Graph({
   className?: string;
   /** kleine Überschrift oben links im Graphen */
   titel?: string;
+  /** Achsenbeschriftung, z. B. „V in mL“ und „pH“ */
+  achseX?: string;
+  achseY?: string;
 }) {
   const ref = useRef<SVGSVGElement>(null);
   const uid = useId().replace(/:/g, '');
@@ -184,8 +189,8 @@ export function Graph({
       </g>
       <line x1={R / 2} x2={breite - R / 2} y1={sy(ay)} y2={sy(ay)} stroke={TINTE} strokeWidth={1.4} markerEnd={`url(#p${uid})`} />
       <line y1={hoehe - R / 2} y2={R / 2} x1={sx(ax)} x2={sx(ax)} stroke={TINTE} strokeWidth={1.4} markerEnd={`url(#p${uid})`} />
-      <text x={breite - R / 2 - 2} y={sy(ay) - 5} fontSize={11} textAnchor="end" fill="#5f5f5c">x</text>
-      <text x={sx(ax) + 6} y={R / 2 + 8} fontSize={11} fill="#5f5f5c">y</text>
+      <text x={breite - R / 2 - 2} y={sy(ay) - 5} fontSize={11} textAnchor="end" fill="#5f5f5c">{achseX}</text>
+      <text x={sx(ax) + 6} y={R / 2 + 8} fontSize={11} fill="#5f5f5c">{achseY}</text>
       {marken}
       {titel && (
         <text x={R} y={R + 4} fontSize={12} fontWeight={600} fill={PETROL}>

@@ -1,24 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { MascotSay } from '@/app/components/Mascot';
 import { Graph } from '@/app/components/lernpfad/Graph';
 import { Tex } from '@/app/components/lernpfad/Aufgaben';
 import { SchreibTafel } from '@/app/components/lernpfad/SchreibTafel';
-import { Muenze, Werbung } from '@/app/components/lernwelt/Teile';
+import { Werbung } from '@/app/components/lernwelt/Teile';
+import { Lernzeit } from '@/app/components/lernwelt/Lernzeit';
 import { uebung } from '@/lib/lernwelt/uebungen';
 
 const ABC = 'abcdefgh';
 
 export function AufgabeAnsicht({ id }: { id: string }) {
-  const router = useRouter();
   const u = uebung(id);
   // pro Teil: wie viele Schritte aufgedeckt (Schritte + 1 = Ergebnis)
   const [offen, setOffen] = useState<number[]>(() => (u ? u.teile.map(() => 0) : []));
   const [bew, setBew] = useState<number | null>(null);
-  const [plus, setPlus] = useState(0);
 
   if (!u)
     return (
@@ -29,16 +27,12 @@ export function AufgabeAnsicht({ id }: { id: string }) {
 
   async function bewerten(b: number) {
     setBew(b);
-    const r = await fetch('/api/abi/aufgabe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, bewertung: b }) });
-    if (r.ok) {
-      const d = await r.json();
-      setPlus(d.plus);
-      router.refresh();
-    }
+    await fetch('/api/abi/aufgabe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, bewertung: b }) });
   }
 
   return (
     <>
+      <Lernzeit />
       <Link href="/abi/ueben" className="text-sm text-[var(--muted)]">
         ← Übungskatalog
       </Link>
@@ -113,11 +107,6 @@ export function AufgabeAnsicht({ id }: { id: string }) {
             </button>
           ))}
         </div>
-        {plus > 0 && (
-          <div className="mt-3 text-center font-semibold text-[#8a5a12] flex items-center justify-center gap-1.5">
-            +{plus} <Muenze />
-          </div>
-        )}
       </section>
       {bew === 0 || bew === 1 ? (
         <Werbung klein text={<><b>Das hakt noch?</b> Genau solche Aufgaben gehen wir in der Nachhilfe Schritt für Schritt durch.</>} />

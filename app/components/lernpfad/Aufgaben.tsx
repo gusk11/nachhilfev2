@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { MascotSay, mascot } from '@/app/components/Mascot';
 import { an } from '@/lib/vorname';
 import { Raum, type Szene } from './Raum';
+import { Becher, Protolyse, type BecherProps, type ProtolyseProps } from './Chemie';
 import { GOLD, Graph, PETROL, ROT, type Flaeche, type Kurve, type Linie, type Punkt, type Rechteck, type Text } from './Graph';
 
 // Aufgabenarten eines Lernpfads. Jede Aufgabe meldet über onFertig, ob sie im ersten Versuch richtig war.
@@ -21,12 +22,14 @@ export type GraphBild = {
   schritt?: [number, number];
   hoehe?: number;
   titel?: string;
+  achseX?: string;
+  achseY?: string;
 };
 /** Ein Regler: name ist der Schlüssel in den Werten, label wird als Formel gezeigt */
 export type Regler = { name: string; label?: string; min: number; max: number; schritt: number; start: number; einheit?: string };
 export type Werte = Record<string, number>;
 /** ein 2D-Graph oder eine 3D-Szene */
-export type Darstellung = GraphBild | { raum: Szene };
+export type Darstellung = GraphBild | { raum: Szene } | { becher: BecherProps } | { protolyse: ProtolyseProps };
 type Bild = Darstellung | Darstellung[];
 
 /** lk: nur im Leistungskurs */
@@ -68,7 +71,17 @@ export function Bilder({ bild, className = '' }: { bild: Bild; className?: strin
   const liste = Array.isArray(bild) ? bild : [bild];
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      {liste.map((g, i) => ('raum' in g ? <Raum key={i} {...g.raum} /> : <Graph key={i} {...g} className="border border-[var(--line)]" />))}
+      {liste.map((g, i) =>
+        'raum' in g ? (
+          <Raum key={i} {...g.raum} />
+        ) : 'becher' in g ? (
+          <Becher key={i} {...g.becher} />
+        ) : 'protolyse' in g ? (
+          <Protolyse key={i} {...g.protolyse} />
+        ) : (
+          <Graph key={i} {...g} className="border border-[var(--line)]" />
+        ),
+      )}
     </div>
   );
 }
@@ -447,7 +460,7 @@ function GraphWahl({ a, gesperrt, versuch, onAntwort }: { a: Extract<Aufgabe, { 
               className={`relative p-1.5 rounded-xl border-2 transition-colors ${zeig ? (ok ? 'border-[#2f6e45] bg-[#e8f5ea]' : 'border-[#c44] bg-[#fbeae7]') : 'border-[var(--line)] bg-white hover:border-[var(--ink)]'}`}
               aria-label={`Graph ${String.fromCharCode(65 + k)}`}
             >
-              {'raum' in g ? <Raum {...g.raum} hoehe={g.raum.hoehe ?? 240} /> : <Graph {...g} hoehe={g.hoehe ?? 220} />}
+              {'raum' in g ? <Raum {...g.raum} hoehe={g.raum.hoehe ?? 240} /> : 'becher' in g || 'protolyse' in g ? <Bilder bild={g} /> : <Graph {...g} hoehe={g.hoehe ?? 220} />}
               <span className="absolute top-2 right-2.5 text-sm font-bold text-[var(--ink)] bg-white/90 rounded-md px-1.5">{String.fromCharCode(65 + k)}</span>
             </button>
           );

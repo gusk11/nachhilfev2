@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { MascotSay } from '@/app/components/Mascot';
 import { Tex } from '@/app/components/lernpfad/Aufgaben';
-import { Muenze, Werbung } from '@/app/components/lernwelt/Teile';
+import { Werbung } from '@/app/components/lernwelt/Teile';
 import { UEBUNGEN } from '@/lib/lernwelt/uebungen';
 import { PFADE } from '@/lib/lernwelt/themen';
 
@@ -87,9 +87,6 @@ export function Katalog({ faecher }: { faecher: Record<string, 'GK' | 'LK'> }) {
                 · {u.hilfsmittel === 'ohne' ? 'ohne Hilfsmittel' : 'mit CAS'} · {STUFE[u.stufe]}
                 {u.lk ? ' · LK' : ''}
               </span>
-              <span className="ml-auto flex items-center gap-1 font-semibold text-[#8a5a12]">
-                +{u.stufe} <Muenze s={14} />
-              </span>
             </div>
             <div className="mt-1.5 font-semibold">{u.titel}</div>
             <div className="mt-0.5 text-[15px] text-[#34363a] line-clamp-2">
@@ -102,7 +99,7 @@ export function Katalog({ faecher }: { faecher: Record<string, 'GK' | 'LK'> }) {
       ))}
       {!liste.length && (
         <MascotSay expression="curious" size={48}>
-          Zu diesen Filtern gibt es noch keine Aufgaben. Gerade fertig sind die Aufgaben zur Differentialrechnung, Chemie folgt.
+          Zu diesen Filtern gibt es noch keine Aufgaben. Fertig sind bisher Differentialrechnung sowie Säuren und Basen, weitere Themen folgen.
         </MascotSay>
       )}
     </>

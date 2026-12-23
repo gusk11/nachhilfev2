@@ -20,7 +20,7 @@ export function Anmeldung() {
       const d = await r.json();
       if (d.frei) return setFrei(true);
       if (!r.ok) return setFehler(d.fehler ?? 'Das hat nicht geklappt.');
-      router.replace(d.neu ? '/abi/start' : '/abi/pfade');
+      router.replace(d.neu ? '/abi/start' : '/abi/heute');
       router.refresh();
     } catch {
       setFehler('Keine Verbindung. Probier es gleich noch mal.');

@@ -39,3 +39,11 @@ Stand 23.12.2026, Antworten von Gustav auf die Rückfragen. Eigenes Unterprojekt
 
 ## Lokal testen
 `LERNWELT_POSTGRES_URL` in `.env.local` auf eine lokale Postgres-Datenbank setzen, Migration einspielen, dann `/abi` öffnen.
+
+## Sums (Stand 23.12.2026, Wunsch Gustav)
+- Sums für **aktive Lernzeit** in Pfaden, Übungen und Karten: alle 2 Minuten 1 Sum, höchstens 30 Sums am Tag (= 60 Minuten), Tag nach Europe/Berlin. Der Browser meldet alle 30 s, aber nur, wenn die Seite sichtbar ist und in den letzten 90 s getippt, gescrollt oder geschrieben wurde. Der Server zählt höchstens einen Takt pro 25 s (Tabelle `lw_lernzeit`).
+- Karteikarten und die Selbstbewertung von Übungen geben **keine** eigenen Sums.
+- Einmalig bleiben: Station geschafft +5, mit 100 % +3, Item am Pfadende.
+
+## Startseite `/abi/heute`
+Großer Sumi mit angezogenen Items (aus `lw_inventar`, Auswahl in `lw_spieler.deko`), Begrüßung, Motivationssatz je nach Lernstand, Tagesbalken (Sums aus Lernzeit), Weiter lernen, fällige Karten, Tage bis zum Abi, Aufgabe des Tages, Tipp des Tages, dezenter Nachhilfe-Hinweis.

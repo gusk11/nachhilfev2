@@ -6,7 +6,7 @@ import { Anmeldung } from './Anmeldung';
 
 export default async function AbiStart() {
   const s = await aktuellerSpieler();
-  if (s) redirect(s.abi_jahr ? '/abi/pfade' : '/abi/start');
+  if (s) redirect(s.abi_jahr ? '/abi/heute' : '/abi/start');
   return (
     <main className="max-w-md mx-auto p-5 flex flex-col gap-5">
       <div className="flex flex-col items-center text-center pt-6">

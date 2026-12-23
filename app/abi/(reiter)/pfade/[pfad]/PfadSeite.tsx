@@ -1,5 +1,6 @@
 'use client';
 
+import { Lernzeit } from '@/app/components/lernwelt/Lernzeit';
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -76,6 +77,7 @@ export function PfadSeite({
 
   return (
     <>
+      <Lernzeit />
       <section className="rounded-2xl bg-white border border-[var(--line)] p-5">
         <Link href="/abi/pfade" className="text-xs uppercase tracking-widest text-[var(--steel)]">
           ← Pfade · {kurs}
