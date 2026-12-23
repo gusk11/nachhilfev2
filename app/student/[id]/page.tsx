@@ -527,6 +527,7 @@ export default function StudentDashboard() {
                 />
               </span>
             )}
+            <span data-tour="fokus">
             <GlassIconButton
               icon={<Icon name="timer" size={30} stroke={1.6} />}
               label="Fokus"
@@ -535,6 +536,8 @@ export default function StudentDashboard() {
               title="Fokus-Timer"
               onClick={() => router.push(`/student/${params.id}/fokus`)}
             />
+            </span>
+            <span data-tour="pfad">
             <GlassIconButton
               icon={<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="18" r="2.2" /><circle cx="18" cy="6" r="2.2" /><path d="M8 17.2c4-1 1.5-5.7 5-7 1.6-.6 2.6-1.4 3.2-2.4" strokeDasharray="2 2.4" /></svg>}
               label="Pfad"
@@ -543,6 +546,7 @@ export default function StudentDashboard() {
               title="Lernpfad (Prototyp)"
               onClick={() => router.push(`/student/${params.id}/lernpfad`)}
             />
+            </span>
             {/* Tutorial steht rot in der Leiste, bis es einmal ganz durchgeklickt wurde; danach klein oben neben Abmelden */}
             {!tourFertig && (
               <GlassIconButton
@@ -888,5 +892,7 @@ const tourSteps = (vn: string, demo: DemoCard[]): TourStep[] => [
     demo: <TourFeedDemo cards={demo} />,
   },
   { target: 'shop', title: 'Sumi-Shop', text: 'Mit deinen Sums öffnest du Kisten. Was drin ist, landet in meinem Schrank, und du kannst es mir anziehen. Während der Stunde hat der Shop zu.', e: 'celebrate' },
+  { target: 'fokus', title: 'Fokus-Timer', text: 'Stell eine Lernzeit ein, such dir einen Weg aus, und ich wandere mit dir bis zum Ziel. Auf Wunsch zeigst du daneben ein Dokument aus deinen Unterlagen an.', e: 'focus' },
+  { target: 'pfad', title: 'Lernpfad', text: 'Station für Station durch ein Thema: kurze Erklärungen, Aufgaben am Graphen und eine Tafel zum Rechnen. Ich hüpfe mit, sobald du eine Station geschafft hast.', e: 'joy' },
   { title: 'Das war’s schon!', text: `Oben bei „Tutorial“ kannst du dir alles jederzeit noch mal zeigen lassen. Viel Spaß${an(vn)}!`, e: 'joy' },
 ];

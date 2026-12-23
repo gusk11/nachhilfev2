@@ -81,12 +81,13 @@ const CSS = `
 .punkt{stroke:rgba(var(--nacht),.8);stroke-width:3;fill:#fff}.punkt.da{fill:var(--gold)}
 .schild{position:absolute;padding:.3em .8em;border-radius:99px;background:rgba(var(--nacht),.86);border:1px solid rgba(255,255,255,.24);font-size:clamp(11px,1.25cqw,17px);font-weight:600;white-space:nowrap}
 .schild.r{transform:translate(1.1em,-50%)}.schild.l{transform:translate(calc(-100% - 1.1em),-50%)}.schild.o{transform:translate(-50%,calc(-100% - .9em))}.schild.naechstes{color:var(--gold)}
-.sumi{position:absolute;width:clamp(50px,9.4cqw,124px);aspect-ratio:1;transform:translate(-50%,-84%)}
+/* Sumi wird mit der Bildtiefe kleiner: oben im Bild = weit weg (--tiefe aus der Wegposition) */
+.sumi{position:absolute;width:clamp(34px,6cqw,80px);aspect-ratio:1;transform-origin:50% 84%;transform:translate(-50%,-84%) scale(var(--tiefe,1));transition:transform .6s ease-out}
 .sumi::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(rgba(255,205,110,.6),rgba(255,170,60,0) 68%)}
 .sumi img{position:relative;width:100%;height:100%;object-fit:contain;display:block}
-.sumi.links img{scale:-1 1}
-.laeuft .sumi img{animation:gehen .7s ease-in-out infinite alternate}
-@keyframes gehen{from{translate:0 0;rotate:-4deg}to{translate:0 -9%;rotate:4deg}}
+/* nicht spiegeln: sonst steht das Σ verkehrt herum */
+.laeuft .sumi img{transform-origin:50% 84%;animation:gehen .55s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes gehen{from{translate:0 0;scale:1 1}to{translate:0 -5%;scale:.98 1.02}}
 .zeit{position:absolute;left:2.2%;top:3.4%;width:26%;min-width:176px;padding:1.1cqw 1.5cqw .9cqw;border-radius:clamp(12px,1.6cqw,22px);background:rgba(var(--nacht),.64);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px)}
 .titel{color:var(--gold);font-weight:600;font-size:clamp(12px,1.35cqw,19px)}
 .uhr{font-size:clamp(34px,6cqw,90px);line-height:1.08;font-weight:350;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -143,7 +144,7 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:14px;min-width:0}fieldset:
 .seite{max-height:var(--ft-hoehe,100vh);overflow:auto;border-radius:20px}
 .seite .wahl,.seite .regler{grid-template-columns:1fr}.seite .wahl button{min-height:92px}.seite .wege{grid-template-columns:1fr 1fr}.auswahl h2{font-size:20px}}
 @container (max-width:620px){
-.schild{display:none}.sumi{width:58px}
+.schild{display:none}.sumi{width:44px}
 .zeit{left:8px;top:8px;width:40%;min-width:0;padding:6px 10px 5px;border-radius:12px}
 .titel{font-size:11px}.uhr{font-size:26px}.leiste{height:4px;margin:14px 0 3px;gap:3px}.leiste img{width:34px}.ort{display:none}
 .knoepfe{right:8px;bottom:8px;gap:6px}.glas{width:40px;height:40px}.glas svg{width:18px;height:18px}
@@ -400,7 +401,7 @@ class FokusTimer extends HTMLElement {
     let t = this.vergangen(); const { rest, f } = stand(this.phasen, t), p = this.weg.bei(f), S = this.$;
     S.uhr.textContent = S.pause.querySelector('.uhr').textContent = uhr(rest);
     S.ziel.style.opacity = f; S.spuren.forEach(s => { s.style.strokeDasharray = `${f} 2`; });
-    S.sumi.style.left = p.x / W * 100 + '%'; S.sumi.style.top = p.y / H * 100 + '%'; S.sumi.classList.toggle('links', p.links);
+    S.sumi.style.left = p.x / W * 100 + '%'; S.sumi.style.top = p.y / H * 100 + '%'; S.sumi.style.setProperty('--tiefe', (0.55 + 0.6 * (p.y / H)).toFixed(3)); S.sumi.classList.toggle('links', p.links);
     const st = this.stationen, n = st.find(s => s.f > f + 1e-9), j = n ? st.indexOf(n) : st.length - 1, a = st[Math.max(0, j - 1)], b = st[j];
     const hoehe = n ? a.hoehe + (b.hoehe - a.hoehe) * (f - a.f) / (b.f - a.f) : b.hoehe;
     [...S.punkte.children].forEach((c, i) => c.classList.toggle('da', st[i].f <= f + 1e-9));

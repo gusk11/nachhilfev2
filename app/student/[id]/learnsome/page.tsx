@@ -632,6 +632,10 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
   const [tab, setTab] = useState<Tab>('kisten');
   const [sel, setSel] = useState<string | null>(null); // angetipptes Teil: Sumi probiert es an
   const [hop, setHop] = useState(0); // Sumi hüpft nach Kauf und Anziehen
+  useEffect(() => {
+    const t = setTimeout(() => ITEMS.forEach((x) => (new Image().src = `/learnsum/items/${x.id}.webp`)), 50);
+    return () => clearTimeout(t);
+  }, []);
   const [opening, setOpening] = useState<{ box: Box; won: string; shop: Shop } | null>(null);
 
   useEffect(() => {
@@ -699,7 +703,7 @@ function ShopPanel({ shop, have, onShop, onClose }: { shop: Shop; have: number; 
         disabled={busy === x.id}
         title={x.name}
         aria-label={`${x.name}, ${RARITY[x.rarity].name}${w ? ', angezogen' : ''}`}
-        className={`ls-kachel relative flex flex-col items-center p-1 rounded-2xl transition-transform hover:-translate-y-0.5 ${sel === x.id ? 'bg-[#eef5f7]' : ''} ${w ? 'an' : ''}`}
+        className={`ls-kachel relative flex flex-col items-center p-1 rounded-[20px] transition-transform hover:-translate-y-0.5 ${sel === x.id ? 'bg-[#eef5f7]' : ''} ${w ? 'an' : ''}`}
       >
         <RarityFrame rarity={x.rarity} size={78}>
           <ItemPic id={x.id} size={42} />
@@ -853,10 +857,9 @@ function ItemPic({ id, size }: { id: string; size: number }) {
 
 /* Seltenheits-Rahmen (Kreis) hinter dem Item */
 function RarityFrame({ rarity, size, children }: { rarity: keyof typeof RARITY; size: number; children: React.ReactNode }) {
+  // Ein Rahmen für alle Items im Stil der Seite; die Seltenheit färbt nur den Ring
   return (
-    <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/learnsum/shop/rahmen-${RARITY[rarity].frame}.webp`} alt="" className="absolute inset-0 w-full h-full" />
+    <div className={`ls-rahmen r-${rarity} shrink-0`} style={{ width: size, height: size, '--rc': RARITY[rarity].color } as React.CSSProperties}>
       <div className="relative">{children}</div>
     </div>
   );
@@ -875,12 +878,21 @@ function BoxOpening({ box, won, onReveal, onDone }: { box: Box; won: string; onR
     onRevealRef.current = onReveal;
   });
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // Das gewonnene Item lädt schon, während die Kiste wackelt, damit es zusammen mit Ring und Text erscheint
+  const bildDa = useRef<Promise<void> | null>(null);
+  useEffect(() => {
+    const i = new Image();
+    i.src = `/learnsum/items/${won}.webp`;
+    bildDa.current = i.decode().catch(() => {});
+  }, [won]);
   const reveal = useCallback(() => {
     if (revealed.current) return;
     revealed.current = true;
     timers.current.forEach(clearTimeout);
-    setPhase('zeigt');
-    onRevealRef.current();
+    Promise.race([bildDa.current, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+      setPhase('zeigt');
+      onRevealRef.current();
+    });
   }, []);
   useEffect(() => {
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -898,7 +910,7 @@ function BoxOpening({ box, won, onReveal, onDone }: { box: Box; won: string; onR
   return (
     <div
       className={`fixed inset-0 z-[60] flex flex-col items-center justify-center p-4 ${phase === 'zeigt' ? '' : 'cursor-pointer'}`}
-      style={{ background: 'radial-gradient(circle, rgba(16,52,68,.88), rgba(6,20,28,.96))', '--rc': rc } as React.CSSProperties}
+      style={{ background: 'radial-gradient(circle at 50% 40%, rgba(20,54,70,.97), rgba(7,20,28,.985))', backdropFilter: 'blur(8px)', '--rc': rc } as React.CSSProperties}
       onClick={(e) => {
         e.stopPropagation();
         if (phase !== 'zeigt') reveal();
@@ -923,15 +935,17 @@ function BoxOpening({ box, won, onReveal, onDone }: { box: Box; won: string; onR
           <div className={`ls-ring r-${it.rarity} flex items-center justify-center w-[220px] h-[220px]`}>
             <i className="r-strahlen" />
             <i className="r-glow" />
-            <RarityFrame rarity={it.rarity} size={200}>
-              <ItemPic id={it.id} size={110} />
+            <RarityFrame rarity={it.rarity} size={190}>
+              <span className="ls-wackel block">
+                <ItemPic id={it.id} size={112} />
+              </span>
             </RarityFrame>
           </div>
           <div className="mt-3 text-xs font-semibold uppercase tracking-widest" style={{ color: it.rarity === 'g' ? '#d5dae0' : `color-mix(in srgb, ${rc} 70%, #fff)` }}>
             {RARITY[it.rarity].name}
           </div>
           <div className="text-3xl" style={{ fontFamily: 'var(--f-head)', color: '#fff' }}>{it.name}</div>
-          <p className="text-sm text-white/75 mt-1">Glückwunsch{an(vn)}! Ich hab es gleich angezogen.</p>
+          <p className="text-base mt-1.5" style={{ color: 'rgba(255,255,255,.9)' }}>Glückwunsch{an(vn)}! Ich hab es gleich angezogen.</p>
           <button autoFocus onClick={onDone} className="mt-5 bg-white text-[var(--ink)] px-6 py-2.5 rounded-xl text-sm font-semibold">
             Super!
           </button>
