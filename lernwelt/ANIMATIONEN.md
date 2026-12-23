@@ -43,6 +43,14 @@ Bausteine: `app/components/animation/Zeit.tsx` (Bühne, Zeitsteuerung) und `Raum
 19. **Theorie über die Stichprobe legen.** Die erwartete Verteilung kommt am Ende gestrichelt dazu, damit der Vergleich sichtbar wird.
 20. **Alles passt ins Bild:** Stapelhöhe aus der erwarteten Höchstzahl mit 30 % Reserve berechnen.
 
+## Leistung und Zeitablauf
+21. **Ein Bild höchstens 16 ms Rechenzeit.** Gemessen mit `window.__animZeit(t)`.
+    *Gefunden:* Das Bodengitter als 200 Einzellinien mit Verdeckungsprüfung kostete 15 ms. Ein einziger Pfad ganz hinten braucht unter 5 ms.
+22. **An wichtigen Stellen anhalten.** Über `bahn(t, [[zeit, wert], …])` bleibt der Punkt am Hochpunkt, Tiefpunkt oder an der Wendestelle eine Sekunde stehen. Der Schritt-Text hängt an denselben Zeiten, damit Bild und Satz nie auseinanderlaufen.
+    *Gefunden:* Vorher stand „Hochpunkt“ im Text, während der Punkt schon weitergefahren war.
+23. **Flächen ohne Nähte:** Aneinanderliegende Rechtecke deckend tönen statt halbtransparent, sonst entstehen dunkle Streifen (Riemann bei n = 60).
+24. **Kein „−0“.** Zahlen werden gerundet, bevor das Vorzeichen bestimmt wird. Werte nahe 0 sind lila (Sonderstelle).
+
 ## Offen (Gustav entscheidet)
 - Stil für 3D: Schulbuch, Tiefe oder Neon
 - Farben beim Galton-Brett: nach Fach, Konfetti oder ruhig
