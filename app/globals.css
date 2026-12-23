@@ -116,6 +116,7 @@ textarea:not(.auth-field):not(.dark-bg-input) {
 .glass-ico.t-hell { --g: linear-gradient(160deg, #9ccbd8, #4a8ea3 70%, #3d7d91); --gs: rgba(59,125,146,.45); }
 .glass-ico.t-gold { --g: linear-gradient(160deg, #f3cd70, #d69a35 70%, #c4862a); --gs: rgba(196,134,42,.5); }
 .glass-ico.t-rot { --g: linear-gradient(160deg, #f08a7a, #d24b3a 70%, #b93a2b); --gs: rgba(210,75,58,.5); }
+.glass-ico.t-grau { --g: linear-gradient(160deg, #e6e5e1, #c4c3be 70%, #b5b4af); --gs: rgba(120,120,115,.3); }
 .glass-ico .g-back { display: none; }
 .glass-ico .g-front { position: absolute; inset: 0; border-radius: var(--r); display: grid; place-items: center; overflow: hidden; color: #fff; background: var(--g);
   box-shadow: 0 10px 22px -9px var(--gs), 0 2px 4px rgba(20,30,40,.08), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -6px 14px rgba(0,0,0,.12);
@@ -164,3 +165,13 @@ body.okto-skin :is(button, a).rounded-2xl { transition: transform .2s cubic-bezi
 @media (hover: hover) {
   body.okto-skin :is(button, a).rounded-2xl:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(20, 30, 40, .05), 0 18px 36px -16px rgba(20, 40, 60, .3), inset 0 1px 0 rgba(255, 255, 255, .9) !important; }
 }
+
+/* ---- Lernpfad (Prototyp) ---- */
+.lp-sumi { transform-origin: 50% 100%; animation: lp-wipp 2.6s ease-in-out infinite; }
+@keyframes lp-wipp { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+.lp-weg-fertig { stroke-dasharray: 4000; animation: lp-weg 1.2s ease-out both; }
+@keyframes lp-weg { from { stroke-dashoffset: 4000; } to { stroke-dashoffset: 0; } }
+.lp-station { background: rgba(246,245,241,.96); backdrop-filter: blur(6px); animation: lp-auf .22s ease-out; }
+@keyframes lp-auf { from { opacity: 0; transform: translateY(12px); } }
+.lp-graph { touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) { .lp-sumi, .lp-weg-fertig, .lp-station { animation: none; } }

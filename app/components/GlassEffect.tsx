@@ -73,7 +73,7 @@ export const GlassButton: React.FC<{
   </div>
 );
 
-export type GlassTone = 'petrol' | 'hell' | 'gold' | 'rot';
+export type GlassTone = 'petrol' | 'hell' | 'gold' | 'rot' | 'grau';
 
 /**
  * Glass-Icon im iOS-Stil (LearnSum-Farben): farbige Kachel mit Glanzkante, weißes Icon.

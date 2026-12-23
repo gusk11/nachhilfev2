@@ -523,6 +523,14 @@ export default function StudentDashboard() {
               title="Fokus-Timer"
               onClick={() => router.push(`/student/${params.id}/fokus`)}
             />
+            <GlassIconButton
+              icon={<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="18" r="2.2" /><circle cx="18" cy="6" r="2.2" /><path d="M8 17.2c4-1 1.5-5.7 5-7 1.6-.6 2.6-1.4 3.2-2.4" strokeDasharray="2 2.4" /></svg>}
+              label="Pfad"
+              tone="hell"
+              delay={262}
+              title="Lernpfad (Prototyp)"
+              onClick={() => router.push(`/student/${params.id}/lernpfad`)}
+            />
             {/* Tutorial steht rot in der Leiste, bis es einmal ganz durchgeklickt wurde; danach klein oben neben Abmelden */}
             {!tourFertig && (
               <GlassIconButton

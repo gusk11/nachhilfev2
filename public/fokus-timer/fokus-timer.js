@@ -98,10 +98,12 @@ const CSS = `
 .pausebild p{margin:.2em 0 0;font-weight:600;font-size:clamp(14px,1.9cqw,26px)}.pausebild small{font-size:clamp(12px,1.4cqw,19px);opacity:.85}
 .in-pause .pausebild{opacity:1;visibility:visible}.in-pause .zeit,.in-pause .schild,.in-pause .sumi{opacity:0}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.knoepfe{position:absolute;right:2.2%;bottom:3.6%;display:flex;gap:8px}
+.knoepfe{position:absolute;right:2.2%;bottom:3.6%;display:flex;gap:8px;transition:opacity .3s}
+/* Ruhige Ansicht: im Lauf ausgeblendet, aber per Tastatur erreichbar (kein visibility/display, damit Fokus und Platz bleiben) */
+.knoepfe.ruhig{opacity:0;pointer-events:none}
 .glas{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.42);background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.08)),rgba(var(--nacht),.5);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .glas:hover{background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.18)),rgba(var(--nacht),.5)}
-.glas svg{width:20px;height:20px}.glas.go{background:var(--gold);color:#1c2238;border-color:#ffe6b0}.glas.go:hover{background:#ffe0a0}
+.glas svg{width:20px;height:20px;pointer-events:none}.glas.go{background:var(--gold);color:#1c2238;border-color:#ffe6b0}.glas.go:hover{background:#ffe0a0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}.optionen :focus-visible{outline-color:#2f6f84}[hidden]{display:none!important}
 .optionen{margin-top:14px;padding:20px;border-radius:20px;background:#fff;border:1px solid var(--ls-line,#deddd8);color:var(--ls-ink,#161719);display:grid;gap:16px}
 .optionen h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ls-muted,#6b6d72)}
@@ -120,6 +122,16 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .wege button{padding:0;border-radius:13px;overflow:hidden;border:1px solid var(--ls-line,#deddd8);background:#fff;font-size:14px;font-weight:600;color:var(--ls-ink,#161719)}
 .wege img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.wege span{display:block;padding:7px}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:14px;min-width:0}fieldset:disabled{opacity:.5}.hinweis{margin:0;font-size:14px;color:var(--ls-muted,#6b6d72)}
+.auswahl{margin-top:14px;padding:20px;border-radius:20px;background:#fff;border:1px solid var(--ls-line,#deddd8);color:var(--ls-ink,#161719);display:grid;gap:16px}
+.auswahl .schritt{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ls-muted,#6b6d72)}
+.auswahl h2{margin:-8px 0 0;font-size:22px;font-weight:600;line-height:1.25}.auswahl h2:focus{outline:none}.auswahl :focus-visible{outline-color:#2f6f84}
+.auswahl .schalter,.auswahl fieldset>h3{display:none}
+.wahl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wahl button{min-height:118px;padding:18px;border-radius:16px;border:1px solid var(--ls-line,#deddd8);background:#fff;text-align:left;display:grid;align-content:center;gap:4px;color:var(--ls-ink,#161719)}
+.wahl button:hover{border-color:#2f6f84}.wahl b{font-size:18px}.wahl span{font-size:14px;color:var(--ls-muted,#6b6d72)}
+.wahl [aria-pressed=true]{border-color:#2f6f84;box-shadow:0 0 0 1px #2f6f84;background:#f3f8f9}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button{min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--ls-line,#deddd8);background:#fff;font-weight:600;color:var(--ls-ink,#161719)}
+.nav .primaer{margin-left:auto;background:#2f6f84;border-color:#2f6f84;color:#fff;display:inline-flex;align-items:center;gap:8px}.nav .primaer svg{width:16px;height:16px}
 .vorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @container (max-width:620px){
 .buehne{aspect-ratio:auto}.karte{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9}
@@ -127,6 +139,7 @@ canvas{height:auto;aspect-ratio:16/9}.schild{display:none}.sumi{width:46px}
 .zeit{position:static;width:auto;padding:14px 18px 6px;border:0;border-radius:0;background:none;backdrop-filter:none}
 .titel{font-size:16px}.uhr{font-size:64px}.leiste{height:9px;margin:28px 0 8px;gap:4px}.leiste img{width:34px}.ort{font-size:15px}
 .knoepfe{position:relative;right:auto;bottom:auto;justify-content:center;padding:8px 0 16px}
+.wahl{grid-template-columns:1fr}.wahl button{min-height:86px}.auswahl{padding:16px}
 .pausebild{padding-bottom:60px}.pausebild img{width:84px}.pausebild::before{width:80%}.pausebild p{font-size:17px}.pausebild small{font-size:14px}
 .in-pause .zeit{opacity:1;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
@@ -148,9 +161,12 @@ class FokusTimer extends HTMLElement {
     if (!this.szenen[this.w.szene]) this.w.szene = Object.keys(this.szenen)[0];
     this.phasen = plan(this.w); this.t = alt.t || 0; this.seit = alt.seit || null;
     this.i = Math.min(alt.i || 0, this.phasen.length);
-    this.bauen(); this.setzeSzene(this.w.szene); this.neuerStand(); this.lauf();
+    this.bauen(); this.setzeSzene(this.w.szene); this.neuerStand();
+    // Auswahl zuerst: ohne laufende oder angehaltene Sitzung sind die Einstellungen gleich offen
+    if (this.offen) this.auswahlZeigen(1, false); else this.optionenZeigen(false);
+    this.lauf();
   }
-  disconnectedCallback() { clearInterval(this.takt); cancelAnimationFrame(this.raf); }
+  disconnectedCallback() { clearInterval(this.takt); cancelAnimationFrame(this.raf); clearTimeout(this.ruheTimer); }
   attributeChangedCallback() { if (this.$) this.sumiBild(); }
 
   /* ----- Zustand ----- */
@@ -165,8 +181,9 @@ class FokusTimer extends HTMLElement {
 
   start() {
     if (this.laeuft) return;
+    this.eingabenUebernehmen();
     if (this.fertig) this.neu();
-    this.tonBereit(); this.seit = Date.now(); this.neuerStand();
+    this.tonBereit(); this.seit = Date.now(); this.auswahlZeigen(0); this.optionenZeigen(false); this.neuerStand();
     this.melde('fokus-start', { modus: this.w.modus, szene: this.w.szene });
   }
   halt() { if (this.laeuft) { this.t = this.vergangen(); this.seit = null; this.neuerStand(); } }
@@ -176,6 +193,46 @@ class FokusTimer extends HTMLElement {
     for (const [k, v] of Object.entries(werte)) this.w[k] = GRENZEN[k] ? Math.min(GRENZEN[k][1], Math.max(GRENZEN[k][0], +v)) : v;
     this.neu();
   }
+  /** Eingetippte, noch nicht bestätigte Zahlen übernehmen (z. B. eintippen und direkt Start klicken). */
+  eingabenUebernehmen() {
+    if (!this.$ || !this.offen) return;
+    for (const inp of this.shadowRoot.querySelectorAll('.regler input[type=number]')) {
+      const v = Math.round(+inp.value);
+      if (inp.value !== '' && Number.isFinite(v) && v !== this.w[inp.name]) this.setze({ [inp.name]: v });
+    }
+  }
+  /** Schrittweise Auswahl (1–3) oder 0 = aus. Zeiten und Wege werden zwischen Auswahl und Einstellungen umgehängt,
+      damit es jede Bedienung nur einmal gibt. */
+  auswahlZeigen(n, fokus = true) {
+    const A = this.$.auswahl;
+    if (!n) {
+      if (!A.hidden) { this.$.optionen.prepend(this.$.fs); this.$.wegTitel.after(this.$.wege); A.hidden = true; }
+      return;
+    }
+    this.optionenZeigen(false);
+    A.querySelector('.s2').append(this.$.fs); A.querySelector('.s3').append(this.$.wege);
+    this.schritt = n; A.hidden = false;
+    A.querySelector('.schritt').textContent = `Schritt ${n} von 3`;
+    A.querySelector('h2').textContent = ['Wie möchtest du arbeiten?', 'Wie lange?', 'Welcher Weg?'][n - 1];
+    ['.s1', '.s2', '.s3'].forEach((k, i) => { A.querySelector(k).hidden = i !== n - 1; });
+    A.querySelector('[data-schritt=zurueck]').hidden = n === 1;
+    A.querySelector('[data-schritt=weiter]').hidden = n === 3;
+    A.querySelector('[data-tat=start]').hidden = n !== 3;
+    if (fokus) A.querySelector('h2').focus();
+  }
+  optionenZeigen(an) {
+    if (an) this.auswahlZeigen(0);
+    this.$.optionen.hidden = !an;
+    this.shadowRoot.querySelector('[data-tat=optionen]').setAttribute('aria-expanded', String(an));
+  }
+  /* Knöpfe im Lauf: Klick/Tippen auf die Szene zeigt sie, erneuter Klick oder 2,5 s Ruhe blendet sie aus. */
+  knoepfeZeigen(an) {
+    clearTimeout(this.ruheTimer);
+    this.knoepfeSichtbar = an;
+    if (an && this.laeuft) this.ruheTimer = setTimeout(() => { this.knoepfeSichtbar = false; this.knoepfeAbgleichen(); }, 2500);
+    this.knoepfeAbgleichen();
+  }
+  knoepfeAbgleichen() { this.$?.knoepfe.classList.toggle('ruhig', this.laeuft && !this.knoepfeSichtbar); }
   pauseUeberspringen() { if (this.art === 'pause') this.vorspulen(stand(this.phasen, this.vergangen()).rest); }
   /** Zum Testen: Sitzung um n Sekunden vorstellen. */
   vorspulen(n) { this.t += n; this.tick(); this.sichern(); }
@@ -219,26 +276,49 @@ class FokusTimer extends HTMLElement {
   <div class="knoepfe"><button class="glas" data-tat="weiter" aria-label="Pause überspringen" title="Pause überspringen">${icon('weiter')}</button><button class="glas go" data-tat="los"></button><button class="glas" data-tat="neu" aria-label="Zurücksetzen" title="Zurücksetzen">${icon('neu')}</button><button class="glas" data-tat="optionen" aria-label="Einstellungen" title="Einstellungen" aria-expanded="false" aria-controls="${id}">${icon('optionen')}</button></div>
   <div class="vorlesen" aria-live="polite"></div>
 </section>
+<section class="auswahl" hidden aria-label="Auswahl vor dem Start">
+  <p class="schritt"></p><h2 tabindex="-1" aria-live="polite"></h2>
+  <div class="s1 wahl"><button data-wahl="einzel"><b>Einzeln</b><span>Eine Fokuszeit am Stück</span></button><button data-wahl="pomodoro"><b>Pomodoro</b><span>Mehrere Runden mit Pausen</span></button></div>
+  <div class="s2"></div><div class="s3"></div>
+  <div class="nav"><button data-schritt="zurueck">Zurück</button><button class="primaer" data-schritt="weiter">Weiter</button><button class="primaer" data-tat="start">${icon('start')}Start</button></div>
+</section>
 <section class="optionen" id="${id}" hidden aria-label="Einstellungen">
   <fieldset><h3>Zeiten</h3><div class="schalter" role="radiogroup" aria-label="Modus"><button role="radio" data-modus="einzel">Einzeln</button><button role="radio" data-modus="pomodoro">Pomodoro</button></div>
     <div class="chips">${VORGABEN.map(v => `<button data-vorgabe="${v}" title="${v[0]} min Fokus, ${v[1]} min Pause, ${v[2]} Runden">${v[0]} · ${v[1]}</button>`).join('')}</div>
     <div class="regler">${regler('einzel', 'Dauer')}${regler('fokus', 'Fokus')}${regler('pause', 'Pause')}${regler('runden', 'Runden')}</div></fieldset>
   <p class="hinweis">Die Sitzung läuft. Setze sie zurück, um die Zeiten zu ändern.</p>
-  <h3>Weg</h3><div class="wege" role="group" aria-label="Weg auswählen">${Object.entries(this.szenen).map(([k, s]) => `<button data-szene="${k}"><img src="${this.basis}szenen/${k}_klein.webp" alt=""><span>${s.name}</span></button>`).join('')}</div>
+  <h3 class="weg-titel">Weg</h3><div class="wege" role="group" aria-label="Weg auswählen">${Object.entries(this.szenen).map(([k, s]) => `<button data-szene="${k}"><img src="${this.basis}szenen/${k}_klein.webp" alt=""><span>${s.name}</span></button>`).join('')}</div>
 </section>`;
     const q = s => this.shadowRoot.querySelector(s);
-    this.$ = { buehne: q('.buehne'), basis: q('.basis'), ziel: q('.ziel'), vorne: q('.vorne'), spuren: this.shadowRoot.querySelectorAll('.spur'), punkte: q('g'), schilder: q('.schilder'), sumi: q('.sumi'), canvas: q('canvas'), titel: q('.zeit .titel'), uhr: q('.zeit .uhr'), leiste: q('.leiste'), ort: q('.ort'), pause: q('.pausebild'), live: q('.vorlesen'), optionen: q('.optionen'), fs: q('fieldset') };
+    this.$ = { buehne: q('.buehne'), basis: q('.basis'), ziel: q('.ziel'), vorne: q('.vorne'), spuren: this.shadowRoot.querySelectorAll('.spur'), punkte: q('g'), schilder: q('.schilder'), sumi: q('.sumi'), canvas: q('canvas'), titel: q('.zeit .titel'), uhr: q('.zeit .uhr'), leiste: q('.leiste'), ort: q('.ort'), pause: q('.pausebild'), live: q('.vorlesen'), optionen: q('.optionen'), fs: q('fieldset'), knoepfe: q('.knoepfe'), auswahl: q('.auswahl'), wege: q('.wege'), wegTitel: q('.weg-titel') };
     this.shadowRoot.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const d = b.dataset;
       if (d.modus) this.setze({ modus: d.modus });
       else if (d.vorgabe) { const [fokus, pause, runden] = d.vorgabe.split(',').map(Number); this.setze({ fokus, pause, runden }); }
       else if (d.szene) { this.setzeSzene(d.szene); this.neuerStand(); }
-      else if (d.tat === 'los') this.laeuft ? this.halt() : this.start();
+      else if (d.tat === 'los') { if (this.laeuft) this.halt(); else { this.start(); this.knoepfeZeigen(true); } }
       else if (d.tat === 'neu') this.neu();
       else if (d.tat === 'weiter') this.pauseUeberspringen();
-      else if (d.tat === 'optionen') { this.$.optionen.hidden = !this.$.optionen.hidden; b.setAttribute('aria-expanded', !this.$.optionen.hidden); }
+      else if (d.tat === 'optionen') this.optionenZeigen(this.$.optionen.hidden);
+      else if (d.wahl) { this.setze({ modus: d.wahl }); this.auswahlZeigen(2); }
+      else if (d.schritt === 'zurueck') this.auswahlZeigen(this.schritt - 1);
+      else if (d.schritt === 'weiter') { this.eingabenUebernehmen(); this.auswahlZeigen(this.schritt + 1); }
+      else if (d.tat === 'start') this.start();
     });
+    // Enter geht in der Auswahl weiter (Knöpfe lösen selbst aus; im letzten Schritt startet nur der Startknopf)
+    this.$.auswahl.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.target.closest('button') || this.schritt >= 3) return;
+      e.preventDefault(); this.eingabenUebernehmen(); this.auswahlZeigen(this.schritt + 1);
+    });
+    // Szene: Klick/Tippen schaltet die Knöpfe um; Bedienung der Knöpfe selbst verlängert nur die Anzeige. Hover zeigt nichts.
+    this.$.buehne.addEventListener('click', e => {
+      if (!this.laeuft) return;
+      this.knoepfeZeigen(e.target.closest('.knoepfe') ? true : !this.knoepfeSichtbar);
+    });
+    // Tastatur: Fokus oder Tastendruck auf einem Knopf blendet sie ein
+    this.$.knoepfe.addEventListener('focusin', () => this.knoepfeZeigen(true));
+    this.$.knoepfe.addEventListener('keydown', () => this.knoepfeZeigen(true));
     q('.schalter').addEventListener('keydown', e => {
       if (!e.key.startsWith('Arrow')) return;
       e.preventDefault(); this.setze({ modus: this.w.modus === 'einzel' ? 'pomodoro' : 'einzel' }); q(`[data-modus=${this.w.modus}]:not(.schalter)`).focus();
@@ -251,7 +331,11 @@ class FokusTimer extends HTMLElement {
       if (e.target.value === '' || !Number.isFinite(v)) { this.neuerStand(); return; }
       this.setze({ [e.target.name]: v }); this.neuerStand();
     });
-    q('.regler').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.type === 'number') e.target.blur(); });
+    q('.regler').addEventListener('keydown', e => {
+      if (e.target.type !== 'number') return;
+      if (e.key === 'Enter') e.target.blur();
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.target.value = this.w[e.target.name]; e.target.blur(); }
+    });
     this.sumiBild();
   }
   sumiBild() {
@@ -273,9 +357,13 @@ class FokusTimer extends HTMLElement {
     if (!this.$) return;
     const r = this.shadowRoot, los = r.querySelector('[data-tat=los]'), n = this.phasen.filter(p => p[0] === 'fokus').length, runde = Math.min(n, (this.i >> 1) + 1);
     const name = this.laeuft ? 'Pause machen' : this.t > 0 && !this.fertig ? 'Weiter' : 'Start';
-    los.innerHTML = icon(this.laeuft ? 'halt' : 'start'); los.title = name; los.setAttribute('aria-label', name);
+    // Symbol nur bei Wechsel ersetzen: sonst ginge ein Klick verloren, wenn ein Zahlenfeld beim Mausdruck übernommen wird
+    const sym = this.laeuft ? 'halt' : 'start'; if (los.dataset.sym !== sym) { los.innerHTML = icon(sym); los.dataset.sym = sym; }
+    los.title = name; los.setAttribute('aria-label', name);
     r.querySelector('[data-tat=weiter]').hidden = this.art !== 'pause';
     this.$.buehne.classList.toggle('laeuft', this.laeuft && this.art === 'fokus');
+    if (!this.laeuft) { clearTimeout(this.ruheTimer); this.knoepfeSichtbar = false; }
+    this.knoepfeAbgleichen();
     this.$.buehne.classList.toggle('in-pause', this.art === 'pause');
     let t = { fokus: 'Fokus', pause: 'Pause', fertig: 'Angekommen' }[this.art];
     if (!this.laeuft && this.t > 0 && !this.fertig) t = 'Angehalten';
@@ -289,6 +377,7 @@ class FokusTimer extends HTMLElement {
     const pomo = this.w.modus === 'pomodoro'; r.querySelector('.schalter').dataset.modus = this.w.modus; r.querySelector('.chips').hidden = !pomo;
     r.querySelectorAll('.schalter button').forEach(b => { const an = b.dataset.modus === this.w.modus; b.setAttribute('aria-checked', an); b.tabIndex = an ? 0 : -1; });
     r.querySelectorAll('[data-vorgabe]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vorgabe === [this.w.fokus, this.w.pause, this.w.runden].join()));
+    r.querySelectorAll('[data-wahl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.wahl === this.w.modus));
     r.querySelectorAll('[data-szene]').forEach(b => b.setAttribute('aria-pressed', b.dataset.szene === this.w.szene));
     r.querySelectorAll('[data-regler]').forEach(l => { const k = l.dataset.regler; l.hidden = (k === 'einzel') === pomo; l.querySelectorAll('input').forEach(i => { i.value = this.w[k]; }); });
     this.sichern(); this.zeichnen();
