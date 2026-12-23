@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
-import { GlassIconButton } from '@/app/components/GlassEffect';
+import { GlassIconButton, GlassIconHeaderButton } from '@/app/components/GlassEffect';
 import RichContent from '@/app/components/RichContent';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { SumiTour, type TourStep } from '@/app/components/SumiTour';
@@ -334,6 +334,7 @@ export default function StudentDashboard() {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <span data-tour="beitreten" className="inline-flex empty:hidden"><LiveLessonLink /></span>
+            <GlassIconHeaderButton onClick={handleLogout} label="Abmelden" tone="gold" icon={<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>} />
           </div>
         </div>
       </nav>
@@ -474,7 +475,7 @@ export default function StudentDashboard() {
             <GlassIconButton
               icon={<Icon name="sparkle" size={30} stroke={1.6} />}
               label="LearnSum"
-              tone="gold"
+              tone="petrol"
               delay={140}
               onClick={() => router.push(`/student/${params.id}/learnsome`)}
             />
@@ -484,7 +485,7 @@ export default function StudentDashboard() {
                 <GlassIconButton
                   icon={<Icon name="gift" size={30} stroke={1.6} />}
                   label="Shop"
-                  tone="gold"
+                  tone="hell"
                   delay={210}
                   disabled={live}
                   title={live ? 'Während der Stunde ist der Shop geschlossen' : 'Sumi-Shop'}
@@ -499,13 +500,6 @@ export default function StudentDashboard() {
               delay={280}
               title="Tutorial: Sumi zeigt dir die Seite"
               onClick={() => setTour(true)}
-            />
-            <GlassIconButton
-              icon={<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>}
-              label="Abmelden"
-              tone="hell"
-              delay={350}
-              onClick={handleLogout}
             />
         </div>
 

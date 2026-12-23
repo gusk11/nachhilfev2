@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { modalVariants, modalContentVariants, accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
-import { GlassIconButton } from '@/app/components/GlassEffect';
+import { GlassIconButton, GlassIconHeaderButton } from '@/app/components/GlassEffect';
 import { LogoMark } from '@/app/components/Logo';
 import { LessonStarter } from '@/app/components/LessonStarter';
 import { PfadSimulation } from '@/app/components/PfadSimulation';
@@ -1303,6 +1303,7 @@ export default function TeacherDashboard() {
             <LogoMark size={24} />
             <span className="text-base text-[var(--ink)]" style={{ fontFamily: 'var(--f-head)' }}>Lehrer</span>
           </span>
+          <GlassIconHeaderButton onClick={handleLogout} label="Abmelden" tone="gold" icon={<Ico d={IC.logout} size={17} />} />
         </div>
       </nav>
       {lessonStarter && <LessonStarter students={students} onClose={() => setLessonStarter(false)} />}
@@ -1314,9 +1315,9 @@ export default function TeacherDashboard() {
             ['schedule', IC.cal, 'Kalender', 'petrol', 'Kalender'],
             ['stunden', IC.clock, 'Stunden', 'hell', 'Gehaltene Stunden'],
             ['students', IC.users, 'Schüler', 'petrol', 'Schüler'],
-            ['invoices', IC.receipt, 'Rechnungen', 'gold', 'Rechnungen'],
-            ['tafel', IC.image, 'Tafel', 'hell', 'Tafelbilder'],
-            ['pfade', IC.route, 'Pfade', 'petrol', 'Stunden durchklicken'],
+            ['invoices', IC.receipt, 'Rechnungen', 'hell', 'Rechnungen'],
+            ['tafel', IC.image, 'Tafel', 'petrol', 'Tafelbilder'],
+            ['pfade', IC.route, 'Pfade', 'hell', 'Stunden durchklicken'],
           ] as const).map(([k, d, l, tone, title], i) => (
             <GlassIconButton
               key={k}
@@ -1329,8 +1330,7 @@ export default function TeacherDashboard() {
               onClick={() => toggleSection(k)}
             />
           ))}
-          <GlassIconButton icon={<Ico d={IC.play} size={26} />} label="Starten" title="Stunde starten" tone="gold" delay={360} onClick={() => setLessonStarter(true)} />
-          <GlassIconButton icon={<Ico d={IC.logout} size={26} />} label="Abmelden" tone="hell" delay={420} onClick={handleLogout} />
+          <GlassIconButton icon={<Ico d={IC.play} size={26} />} label="Starten" title="Stunde starten" tone="petrol" delay={360} onClick={() => setLessonStarter(true)} />
         </div>
 
         {/* Content Area */}
