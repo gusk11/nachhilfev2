@@ -144,7 +144,9 @@ textarea:not(.auth-field):not(.dark-bg-input) {
 
 /* ---- Fokus-Timer: feste Größe, optional mit Dokument daneben ---- */
 .fokus-timer-box { --ls-line: var(--line, #deddd8); --ls-ink: var(--ink, #161719); --ls-muted: var(--muted, #6b6d72); font-family: var(--f-body, inherit); }
-.fokus-allein .fokus-timer-box { width: 960px; max-width: 100%; margin: 0 auto; }
+/* Höhe, die der Timer höchstens nutzen darf: Bildschirm minus Kopfzeile und Rand. So muss man nicht scrollen. */
+.fokus-timer-box { --ft-hoehe: calc(100dvh - 56px - 40px); }
+.fokus-allein .fokus-timer-box { width: 1440px; max-width: 100%; margin: 0 auto; }
 .fokus-mit-doc { display: grid; gap: 20px; }
 .fokus-mit-doc .fokus-doc { height: 75dvh; }
 @media (min-width: 1100px) {
@@ -175,3 +177,4 @@ body.okto-skin :is(button, a).rounded-2xl { transition: transform .2s cubic-bezi
 @keyframes lp-auf { from { opacity: 0; transform: translateY(12px); } }
 .lp-graph { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) { .lp-sumi, .lp-weg-fertig, .lp-station { animation: none; } }
+.lp-karo { background-color:#fff; background-image: linear-gradient(#eceae5 1px, transparent 1px), linear-gradient(90deg, #eceae5 1px, transparent 1px); background-size: 20px 20px; }

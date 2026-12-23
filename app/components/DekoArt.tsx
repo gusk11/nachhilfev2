@@ -9,15 +9,22 @@ import type { Deko } from '@/lib/sumi-deko';
 
 const K = 41 / 230.8; // Maßstab Editor -> 52er-Sumi (Breite des Sigma)
 
-export function Art({ id }: { id: string }) {
+/** Wo ein Teil auf dem 52 × 54-Sumi sitzt: verschieben, drehen, dann das Bild bei (x, y) mit w × h zeichnen. */
+export function platzierung(id: string) {
   const it = itemById(id);
   if (!it) return null;
   const [x, y, w0, angle, ax, ay, ratio] = it.place;
   const w = w0 * K;
   const h = w * ratio;
+  return { tx: 5 + (x - 101.2) * K, ty: 5 + (y - 86.8) * K, angle, x: -ax * w, y: -ay * h, w, h, src: `/learnsum/items/${id}.webp` };
+}
+
+export function Art({ id }: { id: string }) {
+  const p = platzierung(id);
+  if (!p) return null;
   return (
-    <g transform={`translate(${5 + (x - 101.2) * K} ${5 + (y - 86.8) * K}) rotate(${angle})`}>
-      <image href={`/learnsum/items/${id}.webp`} x={-ax * w} y={-ay * h} width={w} height={h} preserveAspectRatio="none" />
+    <g transform={`translate(${p.tx} ${p.ty}) rotate(${p.angle})`}>
+      <image href={p.src} x={p.x} y={p.y} width={p.w} height={p.h} preserveAspectRatio="none" />
     </g>
   );
 }

@@ -69,28 +69,32 @@ const PLATZHALTER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http
 const CSS = `
 :host{--gold:#F6CF7A;--eis:#BFE3F2;--nacht:12,18,40;display:block;container-type:inline-size;color:#fff;font-family:inherit,system-ui,sans-serif}
 *{box-sizing:border-box}button{font:inherit;color:inherit;cursor:pointer}
-.buehne{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:20px;background:#0c1228;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 14px 40px rgba(12,18,40,.28);isolation:isolate}
-.karte{position:absolute;inset:0}
+.rahmen{display:grid;gap:14px}.seite{display:grid;gap:14px;min-width:0;align-content:start}
+.buehne{container-type:inline-size;width:100%;max-width:calc(var(--ft-hoehe,100vh) * 16 / 9);justify-self:center;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:20px;background:#0c1228;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 14px 40px rgba(12,18,40,.28);isolation:isolate}
+.karte{position:absolute;inset:0;transition:opacity .35s}canvas{transition:opacity .35s}
+.lade{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%) 0 0/200% 100%,linear-gradient(160deg,#1a2442,#0f1630)}
+.laedt .lade{opacity:1;animation:schimmer 1.3s linear infinite}.laedt .karte,.laedt canvas{opacity:0}
+@keyframes schimmer{to{background-position:-200% 0,0 0}}
 .karte>img,.karte>svg,canvas{position:absolute;inset:0;width:100%;height:100%}
 .ziel{transition:opacity 1s linear}.vorne{pointer-events:none}
 .spur{fill:none;stroke:var(--gold);stroke-linecap:butt;stroke-linejoin:round}
 .punkt{stroke:rgba(var(--nacht),.8);stroke-width:3;fill:#fff}.punkt.da{fill:var(--gold)}
 .schild{position:absolute;padding:.3em .8em;border-radius:99px;background:rgba(var(--nacht),.86);border:1px solid rgba(255,255,255,.24);font-size:clamp(11px,1.25cqw,17px);font-weight:600;white-space:nowrap}
 .schild.r{transform:translate(1.1em,-50%)}.schild.l{transform:translate(calc(-100% - 1.1em),-50%)}.schild.o{transform:translate(-50%,calc(-100% - .9em))}.schild.naechstes{color:var(--gold)}
-.sumi{position:absolute;width:clamp(34px,6.4cqw,84px);aspect-ratio:1;transform:translate(-50%,-88%)}
-.sumi::before{content:"";position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(rgba(255,205,110,.6),rgba(255,170,60,0) 68%)}
+.sumi{position:absolute;width:clamp(50px,9.4cqw,124px);aspect-ratio:1;transform:translate(-50%,-84%)}
+.sumi::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(rgba(255,205,110,.6),rgba(255,170,60,0) 68%)}
 .sumi img{position:relative;width:100%;height:100%;object-fit:contain;display:block}
 .sumi.links img{scale:-1 1}
 .laeuft .sumi img{animation:gehen .7s ease-in-out infinite alternate}
 @keyframes gehen{from{translate:0 0;rotate:-4deg}to{translate:0 -9%;rotate:4deg}}
-.zeit{position:absolute;left:3.2%;top:5%;width:39%;min-width:210px;padding:1.6cqw 2cqw;border-radius:clamp(14px,2.2cqw,28px);background:rgba(var(--nacht),.64);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px)}
-.titel{color:var(--gold);font-weight:600;font-size:clamp(13px,1.8cqw,24px)}
-.uhr{font-size:clamp(40px,9.6cqw,140px);line-height:1.08;font-weight:350;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.leiste{position:relative;display:flex;gap:.5cqw;height:clamp(6px,.8cqw,11px);margin:clamp(20px,3.4cqw,46px) 0 .6cqw}
+.zeit{position:absolute;left:2.2%;top:3.4%;width:26%;min-width:176px;padding:1.1cqw 1.5cqw .9cqw;border-radius:clamp(12px,1.6cqw,22px);background:rgba(var(--nacht),.64);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px)}
+.titel{color:var(--gold);font-weight:600;font-size:clamp(12px,1.35cqw,19px)}
+.uhr{font-size:clamp(34px,6cqw,90px);line-height:1.08;font-weight:350;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.leiste{position:relative;display:flex;gap:.4cqw;height:clamp(5px,.6cqw,9px);margin:clamp(18px,2.8cqw,40px) 0 .5cqw}
 .leiste i{height:100%;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
 .leiste i b{display:block;height:100%;border-radius:9px;background:var(--gold)}.leiste i.pause b{background:var(--eis)}
-.leiste img{position:absolute;bottom:20%;width:clamp(22px,3.3cqw,46px);aspect-ratio:1;object-fit:contain;translate:-50% 0}
-.ort{font-size:clamp(12px,1.45cqw,20px);font-weight:500}.ort b{margin-right:.9em}
+.leiste img{position:absolute;bottom:20%;width:clamp(40px,5.4cqw,76px);aspect-ratio:1;object-fit:contain;translate:-50% 16%}
+.ort{font-size:clamp(11px,1.1cqw,16px);font-weight:500}.ort b{margin-right:.9em}
 .pausebild{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:rgba(10,18,42,.78);opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
 .pausebild::before{content:"";position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(rgba(150,210,235,.36),rgba(150,210,235,0) 70%);animation:atem 9s ease-in-out infinite}
 @keyframes atem{50%{scale:1.18}}
@@ -105,7 +109,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .glas:hover{background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.18)),rgba(var(--nacht),.5)}
 .glas svg{width:20px;height:20px;pointer-events:none}.glas.go{background:var(--gold);color:#1c2238;border-color:#ffe6b0}.glas.go:hover{background:#ffe0a0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}.optionen :focus-visible{outline-color:#2f6f84}[hidden]{display:none!important}
-.optionen{margin-top:14px;padding:20px;border-radius:20px;background:#fff;border:1px solid var(--ls-line,#deddd8);color:var(--ls-ink,#161719);display:grid;gap:16px}
+.optionen{padding:20px;border-radius:20px;background:#fff;border:1px solid var(--ls-line,#deddd8);color:var(--ls-ink,#161719);display:grid;gap:16px}
 .optionen h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ls-muted,#6b6d72)}
 .schalter{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:13px;background:#f1f0ec;max-width:360px}
 .schalter::before{content:"";position:absolute;inset:3px 50% 3px 3px;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:translate .2s}
@@ -120,9 +124,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .zahl input:focus{outline:none;border-color:#2f6f84;box-shadow:0 0 0 3px rgba(47,111,132,.18)}.regler input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:#2f6f84}
 .wege{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
 .wege button{padding:0;border-radius:13px;overflow:hidden;border:1px solid var(--ls-line,#deddd8);background:#fff;font-size:14px;font-weight:600;color:var(--ls-ink,#161719)}
-.wege img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.wege span{display:block;padding:7px}
+.wege img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#ecebe7}.wege span{display:block;padding:7px}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:14px;min-width:0}fieldset:disabled{opacity:.5}.hinweis{margin:0;font-size:14px;color:var(--ls-muted,#6b6d72)}
-.auswahl{margin-top:14px;padding:20px;border-radius:20px;background:#fff;border:1px solid var(--ls-line,#deddd8);color:var(--ls-ink,#161719);display:grid;gap:16px}
+.auswahl{padding:20px;border-radius:20px;background:#fff;border:1px solid var(--ls-line,#deddd8);color:var(--ls-ink,#161719);display:grid;gap:16px}
 .auswahl .schritt{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ls-muted,#6b6d72)}
 .auswahl h2{margin:-8px 0 0;font-size:22px;font-weight:600;line-height:1.25}.auswahl h2:focus{outline:none}.auswahl :focus-visible{outline-color:#2f6f84}
 .auswahl .schalter,.auswahl fieldset>h3{display:none}
@@ -133,15 +137,20 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:14px;min-width:0}fieldset:
 .nav{display:flex;gap:8px;flex-wrap:wrap}.nav button{min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--ls-line,#deddd8);background:#fff;font-weight:600;color:var(--ls-ink,#161719)}
 .nav .primaer{margin-left:auto;background:#2f6f84;border-color:#2f6f84;color:#fff;display:inline-flex;align-items:center;gap:8px}.nav .primaer svg{width:16px;height:16px}
 .vorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Neben der Szene: Auswahl und Einstellungen rechts, damit nichts gescrollt werden muss */
+@container (min-width:900px){
+.rahmen:has(>.seite>:not([hidden])){grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+.seite{max-height:var(--ft-hoehe,100vh);overflow:auto;border-radius:20px}
+.seite .wahl,.seite .regler{grid-template-columns:1fr}.seite .wahl button{min-height:92px}.seite .wege{grid-template-columns:1fr 1fr}.auswahl h2{font-size:20px}}
 @container (max-width:620px){
-.buehne{aspect-ratio:auto}.karte{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9}
-canvas{height:auto;aspect-ratio:16/9}.schild{display:none}.sumi{width:46px}
-.zeit{position:static;width:auto;padding:14px 18px 6px;border:0;border-radius:0;background:none;backdrop-filter:none}
-.titel{font-size:16px}.uhr{font-size:64px}.leiste{height:9px;margin:28px 0 8px;gap:4px}.leiste img{width:34px}.ort{font-size:15px}
-.knoepfe{position:relative;right:auto;bottom:auto;justify-content:center;padding:8px 0 16px}
-.wahl{grid-template-columns:1fr}.wahl button{min-height:86px}.auswahl{padding:16px}
-.pausebild{padding-bottom:60px}.pausebild img{width:84px}.pausebild::before{width:80%}.pausebild p{font-size:17px}.pausebild small{font-size:14px}
-.in-pause .zeit{opacity:1;visibility:hidden}}
+.schild{display:none}.sumi{width:58px}
+.zeit{left:8px;top:8px;width:40%;min-width:0;padding:6px 10px 5px;border-radius:12px}
+.titel{font-size:11px}.uhr{font-size:26px}.leiste{height:4px;margin:14px 0 3px;gap:3px}.leiste img{width:34px}.ort{display:none}
+.knoepfe{right:8px;bottom:8px;gap:6px}.glas{width:40px;height:40px}.glas svg{width:18px;height:18px}
+.wahl{grid-template-columns:1fr 1fr;gap:8px}.wahl button{min-height:84px;padding:12px}.wahl b{font-size:16px}.wahl span{font-size:13px}
+.auswahl,.optionen{padding:14px;gap:12px;border-radius:16px}.auswahl h2{font-size:19px;margin-top:-6px}
+.regler{gap:4px 16px}.regler input[type=range]{height:24px}.wege{grid-template-columns:1fr 1fr;gap:8px}.wege span{padding:5px;font-size:13px}.nav button{min-height:42px}
+.pausebild img{width:64px}.pausebild::before{width:80%}.pausebild p{font-size:15px}.pausebild small{font-size:13px}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 `;
 
@@ -267,16 +276,16 @@ class FokusTimer extends HTMLElement {
   bauen() {
     const id = 'ft' + ++nr, regler = (k, n) => `<label data-regler="${k}"><span>${n}</span><span class="zahl"><input type="number" inputmode="numeric" step="1" min="${GRENZEN[k][0]}" max="${GRENZEN[k][1]}" name="${k}" aria-label="${n} eintippen">${k === 'runden' ? '' : '<i>min</i>'}</span><input type="range" min="${GRENZEN[k][0]}" max="${GRENZEN[k][1]}" name="${k}" aria-label="${n}"></label>`;
     this.shadowRoot.innerHTML = `<style>${CSS}</style>
-<section class="buehne" aria-label="Fokus-Timer">
+<div class="rahmen"><section class="buehne laedt" aria-label="Fokus-Timer">
   <div class="karte"><img class="basis" alt=""><img class="ziel" alt=""><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="spur" pathLength="1" stroke-width="12" stroke-opacity=".25"/><path class="spur" pathLength="1" stroke-width="4" stroke-opacity=".85"/><g></g></svg>
     <div class="sumi"><img alt=""></div><div class="schilder"></div><img class="vorne" alt=""></div>
-  <canvas aria-hidden="true"></canvas>
+  <canvas aria-hidden="true"></canvas><div class="lade" aria-hidden="true"></div>
   <div class="zeit"><div class="titel"></div><div class="uhr" role="timer"></div><div class="leiste" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100"></div><div class="ort"></div></div>
   <div class="pausebild"><img alt=""><div class="titel">Pause</div><div class="uhr"></div><p></p><small></small></div>
   <div class="knoepfe"><button class="glas" data-tat="weiter" aria-label="Pause überspringen" title="Pause überspringen">${icon('weiter')}</button><button class="glas go" data-tat="los"></button><button class="glas" data-tat="neu" aria-label="Zurücksetzen" title="Zurücksetzen">${icon('neu')}</button><button class="glas" data-tat="optionen" aria-label="Einstellungen" title="Einstellungen" aria-expanded="false" aria-controls="${id}">${icon('optionen')}</button></div>
   <div class="vorlesen" aria-live="polite"></div>
 </section>
-<section class="auswahl" hidden aria-label="Auswahl vor dem Start">
+<div class="seite"><section class="auswahl" hidden aria-label="Auswahl vor dem Start">
   <p class="schritt"></p><h2 tabindex="-1" aria-live="polite"></h2>
   <div class="s1 wahl"><button data-wahl="einzel"><b>Einzeln</b><span>Eine Fokuszeit am Stück</span></button><button data-wahl="pomodoro"><b>Pomodoro</b><span>Mehrere Runden mit Pausen</span></button></div>
   <div class="s2"></div><div class="s3"></div>
@@ -288,7 +297,7 @@ class FokusTimer extends HTMLElement {
     <div class="regler">${regler('einzel', 'Dauer')}${regler('fokus', 'Fokus')}${regler('pause', 'Pause')}${regler('runden', 'Runden')}</div></fieldset>
   <p class="hinweis">Die Sitzung läuft. Setze sie zurück, um die Zeiten zu ändern.</p>
   <h3 class="weg-titel">Weg</h3><div class="wege" role="group" aria-label="Weg auswählen">${Object.entries(this.szenen).map(([k, s]) => `<button data-szene="${k}"><img src="${this.basis}szenen/${k}_klein.webp" alt=""><span>${s.name}</span></button>`).join('')}</div>
-</section>`;
+</section></div></div>`;
     const q = s => this.shadowRoot.querySelector(s);
     this.$ = { buehne: q('.buehne'), basis: q('.basis'), ziel: q('.ziel'), vorne: q('.vorne'), spuren: this.shadowRoot.querySelectorAll('.spur'), punkte: q('g'), schilder: q('.schilder'), sumi: q('.sumi'), canvas: q('canvas'), titel: q('.zeit .titel'), uhr: q('.zeit .uhr'), leiste: q('.leiste'), ort: q('.ort'), pause: q('.pausebild'), live: q('.vorlesen'), optionen: q('.optionen'), fs: q('fieldset'), knoepfe: q('.knoepfe'), auswahl: q('.auswahl'), wege: q('.wege'), wegTitel: q('.weg-titel') };
     this.shadowRoot.addEventListener('click', e => {
@@ -346,7 +355,11 @@ class FokusTimer extends HTMLElement {
   setzeSzene(k) {
     const s = this.szenen[k]; if (!s) return;
     this.w.szene = k; this.weg = kurve(s.weg);
-    for (const l of ['basis', 'ziel', 'vorne']) this.$[l].src = `${this.basis}szenen/${k}_${l}.webp`;
+    // Bild, Weg und Sumi erscheinen zusammen: bis alle Ebenen geladen sind, zeigt die Bühne einen Schimmer
+    const bilder = ['basis', 'ziel', 'vorne'].map(l => { const i = this.$[l]; i.src = `${this.basis}szenen/${k}_${l}.webp`; return i.decode().catch(() => {}); });
+    const marke = this.ladeMarke = (this.ladeMarke || 0) + 1;
+    this.$.buehne.classList.add('laedt');
+    Promise.all(bilder).then(() => { if (marke === this.ladeMarke) this.$.buehne.classList.remove('laedt'); });
     this.$.spuren.forEach(p => p.setAttribute('d', this.weg.d));
     this.stationen = s.stationen.map(t => ({ ...t, f: this.weg.anteil(t.punkt), x: s.weg[t.punkt][0], y: s.weg[t.punkt][1] }));
     this.$.punkte.innerHTML = this.stationen.map(t => `<circle class="punkt" cx="${t.x * W}" cy="${t.y * H}" r="7"/>`).join('');

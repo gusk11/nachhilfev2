@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { an, vorname } from '@/lib/vorname';
 import katex from 'katex';
@@ -11,6 +11,7 @@ import { dayEnd, dayKey, fmtInterval, itemKey, previews, review, reviewItems, st
 import { BOXES, DEFAULT_CFG, ITEMS, RARITY, goalProgress, itemById, sums, type Box, type LsCfg, type Shop, type Slot } from '@/lib/learnsome-shop';
 import { SumiDeko } from '@/app/components/SumiDeko';
 import { setDeko } from '@/lib/sumi-deko';
+import { feedAusCache, feedMerken } from '@/lib/ls-feed-cache';
 import { mascot } from '@/app/components/Mascot';
 import { Icon } from '@/app/components/Icons';
 
@@ -66,6 +67,18 @@ export default function LearnSumPage() {
   const [shop, setShop] = useState<Shop | null>(null);
   const [time, setTime] = useState({ today: 0, total: 0 });
   const [shopOpen, setShopOpen] = useState(false);
+  const router = useRouter();
+  // Vom Dashboard mit ?shop=1: Shop einmal öffnen; Schließen führt zurück zum Dashboard
+  const vomDashboard = useRef(false);
+  const shopAusLink = () => {
+    if (vomDashboard.current || !new URLSearchParams(window.location.search).get('shop')) return;
+    vomDashboard.current = true;
+    setShopOpen(true);
+  };
+  const shopZu = () => {
+    setShopOpen(false);
+    if (vomDashboard.current) router.replace(`/student/${id}`);
+  };
   const [vn, setVn] = useState('');
   const [live, setLive] = useState(false); // läuft gerade eine Stunde? Dann ist der Shop zu
   const [doneKeys, setDoneKeys] = useState<Set<string>>(() => new Set()); // heute erledigt (Schwer/Gut/Leicht)
@@ -91,15 +104,16 @@ export default function LearnSumPage() {
         setShop(j.shop ?? null);
         if (j.time) setTime(j.time);
         setLive(!!j.live);
-        if (j.shop && !j.live && new URLSearchParams(window.location.search).get('shop')) setShopOpen(true);
+        if (j.shop && !j.live) shopAusLink();
       })
       .catch(() => {});
   }, [id]);
 
+  const hatFeed = useRef(false); // schon Karten da (aus dem Zwischenspeicher oder frisch)
   useEffect(() => {
-    fetch(`/api/learnsome?day=${dayKey(Date.now())}`, { signal: AbortSignal.timeout(25000) })
-      .then(async (r) => (r.ok ? r.json() : Promise.reject(`${r.status} ${(await r.json().catch(() => ({}))).error ?? ''}`)))
-      .then((j: { decks: Deck[]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; shop?: Shop | null; time?: { today: number; total: number }; live?: boolean; name?: string }) => {
+    type Feed = { decks: Deck[]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; shop?: Shop | null; time?: { today: number; total: number }; live?: boolean; name?: string; ms?: Record<string, number> };
+    const anwenden = (j: Feed) => {
+        hatFeed.current = true;
         setVn(vorname(j.name));
         setDecks(j.decks);
         setCards(j.cards ?? {});
@@ -111,16 +125,34 @@ export default function LearnSumPage() {
         if (j.time) setTime(j.time);
         setLive(!!j.live);
         // vom Dashboard mit ?shop=1: Shop gleich öffnen
-        if (j.shop && !j.live && new URLSearchParams(window.location.search).get('shop')) setShopOpen(true);
+        if (j.shop && !j.live) shopAusLink();
         setError('');
         setNow(Date.now());
+    };
+    // Sofort den letzten Stand zeigen; der frische kommt im Hintergrund nach
+    if (tries === 0 && !hatFeed.current) {
+      const c = feedAusCache<Feed>(id);
+      if (c?.decks) setTimeout(() => !hatFeed.current && anwenden(c), 0);
+    }
+    const t0 = Date.now();
+    fetch(`/api/learnsome?day=${dayKey(Date.now())}`, { signal: AbortSignal.timeout(20000) })
+      .then(async (r) => (r.ok ? r.json() : Promise.reject(`${r.status} ${(await r.json().catch(() => ({}))).error ?? ''}`)))
+      .then((j: Feed) => {
+        if (Date.now() - t0 > 3000) console.info('LearnSum-Feed langsam', Date.now() - t0, 'ms', j.ms);
+        feedMerken(id, { ...j, ms: undefined });
+        anwenden(j);
       })
       .catch((e) => {
+        // Sind schon Karten aus dem Zwischenspeicher da, still weiterlernen und später nochmal holen
+        if (hatFeed.current) {
+          if (tries < 3) setTimeout(() => setTries((t) => t + 1), 15000);
+          return;
+        }
         // einmal still neu versuchen (z. B. kalter Server), dann erst den Fehler zeigen
         if (tries === 0) setTries(1);
         else setError(e instanceof Error && e.name === 'TimeoutError' ? 'Der Server braucht gerade zu lange.' : `Konnte nicht geladen werden (${e instanceof Error ? e.name : String(e).slice(0, 160)}).`);
       });
-  }, [tries]);
+  }, [tries, id]);
 
   // fürs Dashboard merken, damit Sumi dort gleich richtig angezogen ist
   useEffect(() => {
@@ -246,17 +278,6 @@ export default function LearnSumPage() {
                 <Icon name="flame" size={15} /> {days}
               </span>
             )}
-            {shop && (
-              <button
-                onClick={() => setShopOpen(true)}
-                disabled={live}
-                className="h-9 w-9 rounded-full border border-[var(--line)] bg-white inline-flex items-center justify-center disabled:opacity-40"
-                aria-label="Sumi-Shop"
-                title={live ? 'Während der Stunde ist der Shop geschlossen' : 'Sumi-Shop'}
-              >
-                <Icon name="gift" size={17} />
-              </button>
-            )}
           </span>
         </div>
       </header>
@@ -284,7 +305,7 @@ export default function LearnSumPage() {
           </div>
         </div>
       )}
-      {shopOpen && shop && !live && <ShopPanel shop={shop} have={sums(time.total, shop)} onShop={setShop} onClose={() => setShopOpen(false)} />}
+      {shopOpen && shop && !live && <ShopPanel shop={shop} have={sums(time.total, shop)} onShop={setShop} onClose={shopZu} />}
 
       {!decks && !error && <Loading full label="Dein Feed wird geladen …" />}
       {error && !decks && (
@@ -299,11 +320,6 @@ export default function LearnSumPage() {
           >
             Nochmal laden
           </button>
-          {shop && !live && (
-            <button className="mt-3 ml-2 px-4 py-2 rounded-full font-semibold" style={{ background: '#15171a', color: '#fff' }} onClick={() => setShopOpen(true)}>
-              Zum Shop
-            </button>
-          )}
         </div>
       )}
       {decks && !decks.length && (

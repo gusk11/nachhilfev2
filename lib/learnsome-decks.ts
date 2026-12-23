@@ -1,5 +1,5 @@
 import { readDecks, readPathDeck, type Deck } from './learnsome';
-import { attendedLessons, stationResultsMany } from './lernreise-db';
+import { attendedLessons, stationResultsMany, within } from './lernreise-db';
 import { itemKey } from './srs';
 
 /**
@@ -9,11 +9,12 @@ import { itemKey } from './srs';
  */
 export async function decksForStudent(studentId: number, name: string): Promise<{ decks: Deck[]; weak: string[] }> {
   const own = readDecks(name);
-  const lessons = await attendedLessons(studentId);
+  // Hängt die Datenbank, kommen wenigstens die eigenen Decks; die Pfad-Decks folgen beim nächsten Laden
+  const lessons = await within(attendedLessons(studentId), 5000, []);
   const byPath = new Map<string, { date: number; weakSteps: Set<string> }>();
   const pfade = lessons.filter((l) => l.path !== 'tafel');
   // eine Abfrage für alle Stunden statt einer pro Stunde
-  const all = await stationResultsMany(pfade.map((l) => l.room));
+  const all = await within(stationResultsMany(pfade.map((l) => l.room)), 4000, {} as Record<string, Record<string, number>>);
   for (const l of pfade) {
     const res = all[l.room] ?? {};
     const e = byPath.get(l.path) ?? { date: l.createdAt, weakSteps: new Set<string>() };

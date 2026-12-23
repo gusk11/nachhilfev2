@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSumiSkinBilder } from '@/lib/sumi-skin';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Mascot } from '@/app/components/Mascot';
@@ -44,6 +45,8 @@ export default function FokusSeite() {
   const [dateien, setDateien] = useState<Datei[] | null>(null);
   const [offen, setOffen] = useState(false); // Dokument-Leiste sichtbar
   const [doc, setDoc] = useState<number | null>(null);
+  // Sumi im Timer trägt denselben Skin wie überall (aus dem Shop)
+  const sumi = useSumiSkinBilder({ laufend: '/fokus-timer/sumi-basis-laufend.png', schlafend: '/fokus-timer/sumi-basis-schlafend.png' });
 
   useEffect(() => {
     ladeTimer();
@@ -83,9 +86,9 @@ export default function FokusSeite() {
         </div>
       </header>
 
-      <main className={`flex-1 w-full mx-auto p-4 sm:p-6 ${offen ? 'fokus-mit-doc' : 'fokus-allein'}`}>
+      <main className={`flex-1 w-full mx-auto p-3 sm:p-5 ${offen ? 'fokus-mit-doc' : 'fokus-allein'}`}>
         <div className="fokus-timer-box">
-          <fokus-timer assets="/fokus-timer/" schueler={String(id)} sumi="/fokus-timer/sumi-laufend.png" sumi-pause="/fokus-timer/sumi-schlafend.png" />
+          <fokus-timer assets="/fokus-timer/" schueler={String(id)} sumi={sumi?.laufend} sumi-pause={sumi?.schlafend} />
         </div>
 
         {offen && (

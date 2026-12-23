@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
 import { GlassIconButton, GlassIconHeaderButton } from '@/app/components/GlassEffect';
 import { setDeko } from '@/lib/sumi-deko';
+import { feedAusCache, feedMerken, feedVergessen } from '@/lib/ls-feed-cache';
 import RichContent from '@/app/components/RichContent';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { SumiTour, type TourStep } from '@/app/components/SumiTour';
@@ -192,9 +193,8 @@ export default function StudentDashboard() {
     return () => clearTimeout(t);
   }, [studentId]);
   useEffect(() => {
-    fetch(`/api/learnsome?day=${dayKey(Date.now())}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; time?: { today: number }; shop?: Shop | null; live?: boolean; name?: string } | null) => {
+    type Feed = { decks: Parameters<typeof reviewItems>[0]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; time?: { today: number }; shop?: Shop | null; live?: boolean; name?: string; ms?: Record<string, number> };
+    const anwenden = (j: Feed | null) => {
         if (!j) return;
         setVn(vorname(j.name));
         setShop(j.shop ?? null);
@@ -208,8 +208,19 @@ export default function StudentDashboard() {
         const day = dayKey(now);
         const goal = j.cfg ? goalProgress(j.cfg.goal, (j.reviews ?? []).filter((t) => dayKey(t) === day).length, j.time?.today ?? 0) : null;
         setToday({ total: plan.queue.length, due: plan.due.length, fresh: plan.fresh.length + plan.lesson.length, lesson: plan.lesson.length, streak: streak(j.reviews ?? [], now), cards: items.length, goal });
+    };
+    let frisch = false;
+    const t = setTimeout(() => !frisch && anwenden(feedAusCache<Feed>(studentId)), 0);
+    fetch(`/api/learnsome?day=${dayKey(Date.now())}`, { signal: AbortSignal.timeout(20000) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: Feed | null) => {
+        if (!j) return;
+        frisch = true;
+        feedMerken(studentId, { ...j, ms: undefined });
+        anwenden(j);
       })
       .catch(() => {});
+    return () => clearTimeout(t);
   }, [studentId]);
 
   const fetchData = async () => {
@@ -319,6 +330,7 @@ export default function StudentDashboard() {
 
   const handleLogout = async () => {
     setDeko(null);
+    feedVergessen(studentId);
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/');
   };

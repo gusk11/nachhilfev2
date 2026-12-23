@@ -21,21 +21,29 @@ async function studentFrom(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   try {
-    const st = await studentFrom(req);
+    const t0 = Date.now();
+    const ms: Record<string, number> = {};
+    const mess = <T,>(name: string, p: Promise<T>) => p.finally(() => (ms[name] = Date.now() - t0));
+    const st = await mess('schueler', studentFrom(req));
     if (!st) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const dayQ = req.nextUrl.searchParams.get('day') ?? '';
     const day = /^\d{4}-\d{2}-\d{2}$/.test(dayQ) ? dayQ : new Date().toISOString().slice(0, 10);
     const [{ decks, weak }, progress, cards, reviews, ls, time, live] = await Promise.all([
-      decksForStudent(st.id, st.name),
-      within(getProgress(st.id), 6000, {}),
-      getCardStates(st.id),
-      within(getReviewTimes(st.id), 6000, [] as number[]),
-      within(getLsStudent(st.id), 6000, { cfg: {}, shop: {} } as { cfg: unknown; shop: unknown }),
-      within(getLsTime(st.id, day), 6000, { total: 0, today: 0 }),
-      within(liveLessonsFor(st.id).then((l) => l.length > 0), 6000, false),
+      mess('decks', decksForStudent(st.id, st.name)),
+      mess('fortschritt', within(getProgress(st.id), 6000, {})),
+      mess('karten', getCardStates(st.id)),
+      mess('verlauf', within(getReviewTimes(st.id), 6000, [] as number[])),
+      mess('einstellungen', within(getLsStudent(st.id), 6000, { cfg: {}, shop: {} } as { cfg: unknown; shop: unknown })),
+      mess('zeit', within(getLsTime(st.id, day), 6000, { total: 0, today: 0 })),
+      mess('live', within(liveLessonsFor(st.id).then((l) => l.length > 0), 6000, false)),
     ]);
     const cfg = cleanCfg(ls.cfg);
-    return NextResponse.json({ name: st.name, decks, weak, progress, cards, reviews, cfg, time, live, shop: cfg.beta ? cleanShop(ls.shop) : null });
+    // Zeitmessung im Browser unter Netzwerk → Timing sichtbar und in der Antwort, zur Fehlersuche
+    const timing = Object.entries(ms).map(([k, v]) => `${k};dur=${v}`).join(', ');
+    return NextResponse.json(
+      { name: st.name, decks, weak, progress, cards, reviews, cfg, time, live, shop: cfg.beta ? cleanShop(ls.shop) : null, ms },
+      { headers: { 'Server-Timing': timing } },
+    );
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });
   }
