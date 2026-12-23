@@ -494,9 +494,17 @@ export default function StudentDashboard() {
               </span>
             )}
             <GlassIconButton
+              icon={<Icon name="timer" size={30} stroke={1.6} />}
+              label="Fokus"
+              tone="petrol"
+              delay={245}
+              title="Fokus-Timer"
+              onClick={() => router.push(`/student/${params.id}/fokus`)}
+            />
+            <GlassIconButton
               icon={<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8M12 17h.01" /></svg>}
               label="Tutorial"
-              tone="petrol"
+              tone="hell"
               delay={280}
               title="Tutorial: Sumi zeigt dir die Seite"
               onClick={() => setTour(true)}

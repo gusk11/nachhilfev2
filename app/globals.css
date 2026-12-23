@@ -139,3 +139,13 @@ textarea:not(.auth-field):not(.dark-bg-input) {
 @keyframes g-pop { 0% { transform: scale(1); } 35% { transform: scale(.75) rotate(-8deg); } 70% { transform: scale(1.2) rotate(4deg); } 100% { transform: scale(1); } }
 @keyframes g-ring { from { opacity: 1; transform: scale(.9); } to { opacity: 0; transform: scale(1.35); } }
 @media (prefers-reduced-motion: reduce) { .glass-ico, .glass-ico * , .glass-ico::after { animation: none !important; transition: none !important; } }
+
+/* ---- Fokus-Timer: feste Größe, optional mit Dokument daneben ---- */
+.fokus-timer-box { --ls-line: var(--line, #deddd8); --ls-ink: var(--ink, #161719); --ls-muted: var(--muted, #6b6d72); font-family: var(--f-body, inherit); }
+.fokus-allein .fokus-timer-box { width: 960px; max-width: 100%; margin: 0 auto; }
+.fokus-mit-doc { display: grid; gap: 20px; }
+.fokus-mit-doc .fokus-doc { height: 75dvh; }
+@media (min-width: 1100px) {
+  .fokus-mit-doc { grid-template-columns: 720px minmax(0, 1fr); align-items: start; }
+  .fokus-mit-doc .fokus-doc { position: sticky; top: 16px; height: calc(100dvh - 56px - 48px); }
+}
