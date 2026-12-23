@@ -73,9 +73,69 @@ export const GlassButton: React.FC<{
   </div>
 );
 
+export type GlassTone = 'petrol' | 'hell' | 'gold';
+
 /**
- * Kleiner quadratischer Icon-Button für die horizontale Tab-Leiste.
- * Zeigt nur das Emoji. Tooltip mit Label erscheint beim Hover.
+ * Glass-Icon (LearnSum-Farben): farbige, schräg gedrehte Rückseite, davor Milchglas mit weißem Icon.
+ * Reagiert auf die Maus (neigt sich, Lichtreflex folgt), beim Drücken (gibt nach) und beim Tippen (ploppt auf).
+ */
+export function GlassIcon({ icon, tone = 'petrol', size = 'lg', active = false, delay = 0 }: { icon: React.ReactNode; tone?: GlassTone; size?: 'lg' | 'sm'; active?: boolean; delay?: number }) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const move = (e: React.PointerEvent) => {
+    const el = ref.current;
+    if (!el || e.pointerType !== 'mouse') return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty('--ry', `${((x - 0.5) * 22).toFixed(1)}deg`);
+    el.style.setProperty('--rx', `${((0.5 - y) * 22).toFixed(1)}deg`);
+  };
+  const leave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  };
+  const pop = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.classList.remove('pop');
+    void el.offsetWidth; // Animation neu starten
+    el.classList.add('pop');
+  };
+  return (
+    <span
+      ref={ref}
+      className={`glass-ico ${size} t-${tone}${active ? ' an' : ''}`}
+      style={{ animationDelay: `${delay}ms` }}
+      onPointerMove={move}
+      onPointerLeave={leave}
+      onPointerDown={pop}
+      aria-hidden
+    >
+      <span className="g-back" />
+      <span className="g-front">
+        <span className="g-glanz" />
+        {icon}
+      </span>
+    </span>
+  );
+}
+
+/** Kleiner Glass-Icon-Knopf für die Kopfzeile (Shop, Tutorial, Abmelden). */
+export function GlassIconHeaderButton({ icon, tone = 'petrol', label, text, onClick, disabled, title, ...rest }: { icon: React.ReactNode; tone?: GlassTone; label: string; text?: string; onClick?: () => void; disabled?: boolean; title?: string } & Record<`data-${string}`, string>) {
+  return (
+    <button {...rest} onClick={onClick} disabled={disabled} aria-label={label} title={title ?? label} className="glass-ico-btn inline-flex items-center gap-2 rounded-xl text-sm font-medium text-[var(--ink)] disabled:opacity-40">
+      <GlassIcon icon={icon} tone={tone} size="sm" />
+      {text && <span className="hidden sm:inline pr-1">{text}</span>}
+    </button>
+  );
+}
+
+/**
+ * Glass-Icon-Knopf für die Tab-Leiste, mit Beschriftung darunter.
  */
 export const GlassIconButton: React.FC<{
   emoji?: string;
@@ -83,26 +143,24 @@ export const GlassIconButton: React.FC<{
   label: string;
   onClick?: () => void;
   isActive?: boolean;
-}> = ({ emoji, icon, label, onClick, isActive }) => (
-  <div onClick={onClick} className="group relative cursor-pointer flex flex-col items-center" role="button" aria-label={label}>
-    <GlassEffect
-      className={`rounded-2xl h-16 w-16 sm:h-20 sm:w-20 flex items-center justify-center transition-all duration-300 ${
-        isActive
-          ? 'bg-white/40 ring-2 ring-[#032e65]/40 scale-105'
-          : 'hover:bg-white/20 hover:scale-105'
-      }`}
-    >
-      <div className="flex items-center justify-center w-full h-full">
-        <span
-          className={`${icon ? '' : 'text-3xl sm:text-4xl '}transition-transform duration-300 group-hover:scale-110`}
-          style={icon ? { color: isActive ? '#2f6f84' : 'var(--ink, #161719)' } : undefined}
-        >
-          {icon ?? emoji}
-        </span>
-      </div>
-    </GlassEffect>
-
-    {/* Beschriftung immer sichtbar darunter (statt Tooltip beim Drüberfahren) */}
-    <div className={`mt-1.5 text-center text-xs sm:text-[13px] font-medium whitespace-nowrap ${isActive ? 'text-[#2f6f84]' : 'text-[var(--ink,#161719)]'}`}>{label}</div>
+  tone?: GlassTone;
+  delay?: number;
+}> = ({ emoji, icon, label, onClick, isActive, tone = 'petrol', delay = 0 }) => (
+  <div
+    onClick={onClick}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onClick?.();
+      }
+    }}
+    tabIndex={0}
+    className="group glass-ico-tab relative cursor-pointer flex flex-col items-center outline-none"
+    role="button"
+    aria-label={label}
+    aria-pressed={isActive}
+  >
+    <GlassIcon icon={icon ?? <span className="text-3xl">{emoji}</span>} tone={tone} active={isActive} delay={delay} />
+    <div className={`mt-2.5 text-center text-xs sm:text-[13px] whitespace-nowrap transition-colors ${isActive ? 'text-[#2f6f84] font-semibold' : 'text-[var(--ink,#161719)] font-medium'}`}>{label}</div>
   </div>
 );

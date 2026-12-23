@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
-import { GlassIconButton } from '@/app/components/GlassEffect';
+import { GlassIconButton, GlassIconHeaderButton } from '@/app/components/GlassEffect';
 import RichContent from '@/app/components/RichContent';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { SumiTour, TourButton, type TourStep } from '@/app/components/SumiTour';
@@ -335,26 +335,23 @@ export default function StudentDashboard() {
           <div className="flex items-center gap-2 shrink-0">
             <span data-tour="beitreten" className="inline-flex empty:hidden"><LiveLessonLink /></span>
             {shop && (
-              <button
+              <GlassIconHeaderButton
                 data-tour="shop"
                 onClick={() => router.push(`/student/${params.id}/learnsome?shop=1`)}
                 disabled={live}
-                aria-label="Sumi-Shop"
+                label="Sumi-Shop"
                 title={live ? 'Während der Stunde ist der Shop geschlossen' : 'Sumi-Shop'}
-                className="w-10 h-10 grid place-items-center rounded-lg border border-[var(--line)] bg-white text-[var(--ink)] disabled:opacity-40"
-              >
-                <Icon name="gift" size={18} />
-              </button>
+                tone="gold"
+                icon={<Icon name="gift" size={18} stroke={1.9} />}
+              />
             )}
             <TourButton onClick={() => setTour(true)} />
-            <button
+            <GlassIconHeaderButton
               onClick={handleLogout}
-              aria-label="Abmelden"
-              title="Abmelden"
-              className="w-10 h-10 grid place-items-center rounded-lg border border-[var(--line)] bg-white text-[var(--muted)]"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-            </button>
+              label="Abmelden"
+              tone="hell"
+              icon={<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>}
+            />
           </div>
         </div>
       </nav>
@@ -474,6 +471,8 @@ export default function StudentDashboard() {
             <GlassIconButton
               icon={<Icon name="cal" size={30} stroke={1.6} />}
               label="Stundenplan"
+              tone="petrol"
+              delay={0}
               isActive={openSection === 'schedule'}
               onClick={() => toggleSection('schedule')}
             />
@@ -483,6 +482,8 @@ export default function StudentDashboard() {
             <GlassIconButton
               icon={<Icon name="books" size={30} stroke={1.6} />}
               label="Unterlagen"
+              tone="hell"
+              delay={70}
               isActive={openSection === 'unterlagen'}
               onClick={() => toggleSection('unterlagen')}
             />
@@ -491,6 +492,8 @@ export default function StudentDashboard() {
             <GlassIconButton
               icon={<Icon name="sparkle" size={30} stroke={1.6} />}
               label="LearnSum"
+              tone="gold"
+              delay={140}
               onClick={() => router.push(`/student/${params.id}/learnsome`)}
             />
             </span>

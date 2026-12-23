@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { Mascot, type Expression } from './Mascot';
+import { GlassIconHeaderButton } from './GlassEffect';
 
 // Kurze Einführung: Sumi zeigt nacheinander auf die Werkzeuge der Seite.
 // Ziele werden über data-tour="…" gefunden; fehlt eins (z. B. keine Stunde live), wird der Schritt übersprungen.
@@ -118,16 +119,18 @@ export function SumiTour({ steps, onClose }: { steps: TourStep[]; onClose: () =>
 /** Knopf „Tutorial“ für die Kopfzeile */
 export function TourButton({ onClick }: { onClick: () => void }) {
   return (
-    <button
+    <GlassIconHeaderButton
       onClick={onClick}
+      label="Tutorial"
+      text="Tutorial"
       title="Tutorial: Sumi zeigt dir die Seite"
-      className="h-10 px-3 inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white text-sm font-medium text-[var(--ink)]"
-    >
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8M12 17h.01" />
-      </svg>
-      <span className="hidden sm:inline">Tutorial</span>
-    </button>
+      tone="petrol"
+      icon={
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8M12 17h.01" />
+        </svg>
+      }
+    />
   );
 }
