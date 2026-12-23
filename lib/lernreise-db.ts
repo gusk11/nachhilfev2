@@ -51,6 +51,14 @@ function ensure() {
 
 const NOW = () => Date.now();
 
+/** Wartet höchstens `ms` auf eine Nebensache und nimmt sonst den Ersatzwert (die Seite soll nicht daran hängen). */
+export function within<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((res) => {
+    const t = setTimeout(() => res(fallback), ms);
+    p.then((v) => res(v), () => res(fallback)).finally(() => clearTimeout(t));
+  });
+}
+
 export async function readRoom(room: string, since: number) {
   await ensure();
   const sql = db();
@@ -229,7 +237,8 @@ export async function listLessons(): Promise<Lesson[]> {
 
 export async function liveLessonsFor(studentId: number): Promise<Lesson[]> {
   await ensure();
-  await endOverdueLessons();
+  // Aufräumen nicht abwarten: hängt die UPDATE-Abfrage, soll die Schülerseite trotzdem laden
+  endOverdueLessons().catch(() => {});
   const r = await db()`SELECT * FROM lernreise_lessons WHERE status = 'live' AND ${studentId} = ANY(student_ids) ORDER BY created_at DESC`;
   return r.map(toLesson);
 }

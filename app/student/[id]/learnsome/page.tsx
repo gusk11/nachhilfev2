@@ -69,8 +69,34 @@ export default function LearnSumPage() {
   const [live, setLive] = useState(false); // läuft gerade eine Stunde? Dann ist der Shop zu
   const [doneKeys, setDoneKeys] = useState<Set<string>>(() => new Set()); // heute erledigt (Schwer/Gut/Leicht)
 
+  const [tries, setTries] = useState(0); // Feed neu laden (automatisch einmal, danach per Knopf)
+  const fullShop = useRef(false); // der volle Feed hat Shop und Zeit schon geliefert
+
+  // Shop schnell und unabhängig vom Feed laden: so geht er auch auf, wenn die Karten noch laden
   useEffect(() => {
-    fetch(`/api/learnsome?day=${dayKey(Date.now())}`, { signal: AbortSignal.timeout(20000) })
+    try {
+      const c = JSON.parse(localStorage.getItem(`sumi-shop-${id}`) ?? 'null') as { shop?: Shop; name?: string } | null;
+      if (c?.shop) setTimeout(() => {
+        if (fullShop.current) return;
+        setShop((s) => s ?? c.shop!);
+        if (c.name) setVn((v) => v || vorname(c.name));
+      }, 0);
+    } catch {}
+    fetch(`/api/learnsome/shop?day=${dayKey(Date.now())}`, { signal: AbortSignal.timeout(15000) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { name?: string; live?: boolean; shop?: Shop | null; time?: { today: number; total: number } | null } | null) => {
+        if (!j || fullShop.current) return;
+        if (j.name) setVn(vorname(j.name));
+        setShop(j.shop ?? null);
+        if (j.time) setTime(j.time);
+        setLive(!!j.live);
+        if (j.shop && !j.live && new URLSearchParams(window.location.search).get('shop')) setShopOpen(true);
+      })
+      .catch(() => {});
+  }, [id]);
+
+  useEffect(() => {
+    fetch(`/api/learnsome?day=${dayKey(Date.now())}`, { signal: AbortSignal.timeout(25000) })
       .then(async (r) => (r.ok ? r.json() : Promise.reject(`${r.status} ${(await r.json().catch(() => ({}))).error ?? ''}`)))
       .then((j: { decks: Deck[]; cards?: Record<string, CardState>; reviews?: number[]; weak?: string[]; cfg?: LsCfg; shop?: Shop | null; time?: { today: number; total: number }; live?: boolean; name?: string }) => {
         setVn(vorname(j.name));
@@ -79,15 +105,21 @@ export default function LearnSumPage() {
         setReviews(j.reviews ?? []);
         setWeak(j.weak ?? []);
         if (j.cfg) setCfg(j.cfg);
+        fullShop.current = true;
         setShop(j.shop ?? null);
         if (j.time) setTime(j.time);
         setLive(!!j.live);
         // vom Dashboard mit ?shop=1: Shop gleich öffnen
         if (j.shop && !j.live && new URLSearchParams(window.location.search).get('shop')) setShopOpen(true);
+        setError('');
         setNow(Date.now());
       })
-      .catch((e) => setError(`Konnte nicht geladen werden (${e instanceof Error ? e.name : String(e).slice(0, 160)}).`));
-  }, []);
+      .catch((e) => {
+        // einmal still neu versuchen (z. B. kalter Server), dann erst den Fehler zeigen
+        if (tries === 0) setTries(1);
+        else setError(e instanceof Error && e.name === 'TimeoutError' ? 'Der Server braucht gerade zu lange.' : `Konnte nicht geladen werden (${e instanceof Error ? e.name : String(e).slice(0, 160)}).`);
+      });
+  }, [tries]);
 
   // fürs Dashboard merken, damit Sumi dort gleich richtig angezogen ist
   useEffect(() => {
@@ -253,7 +285,25 @@ export default function LearnSumPage() {
       {shopOpen && shop && !live && <ShopPanel shop={shop} have={sums(time.total, shop)} onShop={setShop} onClose={() => setShopOpen(false)} />}
 
       {!decks && !error && <Loading full label="Dein Feed wird geladen …" />}
-      {error && <p className="p-6 text-center text-[var(--muted)]">{error}</p>}
+      {error && !decks && (
+        <div className="p-6 text-center text-[var(--muted)]">
+          <p>{error}</p>
+          <button
+            className="mt-3 px-4 py-2 rounded-full border border-[var(--line)] text-[var(--ink)] font-semibold"
+            onClick={() => {
+              setError('');
+              setTries((t) => t + 1);
+            }}
+          >
+            Nochmal laden
+          </button>
+          {shop && !live && (
+            <button className="mt-3 ml-2 px-4 py-2 rounded-full font-semibold" style={{ background: '#15171a', color: '#fff' }} onClick={() => setShopOpen(true)}>
+              Zum Shop
+            </button>
+          )}
+        </div>
+      )}
       {decks && !decks.length && (
         <div className="p-10 text-center text-[var(--muted)]">
           <p className="text-lg" style={{ fontFamily: 'var(--f-head)' }}>Noch nichts da.</p>

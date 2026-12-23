@@ -2,23 +2,26 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
 import { getStudent } from '@/lib/db';
-import { getLsStudent, getLsTime, liveLessonsFor, putLsShop } from '@/lib/lernreise-db';
+import { getLsStudent, getLsTime, liveLessonsFor, putLsShop, within } from '@/lib/lernreise-db';
 import { boxById, cleanCfg, cleanShop, drawBox, itemById, sums } from '@/lib/learnsome-shop';
 
 export const dynamic = 'force-dynamic';
 
 // Schnell fürs Dashboard: nur Sumis Sachen, Vorname und ob gerade eine Stunde läuft (ohne die Decks)
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const me = verifyToken((await cookies()).get('auth_token')?.value ?? '');
     if (!me || me.role !== 'student') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const id = Number(me.studentId);
-    const [ls, st, live] = await Promise.all([
+    const dayQ = req.nextUrl.searchParams.get('day') ?? '';
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(dayQ) ? dayQ : new Date().toISOString().slice(0, 10);
+    const [ls, st, live, time] = await Promise.all([
       getLsStudent(id),
-      getStudent(id).catch(() => null),
-      liveLessonsFor(id).then((l) => l.length > 0).catch(() => false),
+      within(getStudent(id), 6000, null),
+      within(liveLessonsFor(id).then((l) => l.length > 0), 6000, false),
+      within(getLsTime(id, day), 6000, null as { total: number; today: number } | null),
     ]);
-    return NextResponse.json({ name: st?.name ?? '', live, shop: cleanCfg(ls.cfg).beta ? cleanShop(ls.shop) : null });
+    return NextResponse.json({ name: st?.name ?? '', live, time, shop: cleanCfg(ls.cfg).beta ? cleanShop(ls.shop) : null });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });
   }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
 import { decksForStudent } from '@/lib/learnsome-decks';
-import { getProgress, putProgress, getCardStates, getReviewTimes, getLsStudent, getLsTime, liveLessonsFor } from '@/lib/lernreise-db';
+import { getProgress, putProgress, getCardStates, getReviewTimes, getLsStudent, getLsTime, liveLessonsFor, within } from '@/lib/lernreise-db';
 import { cleanCfg, cleanShop } from '@/lib/learnsome-shop';
 import { getStudent } from '@/lib/db';
 
@@ -27,12 +27,12 @@ export async function GET(req: NextRequest) {
     const day = /^\d{4}-\d{2}-\d{2}$/.test(dayQ) ? dayQ : new Date().toISOString().slice(0, 10);
     const [{ decks, weak }, progress, cards, reviews, ls, time, live] = await Promise.all([
       decksForStudent(st.id, st.name),
-      getProgress(st.id),
+      within(getProgress(st.id), 6000, {}),
       getCardStates(st.id),
-      getReviewTimes(st.id),
-      getLsStudent(st.id).catch(() => ({ cfg: {}, shop: {} })),
-      getLsTime(st.id, day).catch(() => ({ total: 0, today: 0 })),
-      liveLessonsFor(st.id).then((l) => l.length > 0).catch(() => false),
+      within(getReviewTimes(st.id), 6000, [] as number[]),
+      within(getLsStudent(st.id), 6000, { cfg: {}, shop: {} } as { cfg: unknown; shop: unknown }),
+      within(getLsTime(st.id, day), 6000, { total: 0, today: 0 }),
+      within(liveLessonsFor(st.id).then((l) => l.length > 0), 6000, false),
     ]);
     const cfg = cleanCfg(ls.cfg);
     return NextResponse.json({ name: st.name, decks, weak, progress, cards, reviews, cfg, time, live, shop: cfg.beta ? cleanShop(ls.shop) : null });
