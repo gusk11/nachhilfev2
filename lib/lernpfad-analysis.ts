@@ -1,10 +1,8 @@
-import type { Aufgabe } from '@/app/components/lernpfad/Aufgaben';
 import { GOLD } from '@/app/components/lernpfad/Graph';
 
 // Prototyp: ein Lernpfad „Analysis · Grundlagen“ mit fünf Stationen. Später kommen Pfade aus dem Inhalte-Ordner.
 
-export type Station = { id: string; titel: string; kurz: string; aufgaben: Aufgabe[] };
-export type Lernpfad = { id: string; fach: string; titel: string; ziel: string; stationen: Station[] };
+import type { Lernpfad } from './lernpfade/typen';
 
 const parabel = (x: number) => 0.5 * x * x - 1;
 const quadrat = (x: number) => x * x;

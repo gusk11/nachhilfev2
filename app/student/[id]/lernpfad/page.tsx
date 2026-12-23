@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -15,7 +15,9 @@ import { GlassIcon } from "@/app/components/GlassEffect";
 import { Icon } from "@/app/components/Icons";
 import { AufgabeKarte, Tex } from "@/app/components/lernpfad/Aufgaben";
 import { SchreibTafel } from "@/app/components/lernpfad/SchreibTafel";
-import { ANALYSIS, type Lernpfad, type Station } from "@/lib/lernpfad-analysis";
+import { ANALYSIS } from "@/lib/lernpfad-analysis";
+import { ANALYSIS_ABI } from "@/lib/lernpfade/analysis";
+import type { Lernpfad, Station } from "@/lib/lernpfade/typen";
 import { an, vorname } from "@/lib/vorname";
 import { setDeko } from "@/lib/sumi-deko";
 
@@ -68,7 +70,10 @@ const sumiAn = (p: { x: number; y: number }) => ({
 
 export default function LernpfadSeite() {
   const { id } = useParams<{ id: string }>();
-  const pfad: Lernpfad = ANALYSIS;
+  const such = useSearchParams();
+  const wahl = such.get("pfad");
+  const alleOffen = such.get("alle") === "1"; // zum Testen: alle Stationen offen
+  const pfad: Lernpfad = wahl === "grundlagen" ? ANALYSIS : ANALYSIS_ABI;
   const n = pfad.stationen.length;
   const KEY = `lernpfad:${id}:${pfad.id}`;
   const leer = useMemo<Stand>(
@@ -294,6 +299,7 @@ export default function LernpfadSeite() {
                 d={`M${pts[0].x} ${pts[0].y}${wegFertig}`}
                 fill="none"
                 stroke="#2f6f84"
+                pathLength={1}
                 strokeWidth={10}
                 strokeLinecap="round"
                 className="lp-weg-fertig"
@@ -303,7 +309,7 @@ export default function LernpfadSeite() {
 
           {pfad.stationen.map((s, i) => {
             const p = pts[i];
-            const zu = i > fertig && !stand.done[i];
+            const zu = !alleOffen && i > fertig && !stand.done[i];
             const links = p.x > B / 2;
             return (
               <div
@@ -348,6 +354,11 @@ export default function LernpfadSeite() {
                 <div
                   className={`absolute top-1/2 -translate-y-1/2 w-[150px] ${links ? "right-[92px] text-right" : "left-[92px]"}`}
                 >
+                  {s.kapitel && (
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-[#2f6f84] mb-0.5">
+                      {s.kapitel}
+                    </div>
+                  )}
                   <div
                     className={`text-[15px] font-semibold leading-tight ${zu ? "text-[var(--muted)]" : "text-[var(--ink)]"}`}
                   >

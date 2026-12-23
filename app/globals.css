@@ -171,8 +171,8 @@ body.okto-skin :is(button, a).rounded-2xl { transition: transform .2s cubic-bezi
 /* ---- Lernpfad (Prototyp) ---- */
 .lp-sumi { transform-origin: 50% 100%; animation: lp-wipp 2.6s ease-in-out infinite; }
 @keyframes lp-wipp { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }
-.lp-weg-fertig { stroke-dasharray: 4000; animation: lp-weg 1.2s ease-out both; }
-@keyframes lp-weg { from { stroke-dashoffset: 4000; } to { stroke-dashoffset: 0; } }
+.lp-weg-fertig { stroke-dasharray: 1; animation: lp-weg 1.2s ease-out both; }
+@keyframes lp-weg { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .lp-station { background: rgba(246,245,241,.96); backdrop-filter: blur(6px); animation: lp-auf .22s ease-out; }
 @keyframes lp-auf { from { opacity: 0; transform: translateY(12px); } }
 .lp-graph { touch-action: manipulation; }

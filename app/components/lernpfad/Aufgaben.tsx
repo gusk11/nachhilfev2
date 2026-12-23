@@ -4,16 +4,40 @@ import katex from 'katex';
 import { useState } from 'react';
 import { MascotSay, mascot } from '@/app/components/Mascot';
 import { an } from '@/lib/vorname';
-import { GOLD, Graph, PETROL, ROT, type Kurve, type Linie, type Punkt } from './Graph';
+import { GOLD, Graph, PETROL, ROT, type Flaeche, type Kurve, type Linie, type Punkt, type Rechteck, type Text } from './Graph';
 
 // Aufgabenarten eines Lernpfads. Jede Aufgabe meldet über onFertig, ob sie im ersten Versuch richtig war.
 
-export type GraphBild = { x?: [number, number]; y?: [number, number]; kurven?: Kurve[]; punkte?: Punkt[]; linien?: Linie[] };
+export type GraphBild = {
+  x?: [number, number];
+  y?: [number, number];
+  kurven?: Kurve[];
+  punkte?: Punkt[];
+  linien?: Linie[];
+  flaechen?: Flaeche[];
+  rechtecke?: Rechteck[];
+  texte?: Text[];
+  schritt?: [number, number];
+  hoehe?: number;
+  titel?: string;
+};
+/** Ein Regler: name ist der Schlüssel in den Werten, label wird als Formel gezeigt */
+export type Regler = { name: string; label?: string; min: number; max: number; schritt: number; start: number; einheit?: string };
+export type Werte = Record<string, number>;
+type Bild = GraphBild | GraphBild[];
 
 export type Aufgabe =
-  | { typ: 'info'; titel: string; text: string; grafik?: GraphBild }
-  | { typ: 'mc'; frage: string; optionen: string[]; richtig: number; tipp: string; grafik?: GraphBild }
-  | { typ: 'eingabe'; frage: string; loesung: number; toleranz?: number; tipp: string; grafik?: GraphBild }
+  | { typ: 'info'; titel: string; text: string; grafik?: Bild }
+  /** Erklären mit Reglern: nicht gewertet */
+  | { typ: 'entdecken'; titel: string; text: string; regler: Regler[]; bild: (p: Werte) => Bild; anzeige?: (p: Werte) => string; merke?: string }
+  /** Regler so einstellen, dass pruefe(p) stimmt */
+  | { typ: 'anpassen'; frage: string; regler: Regler[]; bild: (p: Werte) => Bild; anzeige?: (p: Werte) => string; pruefe: (p: Werte) => boolean; tipp: string }
+  /** Welcher Graph passt? */
+  | { typ: 'graphwahl'; frage: string; grafik?: Bild; optionen: GraphBild[]; richtig: number; tipp: string }
+  /** Mehrere Zeilen mit je einer Auswahl (z. B. Vorzeichentabelle) */
+  | { typ: 'zuordnung'; frage: string; grafik?: Bild; zeilen: { label: string; optionen: string[]; richtig: number }[]; tipp: string }
+  | { typ: 'mc'; frage: string; optionen: string[]; richtig: number; tipp: string; grafik?: Bild }
+  | { typ: 'eingabe'; frage: string; loesung: number; toleranz?: number; tipp: string; grafik?: Bild }
   | { typ: 'tippen'; frage: string; grafik: GraphBild; ziel: { x: number; y: number }; radius?: number; tipp: string }
   | { typ: 'sekante'; frage: string; f: (x: number) => number; x0: number; grenzwert: number; tipp: string }
   | { typ: 'tangente'; frage: string; f: (x: number) => number; fs: (x: number) => number; ziel: number; bereich: [number, number]; tipp: string };
@@ -33,6 +57,64 @@ export function Tex({ text }: { text: string }) {
     </>
   );
 }
+
+/** Ein oder mehrere Graphen untereinander */
+export function Bilder({ bild, className = '' }: { bild: Bild; className?: string }) {
+  const liste = Array.isArray(bild) ? bild : [bild];
+  return (
+    <div className={`flex flex-col gap-2 ${className}`}>
+      {liste.map((g, i) => (
+        <Graph key={i} {...g} className="border border-[var(--line)]" />
+      ))}
+    </div>
+  );
+}
+
+const fmt = (v: number, schritt: number) => {
+  const st = Math.max(0, Math.min(3, Math.ceil(-Math.log10(schritt) - 1e-9)));
+  return v.toLocaleString('de-DE', { minimumFractionDigits: st, maximumFractionDigits: st });
+};
+
+function ReglerFeld({ regler, werte, setWert, gesperrt }: { regler: Regler[]; werte: Werte; setWert: (n: string, v: number) => void; gesperrt?: boolean }) {
+  return (
+    <div className="mt-4 grid gap-3">
+      {regler.map((r) => (
+        <label key={r.name} className="block">
+          <span className="flex justify-between items-baseline text-[15px]">
+            <Tex text={`$${r.label ?? r.name}$`} />
+            <b className="tabular-nums text-[#2f6f84]">
+              {fmt(werte[r.name], r.schritt)}
+              {r.einheit ? ` ${r.einheit}` : ''}
+            </b>
+          </span>
+          <input
+            type="range"
+            min={r.min}
+            max={r.max}
+            step={r.schritt}
+            value={werte[r.name]}
+            disabled={gesperrt}
+            onChange={(e) => setWert(r.name, +e.target.value)}
+            className="w-full mt-1 accent-[#2f6f84]"
+            aria-label={r.label ?? r.name}
+          />
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function useWerte(regler: Regler[]) {
+  const [werte, setWerte] = useState<Werte>(() => Object.fromEntries(regler.map((r) => [r.name, r.start])));
+  return [werte, (n: string, v: number) => setWerte((w) => ({ ...w, [n]: v }))] as const;
+}
+
+const Anzeige = ({ text }: { text?: string }) =>
+  text ? (
+    <div className="mt-3 rounded-xl bg-[#f3f7f8] border border-[#dce9ed] px-4 py-2.5 text-[16px] text-center overflow-x-auto">
+      <Tex text={text} />
+    </div>
+  ) : null;
 
 const LOB = ['Genau richtig', 'Stark', 'Sitzt', 'Sauber gelöst', 'Richtig'];
 
@@ -91,12 +173,16 @@ export function AufgabeKarte({ a, vn, onFertig }: { a: Aufgabe; vn: string; onFe
           <p className="text-[17px] leading-relaxed text-[#34363a]">
             <Tex text={a.text} />
           </p>
-          {a.grafik && <Graph {...a.grafik} className="mt-4 border border-[var(--line)]" />}
+          {a.grafik && <Bilder bild={a.grafik} className="mt-4" />}
           <button onClick={() => onFertig(true)} className="mt-5 w-full okto-dark py-3 rounded-xl font-medium" autoFocus>
             Verstanden
           </button>
         </>
       )}
+      {a.typ === 'entdecken' && <Entdecken a={a} onFertig={() => onFertig(true)} />}
+      {a.typ === 'anpassen' && <Anpassen a={a} gesperrt={ergebnis !== null} onAntwort={pruefe} />}
+      {a.typ === 'graphwahl' && <GraphWahl a={a} gesperrt={ergebnis !== null} versuch={versuche} onAntwort={pruefe} />}
+      {a.typ === 'zuordnung' && <Zuordnung a={a} gesperrt={ergebnis !== null} versuch={versuche} onAntwort={pruefe} />}
       {a.typ === 'mc' && <Auswahl a={a} gesperrt={ergebnis !== null} versuch={versuche} onAntwort={pruefe} />}
       {a.typ === 'eingabe' && <Eingabe a={a} gesperrt={ergebnis !== null} versuch={versuche} onAntwort={pruefe} />}
       {a.typ === 'tippen' && <Tippen a={a} gesperrt={ergebnis !== null} versuch={versuche} onAntwort={pruefe} />}
@@ -118,7 +204,7 @@ function Auswahl({ a, gesperrt, versuch, onAntwort }: { a: Extract<Aufgabe, { ty
   return (
     <>
       <Frage text={a.frage} />
-      {a.grafik && <Graph {...a.grafik} className="mb-4 border border-[var(--line)]" />}
+      {a.grafik && <Bilder bild={a.grafik} className="mb-4" />}
       <div className="grid gap-2.5" key={versuch}>
         {a.optionen.map((o, k) => {
           const zeig = gesperrt && wahl === k;
@@ -152,7 +238,7 @@ function Eingabe({ a, gesperrt, versuch, onAntwort }: { a: Extract<Aufgabe, { ty
   return (
     <>
       <Frage text={a.frage} />
-      {a.grafik && <Graph {...a.grafik} className="mb-4 border border-[var(--line)]" />}
+      {a.grafik && <Bilder bild={a.grafik} className="mb-4" />}
       <form
         key={versuch}
         className="flex gap-2"
@@ -289,6 +375,123 @@ function Tangente({ a, gesperrt, onAntwort }: { a: Extract<Aufgabe, { typ: 'tang
         <input type="range" min={a.bereich[0]} max={a.bereich[1]} step={0.01} value={x0} onChange={(e) => setX0(+e.target.value)} className="w-full mt-1 accent-[#2f6f84]" aria-label="Stelle x0" disabled={gesperrt} />
       </label>
       <button onClick={() => onAntwort(passt)} disabled={gesperrt} className="mt-3 w-full okto-dark py-3 rounded-xl font-medium disabled:opacity-40">
+        Prüfen
+      </button>
+    </>
+  );
+}
+
+function Entdecken({ a, onFertig }: { a: Extract<Aufgabe, { typ: 'entdecken' }>; onFertig: () => void }) {
+  const [werte, setWert] = useWerte(a.regler);
+  return (
+    <>
+      <div className="text-xs uppercase tracking-widest text-[var(--steel)] mb-2">Entdecken</div>
+      <h2 className="text-2xl mb-2" style={{ fontFamily: 'var(--f-head)' }}>
+        <Tex text={a.titel} />
+      </h2>
+      <p className="text-[16px] leading-relaxed text-[#34363a] mb-4">
+        <Tex text={a.text} />
+      </p>
+      <Bilder bild={a.bild(werte)} />
+      <Anzeige text={a.anzeige?.(werte)} />
+      <ReglerFeld regler={a.regler} werte={werte} setWert={setWert} />
+      {a.merke && (
+        <div className="mt-4 rounded-xl bg-[#fdf6e7] border border-[#f1dfb5] px-4 py-3 text-[15px] leading-relaxed">
+          <b>Merke: </b>
+          <Tex text={a.merke} />
+        </div>
+      )}
+      <button onClick={onFertig} className="mt-5 w-full okto-dark py-3 rounded-xl font-medium">
+        Verstanden
+      </button>
+    </>
+  );
+}
+
+function Anpassen({ a, gesperrt, onAntwort }: { a: Extract<Aufgabe, { typ: 'anpassen' }>; gesperrt: boolean; onAntwort: (ok: boolean) => void }) {
+  const [werte, setWert] = useWerte(a.regler);
+  return (
+    <>
+      <Frage text={a.frage} />
+      <Bilder bild={a.bild(werte)} />
+      <Anzeige text={a.anzeige?.(werte)} />
+      <ReglerFeld regler={a.regler} werte={werte} setWert={setWert} gesperrt={gesperrt} />
+      <button onClick={() => onAntwort(a.pruefe(werte))} disabled={gesperrt} className="mt-4 w-full okto-dark py-3 rounded-xl font-medium disabled:opacity-40">
+        Prüfen
+      </button>
+    </>
+  );
+}
+
+function GraphWahl({ a, gesperrt, versuch, onAntwort }: { a: Extract<Aufgabe, { typ: 'graphwahl' }>; gesperrt: boolean; versuch: number; onAntwort: (ok: boolean) => void }) {
+  const [wahl, setWahl] = useState<number | null>(null);
+  return (
+    <>
+      <Frage text={a.frage} />
+      {a.grafik && <Bilder bild={a.grafik} className="mb-4" />}
+      <div className="grid grid-cols-2 gap-2.5" key={versuch}>
+        {a.optionen.map((g, k) => {
+          const zeig = gesperrt && wahl === k;
+          const ok = k === a.richtig;
+          return (
+            <button
+              key={k}
+              disabled={gesperrt}
+              onClick={() => {
+                setWahl(k);
+                onAntwort(ok);
+              }}
+              className={`relative p-1.5 rounded-xl border-2 transition-colors ${zeig ? (ok ? 'border-[#2f6e45] bg-[#e8f5ea]' : 'border-[#c44] bg-[#fbeae7]') : 'border-[var(--line)] bg-white hover:border-[var(--ink)]'}`}
+              aria-label={`Graph ${String.fromCharCode(65 + k)}`}
+            >
+              <Graph {...g} hoehe={g.hoehe ?? 220} />
+              <span className="absolute top-2 right-2.5 text-sm font-bold text-[var(--ink)] bg-white/90 rounded-md px-1.5">{String.fromCharCode(65 + k)}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function Zuordnung({ a, gesperrt, versuch, onAntwort }: { a: Extract<Aufgabe, { typ: 'zuordnung' }>; gesperrt: boolean; versuch: number; onAntwort: (ok: boolean) => void }) {
+  const [wahl, setWahl] = useState<(number | null)[]>(() => a.zeilen.map(() => null));
+  const alle = wahl.every((w) => w !== null);
+  return (
+    <>
+      <Frage text={a.frage} />
+      {a.grafik && <Bilder bild={a.grafik} className="mb-4" />}
+      <div className="grid gap-2.5" key={versuch}>
+        {a.zeilen.map((z, i) => (
+          <div key={i} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line)] px-3 py-2.5">
+            <div className="flex-1 min-w-[120px] text-[15px]">
+              <Tex text={z.label} />
+            </div>
+            <div className="flex gap-1.5 flex-wrap">
+              {z.optionen.map((o, k) => {
+                const an = wahl[i] === k;
+                const farbe = gesperrt && an ? (k === z.richtig ? 'border-[#2f6e45] bg-[#e8f5ea]' : 'border-[#c44] bg-[#fbeae7]') : an ? 'border-[#2f6f84] bg-[#eef6f8] text-[#2f6f84]' : 'border-[var(--line)] bg-white';
+                return (
+                  <button
+                    key={k}
+                    disabled={gesperrt}
+                    onClick={() => setWahl((w) => w.map((v, j) => (j === i ? k : v)))}
+                    className={`px-3 h-9 rounded-lg border text-[14px] font-medium ${farbe}`}
+                    aria-pressed={an}
+                  >
+                    <Tex text={o} />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+      <button
+        onClick={() => onAntwort(a.zeilen.every((z, i) => wahl[i] === z.richtig))}
+        disabled={gesperrt || !alle}
+        className="mt-4 w-full okto-dark py-3 rounded-xl font-medium disabled:opacity-40"
+      >
         Prüfen
       </button>
     </>
