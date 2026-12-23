@@ -29,7 +29,9 @@ export type Werte = Record<string, number>;
 export type Darstellung = GraphBild | { raum: Szene };
 type Bild = Darstellung | Darstellung[];
 
-export type Aufgabe =
+/** lk: nur im Leistungskurs */
+export type Aufgabe = AufgabeArt & { lk?: boolean };
+type AufgabeArt =
   | { typ: 'info'; titel: string; text: string; grafik?: Bild }
   /** Erklären mit Reglern: nicht gewertet */
   | { typ: 'entdecken'; titel: string; text: string; regler: Regler[]; bild: (p: Werte) => Bild; anzeige?: (p: Werte) => string; merke?: string }

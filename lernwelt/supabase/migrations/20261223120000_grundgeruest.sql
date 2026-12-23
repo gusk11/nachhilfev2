@@ -40,8 +40,7 @@ create table if not exists lw_station (
   spieler_id  bigint not null references lw_spieler(id) on delete cascade,
   pfad        text not null,
   station     text not null,
-  richtig     int not null default 0,
-  gesamt      int not null default 0,
+  beste       smallint not null default 0 check (beste between 0 and 100), -- bester Anteil auf Anhieb richtig, in %
   fertig_am   timestamptz,
   primary key (spieler_id, pfad, station)
 );

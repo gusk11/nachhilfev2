@@ -1,6 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
+import Link from 'next/link';
 import { useState } from 'react';
 import { GlassIcon } from '@/app/components/GlassEffect';
 import { Werbung } from '@/app/components/lernwelt/Teile';
@@ -25,7 +26,7 @@ export function PfadListe({ faecher }: { faecher: F[] }) {
       {f.pfade.map((p, k) => {
         const voll = p.fertig >= p.stationen;
         return (
-          <div key={p.id} className="bg-white border border-[var(--line)] rounded-2xl p-4 flex items-center gap-3">
+          <Link key={p.id} href={`/abi/pfade/${p.id}`} className="bg-white border border-[var(--line)] rounded-2xl p-4 flex items-center gap-3">
             <GlassIcon tone={p.fertig > 0 ? 'petrol' : 'hell'} icon={<span className="text-xl font-bold">{k + 1}</span>} />
             <div className="flex-1 min-w-0">
               <div className="font-semibold leading-tight">{p.titel}</div>
@@ -42,10 +43,10 @@ export function PfadListe({ faecher }: { faecher: F[] }) {
               </span>
               <span className="text-[10px] text-[var(--muted)] mt-1">am Ziel</span>
             </div>
-          </div>
+          </Link>
         );
       })}
-      <p className="text-xs text-center text-[var(--muted)]">Die Stationen werden gerade gebaut. Als Erstes kommen Differential- und Integralrechnung, Säuren und Basen und Elektrochemie.</p>
+      <p className="text-xs text-center text-[var(--muted)]">Fertig zum Lernen: Differentialrechnung. Als Nächstes kommen Integralrechnung, Säuren und Basen und Elektrochemie.</p>
       <Werbung klein />
     </>
   );

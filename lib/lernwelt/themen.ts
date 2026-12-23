@@ -6,18 +6,20 @@ export type Kurs = 'GK' | 'LK';
 export type StationDef = { id: string; titel: string; lk?: boolean };
 export type PfadDef = { id: string; fach: Fach; titel: string; item: string; lk?: boolean; stationen: StationDef[] };
 
+// "Titel" oder "id=Titel", ein ! davor heißt: nur LK. Mit id= muss die id zu den Inhalten passen.
 const st = (liste: string): StationDef[] =>
   liste.split('|').map((x) => {
     const lk = x.startsWith('!');
-    const titel = x.replace(/^!/, '').trim();
-    const id = titel.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const roh = x.replace(/^!/, '').trim();
+    const [eigeneId, titel] = roh.includes('=') ? roh.split('=') : [null, roh];
+    const id = eigeneId ?? titel.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     return lk ? { id, titel, lk } : { id, titel };
   });
 
 export const FAECHER: Record<Fach, string> = { mathe: 'Mathe', chemie: 'Chemie' };
 
 export const PFADE: PfadDef[] = [
-  { id: 'm1', fach: 'mathe', titel: 'Differentialrechnung', item: 'zauberhut', stationen: st('Grenzwerte|Stetigkeit|Änderungsraten|Ableitung nach Definition|Ableitungsregeln|Ableitung rückwärts|Funktionsuntersuchung|Von f zu f′|Steckbriefaufgaben|Extremwertprobleme|Regression') },
+  { id: 'm1', fach: 'mathe', titel: 'Differentialrechnung', item: 'zauberhut', stationen: st('grenzwerte=Grenzwerte|stetigkeit=Stetigkeit|aenderungsraten=Änderungsraten|ableitung-definition=Ableitung nach Definition|ableitungsregeln=Ableitungsregeln|ableitung-rueckwaerts=Ableitung rückwärts|funktionsuntersuchung=Funktionsuntersuchung|f-und-fstrich=Von f zu f′|steckbrief=Steckbriefaufgaben|extremwert=Extremwertprobleme|regression=Regression') },
   { id: 'm2', fach: 'mathe', titel: 'Matrizen', item: 'buch', stationen: st('Gleichungssysteme als Matrix|Matrizen multiplizieren|Gauß-Jordan-Verfahren|Anwendungen') },
   { id: 'm3', fach: 'mathe', titel: 'Vektoren, Geraden, Ebenen', item: 'rakete', stationen: st('Punkte im Raum|Rechnen mit Vektoren|!Lineare Abhängigkeit|Geraden|Ebenen|Lage Gerade–Gerade|Lage Gerade–Ebene|Lage Ebene–Ebene') },
   { id: 'm4', fach: 'mathe', titel: 'Abstände und Winkel', item: 'stern', stationen: st('Skalar- und Vektorprodukt|Normalenvektor|!Hessesche Normalenform|Schnittwinkel|Abstände') },
@@ -45,3 +47,5 @@ export function pfadeFuer(fach: Fach, kurs: Kurs) {
     stationen: p.stationen.filter((s) => kurs === 'LK' || !s.lk),
   }));
 }
+
+export const pfadDef = (id: string) => PFADE.find((p) => p.id === id);
