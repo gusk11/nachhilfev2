@@ -1,13 +1,7 @@
-import { MascotSay } from '@/app/components/Mascot';
-import { Werbung } from '@/app/components/lernwelt/Teile';
+import { aktuellerSpieler } from '@/lib/lernwelt/auth';
+import { Katalog } from './Katalog';
 
-export default function UebenSeite() {
-  return (
-    <>
-      <MascotSay expression="idea" size={52}>
-        Hier kommen bald nachgebaute Abi-Aufgaben aus Sachsen, getrennt nach ohne und mit Hilfsmitteln, jeweils mit Lösung Schritt für Schritt.
-      </MascotSay>
-      <Werbung klein text={<><b>Abi-Vorbereitung mit Plan?</b> In der Nachhilfe gehen wir die Aufgaben gemeinsam durch.</>} />
-    </>
-  );
+export default async function UebenSeite() {
+  const s = (await aktuellerSpieler())!;
+  return <Katalog faecher={s.faecher} />;
 }
