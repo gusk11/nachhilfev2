@@ -17,6 +17,7 @@ import { AufgabeKarte, Tex } from "@/app/components/lernpfad/Aufgaben";
 import { SchreibTafel } from "@/app/components/lernpfad/SchreibTafel";
 import { ANALYSIS } from "@/lib/lernpfad-analysis";
 import { ANALYSIS_ABI } from "@/lib/lernpfade/analysis";
+import { VEKTOREN } from "@/lib/lernpfade/vektoren";
 import type { Lernpfad, Station } from "@/lib/lernpfade/typen";
 import { an, vorname } from "@/lib/vorname";
 import { setDeko } from "@/lib/sumi-deko";
@@ -73,7 +74,8 @@ export default function LernpfadSeite() {
   const such = useSearchParams();
   const wahl = such.get("pfad");
   const alleOffen = such.get("alle") === "1"; // zum Testen: alle Stationen offen
-  const pfad: Lernpfad = wahl === "grundlagen" ? ANALYSIS : ANALYSIS_ABI;
+  const pfad: Lernpfad =
+    wahl === "grundlagen" ? ANALYSIS : wahl === "vektoren" ? VEKTOREN : ANALYSIS_ABI;
   const n = pfad.stationen.length;
   const KEY = `lernpfad:${id}:${pfad.id}`;
   const leer = useMemo<Stand>(
@@ -267,6 +269,21 @@ export default function LernpfadSeite() {
             </MascotSay>
           )}
         </section>
+
+        <nav className="mt-3 flex gap-2 justify-center" aria-label="Lernpfad wählen">
+          {[
+            ["analysis", "Analysis", ANALYSIS_ABI.id],
+            ["vektoren", "Vektoren", VEKTOREN.id],
+          ].map(([k, name, pid]) => (
+            <Link
+              key={k}
+              href={`/student/${id}/lernpfad?pfad=${k}${alleOffen ? "&alle=1" : ""}`}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium border ${pfad.id === pid ? "bg-[#2f6f84] text-white border-[#2f6f84]" : "bg-white border-[var(--line)] text-[var(--ink)]"}`}
+            >
+              {name}
+            </Link>
+          ))}
+        </nav>
 
         {/* Der Weg */}
         <div
