@@ -36,6 +36,13 @@ Bausteine: `app/components/animation/Zeit.tsx` (Bühne, Zeitsteuerung) und `Raum
 15. **Sanftes Pendeln (±8°) statt Drehen.** Bewegung macht die Tiefe sichtbar, aber die Beschriftungen bleiben lesbar.
 16. **Glatte Zahlen.** Aufgaben so wählen, dass Lotfußpunkt, Spiegelpunkt und Abstand ganzzahlig sind (z. B. |n| = 3).
 
+17a. **Rechter-Winkel-Zeichen nur bei 90°**, sonst Bogen. `Raum3D` entscheidet das selbst.
+17b. **Den gemeinten Winkel zeigen, nicht den Nebenwinkel.** Schenkel so richten, dass ihr Skalarprodukt positiv ist.
+    *Gefunden:* Bei der Schnittgeraden zeigten die Schenkel 103,6° statt α ≈ 76,4°, und es stand das Zeichen für den rechten Winkel daran.
+17c. **Hilfslinien liegen auf der Seite zum Betrachter**, sonst werden sie gestrichelt und gehen unter.
+17d. **Aufgaben passend zur Ansicht wählen.** Bei zwei Ebenen muss es einen Blickwinkel geben, der für beide Regel 10 und für die Schnittgerade Regel 9 erfüllt. Das per Gittersuche prüfen.
+    *Gefunden:* Für E₁: x₁ − 2x₂ + 2x₃ = 4 mit E₂: x₁ + x₃ = 4 gibt es keinen solchen Blickwinkel, mit E₂: x₁ + x₂ = 3 schon (drehung −20°, neigung 50°).
+
 ## Stochastik
 17. **Zufall mit festem Startwert.** Jede Schleife zeigt dasselbe, damit man vergleichen kann.
 18. **Die Stichprobe ist typisch.** Startwert per Chi²-Test wählen: nah an der Theorie, aber nicht perfekt, gern mit einem seltenen Ausreißer.
@@ -51,6 +58,8 @@ Bausteine: `app/components/animation/Zeit.tsx` (Bühne, Zeitsteuerung) und `Raum
 23. **Flächen ohne Nähte:** Aneinanderliegende Rechtecke deckend tönen statt halbtransparent, sonst entstehen dunkle Streifen (Riemann bei n = 60).
 24. **Kein „−0“.** Zahlen werden gerundet, bevor das Vorzeichen bestimmt wird. Werte nahe 0 sind lila (Sonderstelle).
 
+## Entschieden
+- 3D-Stil: **Tiefe** (Perspektive, Bodengitter, Nebel). Standard für alle 3D-Szenen.
+
 ## Offen (Gustav entscheidet)
-- Stil für 3D: Schulbuch, Tiefe oder Neon
 - Farben beim Galton-Brett: nach Fach, Konfetti oder ruhig

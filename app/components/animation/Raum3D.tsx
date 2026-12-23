@@ -191,11 +191,22 @@ export function Raum3D({
     } else if (o.art === 'winkel') {
       const g = o.g ?? 0.45;
       const u = mul(g, einheit(o.u)), v = mul(g, einheit(o.v));
-      const p1 = add(o.s, u), p2 = add(add(o.s, u), v), p3 = add(o.s, v);
       const farbe = o.farbe ?? F.text;
-      prims.push({ k: 'seg', a: p1, b: p2, farbe, breite: 1.3, strich: false, deck: 1 });
-      prims.push({ k: 'seg', a: p2, b: p3, farbe, breite: 1.3, strich: false, deck: 1 });
-      prims.push({ k: 'punkt', p: add(o.s, mul(0.5, add(u, v))), farbe, r: 1.4, hohl: false, deck: 1 });
+      const eu = einheit(o.u), ev = einheit(o.v);
+      const cosw = dot(eu, ev);
+      if (Math.abs(cosw) < 0.02) {
+        // rechter Winkel: Quadrat mit Punkt
+        const p1 = add(o.s, u), p2 = add(add(o.s, u), v), p3 = add(o.s, v);
+        prims.push({ k: 'seg', a: p1, b: p2, farbe, breite: 1.3, strich: false, deck: 1 });
+        prims.push({ k: 'seg', a: p2, b: p3, farbe, breite: 1.3, strich: false, deck: 1 });
+        prims.push({ k: 'punkt', p: add(o.s, mul(0.5, add(u, v))), farbe, r: 1.4, hohl: false, deck: 1 });
+      } else {
+        // sonst Bogen (Regel: Quadrat nur bei 90°)
+        const e2 = einheit(sub(ev, mul(cosw, eu)));
+        const w = Math.acos(Math.max(-1, Math.min(1, cosw)));
+        const bp = (th: number) => add(o.s, mul(g, add(mul(Math.cos(th), eu), mul(Math.sin(th), e2))));
+        for (let i = 0; i < 8; i++) prims.push({ k: 'seg', a: bp((w * i) / 8), b: bp((w * (i + 1)) / 8), farbe, breite: 1.3, strich: false, deck: 1 });
+      }
     } else if (o.art === 'text') {
       texte.push({ p: o.p, text: o.text, farbe: o.farbe ?? F.text, bold: true });
     }
