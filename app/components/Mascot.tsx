@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useDeko } from '@/lib/sumi-deko';
+import { DekoOverlay, dekoIds } from './DekoArt';
 
 declare module 'react' {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -51,6 +53,7 @@ export function Mascot({
   listen = false,
   follow = false,
   className = '',
+  plain = false,
 }: {
   size?: number;
   /** Ausdruck beim Erscheinen / bei Änderung */
@@ -63,8 +66,11 @@ export function Mascot({
   /** Pupillen folgen dem Zeiger (große Version) */
   follow?: boolean;
   className?: string;
+  /** Ohne die gespeicherten Shop-Sachen (SumiDeko legt seine eigenen darüber) */
+  plain?: boolean;
 }) {
   const ref = useRef<Mark>(null);
+  const ids = dekoIds(useDeko(!plain));
   const busy = useRef(0);
 
   useEffect(() => {
@@ -128,13 +134,21 @@ export function Mascot({
     };
   }, [listen, follow]);
 
-  return (
+  const mark = (
     <learnsome-mark
       ref={ref as React.Ref<HTMLElement>}
-      className={className}
+      className={ids.length ? '' : className}
       style={{ display: 'inline-block', width: size, aspectRatio: '52 / 54', verticalAlign: 'middle', flexShrink: 0 }}
       aria-hidden
     />
+  );
+  if (!ids.length) return mark;
+  // Sumi trägt überall, was der Schüler im Shop angezogen hat
+  return (
+    <span className={`relative inline-block align-middle shrink-0 ${className}`} style={{ width: size, height: (size * 54) / 52 }}>
+      {mark}
+      <DekoOverlay ids={ids} size={size} />
+    </span>
   );
 }
 

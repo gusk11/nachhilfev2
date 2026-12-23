@@ -2,38 +2,18 @@
 
 import { Mascot, type Expression } from './Mascot';
 import { itemById, type Shop } from '@/lib/learnsome-shop';
+import { DekoOverlay, dekoIds } from './DekoArt';
 
-// Sumi mit Shop-Items (Beta). Die Bilder kommen aus dem Sumi48-Editor (public/learnsum/items). Ihre Platzierung steht
-// in Koordinaten von Sumi.svg (Sumi von x 101.2/y 86.8 an) und wird hier auf Sumis 52 × 54 umgerechnet.
-// Inline-Style pointerEvents statt Klasse: eine globale Regel blendet [aria-hidden].pointer-events-none aus.
+// Sumi mit genau diesen Shop-Items (z. B. Vorschau im Shop). Sonst trägt jeder <Mascot> von selbst die gespeicherten Sachen.
 
-const K = 41 / 230.8; // Maßstab Editor -> 52er-Sumi (Breite des Sigma)
-
-function Art({ id }: { id: string }) {
-  const it = itemById(id);
-  if (!it) return null;
-  const [x, y, w0, angle, ax, ay, ratio] = it.place;
-  const w = w0 * K;
-  const h = w * ratio;
-  return (
-    <g transform={`translate(${5 + (x - 101.2) * K} ${5 + (y - 86.8) * K}) rotate(${angle})`}>
-      <image href={`/learnsum/items/${id}.webp`} x={-ax * w} y={-ay * h} width={w} height={h} preserveAspectRatio="none" />
-    </g>
-  );
-}
-
-/** Sumi mit angezogenen Items. Ohne Items sieht er aus wie immer. */
+/** Sumi mit angezogenen Items. Ohne Items sieht er aus wie immer (auch ohne die gespeicherten Sachen). */
 export function SumiDeko({ size = 30, equipped, listen, expression, follow }: { size?: number; equipped?: Shop['equipped']; listen?: boolean; expression?: Expression; follow?: boolean }) {
-  const ids = [equipped?.extra, equipped?.hals, equipped?.kopf].filter(Boolean) as string[];
-  if (!ids.length) return <Mascot size={size} listen={listen} expression={expression} follow={follow} />;
+  const ids = dekoIds(equipped);
+  if (!ids.length) return <Mascot size={size} listen={listen} expression={expression} follow={follow} plain />;
   return (
     <span className="relative inline-block align-middle shrink-0" style={{ width: size, height: (size * 54) / 52 }}>
-      <Mascot size={size} listen={listen} expression={expression} follow={follow} />
-      <svg viewBox="0 0 52 54" aria-hidden className="absolute inset-0" style={{ pointerEvents: 'none', overflow: 'visible', width: size, height: (size * 54) / 52 }}>
-        {ids.map((id) => (
-          <Art key={id} id={id} />
-        ))}
-      </svg>
+      <Mascot size={size} listen={listen} expression={expression} follow={follow} plain />
+      <DekoOverlay ids={ids} size={size} />
     </span>
   );
 }

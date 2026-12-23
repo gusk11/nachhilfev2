@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
 import { GlassIconButton, GlassIconHeaderButton } from '@/app/components/GlassEffect';
+import { setDeko } from '@/lib/sumi-deko';
 import RichContent from '@/app/components/RichContent';
 import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { SumiTour, type TourStep } from '@/app/components/SumiTour';
@@ -145,6 +146,10 @@ export default function StudentDashboard() {
   const [shop, setShop] = useState<Shop | null>(null); // Sumis Sachen (nur mit Shop-Beta)
   const [live, setLive] = useState(false);
   const [tour, setTour] = useState(false);
+  // Was Sumi trägt, für alle anderen Sumis der App merken
+  useEffect(() => {
+    if (shop) setDeko(shop.equipped);
+  }, [shop]);
   const [tourFertig, setTourFertig] = useState(true); // erst nach dem Lesen wissen wir es; bis dahin nicht rot blinken
   useEffect(() => {
     const t = setTimeout(() => {
@@ -313,6 +318,7 @@ export default function StudentDashboard() {
   };
 
   const handleLogout = async () => {
+    setDeko(null);
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/');
   };

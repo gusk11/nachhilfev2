@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { modalVariants, modalContentVariants, accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
 import { GlassIconButton, GlassIconHeaderButton } from '@/app/components/GlassEffect';
+import { setDeko } from '@/lib/sumi-deko';
 import { LogoMark } from '@/app/components/Logo';
 import { LessonStarter } from '@/app/components/LessonStarter';
 import { PfadSimulation } from '@/app/components/PfadSimulation';
@@ -1120,7 +1121,13 @@ export default function TeacherDashboard() {
     }
   };
 
+  // Auf diesem Gerät hat evtl. vorher ein Schüler gelernt: Sumi trägt hier nichts
+  useEffect(() => {
+    setDeko(null);
+  }, []);
+
   const handleLogout = async () => {
+    setDeko(null);
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/lehrer');
   };

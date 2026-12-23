@@ -10,6 +10,7 @@ import { Mascot, MascotSay } from '@/app/components/Mascot';
 import { dayEnd, dayKey, fmtInterval, itemKey, previews, review, reviewItems, streak, todayPlan, type CardState, type Grade } from '@/lib/srs';
 import { BOXES, DEFAULT_CFG, ITEMS, RARITY, goalProgress, itemById, sums, type Box, type LsCfg, type Shop, type Slot } from '@/lib/learnsome-shop';
 import { SumiDeko } from '@/app/components/SumiDeko';
+import { setDeko } from '@/lib/sumi-deko';
 import { mascot } from '@/app/components/Mascot';
 import { Icon } from '@/app/components/Icons';
 
@@ -126,6 +127,7 @@ export default function LearnSumPage() {
     if (!shop) return;
     try {
       localStorage.setItem(`sumi-shop-${id}`, JSON.stringify({ shop, name: vn }));
+      setDeko(shop.equipped);
     } catch {}
   }, [shop, vn, id]);
 
