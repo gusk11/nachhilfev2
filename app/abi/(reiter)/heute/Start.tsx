@@ -1,42 +1,32 @@
 'use client';
 
+import { rufname } from '@/lib/lernwelt/marke';
+import { an } from '@/lib/vorname';
 import Link from 'next/link';
-import { useState } from 'react';
-import { ItemBild, SumiDeko } from '@/app/components/SumiDeko';
+import { useEffect } from 'react';
+import { Tour } from './Tour';
+import { mascot, type Expression } from '@/app/components/Mascot';
+import { SumiDeko } from '@/app/components/SumiDeko';
 import { Muenze, Werbung } from '@/app/components/lernwelt/Teile';
-import { itemById } from '@/lib/learnsome-shop';
 import { MAX_SUMS_TAG, SEK_PRO_SUM, sumsFuer } from '@/lib/lernwelt/lernzeit';
 
-const TIPPS = [
-  'Lieber jeden Tag 20 Minuten als einmal pro Woche drei Stunden. Dein Gehirn speichert beim Wiederholen.',
-  'Rechne Aufgaben erst selbst, bevor du die Lösung aufdeckst. Auch ein falscher Versuch hilft beim Merken.',
-  'Die Karteikarten kommen genau dann wieder, wenn du sie fast vergessen hättest. Darum lohnt sich das tägliche Wiederholen.',
-  'Im Abi gibt es einen Teil ohne Hilfsmittel. Übe Ableiten und pH-Werte auch mal ganz ohne Taschenrechner.',
-  'Erklär ein Thema einem Freund. Wenn du es erklären kannst, sitzt es.',
-  'Handy weg, 25 Minuten konzentriert, 5 Minuten Pause: So schaffst du mehr in kürzerer Zeit.',
-  'Schreib bei jeder Aufgabe zuerst auf, was gegeben und was gesucht ist. Das spart im Abi Zeit.',
-  'Fehler sind Daten: Markier dir Aufgaben mit „teilweise“ und mach sie in ein paar Tagen nochmal.',
-  'Schlaf gehört zum Lernen. Was du abends wiederholst, festigt sich über Nacht.',
-  'Bei Sachaufgaben immer mit einem Antwortsatz und Einheit enden. Dafür gibt es im Abi Punkte.',
-];
+/** Kleine Gesten zwischendurch, damit Sumi lebendig wirkt */
+const EMOTES: Expression[] = ['wink', 'curious', 'idea', 'joy', 'think', 'surprise', 'proud'];
 
 type Props = {
   name: string;
   deko: Record<string, string>;
-  inventar: string[];
   sekunden: number;
   faellig: number;
   weiter: { pfad: string; pfadTitel: string; station: string } | null;
   aufgabe: { id: string; titel: string; thema: string } | null;
   tage: number | null;
   stunde: number;
-  tagNr: number;
   fertigeStationen: number;
 };
 
-export function Start({ name, deko: dekoStart, inventar, sekunden, faellig, weiter, aufgabe, tage, stunde, tagNr, fertigeStationen }: Props) {
-  const [deko, setDeko] = useState(dekoStart);
-  const vorname = name.split(' ')[0];
+export function Start({ name, deko, sekunden, faellig, weiter, aufgabe, tage, stunde, fertigeStationen }: Props) {
+  const vorname = rufname(name);
   const minuten = Math.floor(sekunden / 60);
   const sums = sumsFuer(sekunden);
   const zielMin = (MAX_SUMS_TAG * SEK_PRO_SUM) / 60;
@@ -54,22 +44,26 @@ export function Start({ name, deko: dekoStart, inventar, sekunden, faellig, weit
           : 'Bereit für heute? Schon 10 Minuten bringen dich weiter.';
   const ausdruck = geschafft ? 'celebrate' : minuten > 0 ? 'joy' : 'curious';
 
-  async function tragen(id: string) {
-    const it = itemById(id);
-    if (!it) return;
-    const an = deko[it.slot] !== id;
-    const neu = { ...deko };
-    if (an) neu[it.slot] = id;
-    else delete neu[it.slot];
-    setDeko(neu);
-    await fetch('/api/abi/deko', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ item: id, an }) });
-  }
+  // Alle 8 bis 16 Sekunden eine Geste, nicht zweimal dieselbe hintereinander
+  useEffect(() => {
+    let letzte = -1;
+    let t: ReturnType<typeof setTimeout>;
+    const planen = () => {
+      t = setTimeout(() => {
+        letzte = (letzte + 1 + Math.floor(Math.random() * (EMOTES.length - 1))) % EMOTES.length;
+        if (!document.hidden) mascot(EMOTES[letzte]);
+        planen();
+      }, 8000 + Math.random() * 8000);
+    };
+    planen();
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <>
       <section className="rounded-3xl bg-white border border-[var(--line)] p-5 pt-6 text-center">
         <h1 className="text-2xl" style={{ fontFamily: 'var(--f-head)' }}>
-          {gruss}, {vorname}!
+          {gruss}{an(vorname)}!
         </h1>
         <div className="mt-14 mb-4 flex justify-center">
           <SumiDeko size={150} equipped={deko} expression={ausdruck} listen follow />
@@ -120,6 +114,15 @@ export function Start({ name, deko: dekoStart, inventar, sekunden, faellig, weit
         </div>
       </div>
 
+      <Link href="/abi/stand" className="bg-white border border-[var(--line)] rounded-2xl p-4 flex items-center gap-4">
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" strokeWidth="3" aria-hidden><path d="M22 13v5q0 5-6 7l-4 3M22 18q0 5 6 7l4 3" stroke="#b9d3db" /><circle cx="22" cy="8" r="5.5" fill="#2f6f84" /><circle cx="11" cy="34" r="5.5" stroke="#2f6f84" /><circle cx="33" cy="34" r="5.5" stroke="#2f6f84" /></svg>
+        <div className="flex-1">
+          <div className="font-semibold">Deine Themenkarte</div>
+          <div className="text-sm text-[var(--muted)]">{fertigeStationen ? `${fertigeStationen} ${fertigeStationen === 1 ? 'Station' : 'Stationen'} geschafft. Sieh, was als Nächstes passt.` : 'Sieh, wie die Themen aufeinander aufbauen.'}</div>
+        </div>
+        <span className="text-xl text-[#2f6f84]">→</span>
+      </Link>
+
       {aufgabe && (
         <Link href={`/abi/ueben/${aufgabe.id}`} className="block bg-white border border-[var(--line)] rounded-2xl p-4">
           <div className="text-xs font-semibold uppercase tracking-wider text-[#2f6f84]">Aufgabe des Tages · {aufgabe.thema}</div>
@@ -127,33 +130,7 @@ export function Start({ name, deko: dekoStart, inventar, sekunden, faellig, weit
         </Link>
       )}
 
-      <section className="rounded-2xl border border-[#d8e7ec] bg-[#f3f8fa] p-4">
-        <div className="text-xs font-semibold uppercase tracking-wider text-[#2f6f84]">Tipp des Tages</div>
-        <p className="mt-1 text-[15px] leading-snug">{TIPPS[tagNr % TIPPS.length]}</p>
-      </section>
-
-      <section className="bg-white border border-[var(--line)] rounded-2xl p-4">
-        <div className="text-sm font-semibold">Sumis Sachen</div>
-        {inventar.length ? (
-          <>
-            <div className="mt-3 flex gap-3 overflow-x-auto">
-              {inventar.map((id) => {
-                const an = Object.values(deko).includes(id);
-                return (
-                  <button key={id} onClick={() => tragen(id)} className={`shrink-0 rounded-xl border-2 p-2 ${an ? 'border-[#2f6f84] bg-[#eef5f7]' : 'border-[var(--line)]'}`} aria-pressed={an}>
-                    <ItemBild id={id} size={52} />
-                    <div className="text-[11px] mt-1">{itemById(id)?.name}</div>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-2 text-xs text-[var(--muted)]">Tippen zum Anziehen oder Ablegen</div>
-          </>
-        ) : (
-          <p className="mt-1 text-sm text-[var(--muted)]">Am Ende mancher Pfade wartet ein Item für Sumi, etwa alle drei Tage, wenn du 45 Minuten am Tag je Fach lernst.</p>
-        )}
-      </section>
-
+      <Tour neu={fertigeStationen === 0} />
       <Werbung klein text={<><b>Mit Plan zum Abi:</b> Nachhilfe in Mathe und Chemie, einzeln oder in kleinen Gruppen.</>} />
     </>
   );

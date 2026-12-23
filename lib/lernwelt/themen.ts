@@ -11,8 +11,9 @@ export type Stufe = '7' | '8' | '9' | '10' | '11/12';
  * stufe und lb verweisen auf den Lehrplan (lernwelt/lehrplan/), std ist der Zeitrichtwert in Unterrichtsstunden.
  * Items: nicht an jedem Pfadende, sondern so verteilt, dass es bei intensiver Vorbereitung
  * (45 min am Tag je Fach) etwa alle 3 Tage eins gibt. wunsch: Item, das dieser Pfad bekommt, falls er eins bekommt.
+ * braucht: Pfade, auf denen dieser aufbaut. lage: Platz in der Themenkarte (Stand), [x in %, Ebene von oben].
  */
-export type PfadDef = { id: string; fach: Fach; titel: string; stufe: Stufe; lb?: number; std?: number; lk?: boolean; wunsch?: string; stationen: StationDef[] };
+export type PfadDef = { id: string; fach: Fach; titel: string; stufe: Stufe; lb?: number; std?: number; lk?: boolean; wunsch?: string; braucht: string[]; lage: [number, number]; stationen: StationDef[] };
 
 // "Titel" oder "id=Titel", ein ! davor heißt: nur LK. Mit id= muss die id zu den Inhalten passen.
 const st = (liste: string): StationDef[] =>
@@ -28,27 +29,27 @@ export const FAECHER: Record<Fach, string> = { mathe: 'Mathe', chemie: 'Chemie' 
 
 export const PFADE: PfadDef[] = [
   // ── Klasse 9 (Testlauf 23.12.)
-  { id: 'ch9-1', fach: 'chemie', titel: 'Saure, basische und neutrale Lösungen', stufe: '9', lb: 1, std: 9, stationen: st('indikatoren=Indikatoren und pH-Skala|natronlauge=Natronlauge|hydroxide=Hydroxide und Dissoziation|neutralisation=Neutralisation|salze=Salze und Salzlösungen') },
+  { id: 'ch9-1', wunsch: 'orange', fach: 'chemie', titel: 'Saure, basische und neutrale Lösungen', stufe: '9', lb: 1, std: 9, braucht: [], lage: [15, 0], stationen: st('indikatoren=Indikatoren und pH-Skala|natronlauge=Natronlauge|hydroxide=Hydroxide und Dissoziation|neutralisation=Neutralisation|salze=Salze und Salzlösungen') },
   // ── Oberstufe
-  { id: 'm1', wunsch: 'zauberhut', fach: 'mathe', titel: 'Differentialrechnung', stufe: '11/12', stationen: st('grenzwerte=Grenzwerte|stetigkeit=Stetigkeit|aenderungsraten=Änderungsraten|ableitung-definition=Ableitung nach Definition|ableitungsregeln=Ableitungsregeln|ableitung-rueckwaerts=Ableitung rückwärts|funktionsuntersuchung=Funktionsuntersuchung|f-und-fstrich=Von f zu f′|steckbrief=Steckbriefaufgaben|extremwert=Extremwertprobleme|regression=Regression') },
-  { id: 'm2', wunsch: 'buch', fach: 'mathe', titel: 'Matrizen', stufe: '11/12', stationen: st('Gleichungssysteme als Matrix|Matrizen multiplizieren|Gauß-Jordan-Verfahren|Anwendungen') },
-  { id: 'm3', wunsch: 'rakete', fach: 'mathe', titel: 'Vektoren, Geraden, Ebenen', stufe: '11/12', stationen: st('Punkte im Raum|Rechnen mit Vektoren|!Lineare Abhängigkeit|Geraden|Ebenen|Lage Gerade–Gerade|Lage Gerade–Ebene|Lage Ebene–Ebene') },
-  { id: 'm4', wunsch: 'stern', fach: 'mathe', titel: 'Abstände und Winkel', stufe: '11/12', stationen: st('Skalar- und Vektorprodukt|Normalenvektor|!Hessesche Normalenform|Schnittwinkel|Abstände') },
-  { id: 'm5', wunsch: 'kleeblatt', fach: 'mathe', titel: 'Wahrscheinlichkeit', stufe: '11/12', stationen: st('!Wahrscheinlichkeitsbegriff|Mehrstufige Zufallsversuche|!Abzählverfahren|Simulation|Bedingte Wahrscheinlichkeit|Unabhängigkeit|Bernoulli-Kette|Erwartungswert und Streuung') },
-  { id: 'm6', wunsch: 'krone', fach: 'mathe', titel: 'Integralrechnung', stufe: '11/12', stationen: st('Stammfunktion|Integrale berechnen|Bestand und Fläche|Eigenschaften des Integrals|Hauptsatz|Flächeninhalte|!Rotationskörper') },
-  { id: 'm7', wunsch: 'mond', fach: 'mathe', titel: 'Normalverteilung', stufe: '11/12', lk: true, stationen: st('Dichte und Verteilungsfunktion|Erwartungswert und Streuung|Binomial und Normal') },
-  { id: 'm8', wunsch: 'doktorhut', fach: 'mathe', titel: 'Beurteilende Statistik', stufe: '11/12', stationen: st('Stichprobe und Grundgesamtheit|Schätzen|Hypothesentests') },
-  { id: 'm9', wunsch: 'komet', fach: 'mathe', titel: 'Weitere Anwendungen', stufe: '11/12', stationen: st('Minimale Abstände|Spiegelung an einer Ebene|Flächen auf drei Wegen|Funktionsscharen|Geradenscharen') },
-  { id: 'c1', wunsch: 'heiligenschein', fach: 'chemie', titel: 'Atombau und Bindung', stufe: '11/12', stationen: st('Atommodelle|Elektronenkonfiguration|Bindungsarten|Stoffklassen|Zwischenmolekulare Kräfte|!Hybridisierung') },
-  { id: 'c2', wunsch: 'newtons-apfel', fach: 'chemie', titel: 'Redoxreaktionen', stufe: '11/12', stationen: st('Oxidationszahlen|Redoxpaare|Redoxgleichungen|Metallherstellung|!Redox im Alltag und Titration|!Redox in der Organik') },
-  { id: 'c3', wunsch: 'fliege-goldpunkte', fach: 'chemie', titel: 'Komplexverbindungen', stufe: '11/12', lk: true, stationen: st('Bau und Nomenklatur|Ligandenaustausch|Nachweise|Komplexe in Natur und Technik') },
-  { id: 'c4', wunsch: 'segelboot', fach: 'chemie', titel: 'Kinetik und Gleichgewicht', stufe: '11/12', stationen: st('Reaktionsgeschwindigkeit|Chemisches Gleichgewicht|Le Chatelier|Massenwirkungsgesetz|!Löslichkeitsprodukt') },
-  { id: 'c5', wunsch: 'zitrone', fach: 'chemie', titel: 'Säuren und Basen', stufe: '11/12', stationen: st('bronsted=Säuren und Basen nach Brønsted|autoprotolyse=Autoprotolyse des Wassers|ph-wert=pH-Wert und Säurestärke|ph-berechnen=pH-Werte berechnen|salze=Salzlösungen|!puffer=Puffer|titration=Titration|nachweise=Ionennachweise') },
-  { id: 'c6', wunsch: 'sonnenblume', fach: 'chemie', titel: 'Energetik', stufe: '11/12', stationen: st('Reaktionsenthalpie|Kalorimetrie|Satz von Hess|!Gitter- und Hydratationsenthalpie|!Entropie und freie Enthalpie') },
-  { id: 'c7', wunsch: 'gewitterwolke', fach: 'chemie', titel: 'Elektrochemie', stufe: '11/12', stationen: st('!Redoxreihe der Metalle|Elektrodenpotenzial|Galvanische Zelle|Konzentrationsabhängigkeit|Korrosion|Elektrolyse|Batterien und Brennstoffzelle') },
-  { id: 'c8', wunsch: 'keimling', fach: 'chemie', titel: 'Organische Chemie', stufe: '11/12', stationen: st('Funktionelle Gruppen|Nachweise|Oxidationszahlen in der Organik|Reaktionsmechanismen|!Aromaten|!Elementaranalyse') },
-  { id: 'c9', wunsch: 'trauben', fach: 'chemie', titel: 'Kunststoffe und Naturstoffe', stufe: '11/12', stationen: st('Kunststoffklassen|Polymerisation und Polykondensation|Kohlenhydrate|!Aminosäuren und Proteine|!Isomerie|!Chromatografie|!Nanomaterialien') },
-  { id: 'c10', wunsch: 'papierboot', fach: 'chemie', titel: 'Farbstoffe', stufe: '11/12', lk: true, stationen: st('Licht und Farbe|Farbstoffklassen und Indikatoren|Modelle im Vergleich|Arzneimittel') },
+  { id: 'm1', wunsch: 'zauberhut', fach: 'mathe', titel: 'Differentialrechnung', stufe: '11/12', braucht: [], lage: [50, 0], stationen: st('grenzwerte=Grenzwerte im Unendlichen|grenzwerte-brueche=Grenzwerte von Brüchen|grenzwert-stelle=Grenzwert an einer Stelle|stetigkeit=Stetigkeit|aenderungsraten=Änderungsraten|ableitung-definition=Ableitung nach Definition|ableitungsregeln=Ableitungsregeln|ableitung-rueckwaerts=Ableitung rückwärts|funktionsuntersuchung=Funktionsuntersuchung|f-und-fstrich=Von f zu f′|steckbrief=Steckbriefaufgaben|extremwert=Extremwertprobleme|regression=Regression') },
+  { id: 'm2', wunsch: 'buch', fach: 'mathe', titel: 'Matrizen', stufe: '11/12', braucht: [], lage: [17, 0], stationen: st('Gleichungssysteme als Matrix|Matrizen multiplizieren|Gauß-Jordan-Verfahren|Anwendungen') },
+  { id: 'm3', wunsch: 'rakete', fach: 'mathe', titel: 'Vektoren, Geraden, Ebenen', stufe: '11/12', braucht: ['m2'], lage: [17, 1], stationen: st('Punkte im Raum|Rechnen mit Vektoren|!Lineare Abhängigkeit|Geraden|Ebenen|Lage Gerade–Gerade|Lage Gerade–Ebene|Lage Ebene–Ebene') },
+  { id: 'm4', wunsch: 'stern', fach: 'mathe', titel: 'Abstände und Winkel', stufe: '11/12', braucht: ['m3'], lage: [17, 2], stationen: st('Skalar- und Vektorprodukt|Normalenvektor|!Hessesche Normalenform|Schnittwinkel|Abstände') },
+  { id: 'm5', wunsch: 'kleeblatt', fach: 'mathe', titel: 'Wahrscheinlichkeit', stufe: '11/12', braucht: [], lage: [84, 0], stationen: st('!Wahrscheinlichkeitsbegriff|Mehrstufige Zufallsversuche|!Abzählverfahren|Simulation|Bedingte Wahrscheinlichkeit|Unabhängigkeit|Bernoulli-Kette|Erwartungswert und Streuung') },
+  { id: 'm6', wunsch: 'krone', fach: 'mathe', titel: 'Integralrechnung', stufe: '11/12', braucht: ['m1'], lage: [50, 1], stationen: st('Stammfunktion|Integrationsregeln|Bestand und Fläche|Eigenschaften des Integrals|Hauptsatz|Flächeninhalte|!Rotationskörper') },
+  { id: 'm7', wunsch: 'mond', fach: 'mathe', titel: 'Normalverteilung', stufe: '11/12', lk: true, braucht: ['m5', 'm6'], lage: [58, 2], stationen: st('Dichte und Verteilungsfunktion|Erwartungswert und Streuung|Binomial und Normal') },
+  { id: 'm8', wunsch: 'doktorhut', fach: 'mathe', titel: 'Beurteilende Statistik', stufe: '11/12', braucht: ['m5'], lage: [86, 2], stationen: st('Stichprobe und Grundgesamtheit|Schätzen|Hypothesentests') },
+  { id: 'm9', wunsch: 'komet', fach: 'mathe', titel: 'Weitere Anwendungen', stufe: '11/12', braucht: ['m4', 'm6'], lage: [34, 3], stationen: st('Minimale Abstände|Spiegelung an einer Ebene|Flächen auf drei Wegen|Funktionsscharen|Geradenscharen') },
+  { id: 'c1', wunsch: 'heiligenschein', fach: 'chemie', titel: 'Atombau und Bindung', stufe: '11/12', braucht: [], lage: [80, 0], stationen: st('Atommodelle|Elektronenkonfiguration|Bindungsarten|Stoffklassen|Zwischenmolekulare Kräfte|!Hybridisierung') },
+  { id: 'c2', wunsch: 'newtons-apfel', fach: 'chemie', titel: 'Redoxreaktionen', stufe: '11/12', braucht: ['c1'], lage: [60, 1], stationen: st('Oxidationszahlen|Redoxpaare|Redoxgleichungen|Metallherstellung|!Redox im Alltag und Titration|!Redox in der Organik') },
+  { id: 'c3', wunsch: 'fliege-goldpunkte', fach: 'chemie', titel: 'Komplexverbindungen', stufe: '11/12', lk: true, braucht: ['c2', 'c4'], lage: [42, 2], stationen: st('Bau und Nomenklatur|Ligandenaustausch|Nachweise|Komplexe in Natur und Technik') },
+  { id: 'c4', wunsch: 'segelboot', fach: 'chemie', titel: 'Kinetik und Gleichgewicht', stufe: '11/12', braucht: [], lage: [46, 0], stationen: st('Reaktionsgeschwindigkeit|Chemisches Gleichgewicht|Le Chatelier|Massenwirkungsgesetz|!Löslichkeitsprodukt') },
+  { id: 'c5', wunsch: 'zitrone', fach: 'chemie', titel: 'Säuren und Basen', stufe: '11/12', braucht: ['ch9-1', 'c4'], lage: [20, 1], stationen: st('bronsted=Säuren und Basen nach Brønsted|autoprotolyse=Autoprotolyse des Wassers|ph-wert=pH-Wert und Säurestärke|ph-berechnen=pH-Werte berechnen|salze=Salzlösungen|!puffer=Puffer|titration=Titration|nachweise=Ionennachweise') },
+  { id: 'c6', wunsch: 'sonnenblume', fach: 'chemie', titel: 'Energetik', stufe: '11/12', braucht: ['c1'], lage: [86, 1], stationen: st('Reaktionsenthalpie|Kalorimetrie|Satz von Hess|!Gitter- und Hydratationsenthalpie|!Entropie und freie Enthalpie') },
+  { id: 'c7', wunsch: 'gewitterwolke', fach: 'chemie', titel: 'Elektrochemie', stufe: '11/12', braucht: ['c2'], lage: [64, 2], stationen: st('!Redoxreihe der Metalle|Elektrodenpotenzial|Galvanische Zelle|Konzentrationsabhängigkeit|Korrosion|Elektrolyse|Batterien und Brennstoffzelle') },
+  { id: 'c8', wunsch: 'keimling', fach: 'chemie', titel: 'Organische Chemie', stufe: '11/12', braucht: ['c2'], lage: [87, 2], stationen: st('Funktionelle Gruppen|Nachweise|Oxidationszahlen in der Organik|Reaktionsmechanismen|!Aromaten|!Elementaranalyse') },
+  { id: 'c9', wunsch: 'trauben', fach: 'chemie', titel: 'Kunststoffe und Naturstoffe', stufe: '11/12', braucht: ['c8'], lage: [80, 3], stationen: st('Kunststoffklassen|Polymerisation und Polykondensation|Kohlenhydrate|!Aminosäuren und Proteine|!Isomerie|!Chromatografie|!Nanomaterialien') },
+  { id: 'c10', wunsch: 'papierboot', fach: 'chemie', titel: 'Farbstoffe', stufe: '11/12', lk: true, braucht: ['c5', 'c8'], lage: [30, 3], stationen: st('Licht und Farbe|Farbstoffklassen und Indikatoren|Modelle im Vergleich|Arzneimittel') },
 ];
 
 export const STUFEN: Stufe[] = ['7', '8', '9', '10', '11/12'];
@@ -61,7 +62,7 @@ const FREI = ITEMS.filter((i) => !i.lehrer).map((i) => i.id);
 /**
  * Welche Pfade ein Item am Ende haben: Die geschätzten Minuten werden in Pfad-Reihenfolge aufsummiert.
  * Ein Pfad bekommt ein Item, wenn mit ihm wieder 135 Minuten voll werden. Grundlagen (Kl. 7–10) und Abitur (11/12)
- * werden getrennt gezählt, damit beide Bereiche für sich den Takt halten.
+ * werden getrennt gezählt, damit beide Bereiche für sich den Takt halten. In Kl. 7–10 bekommt ein Pfad mit wunsch immer eins.
  */
 function verteileItems(pfade: (PfadDef & { stationen: StationDef[] })[]): Map<string, string> {
   const vergeben = new Map<string, string>();
@@ -72,7 +73,8 @@ function verteileItems(pfade: (PfadDef & { stationen: StationDef[] })[]): Map<st
     for (const p of gruppe) {
       const vorher = Math.floor(summe / ITEM_MINUTEN);
       summe += p.stationen.length * MIN_PRO_STATION;
-      const item = Math.floor(summe / ITEM_MINUTEN) > vorher ? (p.wunsch ?? frei.shift()) : undefined;
+      const fest = p.stufe !== '11/12' && p.wunsch;
+      const item = fest || Math.floor(summe / ITEM_MINUTEN) > vorher ? (p.wunsch ?? frei.shift()) : undefined;
       if (item) vergeben.set(p.id, item);
     }
   }
@@ -87,5 +89,9 @@ export function pfadeFuer(fach: Fach, kurs: Kurs) {
   const items = verteileItems(pfade);
   return pfade.map((p) => ({ ...p, item: items.get(p.id) ?? null, minuten: p.stationen.length * MIN_PRO_STATION }));
 }
+
+/** Items, die am Ende der eigenen Pfade warten. Sie kommen nicht aus Kisten. */
+export const zielItems = (faecher: Partial<Record<Fach, Kurs>>) =>
+  (Object.entries(faecher) as [Fach, Kurs][]).flatMap(([f, k]) => pfadeFuer(f, k)).flatMap((p) => (p.item ? [p.item] : []));
 
 export const pfadDef = (id: string) => PFADE.find((p) => p.id === id);

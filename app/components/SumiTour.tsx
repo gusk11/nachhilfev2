@@ -71,15 +71,15 @@ export function SumiTour({ steps, onClose, onDone }: { steps: TourStep[]; onClos
   let box: React.CSSProperties = { left: (vw - W) / 2, top: step.demo ? Math.max(12, vh / 2 - 250) : vh / 2 - 110, width: W };
   if (rect) {
     const left = Math.max(12, Math.min(rect.x + rect.w / 2 - W / 2, vw - W - 12));
-    box = rect.y + rect.h + 230 < vh ? { left, top: rect.y + rect.h + 12, width: W } : { left, top: Math.max(12, rect.y - 12), width: W, transform: 'translateY(-100%)' };
+    box = rect.y + rect.h + 230 < vh ? { left, top: rect.y + rect.h + 12, width: W } : { left, bottom: vh - rect.y + 12, width: W };
   }
 
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Tutorial">
-      {/* Abdunkeln mit Loch um das Ziel */}
+      {/* Abdunkeln mit Loch um das Ziel (nicht rounded-2xl: Der Kartenstil überschreibt dort den Schatten) */}
       {rect ? (
         <div
-          className="fixed rounded-2xl pointer-events-none transition-all duration-300"
+          className="fixed rounded-[20px] pointer-events-none transition-all duration-300"
           style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, boxShadow: '0 0 0 9999px rgba(11,34,49,.62)', outline: '3px solid #e0ac2b' }}
         />
       ) : (

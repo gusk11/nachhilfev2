@@ -60,6 +60,7 @@ export function Freunde() {
       <div className="text-sm text-[var(--muted)]">
         Dein Code zum Weitergeben: <b className="text-[var(--ink)] select-all">{code}</b>
       </div>
+      {liste && <h2 className="mt-2 text-sm font-semibold">Gesammelte Sums</h2>}
       {liste?.map((p, i) => (
         <div key={p.id} className={`bg-white border rounded-2xl p-3 flex items-center gap-3 ${p.ich ? 'border-[#2f6f84]' : 'border-[var(--line)]'}`}>
           <span className="w-6 text-center font-bold text-[var(--muted)]">{i + 1}</span>

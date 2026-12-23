@@ -11,7 +11,7 @@ Zeichen: **LK** = nur Leistungskurs · **HMF** = kommt im hilfsmittelfreien Teil
 ## Mathematik
 
 ### Pfad M1 · Differentialrechnung ⭐ (GK 52 / LK 66 Std.)
-1. Grenzwerte: Verhalten im Unendlichen, Grenzwert an einer Stelle, Grenzwertsätze
+1. Grenzwerte in drei Stationen: im Unendlichen, von Brüchen (mit $e^{-x}$), an einer Stelle
 2. Stetigkeit (GK Einblick · **LK** an Stelle, Intervall, Definitionsbereich, abschnittsweise definierte Funktionen)
 3. Änderungsraten: Sekante und mittlere Änderungsrate, Tangente und lokale Änderungsrate (**LK** zusätzlich lineare Näherung)
 4. Ableitung nach Definition (x², **LK** auch aˣ)
@@ -58,7 +58,7 @@ Zeichen: **LK** = nur Leistungskurs · **HMF** = kommt im hilfsmittelfreien Teil
 
 ### Pfad M6 · Integralrechnung ⭐ (GK 28 / LK 33 Std.)
 1. Stammfunktion und unbestimmtes Integral
-2. Integrale berechnen **HMF**: ganzrationale Funktionen, Potenzen mit rationalen Exponenten, eˣ, 1/x, sin x (**LK** auch lineare Substitution); mit CAS auch Verkettungen
+2. Integrationsregeln **HMF**: ganzrationale Funktionen, Potenzen mit rationalen Exponenten, eˣ, 1/x, sin x (**LK** auch lineare Substitution); mit CAS auch Verkettungen
 3. Bestimmtes Integral als rekonstruierter Bestand und als Fläche (**LK** auch als physikalische Größe)
 4. Eigenschaften des bestimmten Integrals
 5. Hauptsatz der Differential- und Integralrechnung (**LK** mit Integralfunktion)

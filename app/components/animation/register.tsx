@@ -2,6 +2,12 @@
 
 import { Durchstosspunkt, Schnittgerade, SpiegelungPunkt, Spurpunkte } from './szenen/vektoren';
 import { Gleichgewicht } from './szenen/chemie';
+import { Ionenbindung } from './szenen/chemie8';
+import { GalvanischeZelle } from './szenen/elektrochemie';
+import { Hauptsatz } from './szenen/hauptsatz';
+import { Pythagoras } from './szenen/geometrie';
+import { Titration } from './szenen/titration';
+import { PhZehn } from './szenen/vergleich';
 import { NatronlaugeLoesen, Neutralisation, PhSkala } from './szenen/chemie9';
 import { BinomialSigma, GaltonBrett, GrosseZahlen } from './szenen/stochastik';
 import { AbleitungEntsteht, Integralfunktion, RiemannSummen, SekanteTangente } from './szenen/analysis';
@@ -23,6 +29,12 @@ export const ANIMATIONEN: Record<string, () => React.ReactNode> = {
   'ph-skala': () => <PhSkala />,
   'naoh-loesen': () => <NatronlaugeLoesen />,
   neutralisation: () => <Neutralisation />,
+  titration: () => <Titration />,
+  'ph-zehn': () => <PhZehn />,
+  ionenbindung: () => <Ionenbindung />,
+  pythagoras: () => <Pythagoras />,
+  'galvanische-zelle': () => <GalvanischeZelle />,
+  hauptsatz: () => <Hauptsatz />,
 };
 
 export function Animation({ id }: { id: string }) {

@@ -13,5 +13,5 @@ export default async function PfadeSeite() {
     kurs,
     pfade: pfadeFuer(fach, kurs).map((p) => ({ id: p.id, titel: p.titel, stufe: p.stufe, item: p.item, stationen: p.stationen.length, fertig: erledigt[p.id] ?? 0 })),
   }));
-  return <PfadListe faecher={faecher} />;
+  return <div className="w-full max-w-2xl mx-auto flex flex-col gap-3"><PfadListe faecher={faecher} /></div>;
 }

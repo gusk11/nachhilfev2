@@ -1,12 +1,14 @@
 'use client';
 
+import { rufname } from '@/lib/lernwelt/marke';
+import { an } from '@/lib/vorname';
 import { Lernzeit } from '@/app/components/lernwelt/Lernzeit';
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { MascotSay } from '@/app/components/Mascot';
-import { PfadWeg } from '@/app/components/lernpfad/PfadWeg';
+import { PfadWeg, SPRUNG_MS } from '@/app/components/lernpfad/PfadWeg';
 import { StationAnsicht } from '@/app/components/lernpfad/StationAnsicht';
 import { Muenze, Werbung } from '@/app/components/lernwelt/Teile';
 import { inhaltFuer } from '@/lib/lernwelt/inhalte';
@@ -20,7 +22,6 @@ export function PfadSeite({
   kurs,
   stand: start,
   naechster,
-  itemDa,
   name,
 }: {
   /** item: nur manche Pfade haben eins (etwa alle 2¼ h Lernzeit im Fach) */
@@ -29,7 +30,6 @@ export function PfadSeite({
   naechster: { titel: string; item: string } | null;
   kurs: 'GK' | 'LK';
   stand: Stand;
-  itemDa: boolean;
   name: string;
 }) {
   const router = useRouter();
@@ -37,8 +37,7 @@ export function PfadSeite({
   const [stand, setStand] = useState<Stand>(start);
   const [offen, setOffen] = useState<number | null>(null);
   const [lohn, setLohn] = useState<Belohnung>(null);
-  const [item, setItem] = useState(itemDa);
-  const vn = name.split(' ')[0];
+  const vn = rufname(name);
 
   if (!inhalt)
     return (
@@ -65,6 +64,7 @@ export function PfadSeite({
   const beste = inhalt.map((s) => stand[s.id]?.beste ?? 0);
   const fertig = done.filter(Boolean).length;
   const st = offen !== null ? inhalt[offen] : null;
+  const naechste = done.findIndex((d, i) => !d && i !== offen);
 
   async function geschafft(i: number, prozent: number) {
     const id = inhalt![i].id;
@@ -74,7 +74,6 @@ export function PfadSeite({
     if (r.ok) {
       const d = await r.json();
       setLohn(d);
-      if (d.item) setItem(true);
       router.refresh(); // Sums oben aktualisieren
     }
   }
@@ -82,7 +81,8 @@ export function PfadSeite({
   return (
     <>
       <Lernzeit />
-      <section className="rounded-2xl bg-white border border-[var(--line)] p-5">
+      <div className="grid grid-cols-1 gap-4 lg:gap-6 lg:grid-cols-[320px_minmax(0,1fr)] items-start">
+      <section className="rounded-2xl bg-white border border-[var(--line)] p-5 lg:sticky lg:top-20">
         <Link href="/abi/pfade" className="text-xs uppercase tracking-widest text-[var(--steel)]">
           ← Pfade · {pfad.stufe === '11/12' ? kurs : `Klasse ${pfad.stufe}`}
         </Link>
@@ -90,11 +90,7 @@ export function PfadSeite({
           <h1 className="flex-1 text-2xl" style={{ fontFamily: 'var(--f-head)' }}>
             {pfad.titel}
           </h1>
-          {pfad.item ? (
-            <span className="ls-rahmen r-e" style={{ width: 52, height: 52, '--rc': '#7b4fc9' } as React.CSSProperties} title="Item am Ziel">
-              <img src={`/learnsum/items/${pfad.item}.webp`} alt="Item am Ziel" width={30} height={30} style={{ filter: item ? '' : 'grayscale(1) opacity(.5)' }} />
-            </span>
-          ) : naechster ? (
+          {!pfad.item && naechster ? (
             <span className="flex flex-col items-center max-w-[86px] text-center" title={`Das nächste Item wartet am Ende von „${naechster.titel}“`}>
               <img src={`/learnsum/items/${naechster.item}.webp`} alt="" width={26} height={26} style={{ filter: 'grayscale(1) opacity(.45)' }} />
               <span className="text-[10px] leading-tight text-[var(--muted)] mt-0.5">nächstes Item: {naechster.titel}</span>
@@ -112,13 +108,14 @@ export function PfadSeite({
           </button>
         ) : (
           <MascotSay expression="celebrate" size={52} className="mt-4">
-            Pfad geschafft, {vn}!{pfad.item ? ' Das Item gehört jetzt dir.' : ''} Die Karten dazu sind jetzt in deiner Wiederholung. Alle Stationen kannst du jederzeit wiederholen.
+            Pfad geschafft{an(vn)}!{pfad.item ? ' Das Item gehört jetzt dir.' : ''} Die Karten dazu sind jetzt in deiner Wiederholung. Alle Stationen kannst du jederzeit wiederholen.
           </MascotSay>
         )}
       </section>
 
-      <div className="overflow-x-hidden">
-        <PfadWeg stationen={inhalt} done={done} beste={beste} ziel={pfad.item ? 'Item am Ziel' : 'Ziel'} onOeffnen={setOffen} />
+      <div className="lp-gross min-w-0">
+        <PfadWeg fenster item={pfad.item} wartet={offen !== null} stationen={inhalt} done={done} beste={beste} ziel="Ziel" onOeffnen={setOffen} />
+      </div>
       </div>
 
       {st && offen !== null && (
@@ -129,6 +126,10 @@ export function PfadSeite({
           vn={vn}
           onZu={() => setOffen(null)}
           onFertig={(p) => geschafft(offen, p)}
+          onNaechste={naechste < 0 ? undefined : () => {
+            setOffen(null);
+            setTimeout(() => setOffen((o) => o ?? naechste), SPRUNG_MS);
+          }}
           extra={
             lohn && (lohn.plus > 0 || lohn.item) ? (
               <div className="mt-4 rounded-xl bg-[#fdf3dc] px-4 py-3 text-[#8a5a12] font-semibold flex items-center justify-center gap-2">

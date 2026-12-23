@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+/* eslint-disable @next/next/no-img-element */
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ItemBild } from '@/app/components/SumiDeko';
+import { itemById } from '@/lib/learnsome-shop';
 import { Mascot, mascot } from '@/app/components/Mascot';
 import { GlassIcon } from '@/app/components/GlassEffect';
 import { Icon } from '@/app/components/Icons';
@@ -44,6 +47,8 @@ function bez(
       t * t * t * b.y,
   };
 }
+/** so lange braucht Sumi bis zur nächsten Station, dann darf sie aufgehen */
+export const SPRUNG_MS = 1500;
 const SUMI = 54;
 const sumiAn = (p: { x: number; y: number }) => ({
   x: p.x - SUMI / 2,
@@ -58,6 +63,9 @@ export function PfadWeg({
   ziel,
   geladen = true,
   alleOffen = false,
+  fenster = false,
+  item = null,
+  wartet = false,
   onOeffnen,
 }: {
   stationen: Pick<Station, 'id' | 'titel' | 'kurz' | 'kapitel'>[];
@@ -66,6 +74,12 @@ export function PfadWeg({
   ziel: string;
   geladen?: boolean;
   alleOffen?: boolean;
+  /** Ausschnitt mit eigenem Scrollen: aktuelle und nächste Station klar, der Rest grau */
+  fenster?: boolean;
+  /** Artefakt am Ziel (Item-id) */
+  item?: string | null;
+  /** solange eine Station offen ist, bleibt Sumi stehen und hüpft erst danach */
+  wartet?: boolean;
   onOeffnen: (i: number) => void;
 }) {
   const n = stationen.length;
@@ -92,10 +106,22 @@ export function PfadWeg({
 
   // Sumi hüpft in drei Sprüngen den Weg entlang zur neuen Station
   const sumiRef = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [amZiel, setAmZiel] = useState(false);
+  const [anSumi, setAnSumi] = useState(false);
+  const zeige = useCallback(
+    (y: number, weich = true) => {
+      const el = box.current;
+      const behavior = weich && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant';
+      if (fenster && el) el.scrollTo({ top: y - el.clientHeight * 0.36, behavior });
+      else sumiRef.current?.scrollIntoView({ block: 'center', behavior });
+    },
+    [fenster],
+  );
   const alt = useRef<number | null>(null);
   useLayoutEffect(() => {
     const el = sumiRef.current;
-    if (!el || !geladen) return;
+    if (!el || !geladen || wartet) return;
     const von = alt.current;
     alt.current = pos;
     if (
@@ -141,30 +167,31 @@ export function PfadWeg({
       easing: "ease-in-out",
     });
     anim.onfinish = () => mascot(pos === n ? "celebrate" : "joy");
-    el.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [pos, pts, n, geladen]);
+    zeige(ziel.y + SUMI);
+  }, [pos, pts, n, geladen, wartet, zeige]);
 
   // beim Öffnen zur aktuellen Station scrollen
+  const start = useRef(pos);
   useEffect(() => {
-    if (geladen)
-      setTimeout(
-        () => sumiRef.current?.scrollIntoView({ block: "center" }),
-        50,
-      );
-  }, [geladen]);
+    if (!geladen) return;
+    const uhr = setTimeout(() => zeige(sumiAn(pts[start.current]).y + SUMI, false), 50);
+    return () => clearTimeout(uhr);
+  }, [geladen, pts, zeige]);
 
+  const name = item ? itemById(item)?.name : undefined;
+  const hoehe = pts[n].y + (item ? 250 : 90);
 
-  return (
+  const karte = (
     <>
         {/* Der Weg */}
         <div
-          className="relative mx-auto mt-6"
-          style={{ width: B, height: pts[n].y + 90 }}
+          className={`relative mx-auto ${fenster ? 'mt-4' : 'mt-6'}`}
+          style={{ width: B, height: hoehe }}
         >
           <svg
             className="absolute inset-0"
             width={B}
-            height={pts[n].y + 90}
+            height={hoehe}
             aria-hidden
           >
             <path
@@ -199,6 +226,7 @@ export function PfadWeg({
             const p = pts[i];
             const zu = !alleOffen && i > fertig && !done[i];
             const links = p.x > B / 2;
+            const fern = fenster && i > pos + 1 && !done[i];
             return (
               <div
                 key={s.id}
@@ -212,7 +240,7 @@ export function PfadWeg({
                   aria-label={`Station ${i + 1}: ${s.titel}${done[i] ? ", geschafft" : zu ? ", noch gesperrt" : ""}`}
                 >
                   <GlassIcon
-                    tone={done[i] ? "petrol" : zu ? "grau" : "hell"}
+                    tone={done[i] ? "petrol" : zu || fern ? "grau" : "hell"}
                     active={i === hier}
                     icon={
                       done[i] ? (
@@ -240,7 +268,7 @@ export function PfadWeg({
                   />
                 </button>
                 <div
-                  className={`absolute top-1/2 -translate-y-1/2 w-[150px] ${links ? "right-[92px] text-right" : "left-[92px]"}`}
+                  className={`absolute top-1/2 -translate-y-1/2 w-[150px] transition-opacity duration-500 ${fern ? "opacity-45" : ""} ${links ? "right-[92px] text-right" : "left-[92px]"}`}
                 >
                   {s.kapitel && (
                     <div className="text-[10px] font-bold uppercase tracking-widest text-[#2f6f84] mb-0.5">
@@ -261,6 +289,26 @@ export function PfadWeg({
           })}
 
           {/* Ziel */}
+          {item ? (
+            <div className="absolute flex flex-col items-center" style={{ left: pts[n].x - 90, top: pts[n].y - 38, width: 180 }}>
+              <button
+                onClick={() => setAnSumi(!anSumi)}
+                className="ls-rahmen r-e"
+                style={{ width: 132, height: 132, '--rc': '#7b4fc9' } as React.CSSProperties}
+                aria-label={anSumi ? `${name} allein ansehen` : `${name} an Sumi ansehen`}
+              >
+                {anSumi ? (
+                  <ItemBild id={item} size={78} />
+                ) : (
+                  <img src={`/learnsum/items/${item}.webp`} alt="" width={78} height={78} className={hier === -1 ? 'ls-wackel' : ''} />
+                )}
+              </button>
+              <div className="mt-2.5 text-[16px] font-semibold">{name}</div>
+              <div className="text-xs text-[var(--muted)] text-center">
+                {hier === -1 ? 'gehört jetzt dir' : `bekommst du nach Station ${n}`}
+              </div>
+            </div>
+          ) : (
           <div
             className="absolute flex flex-col items-center"
             style={{ left: pts[n].x - 38, top: pts[n].y - 38, width: 76 }}
@@ -286,6 +334,7 @@ export function PfadWeg({
               {ziel}
             </div>
           </div>
+          )}
 
           {/* Sumi */}
           {geladen && (
@@ -300,5 +349,35 @@ export function PfadWeg({
         </div>
 
     </>
+  );
+  if (!fenster) return karte;
+  return (
+    <div className="lp-fenster relative rounded-2xl overflow-hidden border border-[var(--line)]">
+      <div
+        ref={box}
+        className="h-full overflow-y-auto overflow-x-hidden overscroll-contain"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setAmZiel(el.scrollTop + el.clientHeight > pts[n].y);
+        }}
+      >
+        {karte}
+      </div>
+      {!(amZiel && pos === n) && (
+        <button
+          onClick={() => zeige(amZiel ? pts[pos].y : pts[n].y)}
+          className="absolute right-3 bottom-3 z-20 flex items-center gap-2 rounded-full bg-white border border-[var(--line)] shadow-md pl-2.5 pr-4 h-12 text-sm font-semibold"
+        >
+          {amZiel ? (
+            <span className="w-8 h-8 grid place-items-center text-[#2f6f84] text-lg" aria-hidden>↑</span>
+          ) : item ? (
+            <img src={`/learnsum/items/${item}.webp`} alt="" width={30} height={30} />
+          ) : (
+            <span className="w-8 h-8 grid place-items-center text-[#2f6f84] text-lg" aria-hidden>↓</span>
+          )}
+          {amZiel ? 'Zu meiner Station' : item ? 'Dein Artefakt' : 'Zum Ziel'}
+        </button>
+      )}
+    </div>
   );
 }

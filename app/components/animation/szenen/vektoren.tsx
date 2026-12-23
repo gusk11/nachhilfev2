@@ -24,7 +24,6 @@ export function SpiegelungPunkt({ stil = 'buch' }: { stil?: Stil }) {
     <Buehne
       titel="Spiegelung eines Punktes an einer Ebene"
       dauer={dauer}
-      standbild={0.62}
       dunkel={stil === 'neon' || stil === 'manim'}
       schritte={[
         { ab: 0, text: 'Ebene $E\\colon x_1-2x_2+2x_3=4$ und der Punkt $P(3\\,|\\,{-1}\\,|\\,4)$.' },
@@ -91,7 +90,6 @@ export function Durchstosspunkt({ stil = 'b3' }: { stil?: Stil }) {
     <Buehne
       titel="Durchstoßpunkt einer Geraden"
       dauer={dauer}
-      standbild={0.75}
       dunkel={stil === 'neon' || stil === 'manim'}
       schritte={[
         { ab: 0, text: '$E\\colon x_1-2x_2+2x_3=4$ und $g\\colon \\vec x=\\left(\\begin{smallmatrix}3\\\\0\\\\2\\end{smallmatrix}\\right)+t\\cdot\\left(\\begin{smallmatrix}1\\\\1\\\\-1\\end{smallmatrix}\\right)$.' },
@@ -145,7 +143,6 @@ export function Schnittgerade({ stil = 'b3' }: { stil?: Stil }) {
     <Buehne
       titel="Schnittgerade zweier Ebenen"
       dauer={dauer}
-      standbild={0.8}
       dunkel={stil === 'neon' || stil === 'manim'}
       schritte={[
         { ab: 0, text: '$E_1\\colon x_1-2x_2+2x_3=4$ mit $\\vec n_1=\\left(\\begin{smallmatrix}1\\\\-2\\\\2\\end{smallmatrix}\\right)$.' },
@@ -199,7 +196,6 @@ export function Spurpunkte({ stil = 'b3' }: { stil?: Stil }) {
     <Buehne
       titel="Spurpunkte und Spurdreieck"
       dauer={dauer}
-      standbild={0.8}
       dunkel={stil === 'neon' || stil === 'manim'}
       schritte={[
         { ab: 0, text: '$E\\colon 2x_1+3x_2+6x_3=12$. Spurpunkte sind die Schnittpunkte mit den Achsen.' },

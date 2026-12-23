@@ -45,7 +45,6 @@ export function Gleichgewicht() {
     <Buehne
       titel="Dynamisches Gleichgewicht und Le Chatelier"
       dauer={dauer}
-      standbild={0.45}
       schritte={[
         { ab: 0, text: 'Am Anfang gibt es nur $\\mathrm A$. Es läuft $\\mathrm A \\rightleftharpoons \\mathrm B$: Sobald $\\mathrm B$ da ist, reagiert es auch zurück.' },
         { ab: 3, text: 'Hin- und Rückreaktion laufen gleich schnell: Die Anzahlen bleiben im Mittel konstant, die Teilchen wechseln weiter.' },

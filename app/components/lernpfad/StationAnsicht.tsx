@@ -3,9 +3,13 @@
 import { useEffect, useState } from 'react';
 import { Mascot, MascotSay, mascot } from '@/app/components/Mascot';
 import { AufgabeKarte, Tex } from '@/app/components/lernpfad/Aufgaben';
+import { Ablauf } from '@/app/components/lernpfad/Ablauf';
 import { SchreibTafel } from '@/app/components/lernpfad/SchreibTafel';
 import type { Station } from '@/lib/lernpfade/typen';
 import { an } from '@/lib/vorname';
+
+/** Merkt sich für diesen Besuch, ob die Tafel offen ist (auch in der nächsten Station) */
+let tafelOffen = true;
 
 /** Eine Station: Aufgaben nacheinander als Karten, oben Fortschritt, am Ende Auswertung. */
 export function StationAnsicht({
@@ -14,6 +18,7 @@ export function StationAnsicht({
   vn,
   onZu,
   onFertig,
+  onNaechste,
   extra,
 }: {
   st: Station;
@@ -21,10 +26,18 @@ export function StationAnsicht({
   vn: string;
   onZu: () => void;
   onFertig: (prozent: number) => void;
+  /** nächste Station: läuft nach dem Abschluss von selbst weiter, wenn man nicht abbricht */
+  onNaechste?: () => void;
   /** zusätzlicher Inhalt im Abschluss (z. B. gewonnene Sums) */
   extra?: React.ReactNode;
 }) {
   const [i, setI] = useState(0);
+  const [tafel, setTafelRoh] = useState(tafelOffen);
+  const setTafel = (an: boolean) => {
+    tafelOffen = an;
+    setTafelRoh(an);
+  };
+  const [fuss, setFuss] = useState<HTMLElement | null>(null);
   const [richtig, setRichtig] = useState<boolean[]>([]);
   const zaehlt = (a: Station["aufgaben"][number]) => !["info", "entdecken", "animation", "rezept"].includes(a.typ);
   const gewertet = st.aufgaben.filter(zaehlt).length;
@@ -59,7 +72,7 @@ export function StationAnsicht({
       aria-label={`Station ${nr}: ${st.titel}`}
     >
       <div className="shrink-0 bg-white/90 backdrop-blur border-b border-[var(--line)]">
-        <div className="max-w-xl mx-auto px-4 h-14 flex items-center gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-3">
           <button
             onClick={onZu}
             className="w-10 h-10 grid place-items-center rounded-full hover:bg-[var(--soft)]"
@@ -94,25 +107,37 @@ export function StationAnsicht({
               ))}
             </div>
           </div>
+          {!ende && !tafel && (
+            <button onClick={() => setTafel(true)} className="hidden md:flex items-center gap-2 h-9 px-3 rounded-lg border border-[var(--line)] bg-white text-sm font-medium">
+              Tafel einblenden
+            </button>
+          )}
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto">
-        <div className="min-h-full flex items-start sm:items-center justify-center p-4 sm:p-6">
-          {!ende ? (
-            <div className="w-full max-w-xl flex flex-col items-center gap-4">
-              <AufgabeKarte
-                key={i}
-                a={st.aufgaben[i]}
-                vn={vn}
-                onFertig={(erster) => {
-                  if (zaehlt(st.aufgaben[i]))
-                    setRichtig((r) => [...r, erster]);
-                  setI(i + 1);
-                }}
-              />
-              <SchreibTafel key={`t${i}`} />
-            </div>
-          ) : (
+      {!ende ? (
+        <div className={`flex-1 min-h-0 w-full mx-auto md:px-6 ${tafel ? 'max-w-6xl md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-5' : 'max-w-2xl'}`}>
+          {/* key: jede Aufgabe beginnt oben */}
+          <div key={i} className="h-full overflow-y-auto p-3 md:px-0 md:py-5">
+            <AufgabeKarte
+              a={st.aufgaben[i]}
+              vn={vn}
+              fuss={fuss}
+              onFertig={(erster) => {
+                if (zaehlt(st.aufgaben[i])) setRichtig((r) => [...r, erster]);
+                setI(i + 1);
+              }}
+            />
+            {/* Rückmeldung direkt unter der Aufgabe; ist die Aufgabe lang, bleibt sie unten sichtbar */}
+            <div ref={setFuss} className="sticky bottom-0 mt-3 z-10" />
+          </div>
+          {/* Tafel nur, wo Platz daneben ist. Ausgeblendet bleibt sie im Speicher, damit nichts Gezeichnetes verschwindet. */}
+          <div className={`hidden py-5 min-h-0 ${tafel ? 'md:block' : ''}`}>
+            <SchreibTafel voll onZu={() => setTafel(false)} />
+          </div>
+        </div>
+      ) : (
+        <div className="flex-1 overflow-y-auto">
+          <div className="min-h-full flex items-center justify-center p-4 sm:p-6">
             <div className="ls-pop w-full max-w-xl bg-white border border-[var(--line)] rounded-2xl p-7 text-center">
               <div className="flex justify-center">
                 <Mascot size={110} expression="celebrate" />
@@ -138,17 +163,19 @@ export function StationAnsicht({
                   : `Gut durchgehalten${an(vn)}! Wiederhole die Station gern noch einmal.`}
               </MascotSay>
               {extra}
-              <button
-                onClick={onZu}
-                className="mt-6 w-full okto-dark py-3 rounded-xl font-medium"
-                autoFocus
-              >
+              {onNaechste && (
+                <button onClick={onNaechste} className="mt-6 w-full okto-dark py-3 rounded-xl font-medium relative overflow-hidden" autoFocus>
+                  Weiter zur nächsten Station
+                  <Ablauf onEnde={onNaechste} />
+                </button>
+              )}
+              <button onClick={onZu} className={onNaechste ? 'mt-2 w-full py-3 rounded-xl font-medium text-[var(--muted)]' : 'mt-6 w-full okto-dark py-3 rounded-xl font-medium'} autoFocus={!onNaechste}>
                 Zurück zum Pfad
               </button>
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Buehne, K, bahn, fenster, lerp, sanft, tz } from '../Zeit';
+import { Buehne, bahn, fenster, lerp, sanft } from '../Zeit';
 import { farben } from '../stil';
 import { zufall } from './stochastik';
 import { universal } from '@/lib/lernwelt/chemie';
@@ -10,7 +10,7 @@ import { universal } from '@/lib/lernwelt/chemie';
 const C = farben();
 
 /** einfaches Becherglas, Inhalt bis Höhe h (0–1) */
-function Becher({ x, y, b, h, fuell, farbe, deck = 0.85 }: { x: number; y: number; b: number; h: number; fuell: number; farbe: string; deck?: number }) {
+export function Becher({ x, y, b, h, fuell, farbe, deck = 0.85 }: { x: number; y: number; b: number; h: number; fuell: number; farbe: string; deck?: number }) {
   const oben = y + h * (1 - fuell);
   return (
     <g>
@@ -20,66 +20,59 @@ function Becher({ x, y, b, h, fuell, farbe, deck = 0.85 }: { x: number; y: numbe
   );
 }
 
-// ───────────────────────────── 1 pH-Skala
-const PH_HALT: [number, number][] = [[0, 7], [1.2, 7], [2.6, 1], [4.4, 1], [5.6, 3], [7.4, 3], [8.6, 7], [10.2, 7], [11.4, 10], [13.2, 10], [14.4, 13], [16.4, 13], [17.6, 7]];
-const PH_STOFF: [number, string][] = [[1, 'Magensaft'], [3, 'Essig'], [7, 'reines Wasser'], [10, 'Seifenlauge'], [13, 'Natronlauge']];
+// ───────────────────────────── pH-Skala
+const PH_HALT: [number, number][] = [[0, 7], [4.2, 7], [5.8, 1], [6.8, 1], [9, 13]];
+const PH_STOFF: [number, string][] = [[1, 'Magensaft'], [7, 'reines Wasser'], [13, 'Natronlauge']];
 
+/** Nur die Skala und ein Glas. Ionen und Faktor 10 kommen erst in eigenen Animationen. */
 export function PhSkala() {
-  const W = 340, H = 196;
+  const W = 340, H = 200;
+  const sx = (p: number) => 24 + (p / 14) * (W - 48);
   return (
     <Buehne
       titel="Die pH-Skala"
-      dauer={18}
-      standbild={0.2}
+      dauer={12}
       schritte={[
-        { ab: 0, text: 'Reines Wasser hat $\\text{pH} = 7$: neutral. Der Universalindikator ist grün.' },
-        { ab: 2.6, text: 'Saure Lösungen haben $\\text{pH} < 7$. Je kleiner der pH-Wert, desto mehr Oxonium-Ionen $\\text{H}_3\\text{O}^+$.' },
-        { ab: 5.6, text: 'Ein pH-Schritt bedeutet den Faktor 10: Bei pH 1 gibt es 100-mal so viele $\\text{H}_3\\text{O}^+$ wie bei pH 3.' },
-        { ab: 11.4, text: 'Basische Lösungen haben $\\text{pH} > 7$. Dort überwiegen die Hydroxid-Ionen $\\text{OH}^-$.' },
+        { ab: 0, text: 'Die pH-Skala geht von 0 bis 14. Sie sagt dir, wie sauer oder basisch eine Lösung ist.' },
+        { ab: 2, text: 'In der Mitte liegt die 7: neutral. Hier steht reines Wasser.' },
+        { ab: 4.2, text: 'Unter 7 ist eine Lösung sauer. Magensaft hat etwa $\\text{pH} = 1$.' },
+        { ab: 6.8, text: 'Über 7 ist eine Lösung basisch. Natronlauge hat etwa $\\text{pH} = 13$.' },
+        { ab: 10, text: 'Je weiter weg von der 7, desto stärker sauer oder basisch.' },
       ]}
     >
       {(t) => {
         const ph = bahn(t, PH_HALT);
-        const sx = (p: number) => 24 + (p / 14) * (W - 48);
-        const stoff = PH_STOFF.find(([p]) => Math.abs(p - ph) < 0.15)?.[1];
-        // Balken auf log-Skala: Höhe ∝ Exponent über 10⁻¹⁴
-        const hH = ((14 - ph) / 14) * 92, hO = (ph / 14) * 92;
-        const BY = 186;
+        const skala = sanft(fenster(t, 0, 1.6)), glas = sanft(fenster(t, 2, 2.8)), pfeile = sanft(fenster(t, 10, 11.4));
+        const stoff = PH_STOFF.find(([p]) => Math.abs(p - ph) < 0.15);
         return (
-          <div>
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`pH ${ph.toFixed(1)}`}>
-              {Array.from({ length: 140 }, (_, i) => (
-                <rect key={i} x={sx(i / 10)} y={14} width={(W - 48) / 140 + 0.6} height={16} fill={universal(i / 10)} />
-              ))}
-              {Array.from({ length: 15 }, (_, p) => (
-                <text key={p} x={sx(p)} y={44} fontSize={10} textAnchor="middle" fill={p === 7 ? C.text : C.leise}>{p}</text>
-              ))}
-              <text x={sx(1.5)} y={9} fontSize={10} textAnchor="middle" fill={C.rot}>sauer</text>
-              <text x={sx(7)} y={9} fontSize={10} textAnchor="middle" fill={C.leise}>neutral</text>
-              <text x={sx(12.5)} y={9} fontSize={10} textAnchor="middle" fill={C.blau}>basisch</text>
-              <path d={`M${sx(ph)},31l-6,-9h12z`} fill={C.text} />
-              <Becher x={36} y={70} b={92} h={110} fuell={0.72} farbe={universal(ph)} />
-              <text x={82} y={64} fontSize={12} textAnchor="middle" fill={C.text} opacity={stoff ? 1 : 0}>{stoff ?? ''}</text>
-              {/* Vergleich der Ionen auf logarithmischer Skala */}
-              <line x1={176} x2={W - 16} y1={BY} y2={BY} stroke={C.achse} />
-              <rect x={196} y={BY - hH} width={38} height={hH} rx={3} fill={C.rot} />
-              <rect x={262} y={BY - hO} width={38} height={hO} rx={3} fill={C.blau} />
-              <text x={215} y={BY - hH - 6} fontSize={12} textAnchor="middle" fill={C.rot}>H₃O⁺</text>
-              <text x={281} y={BY - hO - 6} fontSize={12} textAnchor="middle" fill={C.blau}>OH⁻</text>
-              <text x={W - 16} y={68} fontSize={9.5} textAnchor="end" fill={C.leise}>logarithmisch</text>
-            </svg>
-            <div className="flex justify-center gap-5 text-[15px] -mt-1 mb-1">
-              <K tex={`\\text{pH} = ${tz(ph.toFixed(1).replace('.', ','))}`} />
-              <K tex={`c(\\text{H}_3\\text{O}^+) = 10^{-${tz(ph.toFixed(1).replace('.', ','))}}\\ \\text{mol/l}`} className="text-[#E0533F]" />
-            </div>
-          </div>
+          <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`pH-Skala, Zeiger bei ${ph.toFixed(0)}`}>
+            {Array.from({ length: 140 }, (_, i) => (
+              <rect key={i} x={sx(i / 10)} y={26} width={(W - 48) / 140 + 0.6} height={20} fill={universal(i / 10)} opacity={skala * 140 > i ? 1 : 0} />
+            ))}
+            {Array.from({ length: 15 }, (_, p) => (
+              <text key={p} x={sx(p)} y={60} fontSize={11} textAnchor="middle" fill={C.text} opacity={skala * 14 >= p - 0.1 ? 1 : 0}>{p}</text>
+            ))}
+            <text x={sx(7)} y={16} fontSize={12} textAnchor="middle" fill={C.leise} opacity={glas}>neutral</text>
+            <text x={sx(2)} y={16} fontSize={12} textAnchor="middle" fill={C.rot} opacity={sanft(fenster(t, 4.2, 5))}>sauer</text>
+            <text x={sx(12)} y={16} fontSize={12} textAnchor="middle" fill={C.blau} opacity={sanft(fenster(t, 6.8, 7.8))}>basisch</text>
+            <g opacity={glas}>
+              <path d={`M${sx(ph)},64l-6,10h12z`} fill={C.text} />
+              <Becher x={124} y={92} b={92} h={98} fuell={0.72} farbe={universal(ph)} />
+              {stoff && <text x={228} y={138} fontSize={14} fontWeight={600} fill={C.text}>{stoff[1]}</text>}
+              {stoff && <text x={228} y={157} fontSize={13} fill={C.leise}>pH {stoff[0]}</text>}
+            </g>
+            <g opacity={pfeile} stroke={C.text} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d={`M${sx(6.4)},36H${lerp(sx(6.4), sx(0.8), pfeile)}m6,-5l-6,5l6,5`} />
+              <path d={`M${sx(7.6)},36H${lerp(sx(7.6), sx(13.2), pfeile)}m-6,-5l6,5l-6,5`} />
+            </g>
+          </svg>
         );
       }}
     </Buehne>
   );
 }
 
-// ───────────────────────────── 2 Natriumhydroxid löst sich
+// ───────────────────────────── Natriumhydroxid löst sich
 const GITTER = 4; // 4 × 4 Ionen
 const r2 = zufall(911);
 const IONEN = Array.from({ length: GITTER * GITTER }, (_, i) => {
@@ -88,7 +81,7 @@ const IONEN = Array.from({ length: GITTER * GITTER }, (_, i) => {
 });
 // außen zuerst lösen, innerhalb einer Schale zufällig
 const REIHE = IONEN.map((_, i) => i).sort((a, b) => IONEN[b].rand - IONEN[a].rand || IONEN[a].ph - IONEN[b].ph);
-const LOS = new Map(REIHE.map((i, k) => [i, 2.4 + k * 0.42]));
+const LOS = new Map(REIHE.map((i, k) => [i, 1.8 + k * 0.3]));
 
 export function NatronlaugeLoesen() {
   const W = 340, H = 200;
@@ -96,13 +89,13 @@ export function NatronlaugeLoesen() {
   return (
     <Buehne
       titel="Natriumhydroxid löst sich in Wasser"
-      dauer={14}
-      standbild={0.85}
+      dauer={14.5}
       schritte={[
-        { ab: 0, text: 'Festes Natriumhydroxid ist ein Ionenkristall aus Natrium-Ionen $\\text{Na}^+$ und Hydroxid-Ionen $\\text{OH}^-$.' },
-        { ab: 2.4, text: 'Wassermoleküle lösen die Ionen aus dem Gitter und umhüllen sie (Hydratation). Dabei wird es warm.' },
-        { ab: 6.5, text: 'Die Ionen sind jetzt frei beweglich: Die Lösung leitet den elektrischen Strom.' },
-        { ab: 10, text: '$\\text{NaOH}(s) \\rightarrow \\text{Na}^+(aq) + \\text{OH}^-(aq)$. Die Hydroxid-Ionen machen die Lösung basisch.' },
+        { ab: 0, text: 'Im festen Natriumhydroxid sitzen Natrium-Ionen $\\text{Na}^+$ und Hydroxid-Ionen $\\text{OH}^-$ fest nebeneinander.' },
+        { ab: 1.8, text: 'Wassermoleküle ziehen die Ionen nach und nach heraus und umhüllen sie. Das heißt Hydratation.' },
+        { ab: 7.9, text: 'Dabei wird viel Wärme frei. Das Lösen ist exotherm.' },
+        { ab: 10.6, text: 'Die Ionen können sich jetzt frei bewegen. Deshalb leitet die Lösung den Strom.' },
+        { ab: 12.8, text: 'Kurz als Gleichung: $\\text{NaOH}(s) \\rightarrow \\text{Na}^+(aq) + \\text{OH}^-(aq)$' },
       ]}
     >
       {(t) => {
@@ -116,8 +109,8 @@ export function NatronlaugeLoesen() {
           const zy = BY + 14 + io.zy * (BH - 28) + Math.cos(t * 1.1 + io.ph) * 5 * u;
           return { io, x: lerp(gx, zx, u), y: lerp(gy, zy, u), u };
         });
-        const anteil = frei / IONEN.length;
-        const temp = 20 + 18 * anteil;
+        const waerme = sanft(fenster(t, 7.9, 10.2)), strom = sanft(fenster(t, 10.6, 11.8));
+        const temp = 20 + 18 * waerme;
         return (
           <div>
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${frei} von 16 Ionen gelöst`}>
@@ -132,17 +125,17 @@ export function NatronlaugeLoesen() {
                   <text x={x} y={y + 3} fontSize={io.na ? 7.5 : 7} textAnchor="middle" fill="#fff" fontWeight={700}>{io.na ? '+' : '−'}</text>
                 </g>
               ))}
-              {/* Thermometer */}
-              <g>
+              {/* Thermometer: erst, wenn es um die Wärme geht */}
+              <g opacity={sanft(fenster(t, 7.9, 8.5))}>
                 <rect x={252} y={34} width={10} height={110} rx={5} fill="none" stroke={C.achse} strokeWidth={1.4} />
                 <rect x={254.5} y={34 + 110 - (temp - 10) * 3} width={5} height={(temp - 10) * 3} rx={2.5} fill={C.rot} />
                 <circle cx={257} cy={150} r={8} fill={C.rot} />
                 <text x={257} y={24} fontSize={11} textAnchor="middle" fill={C.text}>{Math.round(temp)} °C</text>
               </g>
               {/* Lampe als Leitfähigkeitsprüfer */}
-              <g transform="translate(305,60)">
-                <circle r={16 + 10 * anteil} fill={C.gelb} opacity={0.25 * anteil} />
-                <circle r={12} fill={anteil > 0.05 ? C.gelb : C.grund} stroke={C.achse} strokeWidth={1.4} opacity={0.3 + 0.7 * anteil} />
+              <g transform="translate(305,60)" opacity={sanft(fenster(t, 10.6, 11.1))}>
+                <circle r={16 + 10 * strom} fill={C.gelb} opacity={0.25 * strom} />
+                <circle r={12} fill={strom > 0.05 ? C.gelb : C.grund} stroke={C.achse} strokeWidth={1.4} opacity={0.3 + 0.7 * strom} />
                 <rect x={-6} y={12} width={12} height={9} fill={C.leise} />
                 <text y={44} fontSize={10.5} textAnchor="middle" fill={C.leise}>Strom</text>
               </g>
@@ -159,7 +152,7 @@ export function NatronlaugeLoesen() {
   );
 }
 
-// ───────────────────────────── 3 Neutralisation
+// ───────────────────────────── Neutralisation
 const SAEURE = 12; // H₃O⁺ in der Salzsäure
 const LAUGE = 15; // OH⁻ aus der Bürette, die letzten 3 bleiben übrig
 const r3 = zufall(207);
@@ -179,13 +172,13 @@ export function Neutralisation() {
     <Buehne
       titel="Neutralisation: Salzsäure + Natronlauge"
       dauer={16}
-      standbild={0.4}
       schritte={[
-        { ab: 0, text: 'In Salzsäure gibt es Oxonium-Ionen $\\text{H}_3\\text{O}^+$ und Chlorid-Ionen $\\text{Cl}^-$: Die Lösung ist sauer.' },
-        { ab: 1.6, text: 'Natronlauge tropft dazu. Jedes $\\text{OH}^-$ nimmt einem $\\text{H}_3\\text{O}^+$ ein Proton ab: $\\text{H}_3\\text{O}^+ + \\text{OH}^- \\rightarrow 2\\,\\text{H}_2\\text{O}$.' },
-        { ab: 5.5, text: 'Es ist ein Protonenübergang. Dabei wird Wärme frei, und die Leitfähigkeit sinkt: Die schnellen $\\text{H}_3\\text{O}^+$ verschwinden.' },
-        { ab: START_OH[SAEURE - 1] + FLUG, text: 'Neutralpunkt: Alle $\\text{H}_3\\text{O}^+$ sind verbraucht, $\\text{pH} = 7$. Übrig bleibt Kochsalzlösung $\\text{Na}^+ + \\text{Cl}^-$.' },
-        { ab: 11.6, text: 'Mehr Natronlauge: Jetzt bleiben $\\text{OH}^-$ übrig, die Lösung wird basisch und leitet wieder besser.' },
+        { ab: 0, text: 'Salzsäure ist sauer: Sie enthält viele Oxonium-Ionen $\\text{H}_3\\text{O}^+$ (rot).' },
+        { ab: 1.5, text: 'Natronlauge tropft dazu. Jedes $\\text{OH}^-$ (blau) reagiert mit einem $\\text{H}_3\\text{O}^+$ zu Wasser.' },
+        { ab: 4.4, text: 'Dabei wird Wärme frei: Die Temperatur steigt.' },
+        { ab: 6.6, text: 'Die Leitfähigkeit sinkt, denn die schnellen $\\text{H}_3\\text{O}^+$ verschwinden.' },
+        { ab: 9.25, text: 'Neutralpunkt: Alle $\\text{H}_3\\text{O}^+$ sind verbraucht, $\\text{pH} = 7$. Übrig bleiben $\\text{Na}^+$ und $\\text{Cl}^-$.' },
+        { ab: 11.4, text: 'Kommt noch mehr Natronlauge dazu, bleiben $\\text{OH}^-$ übrig. Die Lösung wird basisch.' },
       ]}
     >
       {(t) => {
@@ -240,11 +233,15 @@ export function Neutralisation() {
               <g fontSize={11} fill={C.text}>
                 <text x={236} y={52}>pH</text>
                 <text x={236} y={76} fontSize={22} fontWeight={600} fill={ph < 6.9 ? C.rot : ph > 7.1 ? C.blau : C.lila}>{ph.toFixed(1).replace('.', ',')}</text>
+                <g opacity={sanft(fenster(t, 4.4, 5))}>
                 <text x={236} y={108}>Temperatur</text>
                 <text x={236} y={126} fontSize={15} fontWeight={600}>{temp.toFixed(1).replace('.', ',')} °C</text>
+                </g>
+                <g opacity={sanft(fenster(t, 6.6, 7.2))}>
                 <text x={236} y={156}>Leitfähigkeit</text>
                 <rect x={236} y={164} width={92} height={10} rx={5} fill={C.gitter} />
                 <rect x={236} y={164} width={92 * Math.min(1, leit / leitMax)} height={10} rx={5} fill={C.gelb} />
+                </g>
               </g>
             </svg>
             <div className="flex justify-center flex-wrap gap-x-4 gap-y-1 text-[13px] text-[#55595f] -mt-1 mb-1">

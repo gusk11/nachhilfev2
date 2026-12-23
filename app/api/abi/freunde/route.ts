@@ -7,12 +7,14 @@ export async function GET() {
   const s = await aktuellerSpieler();
   if (!s) return NextResponse.json({ fehler: 'nicht angemeldet' }, { status: 401 });
   const liste = await lw()`
-    select p.id::int as id, p.name, p.sums, p.deko, p.id = ${s.id} as ich
+    select p.id::int as id, p.name, p.deko,
+           -- gesammelte Sums: Was in Kisten ausgegeben wurde, zählt weiter mit
+           p.sums + coalesce((select -sum(b.betrag) from lw_buchung b where b.spieler_id = p.id and b.schluessel like 'kiste:%'), 0)::int as sums, p.id = ${s.id} as ich
     from lw_spieler p
     where p.id = ${s.id}
        or p.id in (select freund_id from lw_freund where spieler_id = ${s.id})
        or p.id in (select spieler_id from lw_freund where freund_id = ${s.id})
-    order by p.sums desc, p.name`;
+    order by sums desc, p.name`;
   return NextResponse.json({ code: s.freundes_code, liste });
 }
 

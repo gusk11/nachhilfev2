@@ -54,6 +54,18 @@ export async function sitzungStarten(spielerId: number) {
   (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', expires: ablauf });
 }
 
+/** Eigenes Konto ohne Anmeldung. Die zufällige PIN kennt niemand, der Stand hängt also am Cookie dieses Browsers. */
+export async function gastAnlegen() {
+  for (;;) {
+    const name = `Gast ${randomInt(100000, 1000000)}`;
+    const [neu] = await lw()<{ id: number }[]>`
+      insert into lw_spieler (name, name_key, pin_hash, freundes_code)
+      values (${name}, ${nameKey(name)}, ${await pinHash(randomBytes(32).toString('hex'))}, ${await neuerFreundesCode(name)})
+      on conflict (name_key) do nothing returning id::int as id`;
+    if (neu) return sitzungStarten(neu.id);
+  }
+}
+
 export async function sitzungBeenden() {
   const c = await cookies();
   const t = c.get(COOKIE)?.value;

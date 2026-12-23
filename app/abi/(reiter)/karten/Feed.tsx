@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { MascotSay, mascot } from '@/app/components/Mascot';
-import { Tex } from '@/app/components/lernpfad/Aufgaben';
+import { Bilder, Tex } from '@/app/components/lernpfad/Aufgaben';
 import { Werbung } from '@/app/components/lernwelt/Teile';
 import { Lernzeit } from '@/app/components/lernwelt/Lernzeit';
 import { FAECHER, PFADE } from '@/lib/lernwelt/themen';
+import type { Karte } from '@/lib/lernwelt/karten/typen';
 import { previews, type CardState, type Grade } from '@/lib/srs';
 
-type K = { id: string; pfad: string; station: string; vorne: string; hinten: string; fsrs: CardState | null };
+type K = Karte & { fsrs: CardState | null };
 const NOTEN: [Grade, string, string][] = [
   [1, 'Nochmal', 'border-[#c44] text-[#b23a2a]'],
   [2, 'Schwer', 'border-[#c4862a] text-[#8a5a12]'],
@@ -107,13 +108,15 @@ export function Feed() {
           {!k.fsrs && <span className="ml-2 text-[#a3701d]">neu</span>}
         </div>
         <div className="flex-1 grid place-items-center text-center py-4">
-          <div>
-            <div className="text-xl leading-snug" style={{ fontFamily: 'var(--f-head)' }}>
+          <div className="w-full min-w-0">
+            <div className="text-xl leading-snug whitespace-pre-line" style={{ fontFamily: 'var(--f-head)' }}>
               <Tex text={k.vorne} />
             </div>
+            {k.bild && !um && <Bilder bild={k.bild} className="mt-5" />}
             {um && (
-              <div className="mt-5 pt-5 border-t border-[var(--line)] text-[17px] leading-relaxed">
+              <div className="mt-5 pt-5 border-t border-[var(--line)] text-[16px] leading-relaxed whitespace-pre-line">
                 <Tex text={k.hinten} />
+                {k.bildHinten && <Bilder bild={k.bildHinten} className="mt-4" />}
               </div>
             )}
           </div>

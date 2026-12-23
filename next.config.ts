@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Der Entwickler-Knopf unten links verdeckt sonst den Reiter „Start“ der Lernwelt
+  devIndicators: false,
   // LearnSum-Inhalte (content/learnsome/**) werden zur Laufzeit gelesen, also mitliefern
   outputFileTracingIncludes: {
     '/api/learnsome': ['./content/learnsome/**/*'],

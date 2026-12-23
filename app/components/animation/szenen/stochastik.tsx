@@ -44,7 +44,6 @@ export function GaltonBrett({ variante = 'bunt' }: { variante?: 'bunt' | 'konfet
     <Buehne
       titel="Galton-Brett und Binomialverteilung"
       dauer={dauer}
-      standbild={0.85}
       schritte={[
         { ab: 0, text: 'Jede Kugel trifft auf 8 Nägel und fällt jeweils mit $p=0{,}5$ nach links oder rechts.' },
         { ab: 4, text: 'Die Anzahl $k$ der Rechts-Sprünge bestimmt das Fach: $0$ bis $8$.' },
@@ -134,7 +133,6 @@ export function GrosseZahlen() {
     <Buehne
       titel="Gesetz der großen Zahlen"
       dauer={dauer}
-      standbild={0.85}
       schritte={[
         { ab: 0, text: 'Ein Würfel wird immer wieder geworfen. Gezählt wird, wie oft eine Sechs fällt.' },
         { ab: 2, text: 'Am Anfang schwankt die relative Häufigkeit $h$ stark: Nach 10 Würfen ist $h=0{,}4$.' },
@@ -203,7 +201,6 @@ export function BinomialSigma() {
     <Buehne
       titel="Binomialverteilung und σ-Regeln"
       dauer={dauer}
-      standbild={0.9}
       schritte={[
         { ab: 0, text: '$X \\sim B(n;\\,0{,}3)$. Erwartungswert $\\mu = n\\cdot p$, Standardabweichung $\\sigma=\\sqrt{n\\cdot p\\cdot(1-p)}$.' },
         { ab: 2.5, text: 'Wächst $n$, wandert $\\mu$ nach rechts. Die Verteilung wird breiter und flacher.' },

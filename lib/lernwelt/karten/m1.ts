@@ -7,7 +7,7 @@ const k = (id: string, station: string, vorne: string, hinten: string, lk?: bool
 
 export const KARTEN_M1: Karte[] = [
   k('01', 'grenzwerte', t`$\lim\limits_{x \to \infty} \frac{1}{x} = \;?$`, t`$0$`),
-  k('02', 'grenzwerte', t`Grenzwert für $x \to \infty$ bei gebrochenrationalen Funktionen mit gleichem Zählergrad und Nennergrad?`, 'Quotient der Leitkoeffizienten, z. B. $\\frac{3x^2 - 1}{x^2 + 2} \\to 3$'),
+  k('02', 'grenzwerte-brueche', t`Grenzwert für $x \to \infty$ bei gebrochenrationalen Funktionen mit gleichem Zählergrad und Nennergrad?`, 'Quotient der Leitkoeffizienten, z. B. $\\frac{3x^2 - 1}{x^2 + 2} \\to 3$'),
   k('03', 'grenzwerte', t`Was entscheidet über das Verhalten einer ganzrationalen Funktion für $x \to \pm\infty$?`, 'der Summand mit dem höchsten Exponenten (Grad und Vorzeichen des Leitkoeffizienten)'),
   k('04', 'stetigkeit', t`Wann ist $f$ an der Stelle $x_0$ stetig?`, t`Beide einseitigen Grenzwerte existieren und stimmen mit $f(x_0)$ überein.`),
   k('05', 'stetigkeit', t`Ist $f(x) = |x|$ bei $0$ differenzierbar?`, 'Nein. Stetig, aber mit Knick: Links ist die Steigung −1, rechts +1.', true),

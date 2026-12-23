@@ -8,15 +8,18 @@ Bausteine: `app/components/animation/Zeit.tsx` (Bühne, Zeitsteuerung) und `Raum
 ## Allgemein
 1. **Jede Animation erzählt in Schritten.** Unter dem Bild steht immer der aktuelle Schritt in einem Satz (nummeriert). Text und Bild wechseln gleichzeitig.
 2. **Eine Bewegung zur Zeit.** Was sich gerade bewegt, ist das, worüber der Satz spricht. Alles andere steht still.
-3. **Schleife mit Pause am Ende.** Das Ergebnis bleibt mindestens 2,5 s stehen, bevor es von vorn beginnt.
-4. **Abspielleiste.** Pausieren und Zurückspulen gehen immer, Ziehen am Bild dreht in 3D.
-5. **Weniger Bewegung:** Bei `prefers-reduced-motion` erscheint ein aussagekräftiges Standbild (`standbild`), das Abspielen ist dann eine bewusste Entscheidung.
+3. **Weiterklicken statt Schleife.** Jeder Schritt läuft einmal und hält kurz vor dem nächsten `ab` an. Das angehaltene Bild muss zum Satz passen, Bewegung also vorher abschließen.
+4. **Zurück, Nochmal, Weiter.** „Weiter“ wird erst frei, wenn der Schritt gelaufen ist, „Zurück“ geht immer. Ziehen am Bild dreht in 3D.
+5. **Weniger Bewegung:** Bei `prefers-reduced-motion` springt jeder Schritt direkt zu seinem Endbild.
 6. **Nur sichtbare Animationen laufen** (IntersectionObserver), damit das Handy nicht heiß wird.
 7. **Koordinaten und Formeln brechen nie um**, z. B. P(3|−1|4) bleibt zusammen.
 8a. **Formeln in LaTeX.** Schritt-Texte schreiben Formeln in `$…$`, die Bühne setzt sie mit KaTeX. Messwerte unter dem Bild laufen über `<K tex=…/>`, Zahlen über `tz()` (Dezimalkomma `{,}`, echtes Minus). Vektoren als Spalten (`smallmatrix`), Punkte als P(3 | −1 | 4). Nur Beschriftungen *im* SVG bleiben einfache Schrift.
     *Gefunden:* Ableitungsstriche (f') brechen einfache Anführungszeichen im Code. `tz` darf nur auf Zahlen angewandt werden, sonst wird `\,` zerstört.
 8b. **Breitenprüfung automatisch:** `breite.js` spult jede Animation in 0,5-s-Schritten durch und meldet jede Formel, die aus der Karte ragt.
 8. **Beschriftungen bleiben im Bild** und überdecken sich nicht. Labels haben einen Rand in der Hintergrundfarbe.
+
+8c. **Was zusammengehört, hat von Anfang an dieselbe Farbe**, z. B. Seite a und Quadrat a². Beschriftungen stehen außen, nicht gedrängt in kleinen Flächen; bei kleinen Figuren erst nah heran, dann herauszoomen.
+8d. **Lieber ruhig als schnell.** Eine Bewegung dauert etwa 1 bis 2 s.
 
 ## Farben haben eine Bedeutung (in allen Stilen gleich)
 | Farbe | Bedeutung |
@@ -53,6 +56,11 @@ Bausteine: `app/components/animation/Zeit.tsx` (Bühne, Zeitsteuerung) und `Raum
 19. **Theorie über die Stichprobe legen.** Die erwartete Verteilung kommt am Ende gestrichelt dazu, damit der Vergleich sichtbar wird.
 20. **Alles passt ins Bild:** Stapelhöhe aus der erwarteten Höchstzahl mit 30 % Reserve berechnen.
 
+## Zahlen vergleichen (Balken)
+25. **„10-mal so viel“ wird gezeigt, nicht nur geschrieben.** Reihenfolge: kleiner Balken, dann wächst der große, die Zahl kommt zuletzt.
+26. **Längen sind immer maßstäblich**, alle Balken im Bild haben denselben Maßstab. Reicht der Platz nicht, sichtbar herauszoomen (eigener Schritt), nie die Achse abschneiden.
+27. **Bis etwa Faktor 100 Balken**, ab etwa 1000 herauszoomen oder Punktfelder. Kein Balken, wenn die Zahl nur nebenbei vorkommt. Vorbild: `ph-zehn` in `szenen/vergleich.tsx`.
+
 ## Leistung und Zeitablauf
 21. **Ein Bild höchstens 16 ms Rechenzeit.** Gemessen mit `window.__animZeit(t)`.
     *Gefunden:* Das Bodengitter als 200 Einzellinien mit Verdeckungsprüfung kostete 15 ms. Ein einziger Pfad ganz hinten braucht unter 5 ms.
@@ -74,3 +82,17 @@ Gustav: „heller Stil, aber Farben und Smoothness von 3Blue1Brown“. Keine Ein
 
 ## Entschieden (früher)
 - 3D-Stil: **Tiefe** – abgelöst durch `b3`, das die Tiefenwirkung übernimmt.
+
+## Aufbau einer Animation (von Gustav freigegeben am 23.12.2026)
+Grundlage: zwei Videos zur Titrationskurve in Einzelbildern angesehen (Aufbau, nicht Gestaltung) und Gustavs Rückmeldungen zu den ersten vier Szenen.
+
+A1. **Einstieg mit einer Frage**, die das Bild am Ende beantwortet („Warum springt der pH-Wert so plötzlich?“).
+A2. **Fester Platz für alles, so wenig wie möglich.** Ein Graph oder eine Zahl kommt nur dazu, wenn der Gedanke ohne nicht klar wird. Dann: Vorgang (Glas, Zelle, Figur) auf der einen Seite, Graph oder Zahl auf der anderen. Beides bleibt die ganze Zeit an seinem Platz.
+A3. **Der Graph entsteht mit dem Vorgang**, Stück für Stück. Nie die fertige Kurve zuerst zeigen.
+A4. **Der aktuelle Abschnitt ist hinterlegt**, der Rest bleibt ruhig.
+A5. **Je Abschnitt dieselbe Reihenfolge:** sehen, was passiert → warum (Teilchen oder Figur) → Formel → Name des Fachbegriffs.
+A6. **Formeln entstehen aus dem Bild**, neben dem Bild und Zeile für Zeile. Das Bild verschwindet dafür nicht.
+A7. **Besondere Punkte bleiben stehen** (Punkt mit kurzem Namen), sobald sie erklärt sind.
+A8. **Vorwissen gehört in die Station**, nicht in die Animation. Höchstens ein Satz zur Erinnerung.
+A9. **Schluss: das ganze Bild mit den wichtigen Namen.** Merksatz nur aus `MERKSAETZE.md`. Vergleich mit einem zweiten Fall nur blass dahinter.
+A10. **So viele Schritte, wie der Vorgang braucht** (meist 4 bis 7), je Schritt ein kurzer Satz.

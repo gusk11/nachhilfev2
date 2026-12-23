@@ -29,9 +29,10 @@ Stand 23.12.2026, Antworten von Gustav auf die Rückfragen. Eigenes Unterprojekt
 - Quellen- und Prüfregeln: `castor/QUELLEN.md` (Q1–Q5, A1–A8): Fakten selbst formulieren, keine Lehrplantexte wörtlich.
 
 ## Offen
-- Name: Arbeitsname „LearnSum Abi“. Domain offen.
+- Name: die ganze Plattform heißt „LearnSum“. Spruch vorerst „Endlich macht’s Klick.“ (Platzhalter, `lib/lernwelt/marke.ts`). Domain offen.
 
 ## Anmeldung (Stand Gerüst)
+- **Vorerst aus** (Gustav, 23.12.2026): „Los geht’s“ legt je Browser ein Gastkonto an, der Stand hängt am Cookie. Wieder einschalten: `MIT_ANMELDUNG` in `lib/lernwelt/marke.ts`.
 - Name + 4-stellige PIN. PIN nur als scrypt-Hash, Sitzung als zufälliges Token im Cookie `lw_sitzung` (180 Tage), in der DB nur als SHA-256.
 - Neuer Name: erst Rückfrage „Konto anlegen?“, damit Tippfehler kein zweites Konto erzeugen.
 - 5 falsche PINs → 15 Minuten Sperre für diesen Namen. Bekannte Schwäche: Fremde können so einen Namen kurz sperren. Später ggf. zusätzlich pro IP begrenzen.
@@ -46,4 +47,4 @@ Stand 23.12.2026, Antworten von Gustav auf die Rückfragen. Eigenes Unterprojekt
 - Einmalig bleiben: Station geschafft +5, mit 100 % +3, Item am Pfadende.
 
 ## Startseite `/abi/heute`
-Großer Sumi mit angezogenen Items (aus `lw_inventar`, Auswahl in `lw_spieler.deko`), Begrüßung, Motivationssatz je nach Lernstand, Tagesbalken (Sums aus Lernzeit), Weiter lernen, fällige Karten, Tage bis zum Abi, Aufgabe des Tages, Tipp des Tages, dezenter Nachhilfe-Hinweis.
+Großer Sumi mit angezogenen Items (aus `lw_inventar`, Auswahl in `lw_spieler.deko`), Begrüßung, Motivationssatz je nach Lernstand, Tagesbalken (Sums aus Lernzeit), Weiter lernen, fällige Karten, Tage bis zum Abi, Aufgabe des Tages, dezenter Nachhilfe-Hinweis.

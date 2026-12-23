@@ -18,14 +18,12 @@ export default async function Pfad({ params }: { params: Promise<{ pfad: string 
   const alle = pfadeFuer(def!.fach, kurs);
   const ab = alle.findIndex((x) => x.id === p.id);
   const naechster = p.item ? null : alle.slice(ab + 1).find((x) => x.item && x.stufe === p.stufe) ?? null;
-  const [hat] = p.item ? await lw()`select 1 from lw_inventar where spieler_id = ${s.id} and item = ${p.item}` : [];
   return (
     <PfadSeite
       pfad={{ id: p.id, titel: p.titel, stufe: p.stufe, item: p.item, stationen: p.stationen }}
       naechster={naechster ? { titel: naechster.titel, item: naechster.item! } : null}
       kurs={kurs}
       stand={stand}
-      itemDa={!!hat}
       name={s.name}
     />
   );

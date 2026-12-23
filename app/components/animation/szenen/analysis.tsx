@@ -25,7 +25,6 @@ export function SekanteTangente() {
     <Buehne
       titel="Von der Sekante zur Tangente"
       dauer={12}
-      standbild={0.8}
       schritte={[
         { ab: 0, text: 'Die Sekante durch $P(1\\,|\\,0{,}5)$ und $Q(1+h\\,|\\,f(1+h))$ hat die Steigung $\\frac{f(1+h)-f(1)}{h}$.' },
         { ab: 2.5, text: '$Q$ rückt an $P$ heran: $h$ wird kleiner, die Sekante dreht sich.' },
@@ -72,7 +71,6 @@ export function AbleitungEntsteht() {
     <Buehne
       titel="So entsteht der Graph von f′"
       dauer={dauer}
-      standbild={0.43}
       schritte={[
         { ab: 0, text: 'Ein Punkt fährt über den Graphen von $f$. Die Tangente zeigt die Steigung.' },
         { ab: 0.6, text: '$f$ steigt: Die Steigung ist positiv, $f\'$ liegt über der $x$-Achse.' },
@@ -128,7 +126,6 @@ export function RiemannSummen() {
     <Buehne
       titel="Ober- und Untersumme"
       dauer={13}
-      standbild={0.9}
       schritte={[
         { ab: 0, text: 'Die Fläche unter $f$ auf $[0;\\,3]$ wird mit Rechtecken angenähert: unten Untersumme, oben Obersumme.' },
         { ab: 2.5, text: 'Mehr und schmalere Rechtecke: Der Unterschied (gold) wird kleiner.' },
@@ -176,7 +173,6 @@ export function Integralfunktion() {
     <Buehne
       titel="Die Integralfunktion zählt Fläche"
       dauer={14}
-      standbild={0.55}
       schritte={[
         { ab: 0, text: '$I(x)=\\int_0^x f(t)\\,\\mathrm dt$ mit $f(t)=1{,}5\\cos t$: Die Fläche von $0$ bis $x$ wird mitgezählt.' },
         { ab: 0.6, text: 'Fläche über der Achse zählt positiv: $I$ wächst.' },

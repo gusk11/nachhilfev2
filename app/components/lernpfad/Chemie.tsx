@@ -2,6 +2,8 @@
 
 // Chemie-Darstellungen für Lernpfade: Becher mit Bürette und Protonenübergang.
 
+import { universal } from '@/lib/lernwelt/chemie';
+
 export type BecherProps = {
   /** Farbe der Lösung (z. B. Indikatorfarbe) */
   farbe: string;
@@ -17,9 +19,11 @@ export type BecherProps = {
   niederschlag?: string;
   /** Gasblasen */
   blasen?: boolean;
+  /** schmaler Ausschnitt für mehrere Gläser nebeneinander, Wert über dem Glas */
+  schmal?: boolean;
 };
 
-export function Becher({ farbe, fuellung = 0.55, label, wert, buerette, niederschlag, blasen }: BecherProps) {
+export function Becher({ farbe, fuellung = 0.55, label, wert, buerette, niederschlag, blasen, schmal }: BecherProps) {
   const B = 340;
   const H = buerette ? 300 : 210;
   const by = buerette ? 120 : 30; // Oberkante Becher
@@ -27,8 +31,8 @@ export function Becher({ farbe, fuellung = 0.55, label, wert, buerette, niedersc
   const bx = 115;
   const bw = 110;
   const fy = by + bh - 8 - (bh - 16) * fuellung;
-  return (
-    <svg viewBox={`0 0 ${B} ${H}`} className="w-full max-w-[340px] mx-auto block" role="img" aria-label={label ?? 'Becherglas'}>
+  const bild = (
+    <svg viewBox={schmal ? `95 0 150 ${by + bh + 6}` : `0 0 ${B} ${H}`} className="w-full max-w-[340px] mx-auto block" role="img" aria-label={label ?? 'Becherglas'}>
       {buerette && (
         <g>
           <rect x={B / 2 - 9} y={6} width={18} height={96} rx={4} fill="#f6f7f7" stroke="#9aa3a6" strokeWidth={2} />
@@ -63,7 +67,12 @@ export function Becher({ farbe, fuellung = 0.55, label, wert, buerette, niedersc
           [0, 1, 2, 3, 4].map((i) => <circle key={i} cx={bx + 25 + i * 15} cy={by + bh - 12} r={3 + (i % 2)} fill="none" stroke="#fff" strokeWidth={1.5} className="ch-blase" style={{ animationDelay: `-${i * 0.35}s` }} />)}
       </g>
       <path d={`M${bx} ${by - 4} L${bx + 4} ${by} L${bx + 4} ${by + bh - 10} Q${bx + 4} ${by + bh} ${bx + 14} ${by + bh} L${bx + bw - 14} ${by + bh} Q${bx + bw - 4} ${by + bh} ${bx + bw - 4} ${by + bh - 10} L${bx + bw - 4} ${by}`} fill="none" stroke="#7d8a8f" strokeWidth={3} strokeLinejoin="round" />
-      {wert && (
+      {wert && schmal && (
+        <text x={B / 2} y={18} fontSize={17} fontWeight={700} fill="#16323d" textAnchor="middle">
+          {wert}
+        </text>
+      )}
+      {wert && !schmal && (
         <g>
           <rect x={bx + bw + 14} y={by + 20} width={86} height={34} rx={10} fill="#16323d" />
           <text x={bx + bw + 57} y={by + 42} fontSize={15} fontWeight={700} fill="#fff" textAnchor="middle">
@@ -71,12 +80,19 @@ export function Becher({ farbe, fuellung = 0.55, label, wert, buerette, niedersc
           </text>
         </g>
       )}
-      {label && (
+      {label && !schmal && (
         <text x={B / 2} y={H - 6} fontSize={13} fill="#5f5f5c" textAnchor="middle">
           {label}
         </text>
       )}
     </svg>
+  );
+  if (!schmal) return bild;
+  return (
+    <figure className="min-w-0">
+      {bild}
+      {label && <figcaption className="mt-1 text-center text-[12px] sm:text-sm leading-tight text-[#5f5f5c] break-words hyphens-auto">{label}</figcaption>}
+    </figure>
   );
 }
 
@@ -122,6 +138,51 @@ export function Protolyse({ saeure, base, saeureNach, baseNach, gleichgewicht }:
       <div className="mt-2 text-center text-[17px] font-semibold">
         {saeure} + {base} {gleichgewicht ? '⇌' : '→'} {saeureNach} + {baseNach}
       </div>
+    </div>
+  );
+}
+
+/** pH-Skala als Streifen, mit markierten Werten */
+export function PhStreifen({ marken = [], stumm = false }: { marken?: { ph: number; text: string }[]; /** ohne sauer/neutral/basisch, als Frage */ stumm?: boolean }) {
+  const x = (p: number) => 20 + (p / 14) * 300;
+  return (
+    <svg viewBox={`0 ${marken.length ? 0 : 26} 340 ${marken.length ? 100 : 74}`} className="w-full max-w-[420px] mx-auto block" role="img" aria-label={`pH-Skala von 0 bis 14${marken.map((m) => `, ${m.text} bei pH ${m.ph}`).join('')}`}>
+      {Array.from({ length: 15 }, (_, p) => (
+        <g key={p}>
+          <rect x={x(p) - 10.8} y={32} width={21.6} height={24} fill={universal(p)} />
+          <text x={x(p)} y={71} fontSize={11} textAnchor="middle" fill="#161719">{p}</text>
+        </g>
+      ))}
+      {!stumm && [[3, 'sauer'], [7, 'neutral'], [11, 'basisch']].map(([p, n]) => (
+        <text key={n} x={x(p as number)} y={91} fontSize={13} fontWeight={600} textAnchor="middle" fill="#5f5f5c">{n}</text>
+      ))}
+      {marken.map((m) => (
+        <g key={m.ph}>
+          <path d={`M${x(m.ph)} 30l-5-8h10z`} fill="#161719" />
+          <text x={x(m.ph)} y={16} fontSize={13} fontWeight={700} textAnchor="middle" fill="#161719">{m.text}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+type IonProps = { text: string; ladung: number; anzahl: number };
+export type IonenProps = { kation: IonProps; anion: IonProps; formel: string };
+/** Ladungsausgleich zum Sehen: Ein Ion ist so breit wie seine Ladung. Passt die Formel, sind beide Reihen gleich lang. */
+export function Ionen({ kation, anion, formel }: IonenProps) {
+  const breite = Math.max(kation.ladung * kation.anzahl, anion.ladung * anion.anzahl);
+  return (
+    <div className="flex items-center gap-3 text-[13px] font-semibold" role="img" aria-label={`${formel}: ${kation.anzahl} mal ${kation.text}, ${anion.anzahl} mal ${anion.text}`}>
+      <div className="flex-1 min-w-0 grid gap-1">
+        {[kation, anion].map((ion, z) => (
+          <div key={z} className="flex gap-1">
+            {Array.from({ length: ion.anzahl }, (_, i) => (
+              <span key={i} className={`h-8 grid place-items-center rounded-lg text-[14px] ${z ? 'bg-[#1a7f9e]' : 'bg-[#8E5FC0]'}`} style={{ width: `${(ion.ladung / breite) * 100}%`, color: '#fff' }}>{ion.text}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+      <span className="w-24 shrink-0 text-[16px] text-[var(--ink)]">{formel}</span>
     </div>
   );
 }

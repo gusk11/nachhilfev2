@@ -1,8 +1,16 @@
 import { redirect } from 'next/navigation';
-import { aktuellerSpieler } from '@/lib/lernwelt/auth';
+import { aktuellerSpieler, gastAnlegen } from '@/lib/lernwelt/auth';
+import { MIT_ANMELDUNG, SPRUCH } from '@/lib/lernwelt/marke';
 import { Mascot } from '@/app/components/Mascot';
 import { Werbung } from '@/app/components/lernwelt/Teile';
 import { Anmeldung } from './Anmeldung';
+
+async function loslegen() {
+  'use server';
+  if (MIT_ANMELDUNG) return;
+  if (!(await aktuellerSpieler())) await gastAnlegen();
+  redirect('/abi/start');
+}
 
 export default async function AbiStart() {
   const s = await aktuellerSpieler();
@@ -12,11 +20,17 @@ export default async function AbiStart() {
       <div className="flex flex-col items-center text-center pt-6">
         <Mascot size={110} expression="joy" />
         <h1 className="text-3xl mt-3" style={{ fontFamily: 'var(--f-head)' }}>
-          LearnSum Abi
+          LearnSum
         </h1>
-        <p className="text-[var(--muted)] mt-1">Mathe und Chemie fürs Abi in Sachsen. Kostenlos. Mit Sumi.</p>
+        <p className="text-[var(--muted)] mt-1">{SPRUCH}</p>
       </div>
-      <Anmeldung />
+      {MIT_ANMELDUNG ? (
+        <Anmeldung />
+      ) : (
+        <form action={loslegen} className="grid">
+          <button className="okto-dark py-3 rounded-xl font-medium">Los geht’s</button>
+        </form>
+      )}
       <Werbung />
     </main>
   );

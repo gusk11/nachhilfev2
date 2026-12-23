@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { SPRUCH } from '@/lib/lernwelt/marke';
 
 export const metadata: Metadata = {
-  title: 'LearnSum Abi – Mathe und Chemie fürs Abi in Sachsen',
-  description: 'Kostenlos lernen fürs Abi in Sachsen: Lernpfade, Abi-Aufgaben und Karteikarten in Mathe und Chemie, mit Sumi.',
+  title: 'LearnSum',
+  description: SPRUCH,
 };
 
 export default function AbiLayout({ children }: { children: React.ReactNode }) {

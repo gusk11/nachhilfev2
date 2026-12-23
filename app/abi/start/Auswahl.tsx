@@ -1,5 +1,6 @@
 'use client';
 
+import { rufname } from '@/lib/lernwelt/marke';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MascotSay } from '@/app/components/Mascot';
@@ -31,7 +32,7 @@ export function Auswahl({ name, jahr, faecher }: { name: string; jahr: number | 
   return (
     <main className="max-w-md mx-auto p-5 flex flex-col gap-5">
       <MascotSay expression="curious" size={56}>
-        Hi {name}! Zwei kurze Fragen, dann passe ich alles an dich an.
+        Hi{rufname(name) && ` ${rufname(name)}`}! Zwei kurze Fragen, dann passe ich alles an dich an.
       </MascotSay>
       <section className="bg-white border border-[var(--line)] rounded-2xl p-5">
         <div className="font-semibold mb-3">Wann schreibst du Abi?</div>

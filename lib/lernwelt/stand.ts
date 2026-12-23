@@ -5,7 +5,7 @@ import { sichtbar } from './zugang';
 import { NEW_PER_DAY, type CardState } from '@/lib/srs';
 
 /** Pfade, zu denen es schon Inhalte gibt (muss zu lib/lernwelt/inhalte/index.ts passen). */
-export const MIT_INHALT = ['m1', 'c5'];
+export const MIT_INHALT = ['m1', 'c5', 'ch9-1'];
 
 /** Tage bis zum Datum (über die DB-Uhr, damit Serverkomponenten rein bleiben) */
 export async function tageBis(ziel: Date) {
