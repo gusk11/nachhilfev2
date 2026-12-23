@@ -39,7 +39,7 @@ export function Vorschau({ id, titel, stufe, fach, item }: { id: string; titel: 
       {reiter === 'pfad' && (
         <div className="grid grid-cols-1 gap-4 lg:gap-6 lg:grid-cols-[340px_minmax(0,1fr)] items-start">
           <section className="rounded-2xl bg-white border border-[var(--line)] p-5 lg:sticky lg:top-6">
-            <div className="text-sm text-[var(--steel)]">{fach === 'chemie' ? 'Chemie' : 'Mathe'} · {stufe === '11/12' ? 'Abitur' : `Klasse ${stufe}`}</div>
+            <div className="text-sm text-[var(--steel)]">{fach === 'chemie' ? 'Chemie' : 'Mathe'} · {stufe === '11/12' ? 'Abitur' : stufe === 'G' ? 'Grundlagen' : `Klasse ${stufe}`}</div>
             <h1 className="text-2xl lg:text-[28px] leading-tight mt-1" style={{ fontFamily: 'var(--f-head)' }}>{titel}</h1>
             {inhalt && (
               <>

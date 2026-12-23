@@ -44,9 +44,10 @@ for (const p of PFADE) {
   const st = inhaltFuer(p.id, 'LK');
   if (!st) continue;
   for (const s of st)
-    s.aufgaben.forEach((a, i) => {
+    s.aufgaben.flatMap((a, i) => [[a, i, `${p.id}/${s.id} #${i + 1}`], ...(a.varianten ?? []).map((v, k) => [v, i, `${p.id}/${s.id} #${i + 1} Variante ${k + 1}`, true])]).forEach(([a, i, wo, variante]) => {
       n++;
-      const wo = `${p.id}/${s.id} #${i + 1}`;
+      if (variante && !('frage' in a)) fehler.push(`${wo}: keine Frage`);
+      if (variante && a.varianten) fehler.push(`${wo}: Variante darf keine Varianten haben`);
       formeln(a, wo);
       if (!ALT.includes(p.id)) {
         if ('frage' in a && !a.erklaerung) fehler.push(`${wo}: erklaerung fehlt`);
@@ -57,7 +58,7 @@ for (const p of PFADE) {
         if (new Set(a.optionen).size < a.optionen.length) fehler.push(`${wo}: doppelte Option`);
       }
       if (a.typ === 'zuordnung' && a.zeilen.some((z) => !z.optionen[z.richtig])) fehler.push(`${wo}: richtig zeigt ins Leere`);
-      if (p.stufe !== '11/12' && ['info', 'animation', 'rezept', 'entdecken'].includes(a.typ) && ['info', 'animation', 'rezept', 'entdecken', undefined].includes(s.aufgaben[i + 1]?.typ))
+      if (!variante && p.stufe !== '11/12' && ['info', 'animation', 'rezept', 'entdecken'].includes(a.typ) && ['info', 'animation', 'rezept', 'entdecken', undefined].includes(s.aufgaben[i + 1]?.typ))
         fehler.push(`${wo}: nach „${a.titel}“ fehlt eine Prüffrage`);
     });
   const ids = new Set(st.map((s) => s.id));

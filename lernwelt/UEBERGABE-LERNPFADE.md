@@ -42,13 +42,15 @@ In einer Cloud-Sitzung entfällt der Arbeitsordner, dort reicht der eigene Branc
 
 **B · c7 Elektrochemie fertig bauen.** Fehlende Stationen siehe `themen.ts`. Elektrolyse mit Merksatz OPA, dabei der galvanischen Zelle gegenüberstellen. Auch prüfen: Eisenwert −0,44 V in `uebungen/c7.ts` hat noch keine Quelle.
 
-**C · m1 überarbeiten.** Die drei Grenzwert-Stationen sind neu, die übrigen nach `VORLAGEN.md` umbauen.
+**C · m1 überarbeiten.** Die drei Grenzwert-Stationen sind neu, die übrigen nach `VORLAGEN.md` umbauen. Bekannte Fehler: sieben Ableitungsregeln auf einer Karte, die Tangentengleichung wird nie erklärt, Übungen zu Änderungsraten brauchen spätere Ableitungsregeln, bei Stetigkeit kommt „differenzierbar“ zu früh, Tipps verraten die Rechnung, Steckbrief und Extremwert sind zu kurz, bei der Funktionsuntersuchung fehlt eine ganze Aufgabe.
 
 **D · c5 überarbeiten.** Nach `VORLAGEN.md`. Animation `titration` gibt es schon, Gustav mag sie. Es fehlt die Titration einer schwachen Säure.
 
 **E · Fehlende Szenen für ch9-1.** Liste und Beschreibung in `UEBERGABE-ANIMATIONEN.md`. `ph-zehn` gibt es schon.
 
-**F · Neue Pfade Oberstufe.** Je Agent ein Pfad mit `AGENTEN-AUFTRAG.md`. Mathe: m2 Matrizen, m3 Vektoren, m4 Abstände und Winkel, m5 Wahrscheinlichkeit, m7 Normalverteilung (LK), m8 Beurteilende Statistik, m9 Weitere Anwendungen. Chemie: c1 Atombau, c2 Redox, c3 Komplexe, c4 Gleichgewicht, c6 Energetik, c8 Organik, c9 Kunst- und Naturstoffe, c10. Vorschlag für den Anfang: m3, m5, c2, c4. Danach Klasse 7 bis 10.
+**F · Neue Pfade Oberstufe.** Je Agent ein Pfad mit `AGENTEN-AUFTRAG.md`. Mathe: m2 Matrizen, m3 Vektoren, m4 Abstände und Winkel, m5 Wahrscheinlichkeit, m7 Normalverteilung (LK), m8 Beurteilende Statistik, m9 Weitere Anwendungen. Chemie: c1 Atombau, c2 Redox, c3 Komplexe, c4 Gleichgewicht, c6 Energetik, c8 Organik, c9 Kunst- und Naturstoffe, c10. Vorschlag für den Anfang: m3, m5, c2, c4. Klasse 7 bis 10 vorerst nicht (Gustav, 23.12.).
+
+**H · Grundlagen fürs Abi.** Mathe `mg1` bis `mg4`, Chemie `cg1` bis `cg3`. Kurz auffrischen, was man oft vergisst (Potenzgesetze, Wurzeln, Pythagoras, pq-Formel, Formeln, Stoffmenge). Für GK und LK gleich, keine LK-Teile. Jede Station sagt, wofür man es im Abi braucht.
 
 **G · Validieren.** Fertige Pfade fachlich gegenlesen: Zahlen auf zweitem Weg rechnen, Fakten mit Quelle, Umfang gegen den Lehrplan, falsche Antworten plausibel. Fehler melden und nur klare Fehler selbst beheben. Nicht denselben Pfad prüfen, den man gebaut hat.
 

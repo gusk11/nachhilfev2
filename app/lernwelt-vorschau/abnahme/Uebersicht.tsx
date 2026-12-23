@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { FAECHER, PFADE, STUFEN, type PfadDef } from '@/lib/lernwelt/themen';
+import { FAECHER, PFADE, STUFEN, stufenName, type PfadDef } from '@/lib/lernwelt/themen';
 import { useNotizen } from './notizen';
 import { sammeln } from './sammeln';
 
@@ -34,7 +34,7 @@ export function Uebersicht() {
           const liste = fertig.filter((p) => p.stufe === s);
           return liste.length > 0 && (
             <section key={s} className="mt-6">
-              <h2 className="text-xl" style={{ fontFamily: 'var(--f-head)' }}>Klasse {s}</h2>
+              <h2 className="text-xl" style={{ fontFamily: 'var(--f-head)' }}>{stufenName(s)}</h2>
               {liste.map((p) => <Zeile key={p.id} p={p} />)}
             </section>
           );

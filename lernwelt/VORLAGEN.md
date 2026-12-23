@@ -4,15 +4,18 @@ Mit Gustav festgelegt am 23.12.2026. Die einzige Vorlage für neue Pfade. Muster
 
 1. **Ziel:** verstehen und Aufgaben lösen können. Was man dafür nicht braucht, fliegt raus, auch Herleitungen.
 2. **Einstieg und roter Faden:** Jede Station beginnt mit einer einfachen Frage, wenn möglich aus dem Alltag. Die Station hangelt sich an dieser Frage entlang und beantwortet sie. Passt kein Alltag, dann eine Frage aus Bekanntem.
-3. **Wechsel:** kurz erklären, dann gleich selbst machen. Viele einfache Rechnungen. Ein Gedanke je Karte, jede Rechnung auf einer eigenen Zeile.
+3. **Wechsel:** kurz erklären, dann gleich selbst machen. Viele einfache Rechnungen. Eine Idee je Karte, jede Rechnung auf einer eigenen Zeile. Mehrere Regeln kommen nacheinander: Regel 1 zeigen, Regel 1 üben, dann Regel 2. Nie mehrere Regeln auf einer Erklärkarte.
 4. **Visualisieren:** überall, wo sich etwas zeigen lässt. Lieber einmal zu oft als zu selten. Was sich bewegt oder entsteht (Graph, Fläche, Teilchen), wird animiert, sonst ein Regler oder Standbild. Die Zahl der Animationen ist nicht begrenzt, aber das einzelne Bild bleibt aufgeräumt. Technik und Stil: `ANIMATIONEN.md`. **Kommt eine Sache aus dem Alltag vor, ist sie auch im Bild:** Sie bewegt sich neben dem Graphen mit (Auto fährt an der Ampel los, während der Graph entsteht). Nur im Text reicht nicht.
 5. **Rezept:** wenn ein Verfahren mehrere feste Schritte hat. Nicht für eine einzelne Formel. In Chemie vor allem Redoxgleichungen und pH-Rechnungen. Vorgänge in Chemie als Geschichte: Was passiert, was folgt daraus, wie heißt das?
 6. **Abwechslung:** Fehler finden (Jonas rechnet so), „Welcher Weg passt?“ ohne Rechnen, Alltagsaufgaben. Nichts davon ist Pflicht.
-7. **Länge:** 8 bis 11 Karten je Station, LK-Teile zusätzlich am Ende.
+7. **Länge:** keine feste Kartenzahl. Es zählt, dass jeder Schritt klein und leicht ist. Lieber mehr einfache Karten als wenige volle. Wird eine Station zu lang, einen Teilungsvorschlag melden. LK-Teile am Ende.
+   **Ablauf als Gerüst, nicht starr:** Alltagsfrage oder Animation, selbst ausprobieren, kurzer Merksatz, zwei bis drei leichte Fragen, Rezept (nur bei festen Schritten), am Schluss eine ganze Aufgabe.
+   **Abschluss:** Jede Station endet mit einer ganzen Aufgabe zum Selberrechnen: einfach, mit glatten Zahlen, nur mit Stoff der Station. Sie beantwortet möglichst die Einstiegsfrage.
+   **Varianten:** Jede einfache Frage (`mc`, `eingabe`, `zuordnung`) bekommt im Feld `varianten` zwei Fassungen mit anderen Zahlen oder Stoffen, die erste etwas leichter. Sie kommen nacheinander, wenn die Frage nicht auf Anhieb klappte. Erklärkarten bekommen keine.
 8. **Vorwissen:** kurz nennen, was man wirklich braucht, ohne eigene Wiederholung.
 9. **Prüfungsaufgaben:** nur unter „Üben“, 3 bis 4 je Pfad. In der Station kleine Übungsaufgaben, ohne „Wie im Abi“.
 
-Jede Frage hat Tipp und Erklärung und ist mit dem Vorherigen lösbar. Merksätze nur, wenn sie in `MERKSAETZE.md` frei sind.
+Jede Frage hat Tipp und Erklärung und ist mit dem Vorherigen lösbar, auch die Prüfungsaufgaben zur Station. Der Tipp gibt nur einen Denkanstoß und nie die Rechnung oder das Ergebnis. Auch die Karte davor verrät die Lösung nicht. Merksätze nur, wenn sie in `MERKSAETZE.md` frei sind.
 
 **Reihenfolge:** Erst werden die Pfade fertig. Karteikarten entstehen danach aus den fertigen Inhalten (je Karte eine konkrete Frage, kurze Antwort).
 
