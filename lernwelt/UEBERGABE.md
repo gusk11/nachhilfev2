@@ -10,7 +10,7 @@ Branch: `claude/modest-archimedes-w4xoap` (alles gepusht). **Seit 23.12. abends 
 - **Testlauf überarbeitet (noch nicht committet):** `ch9-1` nach Gustavs Rückmeldung: 5 Stationen, 14 Karten mit Bildern, 3 Aufgaben im Prüfungsformat mit Punkten, 2 Rezepte. Regeln daraus stehen in PLAN-7-12.md.
   - Aufgaben: zwei Versuche mit Tipp, dann Lösung mit Mini-Erklärung; Antworten gemischt; richtig grün, falsch orange; Rückmeldung direkt unter der Frage; nach der Station läuft es von selbst weiter.
   - Tafel neben der Aufgabe (ab 768 px), am Handy aus. Drei Dicken, Radierer auch über Stiftrückseite, ausblendbar.
-  - Aufgaben Teil für Teil mit Punkten und Score (`lernwelt/AufgabeLoesen.tsx`), Taschenrechner, Tafelwerk und Tafel in `Hilfsmittel.tsx`.
+  - Aufgaben Teil für Teil mit Punkten und Score (`lernwelt/AufgabeLoesen.tsx`), Tafel in `Hilfsmittel.tsx` (Taschenrechner und Tafelwerk entfernt).
   - App (`/abi`) am Desktop mit Seitenleiste, am Handy mit Leiste unten.
   - Leiste mit Glas-Icons (`GlassIcon`), dazu Freunde und Shop, am Handy ebenso. Münze und Kürzel oben sind nur Anzeige.
   - Shop (`/abi/shop`, `api/abi/shop`): Kisten und Teile aus `lib/learnsome-shop.ts`. Belohnungen der eigenen Pfade kommen nicht aus Kisten (`zielItems`). Käufe stehen als `kiste:<item>` in `lw_buchung`; die Rangliste zählt gesammelte Sums, nicht den Kontostand.

@@ -67,11 +67,6 @@ for (const p of PFADE) {
 }
 for (const x of [...KARTEN, ...UEBUNGEN]) formeln(x, x.id);
 for (const liste of [KARTEN, UEBUNGEN]) if (new Set(liste.map((x) => x.id)).size < liste.length) fehler.push('doppelte id');
-const { rechne } = await lade('lib/lernwelt/rechner.ts');
-for (const [a, soll] of [['2+3·4', 14], ['-2^2', -4], ['2^3^2', 512], ['2(3+4)', 14], ['3,5:7', 0.5], ['√(16)+lg(1000)', 7], ['sin(30)', 0.5], ['1/0', null], ['2+', null], ['alert(1)', null]]) {
-  const ist = rechne(a);
-  if (soll === null ? ist !== null : ist === null || Math.abs(ist - soll) > 1e-9) fehler.push(`Rechner: ${a} ergibt ${ist} statt ${soll}`);
-}
 // Themenvorschlag im Übungskatalog
 const { themaVorschlag, naechsteUebung } = await lade('lib/lernwelt/vorschlag.ts');
 const ue = [['a', 'p', 'x', 2], ['b', 'p', 'y', 1], ['c', 'q', 'z', 1]].map(([id, pfad, thema, stufe]) => ({ id, pfad, thema, stufe }));

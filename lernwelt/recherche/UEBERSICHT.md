@@ -8,6 +8,8 @@ Nicht dabei: m6 (Muster), ch9-1 (schon gebaut), Klasse 10.
 
 ## 1. Fragen an Gustav
 
+**Beantwortet am 23.12.:** 1 und 2 (Teilung ist freigegeben, Vorschlag in `lernwelt/STRUKTUR.md`), 4 (kein Taschenrechner, kein Tafelwerk in der App; nötige Werte stehen in der Aufgabe), 5 (Konstruktion im Heft, abhaken in der App). **Offen:** 3 (c10 umbenennen, im Vorschlag schon so eingetragen) und die Tabellen „Werte“ und „Tiefe“.
+
 ### Diese fünf halten das Bauen auf
 | Nr. | Frage | Empfehlung |
 |---|---|---|

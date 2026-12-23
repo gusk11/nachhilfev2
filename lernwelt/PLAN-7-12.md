@@ -48,7 +48,7 @@ Gleiche Reihenfolge wie bei den Animationen (`ANIMATIONEN.md`, A1–A9). Vorlage
 - Stationen öffnen der Reihe nach, kein Springen. Der Balken bis zur nächsten Station läuft von links nach rechts.
 - Die Tafel lässt sich ausblenden. Kein Hinweistext auf der Tafel.
 - Aufgaben: erst ganz lesen, dann a), b), c) nacheinander lösen, Punkte selbst abhaken, am Ende der Score.
-- „Mit Hilfsmitteln“ ist ein kleines Zeichen. Taschenrechner und Tafelwerk (`lib/lernwelt/tafelwerk.ts`) sind dann direkt dabei.
+- „Mit Hilfsmitteln“ ist ein kleines Zeichen. Taschenrechner und Tafelwerk gibt es in der App nicht mehr (Gustav, 23.12.).
 - Pfad, Üben und Karten sind getrennte Bereiche, nie nebeneinander.
 
 Geschätzte Lernzeit Testpfad: 5 Stationen ≈ 50 min, dazu Aufgabenpaket ≈ 30 min.

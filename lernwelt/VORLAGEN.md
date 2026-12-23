@@ -14,6 +14,8 @@ Mit Gustav festgelegt am 23.12.2026. Die einzige Vorlage für neue Pfade. Muster
    **Varianten:** Jede einfache Frage (`mc`, `eingabe`, `zuordnung`) bekommt im Feld `varianten` zwei Fassungen mit anderen Zahlen oder Stoffen, die erste etwas leichter. Sie kommen nacheinander, wenn die Frage nicht auf Anhieb klappte. Erklärkarten bekommen keine.
 8. **Vorwissen:** kurz nennen, was man wirklich braucht, ohne eigene Wiederholung.
 9. **Prüfungsaufgaben:** nur unter „Üben“, 3 bis 4 je Pfad. In der Station kleine Übungsaufgaben, ohne „Wie im Abi“.
+10. **Kein Taschenrechner und kein Tafelwerk in der App (Gustav, 23.12.).** Zahlen so wählen, dass sie im Kopf oder kurz schriftlich gehen. Unvermeidbare Werte (molare Massen, Potenziale, Tabellenwerte, sin/ln/binomCdf) stehen direkt in der Aufgabe. Keine Rechnerbefehle. Regression mit Reglern zeigen.
+11. **Konstruktionen macht man im Heft (Gustav, 23.12.).** Die App zeigt die Schritte, danach hakt man selbst ab.
 
 Jede Frage hat Tipp und Erklärung und ist mit dem Vorherigen lösbar, auch die Prüfungsaufgaben zur Station. Der Tipp gibt nur einen Denkanstoß und nie die Rechnung oder das Ergebnis. Auch die Karte davor verrät die Lösung nicht. Merksätze nur, wenn sie in `MERKSAETZE.md` frei sind.
 

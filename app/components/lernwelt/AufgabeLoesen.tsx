@@ -5,10 +5,9 @@ import { MascotSay, mascot } from '@/app/components/Mascot';
 import { Graph } from '@/app/components/lernpfad/Graph';
 import { Ablauf, lesezeit } from '@/app/components/lernpfad/Ablauf';
 import { Tex } from '@/app/components/lernpfad/Aufgaben';
-import { Hilfsmittel, HilfsmittelZeichen } from './Hilfsmittel';
+import { AufgabenTafel, HilfsmittelZeichen } from './Hilfsmittel';
 import { Material } from './Material';
 import type { Teil, Uebung } from '@/lib/lernwelt/uebungen/typen';
-import { pfadDef } from '@/lib/lernwelt/themen';
 
 const ABC = 'abcdefgh';
 /** Wofür es Punkte gibt. Ohne eigene Liste: ein Punkt je Lösungsschritt und einer fürs Ergebnis. */
@@ -170,7 +169,7 @@ export function AufgabeLoesen({ u, onScore, onZurueck, naechste }: { u: Uebung; 
             </div>
           )}
         </section>
-        <Hilfsmittel fach={pfadDef(u.pfad)?.fach ?? 'mathe'} mit={u.hilfsmittel === 'mit'} />
+        <AufgabenTafel />
       </div>
     </div>
   );
