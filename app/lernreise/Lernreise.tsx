@@ -132,7 +132,7 @@ function PanelLaser({ room }: { room: string }) {
   const [others, setOthers] = useState<Dot[]>([]);
   const [mine, setMine] = useState<{ x: number; y: number } | null>(null);
   const [box, setBox] = useState<DOMRect | null>(null); // Lage der Station, für die Punkte der anderen
-  const last = useRef(0);
+  const { sendLaser } = useStore();
   const station = () => document.querySelector<HTMLElement>('[data-station]');
 
   useEffect(() => {
@@ -153,17 +153,7 @@ function PanelLaser({ room }: { room: string }) {
     if (!on) return;
     document.body.classList.add('laser-panel');
     let inside = false;
-    const send = (x: number, y: number, btn: string, force = false) => {
-      const now = Date.now();
-      if (!force && now - last.current < 60) return;
-      last.current = now;
-      fetch('/api/lernreise/laser', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ room, who: me, x, y, btn }),
-        keepalive: true,
-      }).catch(() => {});
-    };
+    const send = (x: number, y: number, btn: string, force = false) => sendLaser(me, x, y, btn, force);
     const move = (e: PointerEvent) => {
       const el = station();
       const hit = el && (e.target as Element | null)?.closest?.('[data-station]') === el;
@@ -187,7 +177,7 @@ function PanelLaser({ room }: { room: string }) {
       setMine(null);
       if (inside) send(-1, -1, 'up', true);
     };
-  }, [on, room, me]);
+  }, [on, room, me, sendLaser]);
 
   const dot = (x: number, y: number, key: string, label?: string, down?: boolean) => (
     <div key={key} className="fixed z-[75] pointer-events-none" style={{ left: x, top: y, transition: key === 'me' ? 'none' : 'left .12s linear, top .12s linear' }}>
@@ -210,7 +200,7 @@ const FONTS =
   'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap';
 
 function Inner({ room, pathKey, title, sim = false }: { room: string; pathKey: string; title: string; sim?: boolean }) {
-  const { data, set, online, loaded } = useStore();
+  const { data, set, online, loaded, realtime } = useStore();
   // Tafel ist immer offen; auf dem Handy wechselt man zwischen Lernpfad und Tafel
   const [mobTab, setMobTab] = useState<'pfad' | 'tafel'>('pfad');
   const hasPath = pathKey !== 'tafel';
@@ -298,10 +288,10 @@ function Inner({ room, pathKey, title, sim = false }: { room: string; pathKey: s
             <span className="flex items-center gap-3">
               {!sim && (
               <span
-                title={online ? 'Alle Eingaben werden live geteilt' : 'Keine Verbindung – Eingaben werden noch nicht geteilt'}
+                title={online ? (realtime ? 'Echtzeit: alle Eingaben kommen sofort an' : 'Alle Eingaben werden live geteilt') : 'Keine Verbindung – Eingaben werden noch nicht geteilt'}
                 className={online ? 'text-[var(--ok)]' : 'text-[var(--teil)]'}
               >
-                {online ? '● live' : '○ offline'}
+                {online ? (realtime ? '● live · Echtzeit' : '● live') : '○ offline'}
               </span>
               )}
               {sim ? (

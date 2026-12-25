@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",
+    "@supabase/realtime-js": "^2.121.0",
     "@types/katex": "^0.16.8",
     "@vercel/blob": "^2.4.0",
     "@vercel/postgres": "^0.10.0",

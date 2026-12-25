@@ -31,7 +31,7 @@ const toDataURL = (b: Blob) =>
 export type SaveInfo = { station?: string; lessonTitle: string };
 
 export default function Board({ room, save }: { room: string; save?: SaveInfo }) {
-  const { data, set, onScene, onLasers, poke } = useStore();
+  const { data, set, onScene, onLasers, poke, castScene, sendLaser: storeLaser } = useStore();
   const grid = data['board:grid'] === true; // Karo-Hintergrund, für alle gleich
   const calc = data['calc:open'] === true; // Taschenrechner offen, für alle gleich
   // Rechnungen liegen je einzeln unter calc:e:<id> (gleichzeitige Eingaben überschreiben sich nicht)
@@ -107,6 +107,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
     pending.current.clear();
     try {
       await uploadOwnFiles(batch);
+      castScene(batch); // sofort an die anderen (Echtzeit), gespeichert wird gleich danach
       const res = await fetch('/api/lernreise', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -300,19 +301,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
 
   // ---- Laserpointer: für alle sichtbar ----
   const [laserOn, setLaserOn] = useState(false);
-  const lastSend = useRef(0);
-  const sendLaser = (x: number, y: number, btn: string, force = false) => {
-    const now = Date.now();
-    if (!force && now - lastSend.current < 60) return;
-    lastSend.current = now;
-    poke();
-    fetch('/api/lernreise/laser', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ room, who: me, x, y, btn }),
-      keepalive: true,
-    }).catch(() => {});
-  };
+  const sendLaser = (x: number, y: number, btn: string, force = false) => storeLaser(me, x, y, btn, force);
   const lastBtn = useRef('up');
   const onPointer = (p: { pointer: { x: number; y: number; tool: string }; button: string }) => {
     if (!api || api.getAppState().activeTool.type !== 'laser') return;
