@@ -146,6 +146,13 @@ export default function StudentDashboard() {
   const [today, setToday] = useState<{ total: number; due: number; fresh: number; lesson: number; streak: number; cards: number; goal: ReturnType<typeof goalProgress> } | null>(null);
   const [shop, setShop] = useState<Shop | null>(null); // Sumis Sachen (nur mit Shop-Beta)
   const [live, setLive] = useState(false);
+  const [lpKonto, setLpKonto] = useState(false); // Konto in der eingebundenen Lernpfade-App hinterlegt?
+  useEffect(() => {
+    fetch('/api/lernpfade/konto?me=1')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setLpKonto(!!j?.konto))
+      .catch(() => {});
+  }, []);
   const [tour, setTour] = useState(false);
   // Was Sumi trägt, für alle anderen Sumis der App merken
   useEffect(() => {
@@ -547,6 +554,25 @@ export default function StudentDashboard() {
               onClick={() => router.push(`/student/${params.id}/lernpfad`)}
             />
             </span>
+            {/* Eingebundene Lernpfade-App: öffnet in neuem Tab, die Anmeldung dort läuft automatisch (nur mit hinterlegtem Konto) */}
+            {lpKonto && (
+              <GlassIconButton
+                icon={<Icon name="cap" size={30} stroke={1.6} />}
+                label="Lernpfade"
+                tone="petrol"
+                delay={270}
+                title="Lernpfade: Mathe und Chemie Schritt für Schritt"
+                onClick={() => window.open('/api/lernpfade/anmelden?weiter=/abi', '_blank', 'noopener')}
+              />
+            )}
+            <GlassIconButton
+              icon={<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h6M10 3v6l-5 9q-1 3 2 3h10q3 0 2-3l-5-9V3M7.5 15h9" /></svg>}
+              label="Labor"
+              tone="hell"
+              delay={275}
+              title="Chemielabor: Versuche zum Ausprobieren"
+              onClick={() => window.open('/api/lernpfade/anmelden?weiter=/labor', '_blank', 'noopener')}
+            />
             {/* Tutorial steht rot in der Leiste, bis es einmal ganz durchgeklickt wurde; danach klein oben neben Abmelden */}
             {!tourFertig && (
               <GlassIconButton
