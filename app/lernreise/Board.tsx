@@ -5,14 +5,15 @@ import { CaptureUpdateAction, Excalidraw, convertToExcalidrawElements, exportToB
 import type { BinaryFileData, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import '@excalidraw/excalidraw/index.css';
 import { useStore } from './shared';
+import { Einblendung } from './Einblendung';
 import { Rechner, type CalcEntry, type CalcUi } from './Rechner';
 import { axes2d, axes3d } from './koordinaten';
 
 type El = { id: string; version: number; versionNonce: number } & Record<string, unknown>;
 const sig = (e: El) => `${e.version}:${e.versionNonce}`;
 
-const POLL_MS = 1500;
-const PUSH_MS = 300;
+const FILES_MS = 1500;
+const PUSH_MS = 150;
 
 /* Zeichenfläche, deren Inhalt live mit allen Teilnehmern (Lehrer und Schüler) geteilt wird.
    Zoom und Ausschnitt sind lokal; nur der Lehrer kann mit „Alle zu mir“ alle auf seinen Ausschnitt holen. */
@@ -30,7 +31,7 @@ const toDataURL = (b: Blob) =>
 export type SaveInfo = { station?: string; lessonTitle: string };
 
 export default function Board({ room, save }: { room: string; save?: SaveInfo }) {
-  const { data, set } = useStore();
+  const { data, set, onScene, onLasers, poke } = useStore();
   const grid = data['board:grid'] === true; // Karo-Hintergrund, für alle gleich
   const calc = data['calc:open'] === true; // Taschenrechner offen, für alle gleich
   // Rechnungen liegen je einzeln unter calc:e:<id> (gleichzeitige Eingaben überschreiben sich nicht)
@@ -47,10 +48,10 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
   const sent = useRef(new Map<string, string>()); // id -> Signatur, die der Server schon kennt
   const pending = useRef(new Map<string, El>());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const since = useRef(0);
 
   // Bilder anderer Teilnehmer (Dokumente auf der Tafel) nachladen
   const loading = useRef(new Set<string>());
+  const uploaded = useRef(new Set<string>()); // Bilder, die der Server schon hat
   const loadMissingFiles = async (a: ExcalidrawImperativeAPI) => {
     const have = a.getFiles();
     const missing = (a.getSceneElementsIncludingDeleted() as unknown as { type: string; fileId?: string; isDeleted?: boolean }[])
@@ -62,10 +63,39 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
         const r = await fetch(`/api/lernreise/file?room=${encodeURIComponent(room)}&id=${encodeURIComponent(id)}`);
         if (r.ok) {
           const j: { data: string } = await r.json();
+          uploaded.current.add(id);
           a.addFiles([{ id, dataURL: j.data, mimeType: j.data.slice(5, j.data.indexOf(';')), created: Date.now() } as unknown as BinaryFileData]);
         } else loading.current.delete(id);
       } catch {
         loading.current.delete(id);
+      }
+    }
+  };
+
+  // Bilder, die direkt auf die Tafel kopiert oder gezogen wurden (Strg+V, Drag & Drop), kennt der Server noch nicht:
+  // vor dem Senden hochladen, sonst sehen die anderen nur einen leeren Rahmen.
+  const shrink = async (url: string) => {
+    if (url.length < 3_000_000 || url.startsWith('data:image/svg')) return url;
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    return toDataUrl(img, img.naturalWidth, img.naturalHeight, 2000).url;
+  };
+  const uploadOwnFiles = async (batch: El[]) => {
+    if (!api) return;
+    const files = api.getFiles();
+    for (const e of batch) {
+      const id = e.type === 'image' && !e.isDeleted ? (e.fileId as string | undefined) : undefined;
+      if (!id || uploaded.current.has(id) || loading.current.has(id) || !files[id]?.dataURL) continue;
+      uploaded.current.add(id);
+      try {
+        const r = await fetch('/api/lernreise/file', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ room, id, data: await shrink(files[id].dataURL) }),
+        });
+        if (!r.ok) throw new Error(String(r.status));
+      } catch {
+        uploaded.current.delete(id);
       }
     }
   };
@@ -76,6 +106,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
     const batch = [...pending.current.values()];
     pending.current.clear();
     try {
+      await uploadOwnFiles(batch);
       const res = await fetch('/api/lernreise', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -83,9 +114,10 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
       });
       if (!res.ok) throw new Error(String(res.status));
       for (const e of batch) sent.current.set(e.id, sig(e));
+      if (pending.current.size && !timer.current) timer.current = setTimeout(flush, PUSH_MS);
     } catch {
       for (const e of batch) if (!pending.current.has(e.id)) pending.current.set(e.id, e);
-      timer.current = setTimeout(flush, 3000);
+      if (!timer.current) timer.current = setTimeout(flush, 3000);
     }
   };
 
@@ -94,52 +126,37 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
       const e = raw as El;
       if (sent.current.get(e.id) !== sig(e)) pending.current.set(e.id, e);
     }
-    if (pending.current.size && !timer.current) timer.current = setTimeout(flush, PUSH_MS);
+    if (pending.current.size) {
+      poke();
+      if (!timer.current) timer.current = setTimeout(flush, PUSH_MS);
+    }
   };
 
+  // Änderungen der anderen kommen über die gemeinsame Abfrage (shared.tsx)
   useEffect(() => {
     if (!api) return;
-    let stop = false;
-    const tick = async () => {
-      try {
-        const res = await fetch(`/api/lernreise?room=${encodeURIComponent(room)}&since=${since.current}`, {
-          cache: 'no-store',
-        });
-        if (!res.ok) return;
-        const j: { scene: El[]; now: number } = await res.json();
-        if (stop) return;
-        since.current = Math.max(since.current, j.now);
-        const remote = j.scene.filter((e) => sent.current.get(e.id) !== sig(e));
-        if (remote.length) {
-          for (const e of remote) sent.current.set(e.id, sig(e));
-          const merged = reconcileElements(
-            api.getSceneElementsIncludingDeleted() as never,
-            remote as never,
-            api.getAppState(),
-          );
-          api.updateScene({ elements: merged, captureUpdate: CaptureUpdateAction.NEVER });
-          void loadMissingFiles(api);
-        }
-      } catch {
-        /* offline: später erneut versuchen */
-      }
-    };
-    tick();
-    const id = setInterval(() => {
-      tick();
+    const off = onScene((els) => {
+      const remote = (els as El[]).filter((e) => sent.current.get(e.id) !== sig(e));
+      if (!remote.length) return;
+      for (const e of remote) sent.current.set(e.id, sig(e));
+      const merged = reconcileElements(api.getSceneElementsIncludingDeleted() as never, remote as never, api.getAppState());
+      api.updateScene({ elements: merged, captureUpdate: CaptureUpdateAction.NEVER });
       void loadMissingFiles(api);
-    }, POLL_MS);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    });
+    const id = setInterval(() => void loadMissingFiles(api), FILES_MS);
     return () => {
-      stop = true;
+      off();
       clearInterval(id);
     };
-  }, [api, room]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, room, onScene]);
 
-  // „Alle zu mir“: Der Lehrer schickt seinen Ausschnitt einmalig; jeder passt ihn an seine Bildschirmgröße an.
+  // „Alle zu mir“: Der Lehrer teilt seinen Ausschnitt; jeder passt ihn an seine Bildschirmgröße an.
+  // Solange der Knopf an ist, folgen alle jeder Bewegung des Lehrers (Verschieben und Zoomen).
   const focus = data['board:focus'] as Focus | undefined;
+  const follow = data['board:follow'] === true;
   const focusSeen = useRef(0);
-  const [focusMsg, setFocusMsg] = useState(false);
+  const [focusMsg, setFocusMsg] = useState('');
   const sendFocus = () => {
     if (!api) return;
     const st = api.getAppState();
@@ -149,8 +166,24 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
     const f: Focus = { cx: -st.scrollX + vw / 2, cy: -st.scrollY + vh / 2, vw, vh, at: Date.now() };
     focusSeen.current = f.at;
     set('board:focus', f);
-    setFocusMsg(true);
-    setTimeout(() => setFocusMsg(false), 1800);
+  };
+  const toggleFollow = () => {
+    set('board:follow', !follow);
+    if (!follow) sendFocus();
+    setFocusMsg(follow ? 'Jeder schaut wieder selbst' : 'Alle folgen jetzt deiner Ansicht');
+    setTimeout(() => setFocusMsg(''), 1800);
+  };
+  const followT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sendFocusRef = useRef(sendFocus);
+  useEffect(() => {
+    sendFocusRef.current = sendFocus;
+  });
+  const onScroll = () => {
+    if (!teacher || !follow || followT.current) return;
+    followT.current = setTimeout(() => {
+      followT.current = null;
+      sendFocusRef.current();
+    }, 200);
   };
   useEffect(() => {
     if (!api || !focus || teacher || focus.at === focusSeen.current) return;
@@ -165,6 +198,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
 
   // ---- Koordinatensystem (2D/3D) in die Mitte der eigenen Ansicht legen ----
   const [koOpen, setKoOpen] = useState(false);
+  const [showOpen, setShowOpen] = useState(false);
   const addAxes = (kind: '2d' | '3d') => {
     setKoOpen(false);
     if (!api) return;
@@ -215,6 +249,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
         body: JSON.stringify({ room, id, data: im.url }),
       });
       if (!res.ok) throw new Error('upload');
+      uploaded.current.add(id);
       files.push({ id, dataURL: im.url, mimeType: 'image/jpeg', created: Date.now() } as unknown as BinaryFileData);
       const h = (W * im.h) / im.w;
       skeletons.push({ type: 'image', fileId: id, x: left, y: top, width: W, height: h, status: 'saved' });
@@ -270,6 +305,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
     const now = Date.now();
     if (!force && now - lastSend.current < 60) return;
     lastSend.current = now;
+    poke();
     fetch('/api/lernreise/laser', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -297,29 +333,20 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
   }, [laserOn]);
   useEffect(() => {
     if (!api) return;
-    let stop = false;
-    const id = setInterval(async () => {
-      try {
-        const r = await fetch(`/api/lernreise/laser?room=${encodeURIComponent(room)}`, { cache: 'no-store' });
-        if (!r.ok || stop) return;
-        const j: { lasers: { who: string; name: string; x: number; y: number; btn: string }[] } = await r.json();
-        // Laser über dem Lernpfad (who endet auf _p) zeichnet der Lernpfad selbst
-        window.dispatchEvent(new CustomEvent('laser-data', { detail: j.lasers.filter((l) => l.who.endsWith('_p')) }));
-        const m = new Map();
-        for (const l of j.lasers) {
-          if (l.who === me || l.who.endsWith('_p')) continue;
-          m.set(l.who, { pointer: { x: l.x, y: l.y, tool: 'laser' }, button: l.btn, username: l.name || undefined });
-        }
-        api.updateScene({ collaborators: m as never });
-      } catch {
-        /* egal */
+    let had = false;
+    return onLasers((lasers) => {
+      if (!lasers.length && !had) return; // nichts zu zeigen und nichts wegzuräumen
+      had = lasers.length > 0;
+      // Laser über dem Lernpfad (who endet auf _p) zeichnet der Lernpfad selbst
+      window.dispatchEvent(new CustomEvent('laser-data', { detail: lasers.filter((l) => l.who.endsWith('_p')) }));
+      const m = new Map();
+      for (const l of lasers) {
+        if (l.who === me || l.who.endsWith('_p')) continue;
+        m.set(l.who, { pointer: { x: l.x, y: l.y, tool: 'laser' }, button: l.btn, username: l.name || undefined });
       }
-    }, 350);
-    return () => {
-      stop = true;
-      clearInterval(id);
-    };
-  }, [api, room, me]);
+      api.updateScene({ collaborators: m as never });
+    });
+  }, [api, me, onLasers]);
 
   // ---- Tafelbild speichern ----
   const [snap, setSnap] = useState<'' | 'busy' | 'ok' | 'err' | 'empty'>('');
@@ -379,7 +406,9 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
         </div>
       )}
       {busy && <div className="okto-busy">{busy}</div>}
-      {focusMsg && <div className="okto-busy">Alle sehen jetzt deinen Ausschnitt</div>}
+      {focusMsg && <div className="okto-busy">{focusMsg}</div>}
+      {follow && !teacher && !focusMsg && <div className="okto-busy" style={{ opacity: 0.85, top: 'auto', bottom: 84 }}>Ansicht folgt dem Lehrer</div>}
+      <Einblendung room={room} teacher={teacher} open={showOpen} onClose={() => setShowOpen(false)} />
       <input ref={fileInput} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => onPick(e.target.files)} />
       {calc && (
         <Rechner
@@ -407,6 +436,14 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
             </svg>
           </button>
         )}
+        {teacher && (
+          <button className="karo" aria-pressed={showOpen || !!data['show']} aria-label="Einblenden" title="Einblenden: Animation, Abbildung, Labor oder Lernpfad für alle zeigen" onClick={() => setShowOpen((v) => !v)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <rect x="3" y="4.5" width="18" height="12" rx="2" />
+              <path d="M10 8.2v4.6l4-2.3zM8 20h8M12 16.5V20" />
+            </svg>
+          </button>
+        )}
         <button aria-label="PDF oder Bild auf die Tafel legen" title="PDF oder Bild hinzufügen" onClick={() => fileInput.current?.click()}>
           ⤒
         </button>
@@ -426,7 +463,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
           )}
         </div>
         {teacher && (
-          <button aria-label="Alle zu mir" title="Alle zu mir: alle sehen deinen Ausschnitt" onClick={sendFocus}>
+          <button className="karo" aria-pressed={follow} aria-label="Alle zu mir" title={follow ? 'Alle folgen deiner Ansicht – antippen zum Beenden' : 'Alle zu mir: alle folgen deiner Ansicht'} onClick={toggleFollow}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
               <circle cx="12" cy="12" r="2.8" />
@@ -464,6 +501,7 @@ export default function Board({ room, save }: { room: string; save?: SaveInfo })
           setLaserOn((v) => (v === lt ? v : lt));
         }}
         onPointerUpdate={onPointer as never}
+        onScrollChange={onScroll}
         langCode="de-DE"
         gridModeEnabled={grid}
         theme="light"

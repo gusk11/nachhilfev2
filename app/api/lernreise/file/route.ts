@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     const raw = await req.text();
     if (raw.length > 3_500_000) return NextResponse.json({ error: 'too large' }, { status: 413 });
     const b = JSON.parse(raw);
-    if (!ok(b.room) || !ok(b.id) || typeof b.data !== 'string' || !b.data.startsWith('data:image/'))
+    if (!ok(b.room) || !ok(b.id) || typeof b.data !== 'string' || !/^data:(image\/|text\/html;base64,)/.test(b.data))
       return NextResponse.json({ error: 'bad' }, { status: 400 });
     await putFile(b.room, b.id, b.data);
     return NextResponse.json({ ok: true });

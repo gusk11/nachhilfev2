@@ -43,6 +43,7 @@ export function FloatWin({
   onClose,
   defaults,
   actions,
+  bare = false,
   children,
 }: {
   storageKey: string;
@@ -51,11 +52,14 @@ export function FloatWin({
   onClose: () => void;
   defaults: () => Omit<Geo, 'z'>;
   actions?: React.ReactNode;
+  /** Inhalt füllt das Fenster ganz (z. B. eingebettete Seite), ohne Rand und ohne Skalierung */
+  bare?: boolean;
   children: React.ReactNode;
 }) {
   const [g, setG] = useState<Geo>(() => load(storageKey, () => ({ ...defaults(), z: 1 })));
   const act = useRef<{ kind: 'move' | 'size'; sx: number; sy: number; o: Geo } | null>(null);
   const body = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState(false);
   const zRef = useRef(g.z);
   useEffect(() => {
     zRef.current = g.z;
@@ -118,6 +122,7 @@ export function FloatWin({
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     act.current = { kind, sx: e.clientX, sy: e.clientY, o: g };
+    setDrag(true);
   };
   const move = (e: React.PointerEvent) => {
     const a = act.current;
@@ -132,7 +137,10 @@ export function FloatWin({
       setG(fit({ ...a.o, w, h }));
     }
   };
-  const up = () => (act.current = null);
+  const up = () => {
+    act.current = null;
+    setDrag(false);
+  };
 
   const zoomBtn = 'w-8 h-8 grid place-items-center rounded-full hover:bg-[var(--soft)] text-[var(--ink)] text-lg leading-none';
   return (
@@ -153,6 +161,7 @@ export function FloatWin({
         </div>
         <div className="shrink-0 flex items-center gap-0.5">
           {actions}
+          {!bare && <>
           <button className={zoomBtn} onClick={() => setG((o) => ({ ...o, z: clampZ(o.z - 0.1) }))} aria-label="Kleiner" title="Kleiner (Strg + Mausrad)">
             −
           </button>
@@ -166,15 +175,21 @@ export function FloatWin({
           <button className={zoomBtn} onClick={() => setG((o) => ({ ...o, z: clampZ(o.z + 0.1) }))} aria-label="Größer" title="Größer (Strg + Mausrad)">
             +
           </button>
+          </>}
           <button onClick={onClose} className="w-9 h-9 grid place-items-center rounded-full hover:bg-[var(--soft)]" aria-label="Schließen">
             <span className="oi oi-schliessen" />
           </button>
         </div>
       </div>
-      <div ref={body} className="flex-1 min-h-0 overflow-auto rounded-b-2xl">
-        <div className="p-4 text-[var(--ink)] text-[15px] leading-relaxed" style={{ zoom: g.z }}>
-          {children}
-        </div>
+      <div ref={body} className={`flex-1 min-h-0 rounded-b-2xl ${bare ? 'overflow-hidden' : 'overflow-auto'}`}>
+        {bare ? (
+          // während des Ziehens fängt sonst die eingebettete Seite die Maus ab
+          <div className="w-full h-full" style={{ pointerEvents: drag ? 'none' : undefined }}>{children}</div>
+        ) : (
+          <div className="p-4 text-[var(--ink)] text-[15px] leading-relaxed" style={{ zoom: g.z }}>
+            {children}
+          </div>
+        )}
       </div>
       <div
         className="absolute right-0 bottom-0 w-7 h-7 cursor-nwse-resize touch-none grid place-items-end p-1.5"

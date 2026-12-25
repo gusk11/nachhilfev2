@@ -86,3 +86,12 @@ Commits als Claude mit Co-Authored-By-Trailer; Passwörter nie eintragen; LearnS
 - Kontakt-E-Mail überall: nachhilfemitgustav@gmail.com; Geschäftsbezeichnung „Nachhilfe Gustav Kaufmann“; Kleinunternehmer (§ 19 UStG) im Impressum und in der Kosten-FAQ.
 - Rechtstexte aus gustavkaufmannwebsite übernommen und auf Nachhilfe angepasst (Qualifikationen/Gewerbe, Kontaktformular, Linkseite, Social entfernt).
 - Platzhalter: Rabatt −20 % und Bedingungen des Sales.
+
+## Live-Stunde: schnellere Synchronisation, Folgen, Einblenden (25.12., Branch `claude/gallant-clarke-7at7y3`)
+- Eine gemeinsame Abfrage (`shared.tsx`) holt Eingaben, Tafel und Laser: 300 ms, solange etwas passiert, sonst 1 s, im Hintergrund 4 s. Die Tafel (`Board.tsx`) hängt sich über `onScene`/`onLasers` an, eigene Abfragen gibt es dort nicht mehr.
+- Server (`lib/lernreise-db.ts`): Schreiben in einer Anweisung; jede Abfrage liefert die letzten 4 s noch einmal mit (gleichzeitige Schreiber verlieren nichts mehr), `POST /api/lernreise` gibt die Zeitmarken zurück (eigene Eingaben werden nicht mehr von älteren Ständen überschrieben).
+- Bilder, die per Strg+V oder Ziehen auf die Tafel kommen, werden jetzt hochgeladen (vorher sahen andere nur einen leeren Rahmen). Im Browser noch nicht getestet.
+- „Alle zu mir“ ist ein Schalter: solange an, folgen alle der Ansicht des Lehrers (`board:follow`).
+- Einblenden (`Einblendung.tsx`, Knopf an der Tafel, nur Lehrer): HTML/SVG-Code, Bild oder Link (Labor, Lernpfade) für alle in einem Fenster. kv `show`, `show:list`; Inhalt in `lernreise_files`. Adresse der Lernpfade-App: `NEXT_PUBLIC_LERNPFADE_URL` (Standard `https://learnsum-lernpfade.vercel.app`, bitte prüfen).
+- Optional: `supabase/lernreise-index.sql`.
+- Offen: echte Gleichzeitigkeit über Supabase Realtime; gemeinsamer Zustand in eingeblendeten Lernpfaden/Laboren (dafür muss die Lernpfade-App den Raum kennen).

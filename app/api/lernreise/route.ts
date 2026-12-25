@@ -28,12 +28,13 @@ export async function POST(req: NextRequest) {
     if (raw.length > MAX_BYTES) return NextResponse.json({ error: 'too large' }, { status: 413 });
     const body = JSON.parse(raw);
     const room = roomOf(body.room);
+    let written: Record<string, number> = {};
     if (body.kv && typeof body.kv === 'object') {
       const entries = body.kv as Record<string, unknown>;
       const keys = Object.keys(entries).filter((k) => k.length <= 120 && k !== '__reset');
       const clean: Record<string, unknown> = {};
       for (const k of keys) clean[k] = entries[k];
-      if (keys.length) await writeKv(room, clean);
+      if (keys.length) written = await writeKv(room, clean);
     }
     if (Array.isArray(body.scene) && body.scene.length) {
       const els = body.scene.filter(
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
       );
       await writeScene(room, els);
     }
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, t: written });
   } catch (e) {
     console.error('lernreise POST', e);
     return NextResponse.json({ error: 'failed' }, { status: 500 });

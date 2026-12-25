@@ -59,33 +59,51 @@ export function within<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
   });
 }
 
+// Zeitmarken vergibt die App vor dem Schreiben. Schreiben zwei Anfragen gleichzeitig, kann die mit der
+// kleineren Marke später fertig werden – ein Leser, der schon weiter ist, würde sie nie sehen.
+// Deshalb liefert jede Abfrage die letzten Sekunden noch einmal mit; die Clients erkennen Doppeltes.
+const OVERLAP_MS = 4000;
+
 export async function readRoom(room: string, since: number) {
   await ensure();
   const sql = db();
-  const kv = await sql`SELECT key AS k, v, t FROM lernreise_kv WHERE room = ${room} AND t > ${since}`;
-  const scene = await sql`SELECT el, t FROM lernreise_scene WHERE room = ${room} AND t > ${since}`;
+  const from = since > 0 ? since - OVERLAP_MS : 0;
+  const [kv, scene, lasers] = await Promise.all([
+    sql`SELECT key AS k, v, t FROM lernreise_kv WHERE room = ${room} AND t > ${from}`,
+    sql`SELECT el, t FROM lernreise_scene WHERE room = ${room} AND t > ${from}`,
+    sql`SELECT who, name, x, y, btn FROM lernreise_laser WHERE room = ${room} AND t > ${NOW() - 2500}`,
+  ]);
   let now = since;
   for (const r of kv) now = Math.max(now, Number(r.t));
   for (const r of scene) now = Math.max(now, Number(r.t));
   return {
     kv: kv.map((r) => ({ k: r.k as string, v: r.v, t: Number(r.t) })),
     scene: scene.map((r) => r.el),
+    lasers: lasers.map((a) => ({ who: a.who as string, name: (a.name as string) ?? '', x: Number(a.x), y: Number(a.y), btn: (a.btn as string) === 'down' ? 'down' : 'up' })),
     now,
   };
 }
 
-export async function writeKv(room: string, entries: Record<string, unknown>) {
+/** Nächste Zeitmarke des Raums: mindestens größer als alles bisher Geschriebene. */
+async function nextT(room: string) {
+  const max = await db()`SELECT GREATEST(COALESCE((SELECT MAX(t) FROM lernreise_kv WHERE room = ${room}), 0),
+                                          COALESCE((SELECT MAX(t) FROM lernreise_scene WHERE room = ${room}), 0)) AS m`;
+  return Math.max(NOW(), Number(max[0].m) + 1);
+}
+
+/** Schreibt alle Einträge in einer Anweisung und liefert die vergebenen Zeitmarken (Schlüssel → t). */
+export async function writeKv(room: string, entries: Record<string, unknown>): Promise<Record<string, number>> {
   await ensure();
   const sql = db();
-  // Monotone Zeitmarke: mindestens größer als alles bisher Geschriebene in diesem Raum
-  const max = await sql`SELECT GREATEST(COALESCE((SELECT MAX(t) FROM lernreise_kv WHERE room = ${room}), 0),
-                                         COALESCE((SELECT MAX(t) FROM lernreise_scene WHERE room = ${room}), 0)) AS m`;
-  let t = Math.max(NOW(), Number(max[0].m) + 1);
-  for (const [key, value] of Object.entries(entries)) {
-    await sql`INSERT INTO lernreise_kv (room, key, v, t) VALUES (${room}, ${key}, ${sql.json(value as never)}, ${t})
-              ON CONFLICT (room, key) DO UPDATE SET v = EXCLUDED.v, t = EXCLUDED.t`;
-    t += 1;
-  }
+  const keys = Object.keys(entries);
+  if (!keys.length) return {};
+  const t = await nextT(room);
+  const vals = keys.map((k) => JSON.stringify(entries[k] ?? null));
+  await sql`INSERT INTO lernreise_kv (room, key, v, t)
+            SELECT ${room}, x.k, x.v::jsonb, ${t} + x.ord
+            FROM unnest(${keys}::text[], ${vals}::text[]) WITH ORDINALITY AS x(k, v, ord)
+            ON CONFLICT (room, key) DO UPDATE SET v = EXCLUDED.v, t = EXCLUDED.t`;
+  return Object.fromEntries(keys.map((k, i) => [k, t + i + 1]));
 }
 
 type SceneEl = { id: string; version: number; versionNonce: number } & Record<string, unknown>;
@@ -93,19 +111,25 @@ type SceneEl = { id: string; version: number; versionNonce: number } & Record<st
 export async function writeScene(room: string, elements: SceneEl[]) {
   await ensure();
   const sql = db();
-  const max = await sql`SELECT GREATEST(COALESCE((SELECT MAX(t) FROM lernreise_kv WHERE room = ${room}), 0),
-                                         COALESCE((SELECT MAX(t) FROM lernreise_scene WHERE room = ${room}), 0)) AS m`;
-  let t = Math.max(NOW(), Number(max[0].m) + 1);
+  // je Element nur der neueste Stand (eine Anweisung darf eine Zeile nicht zweimal treffen)
+  const byId = new Map<string, SceneEl>();
   for (const el of elements) {
-    // nur überschreiben, wenn die Version neuer ist (bei Gleichstand entscheidet der Nonce)
-    await sql`INSERT INTO lernreise_scene (room, id, el, version, nonce, t)
-              VALUES (${room}, ${el.id}, ${sql.json(el as never)}, ${el.version}, ${el.versionNonce}, ${t})
-              ON CONFLICT (room, id) DO UPDATE SET el = EXCLUDED.el, version = EXCLUDED.version,
-                nonce = EXCLUDED.nonce, t = EXCLUDED.t
-              WHERE lernreise_scene.version < EXCLUDED.version
-                 OR (lernreise_scene.version = EXCLUDED.version AND lernreise_scene.nonce > EXCLUDED.nonce)`;
-    t += 1;
+    const o = byId.get(el.id);
+    if (!o || o.version < el.version) byId.set(el.id, el);
   }
+  const els = [...byId.values()];
+  if (!els.length) return;
+  const t = await nextT(room);
+  // nur überschreiben, wenn die Version neuer ist (bei Gleichstand entscheidet der Nonce)
+  await sql`INSERT INTO lernreise_scene (room, id, el, version, nonce, t)
+            SELECT ${room}, x.id, x.el::jsonb, x.version, x.nonce, ${t} + x.ord
+            FROM unnest(${els.map((e) => e.id)}::text[], ${els.map((e) => JSON.stringify(e))}::text[],
+                        ${els.map((e) => Math.round(e.version))}::int[], ${els.map((e) => Math.round(e.versionNonce))}::bigint[])
+                 WITH ORDINALITY AS x(id, el, version, nonce, ord)
+            ON CONFLICT (room, id) DO UPDATE SET el = EXCLUDED.el, version = EXCLUDED.version,
+              nonce = EXCLUDED.nonce, t = EXCLUDED.t
+            WHERE lernreise_scene.version < EXCLUDED.version
+               OR (lernreise_scene.version = EXCLUDED.version AND lernreise_scene.nonce > EXCLUDED.nonce)`;
 }
 
 export async function resetRoom(room: string) {
