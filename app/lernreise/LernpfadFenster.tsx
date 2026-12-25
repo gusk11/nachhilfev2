@@ -259,7 +259,8 @@ export function LernpfadSeite({
           <div className="relative flex-1 min-h-0">
             <iframe ref={frame} src={src} title={show.title} onLoad={() => setLoads((n) => n + 1)} className="w-full h-full border-0 rounded-b-2xl bg-white" allow="fullscreen; autoplay" />
             {punkt && zeiger && (
-              <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-b-2xl" aria-hidden>
+              // kein aria-hidden: okto-skin.css blendet [aria-hidden].pointer-events-none aus
+              <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-b-2xl" role="presentation">
                 <div className="absolute" style={{ left: punkt.x, top: punkt.y, transition: 'left .15s linear, top .15s linear' }} data-lp-zeiger>
                   <div className="-translate-x-1/2 -translate-y-1/2 rounded-full" style={{ width: 14, height: 14, background: '#ff3b30', boxShadow: '0 0 0 4px rgba(255,59,48,.25), 0 0 18px 6px rgba(255,59,48,.45)' }} />
                 </div>
