@@ -23,6 +23,7 @@ import { NeueRechnungModal, useNeueRechnung } from './modals/NeueRechnungModal';
 import { StundeBearbeitenModal, useStundeBearbeiten } from './modals/StundeBearbeitenModal';
 import { StundeHinzufuegenModal, useStundeHinzufuegen } from './modals/StundeHinzufuegenModal';
 import { NeuerSchuelerModal, useNeuerSchueler } from './modals/NeuerSchuelerModal';
+import LernpfadeKonten from '@/app/components/LernpfadeKonten';
 
 // Lehrer-Dashboard: lädt die Daten, schaltet die Tabs und setzt die Bereiche zusammen.
 // Tabs liegen in ./tabs, Dialoge (je ein Hook für State und Aktionen plus die Ansicht) in ./modals.
@@ -174,6 +175,7 @@ export default function TeacherDashboard() {
             ['invoices', IC.receipt, 'Rechnungen', 'hell', 'Rechnungen'],
             ['tafel', IC.image, 'Tafel', 'petrol', 'Tafelbilder'],
             ['pfade', IC.route, 'Pfade', 'hell', 'Stunden durchklicken'],
+            ['konten', IC.users, 'Konten', 'petrol', 'Lernpfade-Konten'],
           ] as const).map(([k, d, l, tone, title], i) => (
             <GlassIconButton
               key={k}
@@ -232,6 +234,18 @@ export default function TeacherDashboard() {
                 className="rounded-2xl bg-white border border-[var(--line)]"
               >
                 <TafelArchiv teacher />
+              </motion.div>
+            )}
+            {openSection === 'konten' && (
+              <motion.div
+                key="konten"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="rounded-2xl bg-white border border-[var(--line)]"
+              >
+                <LernpfadeKonten students={students.map((s) => ({ id: s.id, name: s.name }))} />
               </motion.div>
             )}
             {openSection === 'students' && (

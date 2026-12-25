@@ -3,20 +3,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { FloatWin } from './FloatWin';
 import { useStore } from './shared';
+import { LernpfadSeite, lokalerPfad } from './LernpfadFenster';
+import { LP_ANIMATIONEN, LP_PFADE } from '@/lib/lernpfade-liste';
 
 /* Einblendung: Der Lehrer zeigt allen im Raum spontan etwas in einem schwebenden Fenster –
    - Code (HTML oder SVG, z. B. eine nebenbei mit Claude gebaute Animation oder Abbildung),
    - ein Bild,
    - eine Seite aus den LearnSum-Lernpfaden (Labor, Pfad, Animation) oder einen anderen Link.
    Geteilt wird, WAS gezeigt wird (kv „show“). Bedienen kann es jeder bei sich; Lage und Größe des Fensters sind je Gerät.
-   Code läuft abgeschottet (iframe sandbox ohne same-origin): kein Zugriff auf die Seite oder die Anmeldung. */
+   Code läuft abgeschottet (iframe sandbox ohne same-origin): kein Zugriff auf die Seite oder die Anmeldung.
+   Seiten der Lernpfade-App sind unter unserer Adresse eingebunden (rewrites in next.config.ts) und stehen deshalb als
+   relativer Pfad in „show“; Anmeldung, Mitnavigieren und Zeiger dafür stecken in LernpfadFenster.tsx. */
 
 export type Show = { id: string; kind: 'html' | 'img' | 'url'; title: string; url?: string; at: number };
 
-const LERNPFADE = (process.env.NEXT_PUBLIC_LERNPFADE_URL || 'https://learnsum-lernpfade.vercel.app').replace(/\/+$/, '');
 const SCHNELL: { title: string; path: string }[] = [
   { title: 'Labor', path: '/labor' },
-  { title: 'Lernpfade', path: '/lernwelt-vorschau' },
+  { title: 'Lernpfade', path: '/abi/pfade' },
   { title: 'Animationen', path: '/lernwelt-vorschau/animationen?alle' },
 ];
 const MAX = 3_000_000;
@@ -49,11 +52,13 @@ ${code}
 </body></html>`;
 }
 
-/** Link prüfen: nur https (oder ein Pfad der Lernpfade-App). */
+/** Link prüfen: Seiten der Lernpfade-App werden zum relativen Pfad, sonst nur https. */
 export function toUrl(raw: string): string | null {
   const s = raw.trim();
   if (!s) return null;
-  if (s.startsWith('/')) return LERNPFADE + s;
+  const lokal = lokalerPfad(s);
+  if (lokal) return lokal;
+  if (s.startsWith('/')) return null;
   try {
     const u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
     return u.protocol === 'https:' || u.hostname === 'localhost' ? u.toString() : null;
@@ -117,6 +122,13 @@ export function Einblendung({ room, teacher, open, onClose }: { room: string; te
   };
 
   const visible = show && (teacher || hidden !== show.at);
+  const close = () => (show && !teacher ? setHidden(show.at) : set('show', null));
+  const defaults = () => {
+    const w = Math.min(720, window.innerWidth - 16);
+    const h = Math.min(Math.round(window.innerHeight * 0.7), window.innerHeight - 32);
+    return { x: Math.round((window.innerWidth - w) / 2), y: 24, w, h };
+  };
+  const lokal = show?.kind === 'url' ? lokalerPfad(show.url ?? '') : null;
   const body = !show ? null : show.kind === 'url' ? (
     <iframe key={show.id + show.at} src={show.url} title={show.title} className="w-full h-full border-0 rounded-b-2xl bg-white" allow="fullscreen; autoplay" referrerPolicy="no-referrer" />
   ) : content?.id !== show.id ? (
@@ -130,18 +142,15 @@ export function Einblendung({ room, teacher, open, onClose }: { room: string; te
 
   return (
     <>
-      {visible && show && (
+      {visible && show && lokal && <LernpfadSeite key={show.id + show.at} show={{ id: show.id, at: show.at, title: show.title, path: lokal }} teacher={teacher} onClose={close} defaults={defaults} />}
+      {visible && show && !lokal && (
         <FloatWin
           bare
           storageKey="ls:win:einblendung"
           kicker={teacher ? 'Eingeblendet · für alle sichtbar' : 'Eingeblendet'}
           title={show.title}
-          onClose={() => (teacher ? set('show', null) : setHidden(show.at))}
-          defaults={() => {
-            const w = Math.min(720, window.innerWidth - 16);
-            const h = Math.min(Math.round(window.innerHeight * 0.7), window.innerHeight - 32);
-            return { x: Math.round((window.innerWidth - w) / 2), y: 24, w, h };
-          }}
+          onClose={close}
+          defaults={defaults}
           actions={
             show.kind === 'url' ? (
               <a href={show.url} target="_blank" rel="noreferrer" className="h-8 px-2 grid place-items-center rounded-full hover:bg-[var(--soft)] text-xs text-[var(--muted)]" title="In neuem Tab öffnen">
@@ -199,7 +208,7 @@ function Dialog({
   const showLink = (raw: string, t?: string) => {
     const url = toUrl(raw);
     if (!url) return setErr('Das ist kein gültiger Link (https://…).');
-    void run({ id: newId(), kind: 'url', title: t || title.trim() || new URL(url).hostname, url, at: 0 });
+    void run({ id: newId(), kind: 'url', title: t || title.trim() || (url.startsWith('/') ? 'Lernpfade' : new URL(url).hostname), url, at: 0 });
   };
   const pick = async (f: File | undefined) => {
     if (!f) return;
@@ -216,6 +225,29 @@ function Dialog({
     setCode(await f.text());
     if (!title) setTitle(name);
   };
+
+  // Auswahl aus den Lernpfaden (Liste: lib/lernpfade-liste.ts, erzeugt von scripts/lernpfade-liste.mjs)
+  const [fach, setFach] = useState<'mathe' | 'chemie'>('mathe');
+  const [pfadId, setPfadId] = useState('');
+  const [station, setStation] = useState('');
+  const [anim, setAnim] = useState('');
+  const pfade = LP_PFADE.filter((p) => p.fach === fach && p.fertig);
+  const stufen = [...new Set(pfade.map((p) => p.stufe))];
+  const pfad = pfade.find((p) => p.id === pfadId) ?? null;
+  const stufenName = (st: string) => (st === 'G' ? 'Grundlagen' : st === '11/12' ? 'Abitur' : `Klasse ${st}`);
+  const showPfad = (konto: boolean) => {
+    if (!pfad) return setErr('Bitte erst einen Pfad wählen.');
+    const st = pfad.stationen.find((x) => x.id === station);
+    // Vorschau: für alle gleich, Station direkt offen. Konto: jeder in seinem eigenen Konto (ohne Konto: Vorschau).
+    const path = konto ? `/abi/pfade/${pfad.id}` : `/lernwelt-vorschau/pfad/${pfad.id}${st ? `?station=${encodeURIComponent(st.id)}` : ''}`;
+    showLink(path, title.trim() || (st && !konto ? `${pfad.titel} · ${st.titel}` : pfad.titel));
+  };
+  const showAnim = () => {
+    if (!anim) return setErr('Bitte erst eine Animation wählen.');
+    showLink(`/lernwelt-vorschau/animationen?nur=${encodeURIComponent(anim)}`, title.trim() || `Animation ${anim}`);
+  };
+  const animGruppen = [...new Set(LP_ANIMATIONEN.map((x) => x.pfad ?? ''))];
+  const pfadTitel = (id: string) => LP_PFADE.find((p) => p.id === id)?.titel ?? id;
 
   const tabBtn = (t: 'code' | 'link', label: string) => (
     <button
@@ -273,6 +305,81 @@ function Dialog({
                 </button>
               ))}
             </div>
+            <div className="rounded-xl border border-[var(--line)] p-3 flex flex-col gap-2" data-lp-auswahl>
+              <span className="text-xs text-[var(--muted)]">Lernpfad wählen</span>
+              <div className="flex flex-wrap gap-2">
+                <select
+                  className={`${input} !w-auto`}
+                  aria-label="Fach"
+                  value={fach}
+                  onChange={(e) => {
+                    setFach(e.target.value as 'mathe' | 'chemie');
+                    setPfadId('');
+                    setStation('');
+                  }}
+                >
+                  <option value="mathe">Mathe</option>
+                  <option value="chemie">Chemie</option>
+                </select>
+                <select
+                  className={`${input} !w-auto flex-1 min-w-[10rem]`}
+                  aria-label="Pfad"
+                  value={pfadId}
+                  onChange={(e) => {
+                    setPfadId(e.target.value);
+                    setStation('');
+                  }}
+                >
+                  <option value="">Pfad …</option>
+                  {stufen.map((st) => (
+                    <optgroup key={st} label={stufenName(st)}>
+                      {pfade
+                        .filter((p) => p.stufe === st)
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.titel}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+              <select className={input} aria-label="Station" value={station} onChange={(e) => setStation(e.target.value)} disabled={!pfad}>
+                <option value="">Ganzer Pfad (Übersicht)</option>
+                {pfad?.stationen
+                  .filter((x) => x.da)
+                  .map((x, i) => (
+                    <option key={x.id} value={x.id}>
+                      {i + 1}. {x.titel}
+                    </option>
+                  ))}
+              </select>
+              <div className="flex flex-wrap gap-2">
+                <button disabled={busy || !pfad} onClick={() => showPfad(false)} className="okto-dark h-10 px-4 rounded-xl text-sm font-medium disabled:opacity-40" title="Für alle dieselbe Seite, die gewählte Station ist gleich offen. Der Fortschritt bleibt im Browser.">
+                  {station ? 'Station einblenden' : 'Pfad einblenden'}
+                </button>
+                <button disabled={busy || !pfad} onClick={() => showPfad(true)} className="h-10 px-3 rounded-xl border border-[var(--line)] bg-white text-sm text-[var(--ink)] disabled:opacity-40" title="Jeder öffnet den Pfad in seinem eigenen Lernpfade-Konto, der Fortschritt zählt. Wer kein Konto hat, sieht die Vorschau.">
+                  Im eigenen Konto öffnen
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2 pt-1 border-t border-[var(--line)]">
+                <select className={`${input} !w-auto flex-1 min-w-[10rem]`} aria-label="Animation" value={anim} onChange={(e) => setAnim(e.target.value)}>
+                  <option value="">Animation …</option>
+                  {animGruppen.map((g) => (
+                    <optgroup key={g || '-'} label={g ? pfadTitel(g) : 'Weitere'}>
+                      {LP_ANIMATIONEN.filter((x) => (x.pfad ?? '') === g).map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {x.id}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+                <button disabled={busy || !anim} onClick={showAnim} className="h-10 px-3 rounded-xl border border-[var(--line)] bg-white text-sm text-[var(--ink)] disabled:opacity-40">
+                  Animation einblenden
+                </button>
+              </div>
+            </div>
             <input
               className={input}
               placeholder="Link einfügen, z. B. einen Pfad oder eine Station aus den Lernpfaden"
@@ -286,7 +393,7 @@ function Dialog({
                 Link für alle einblenden
               </button>
             </div>
-            <p className="text-xs text-[var(--muted)]">Alle sehen dieselbe Seite; klicken und rechnen kann jeder bei sich. Manche fremden Seiten lassen sich nicht einbetten.</p>
+            <p className="text-xs text-[var(--muted)]">Labor und Lernpfade öffnet jeder mit seinem eigenen Konto; klicken und rechnen kann jeder bei sich. Im Fenster kannst du „Alle folgen mir“ und den Zeiger einschalten. Manche fremden Seiten lassen sich nicht einbetten.</p>
           </>
         )}
         {err && <p className="text-sm text-[var(--teil)]">{err}</p>}
