@@ -95,3 +95,7 @@ Commits als Claude mit Co-Authored-By-Trailer; Passwörter nie eintragen; LearnS
 - Einblenden (`Einblendung.tsx`, Knopf an der Tafel, nur Lehrer): HTML/SVG-Code, Bild oder Link (Labor, Lernpfade) für alle in einem Fenster. kv `show`, `show:list`; Inhalt in `lernreise_files`. Adresse der Lernpfade-App: `NEXT_PUBLIC_LERNPFADE_URL` (Standard `https://learnsum-lernpfade.vercel.app`, bitte prüfen).
 - Optional: `supabase/lernreise-index.sql`.
 - Offen: echte Gleichzeitigkeit über Supabase Realtime; gemeinsamer Zustand in eingeblendeten Lernpfaden/Laboren (dafür muss die Lernpfade-App den Raum kennen).
+
+## Echtzeit und wöchentliche Abrechnung (25.12.)
+- Echtzeit (`app/lernreise/realtime.ts`, `shared.tsx`): mit `NEXT_PUBLIC_SUPABASE_URL` und `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Vercel) gehen Eingaben, Tafel und Laser über Supabase Realtime (Broadcast, Kanal `lernreise:<raum>`) direkt an die anderen; Anzeige „● live · Echtzeit“. Ohne die Angaben oder bei Verbindungsproblemen läuft die Abfrage wie bisher. Gespeichert wird weiter über `/api/lernreise`. Getestet gegen einen lokalen Nachbau des Realtime-Servers, noch nicht gegen das echte Supabase.
+- Abrechnung: geplante Claude-Aufgabe „Wöchentliche Nachhilfe-Abrechnung“ (sonntags 19:43, Umgebung `nachhilfev2`): holt `/api/abrechnung` der Woche, erstellt Rechnungen mit dem Skill `rechnungnachhilfe`, legt Gmail-Entwürfe an, sendet nie.
