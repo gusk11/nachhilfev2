@@ -5,29 +5,20 @@ import GehalteneStunden from '@/app/components/GehalteneStunden';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { modalVariants, modalContentVariants, accordionContentVariants, rotateArrowVariants } from '@/app/lib/motionVariants';
+import { modalVariants, modalContentVariants } from '@/app/lib/motionVariants';
 import { GlassIconButton, GlassIconHeaderButton } from '@/app/components/GlassEffect';
 import { setDeko } from '@/lib/sumi-deko';
 import { LogoMark } from '@/app/components/Logo';
 import { LessonStarter } from '@/app/components/LessonStarter';
 import { PfadSimulation } from '@/app/components/PfadSimulation';
 import LearnSumEinstellungen from '@/app/components/LearnSumEinstellungen';
-import RichContent from '@/app/components/RichContent';
 import { Loading } from '@/app/components/Logo';
-import { Icon, type IconName } from '@/app/components/Icons';
+import { Icon } from '@/app/components/Icons';
 
 interface Student {
   id: number;
   name: string;
   created_at: string;
-}
-
-interface Result {
-  id: number;
-  name: string;
-  title: string;
-  score: number;
-  completed_at: string;
 }
 
 interface StudentFile {
@@ -46,32 +37,6 @@ interface Todo {
   text: string;
   created_at: string;
 }
-
-interface DetailQuestion {
-  id: string;
-  text: string;
-  type: 'multiple' | 'true-false' | 'text';
-  options?: Array<string | { letter: string; html: string }>;
-  correctAnswer?: string | boolean;
-  explanation?: string;
-}
-
-interface DetailResult {
-  id: number;
-  score: number;
-  completed_at: string;
-  student_name: string;
-  quiz_title: string;
-  questions: DetailQuestion[] | null;
-  answers: Record<string, unknown> | null;
-}
-
-function formatAnswer(answer: unknown, type: string): string {
-  if (answer === undefined || answer === null) return 'Keine Antwort';
-  if (type === 'true-false') return answer ? 'Wahr' : 'Falsch';
-  return String(answer);
-}
-
 
 function Ico({ d, size = 20 }: { d: string; size?: number }) {
   return (
@@ -104,49 +69,17 @@ export default function TeacherDashboard() {
   const router = useRouter();
   const [students, setStudents] = useState<Student[]>([]);
   const [lessonStarter, setLessonStarter] = useState(false);
-  const [results, setResults] = useState<Result[]>([]);
-  const [quizzes, setQuizzes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [file, setFile] = useState<File | null>(null);
-  const [quizTitle, setQuizTitle] = useState('');
-  const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [detailResult, setDetailResult] = useState<DetailResult | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [pinModal, setPinModal] = useState<{ id: number; name: string } | null>(null);
-  const [newPin, setNewPin] = useState('');
-  const [pinSaving, setPinSaving] = useState(false);
-
-  const [renameModal, setRenameModal] = useState<{ id: number; name: string } | null>(null);
-  const [newName, setNewName] = useState('');
-  const [nameSaving, setNameSaving] = useState(false);
-
   // Accordion sections (Single-Expand: nur eine gleichzeitig offen)
   const [openSection, setOpenSection] = useState<string | null>('schedule');
-  const [quizSubTab, setQuizSubTab] = useState<'manage' | 'results'>('manage');
 
   const toggleSection = (section: string) => {
     setOpenSection(openSection === section ? null : section);
   };
 
-  const isPastLesson = (dateStr: string, timeStr: string) => {
-    try {
-      const now = new Date();
-      const lessonDate = new Date(dateStr + 'T' + timeStr + ':00');
-      return lessonDate < now;
-    } catch {
-      return false;
-    }
-  };
-
   // Stundenplan
   const [schedules, setSchedules] = useState<any[]>([]);
   const [sessions, setSessions] = useState<any[]>([]);
-  const [scheduleModal, setScheduleModal] = useState<{ student: Student } | null>(null);
-  const [schedDay, setSchedDay] = useState(1);
-  const [schedTime, setSchedTime] = useState('15:00');
-  const [schedDuration, setSchedDuration] = useState(60);
-  const [schedSaving, setSchedSaving] = useState(false);
   const [sessionModal, setSessionModal] = useState<{
     studentId: number; studentName: string; date: string; originalDate: string;
     standardTime: string; standardDuration: number; sessionId: number | null;
@@ -213,7 +146,6 @@ export default function TeacherDashboard() {
     completed_tasks: Record<string, boolean> | null;
   } | null>(null);
 
-  // Profil-Modal: Vorbereitungs-Optionen
   // Autosave im Profil: kurz „Gespeichert“ neben dem Feld zeigen
   const [savedFlash, setSavedFlash] = useState<string | null>(null);
   const flash = (k: string) => {
@@ -223,11 +155,6 @@ export default function TeacherDashboard() {
 
   // Anzahl offene Todos pro Schüler (für Anzeige in der Liste)
   const [todoCounts, setTodoCounts] = useState<Record<number, number>>({});
-
-  // Completion tracking
-  const [completedSessions, setCompletedSessions] = useState<Map<string, Set<string>>>(new Map());
-  const [activityModal, setActivityModal] = useState<{ lessonKey: string; studentName: string } | null>(null);
-  const [selectedActivities, setSelectedActivities] = useState<Set<string>>(new Set());
 
   // Rechnungen
   interface Invoice {
@@ -253,19 +180,8 @@ export default function TeacherDashboard() {
   const [newInvHoursPreset, setNewInvHoursPreset] = useState<'1' | '1.5' | '2' | 'custom'>('1');
   const [newInvHoursCustom, setNewInvHoursCustom] = useState('1');
   const [newInvAmountEuro, setNewInvAmountEuro] = useState('');
-  const [newInvAmountTouched, setNewInvAmountTouched] = useState(false);
   const [newInvFile, setNewInvFile] = useState<File | null>(null);
   const [newInvSaving, setNewInvSaving] = useState(false);
-  // Stundensatz pro Schüler (nur für Vorschlag im Modal)
-
-
-  // Stundensatz im Profil-Modal
-  const ACTIVITY_TYPES = [
-    { id: 'homework', label: 'Rechnung', icon: 'receipt' as IconName },
-    { id: 'quiz', label: 'Quiz', icon: 'note' as IconName },
-    { id: 'exercises-tests', label: 'Übungsblätter und Tests', icon: 'clipboard' as IconName },
-    { id: 'rescheduled', label: 'Neue Stunde', icon: 'refresh' as IconName },
-  ];
 
   useEffect(() => {
     fetchData();
@@ -273,12 +189,10 @@ export default function TeacherDashboard() {
 
   const fetchData = async () => {
     try {
-      const [studentsRes, resultsRes, schedulesRes, sessionsRes, quizzesRes, invoiceRes] = await Promise.all([
+      const [studentsRes, schedulesRes, sessionsRes, invoiceRes] = await Promise.all([
         fetch('/api/students', { credentials: 'include' }),
-        fetch('/api/results/all', { credentials: 'include' }),
         fetch('/api/lesson-schedules', { credentials: 'include' }),
         fetch('/api/lesson-sessions?all=1', { credentials: 'include' }),
-        fetch('/api/quizzes?all=1', { credentials: 'include' }),
         fetch('/api/invoices', { credentials: 'include' }),
       ]);
 
@@ -288,13 +202,11 @@ export default function TeacherDashboard() {
       }
 
       if (studentsRes.ok) setStudents(await studentsRes.json());
-      if (resultsRes.ok) setResults(await resultsRes.json());
       if (schedulesRes.ok) setSchedules(await schedulesRes.json());
       if (sessionsRes.ok) {
         const sessionData = await sessionsRes.json();
         setSessions(sessionData);
       }
-      if (quizzesRes.ok) setQuizzes(await quizzesRes.json());
       if (invoiceRes.ok) {
         const rows: Invoice[] = await invoiceRes.json();
         setInvoices(
@@ -313,7 +225,6 @@ export default function TeacherDashboard() {
 
   // Kalender: Alle Stunden mit Lessons pro Tag
   const getAllLessonsForDate = (dateStr: string) => {
-    const pad = (n: number) => String(n).padStart(2, '0');
     const normSessionDate = (v: any) => typeof v === 'string' ? v.slice(0, 10) : String(v).slice(0, 10);
     const [year, month, day] = dateStr.split('-').map(Number);
     const d = new Date(year, month - 1, day);
@@ -375,85 +286,6 @@ export default function TeacherDashboard() {
       });
 
     return lessons.sort((a, b) => a.startTime.localeCompare(b.startTime));
-  };
-
-  // Kalender: 2 Wochen + 2 Extratage vorher, vertikal angeordnet
-  const calendarGrid = (() => {
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const localDateStr = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const days: { dateStr: string; label: string; dayNum: number; lessons: any[]; isToday: boolean; dow: number }[] = [];
-
-    // Starte 2 Tage vorher, dann die nächsten 14 Tage
-    for (let i = -2; i < 14; i++) {
-      const d = new Date(today);
-      d.setDate(today.getDate() + i);
-      const dateStr = localDateStr(d);
-      const isToday = d.getTime() === today.getTime();
-      const label = d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
-      const lessons = getAllLessonsForDate(dateStr);
-      const dow = d.getDay();
-
-      days.push({
-        dateStr,
-        label,
-        dayNum: d.getDate(),
-        lessons,
-        isToday,
-        dow,
-      });
-    }
-
-    return days;
-  })();
-
-  // Alte Struktur für Kompatibilität
-  const calendarDays = (() => {
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const localDateStr = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const result: { dateStr: string; label: string; lessons: any[] }[] = [];
-
-    for (let i = -2; i < 14; i++) {
-      const d = new Date(today); d.setDate(today.getDate() + i);
-      const dateStr = localDateStr(d);
-      const label = d.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit' });
-      const lessons = getAllLessonsForDate(dateStr);
-      result.push({ dateStr, label, lessons });
-    }
-    return result;
-  })();
-
-  const fetchResultDetail = async (resultId: number) => {
-    setDetailLoading(true);
-    try {
-      const res = await fetch(`/api/results/${resultId}`, { credentials: 'include' });
-      if (res.ok) setDetailResult(await res.json());
-    } catch (err) {
-      console.error('Detail fetch error:', err);
-    } finally {
-      setDetailLoading(false);
-    }
-  };
-
-  const handleDeleteResult = async (resultId: number) => {
-    if (!confirm('Quizergebnis wirklich löschen?')) return;
-    try {
-      const res = await fetch(`/api/results/${resultId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      if (res.ok) {
-        setDetailResult(null);
-        fetchData();
-      } else {
-        alert('Fehler beim Löschen');
-      }
-    } catch {
-      alert('Netzwerkfehler');
-    }
   };
 
   const openFilesModal = async (student: Student) => {
@@ -734,46 +566,6 @@ export default function TeacherDashboard() {
     }
   };
 
-  const handleSavePin = async () => {
-    if (!pinModal || !newPin.trim()) return;
-    setPinSaving(true);
-    try {
-      const res = await fetch(`/api/students/${pinModal.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ pin: newPin.trim() }),
-      });
-      if (res.ok) {
-        setPinModal(null);
-        setNewPin('');
-        alert(`PIN für "${pinModal.name}" erfolgreich geändert`);
-      } else {
-        const data = await res.json();
-        alert('Fehler: ' + (data.error || 'Unbekannt'));
-      }
-    } catch {
-      alert('Netzwerkfehler');
-    } finally {
-      setPinSaving(false);
-    }
-  };
-
-  const handleSaveSchedule = async () => {
-    if (!scheduleModal) return;
-    setSchedSaving(true);
-    try {
-      const res = await fetch('/api/lesson-schedules', {
-        method: 'POST', credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ student_id: scheduleModal.student.id, day_of_week: schedDay, start_time: schedTime, duration_minutes: schedDuration }),
-      });
-      if (res.ok) { setScheduleModal(null); fetchData(); }
-      else { const d = await res.json(); alert('Fehler: ' + (d.error || res.status)); }
-    } catch { alert('Netzwerkfehler'); }
-    finally { setSchedSaving(false); }
-  };
-
   const handleAddStudent = async () => {
     if (!newStudentName.trim() || !newStudentPin.trim()) {
       alert('Name und PIN erforderlich');
@@ -811,12 +603,6 @@ export default function TeacherDashboard() {
       fetchData();
     } catch { alert('Netzwerkfehler'); }
     finally { setNewStudentSaving(false); }
-  };
-
-  const handleDeleteSchedule = async (studentId: number) => {
-    if (!confirm('Grundstunde für diesen Schüler löschen?')) return;
-    await fetch(`/api/lesson-schedules/${studentId}`, { method: 'DELETE', credentials: 'include' });
-    fetchData();
   };
 
   // Drag & Drop: Stunde auf einen anderen Tag ziehen
@@ -1046,81 +832,6 @@ export default function TeacherDashboard() {
     }
   };
 
-  const handleSaveName = async () => {
-    if (!renameModal || !newName.trim()) return;
-    setNameSaving(true);
-    try {
-      const res = await fetch(`/api/students/${renameModal.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ name: newName.trim() }),
-      });
-      if (res.ok) {
-        setRenameModal(null);
-        setNewName('');
-        fetchData();
-      } else {
-        const data = await res.json();
-        alert('Fehler: ' + (data.error || 'Unbekannt'));
-      }
-    } catch {
-      alert('Netzwerkfehler');
-    } finally {
-      setNameSaving(false);
-    }
-  };
-
-  const handleFileUpload = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!file || !quizTitle) return;
-
-    setUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('title', quizTitle);
-      formData.append('studentIds', selectedStudents.join(','));
-
-      const res = await fetch('/api/quizzes/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (res.ok) {
-        setFile(null);
-        setQuizTitle('');
-        setSelectedStudents([]);
-        alert('Quiz erfolgreich hochgeladen!');
-        fetchData();
-      } else {
-        const data = await res.json();
-        alert('Fehler: ' + (data.error || res.status));
-      }
-    } catch (err) {
-      console.error('Upload error:', err);
-      alert('Fehler beim Upload');
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleDeleteQuiz = async (quizId: number, quizTitle: string) => {
-    if (!confirm(`Quiz "${quizTitle}" wirklich löschen?`)) return;
-    try {
-      const res = await fetch(`/api/quizzes/${quizId}`, { method: 'DELETE', credentials: 'include' });
-      if (res.ok) {
-        alert('Quiz gelöscht!');
-        fetchData();
-      } else {
-        alert('Fehler beim Löschen');
-      }
-    } catch (err) {
-      console.error('Delete error:', err);
-      alert('Netzwerkfehler');
-    }
-  };
-
   // Auf diesem Gerät hat evtl. vorher ein Schüler gelernt: Sumi trägt hier nichts
   useEffect(() => {
     setDeko(null);
@@ -1224,7 +935,6 @@ export default function TeacherDashboard() {
     setNewInvHoursPreset('1');
     setNewInvHoursCustom('1');
     setNewInvAmountEuro('');
-    setNewInvAmountTouched(false);
     setNewInvFile(null);
     setNewInvoiceModal(true);
     try {
@@ -1681,110 +1391,6 @@ export default function TeacherDashboard() {
             )}
           </AnimatePresence>
 
-          {/* Alte Zeilen-View (optional für Referenz) */}
-          <AnimatePresence>
-            {openSection === 'schedule' && false && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                style={{ overflow: "hidden", background: 'var(--okto-panel)' }}
-                className="rounded-2xl shadow-2xl p-6"
-              >
-              <h2 className="text-2xl font-bold mb-6 text-[#032e65]"><Icon name="cal" size={22} className="align-[-4px] mr-2" />Stundenplan – nächste 2 Wochen (Zeilen-Ansicht)</h2>
-        {calendarDays.length === 0 ? (
-          <p className="text-gray-500 text-sm">Noch keine Grundstunden eingetragen. Klicke bei einem Schüler auf <strong><Icon name="clock" size={16} className="align-[-3px] mr-1" />Stunde</strong>.</p>
-        ) : (
-          <div className="space-y-4">
-            {calendarDays.map(({ dateStr, label, lessons }) => (
-              <div key={dateStr}>
-                <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">{label}</p>
-                {lessons.length === 0 ? (
-                  <div className="p-3 rounded-lg border border-red-300 bg-red-50">
-                    <p className="text-sm text-red-600 font-medium">Keine Termine</p>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {lessons.sort((a, b) => a.startTime.localeCompare(b.startTime)).map((lesson: any) => {
-                      const lessonKey = `${dateStr}-${lesson.studentId}`;
-                      const selectedActivity = completedSessions.get(lessonKey);
-                      const activityCount = selectedActivity?.size || 0;
-                      const isFullyCompleted = activityCount === ACTIVITY_TYPES.length;
-                      const isPartiallyCompleted = activityCount > 0 && activityCount < ACTIVITY_TYPES.length;
-                      const isPast = isPastLesson(dateStr, lesson.startTime);
-
-                      return (
-                        <div key={lessonKey} className="space-y-2">
-                          <div
-                            className={`flex items-center justify-between p-3 rounded-lg border ${
-                              isFullyCompleted
-                                ? 'bg-green-50 border-green-300'
-                                : isPartiallyCompleted
-                                ? 'bg-orange-50 border-orange-300'
-                                : 'bg-red-50 border-red-300'
-                            }`}
-                          >
-                            <div>
-                              <p className={`font-semibold text-sm ${
-                                isFullyCompleted ? 'text-green-700' : isPartiallyCompleted ? 'text-orange-700' : 'text-gray-800'
-                              }`}>
-                                {isFullyCompleted && '✓ '}{lesson.studentName}
-                              </p>
-                              <p className={`text-sm ${
-                                isFullyCompleted ? 'text-green-600 font-medium' : isPartiallyCompleted ? 'text-orange-600 font-medium' : 'text-red-600 font-medium'
-                              }`}>
-                                {lesson.startTime} Uhr · {lesson.durationMinutes} Min.
-                                {lesson.isChanged && <span className="ml-1 text-xs">(Standard: {lesson.standardTime})</span>}
-                              </p>
-                              {lesson.notes && (
-                                <p className="text-xs text-gray-600 mt-0.5 italic"><Icon name="note" size={16} className="align-[-3px] mr-1" />{lesson.notes.slice(0, 60)}{lesson.notes.length > 60 ? '…' : ''}</p>
-                              )}
-                            </div>
-                            <div className="flex gap-2 flex-shrink-0 ml-3">
-                              <button
-                                onClick={() => openSessionModal(lesson)}
-                                className="text-xs bg-[#032e65] text-white px-3 py-1.5 rounded-lg hover:bg-[#021d40] transition"
-                              >
-                                <Icon name="note" size={16} className="align-[-3px] mr-1" />Bearbeiten
-                              </button>
-                              <button
-                                onClick={() => {
-                                  setActivityModal({ lessonKey, studentName: lesson.studentName });
-                                  setSelectedActivities(new Set(completedSessions.get(lessonKey) || []));
-                                }}
-                                className={`text-xs px-3 py-1.5 rounded-lg transition font-medium ${
-                                  isFullyCompleted
-                                    ? 'bg-green-500 text-white hover:bg-green-600'
-                                    : isPartiallyCompleted
-                                    ? 'bg-orange-500 text-white hover:bg-orange-600'
-                                    : 'bg-red-500 text-white hover:bg-red-600'
-                                }`}
-                              >
-                                {isFullyCompleted ? '✓ Erledigt' : `${activityCount}/${ACTIVITY_TYPES.length}`}
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                <div className="mt-3">
-                  <button
-                    onClick={() => setExtraSessionModal({ studentIds: [], date: dateStr })}
-                    className="w-full text-xs bg-indigo-100 text-indigo-700 px-3 py-2 rounded-lg border border-indigo-300 hover:bg-indigo-200 transition font-medium"
-                  >
-                    <Icon name="plus" size={16} className="align-[-3px] mr-1" />Stunde hinzufügen
-                  </button>
-                </div>
-              </div>
-            ))}
-              </div>
-            )}
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       </div>
 
@@ -2108,7 +1714,7 @@ export default function TeacherDashboard() {
                       type="text"
                       inputMode="decimal"
                       value={newInvAmountEuro}
-                      onChange={(e) => { setNewInvAmountEuro(e.target.value); setNewInvAmountTouched(true); }}
+                      onChange={(e) => setNewInvAmountEuro(e.target.value)}
                       placeholder="z. B. 25,00"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#032e65]"
                     />
@@ -2258,109 +1864,6 @@ export default function TeacherDashboard() {
                   ))}
                 </div>
               )}
-            </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Name-bearbeiten-Modal */}
-      <AnimatePresence>
-        {renameModal && (
-          <motion.div
-            variants={modalVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
-            onClick={() => setRenameModal(null)}
-          >
-            <motion.div
-              variants={modalContentVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6"
-              onClick={(e) => e.stopPropagation()}
-            >
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-gray-800">Name bearbeiten</h2>
-              <button onClick={() => setRenameModal(null)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
-            </div>
-            <p className="text-sm text-gray-600 mb-4">
-              Neuer Name für <span className="font-semibold">{renameModal.name}</span>
-            </p>
-            <input
-              type="text"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSaveName()}
-              placeholder="Neuer Name"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 mb-4"
-              autoFocus
-            />
-            <div className="flex gap-3">
-              <button
-                onClick={() => setRenameModal(null)}
-                className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300"
-              >
-                Abbrechen
-              </button>
-              <button
-                onClick={handleSaveName}
-                disabled={!newName.trim() || nameSaving}
-                className="flex-1 bg-amber-500 text-white py-2 rounded-lg hover:bg-amber-600 disabled:opacity-50"
-              >
-                {nameSaving ? 'Speichert...' : 'Speichern'}
-              </button>
-            </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Grundstunde-Modal */}
-      <AnimatePresence>
-        {scheduleModal && (
-          <motion.div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" variants={modalVariants} initial="hidden" animate="visible" exit="exit" onClick={() => setScheduleModal(null)}>
-            <motion.div className="bg-white rounded-xl shadow-2xl w-full max-w-sm md:max-w-md p-6" variants={modalContentVariants} initial="hidden" animate="visible" exit="exit" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-gray-800"><Icon name="clock" size={22} className="align-[-4px] mr-2" />Grundstunde – {scheduleModal.student.name}</h2>
-              <button onClick={() => setScheduleModal(null)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
-            </div>
-            <div className="space-y-3 mb-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Wochentag</label>
-                <select value={schedDay} onChange={(e) => setSchedDay(Number(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
-                  {['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'].map((d, i) => (
-                    <option key={i} value={i}>{d}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Uhrzeit</label>
-                <input type="time" value={schedTime} onChange={(e) => setSchedTime(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Dauer (Minuten)</label>
-                <input type="number" min={15} max={240} step={5} value={schedDuration} onChange={(e) => setSchedDuration(Number(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
-              </div>
-            </div>
-            <div className="flex gap-3">
-              {schedules.find((x: any) => x.student_id === scheduleModal.student.id) && (
-                <button onClick={() => { handleDeleteSchedule(scheduleModal.student.id); setScheduleModal(null); }}
-                  className="flex-1 bg-red-100 text-red-700 py-2 rounded-lg hover:bg-red-200 text-sm">
-                  Löschen
-                </button>
-              )}
-              <button onClick={() => setScheduleModal(null)} className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300">Abbrechen</button>
-              <button onClick={handleSaveSchedule} disabled={schedSaving}
-                className="flex-1 bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 disabled:opacity-50">
-                {schedSaving ? 'Speichert...' : 'Speichern'}
-              </button>
             </div>
             </motion.div>
           </motion.div>
@@ -2518,148 +2021,6 @@ export default function TeacherDashboard() {
         )}
       </AnimatePresence>
 
-      {/* Activity Modal */}
-      <AnimatePresence>
-        {activityModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
-            onClick={() => setActivityModal(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 40 }}
-              className="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6"
-              onClick={(e) => e.stopPropagation()}
-            >
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold text-gray-800">Stunde erledigt</h2>
-              <button onClick={() => setActivityModal(null)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
-            </div>
-            <p className="text-sm text-gray-600 mb-5">
-              Was wurde in der Stunde mit <span className="font-semibold">{activityModal.studentName}</span> erledigt?
-            </p>
-
-            <div className="space-y-2 mb-6">
-              {ACTIVITY_TYPES.map(activity => {
-                const isSelected = selectedActivities.has(activity.id);
-                return (
-                  <button
-                    key={activity.id}
-                    onClick={() => {
-                      const newSet = new Set(selectedActivities);
-                      if (isSelected) {
-                        newSet.delete(activity.id);
-                      } else {
-                        newSet.add(activity.id);
-                      }
-                      setSelectedActivities(newSet);
-                    }}
-                    className={`w-full p-3 rounded-lg border-2 transition text-left font-medium ${
-                      isSelected
-                        ? 'border-green-500 bg-green-50 text-green-800'
-                        : 'border-gray-300 bg-white text-gray-800 hover:border-gray-400'
-                    }`}
-                  >
-                    <Icon name={activity.icon} size={18} className="mr-2 align-[-3px]" />
-                    {activity.label}
-                    {isSelected && <span className="ml-2 float-right">✓</span>}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex gap-3">
-              <button
-                onClick={() => setActivityModal(null)}
-                className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 font-medium"
-              >
-                Abbrechen
-              </button>
-              <button
-                onClick={() => {
-                  if (activityModal) {
-                    const newMap = new Map(completedSessions);
-                    if (selectedActivities.size > 0) {
-                      newMap.set(activityModal.lessonKey, selectedActivities);
-                    } else {
-                      newMap.delete(activityModal.lessonKey);
-                    }
-                    setCompletedSessions(newMap);
-                  }
-                  setActivityModal(null);
-                }}
-                className="flex-1 bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 font-medium"
-              >
-                Bestätigen
-              </button>
-            </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* PIN-Modal */}
-      <AnimatePresence>
-        {pinModal && (
-          <motion.div
-            variants={modalVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
-            onClick={() => setPinModal(null)}
-          >
-            <motion.div
-              variants={modalContentVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-bold text-gray-800">PIN ändern</h2>
-                <button onClick={() => setPinModal(null)} className="text-gray-400 hover:text-gray-700 text-2xl leading-none">×</button>
-              </div>
-              <p className="text-sm text-gray-600 mb-4">
-                Neue PIN für <span className="font-semibold">{pinModal.name}</span>
-              </p>
-              <input
-                type="text"
-                value={newPin}
-                onChange={(e) => setNewPin(e.target.value)}
-                placeholder="Neue PIN eingeben"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#032e65] mb-4"
-                autoFocus
-              />
-              <p className="text-xs text-gray-400 mb-4">
-                PINs sind verschlüsselt gespeichert — die alte PIN kann nicht eingesehen werden.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setPinModal(null)}
-                  className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300"
-                >
-                  Abbrechen
-                </button>
-                <button
-                  onClick={handleSavePin}
-                  disabled={!newPin.trim() || pinSaving}
-                  className="flex-1 bg-[#032e65] text-white py-2 rounded-lg hover:bg-[#021d40] disabled:opacity-50"
-                >
-                  {pinSaving ? 'Speichert...' : 'Speichern'}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Extrastunde hinzufügen Modal */}
       <AnimatePresence>
         {extraSessionModal && (
@@ -2749,103 +2110,6 @@ export default function TeacherDashboard() {
                 {extraSaving ? 'Erstellt...' : `Erstellen (${extraSessionModal?.studentIds.length || 0})`}
               </button>
             </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Detail-Modal */}
-      <AnimatePresence>
-        {(detailLoading || detailResult) && (
-          <motion.div
-            variants={modalVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
-            onClick={() => setDetailResult(null)}
-          >
-            <motion.div
-              variants={modalContentVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {detailLoading ? (
-                <Loading size={48} label="Details werden geladen …" />
-              ) : detailResult && (
-                <div className="p-6">
-                  <div className="flex justify-between items-start mb-4">
-                    <div>
-                      <h2 className="text-xl font-bold text-gray-800">{detailResult.quiz_title}</h2>
-                      <p className="text-gray-500 text-sm">{detailResult.student_name}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleDeleteResult(detailResult.id)}
-                        className="text-red-500 hover:text-red-700 text-lg"
-                        title="Ergebnis löschen"
-                      >
-                        <Icon name="trash" size={16} />
-                      </button>
-                      <button
-                        onClick={() => setDetailResult(null)}
-                        className="text-gray-400 hover:text-gray-700 text-2xl leading-none"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
-                    <span className="text-gray-500 text-sm">
-                      {new Date(detailResult.completed_at).toLocaleDateString('de-DE')}
-                    </span>
-                  </div>
-
-                  {!detailResult.questions || !detailResult.answers ? (
-                    <p className="text-gray-400 text-sm text-center py-4">
-                      Keine Einzelauswertung verfügbar (Test vor Update absolviert)
-                    </p>
-                  ) : (
-                    <div className="space-y-4">
-                      {detailResult.questions.map((q, i) => {
-                        const studentAnswer = detailResult.answers![q.id];
-                        const isCorrect = studentAnswer === q.correctAnswer;
-                        return (
-                          <div
-                            key={q.id}
-                            className={`p-4 rounded-lg border-l-4 ${isCorrect ? 'border-green-500 bg-green-50' : 'border-red-400 bg-red-50'}`}
-                          >
-                            <div className="font-medium text-gray-800 mb-2 flex gap-2">
-                              <span>{i + 1}.</span>
-                              <RichContent html={q.text} className="flex-1" />
-                            </div>
-                            <p className={`text-sm ${isCorrect ? 'text-green-700' : 'text-red-700'}`}>
-                              Antwort: {formatAnswer(studentAnswer, q.type)}
-                              {isCorrect ? ' ✓' : ''}
-                            </p>
-                            {!isCorrect && (
-                              <>
-                                <p className="text-sm text-green-700 mt-1">
-                                  Richtig: {formatAnswer(q.correctAnswer, q.type)}
-                                </p>
-                                {q.explanation && (
-                                  <div className="text-sm text-gray-500 mt-1.5 pl-1 border-l-2 border-gray-300">
-                                    <RichContent html={`${q.explanation}`} />
-                                  </div>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
             </motion.div>
           </motion.div>
         )}
