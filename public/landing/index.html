@@ -687,8 +687,10 @@ marks().then(() => {
 
 /* Schwebender CTA */
 const fl = $('float'), seen = new Map();
-const fio = new IntersectionObserver(es => { es.forEach(x => seen.set(x.target.id, x.isIntersecting || (x.target.id === 'hero-cta' && x.boundingClientRect.top > 0))); fl.classList.toggle('on', !seen.get('hero-cta') && !seen.get('kontakt')); });
-fio.observe($('hero-cta')); fio.observe($('kontakt'));
+const merke = es => { es.forEach(x => seen.set(x.target.id, x.isIntersecting)); fl.classList.toggle('on', seen.get('hero-cta') === false && !seen.get('kontakt')); };
+// Der Startknopf zählt auch als sichtbar, solange er noch unterhalb des Bildschirms liegt
+new IntersectionObserver(merke, { rootMargin: '0px 0px 100000px 0px' }).observe($('hero-cta'));
+new IntersectionObserver(merke).observe($('kontakt'));
 
 /* Ansichten vergrößern */
 const gross = $('gross');
