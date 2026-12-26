@@ -61,13 +61,11 @@ learnsome-mark{display:block}
 @media(max-width:420px){.logo{font-size:18px}.logo learnsome-mark{width:24px}.top .btn{padding:0 14px;font-size:14px}}
 
 /* Schwebender CTA */
-.float{position:fixed;z-index:40;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);border-radius:999px;box-shadow:0 0 0 1px rgb(16 50 61/.18),0 12px 28px -8px rgb(16 39 47/.5);opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .25s,transform .25s}
-.float.on{opacity:1;transform:none;pointer-events:auto;animation:atmen 2.8s ease-in-out infinite}
+.float{position:fixed;z-index:40;right:clamp(12px,3vw,28px);bottom:clamp(12px,3vw,28px);border-radius:999px;box-shadow:0 0 0 1px rgb(16 50 61/.18),0 12px 28px -8px rgb(16 39 47/.5);animation:atmen 2.8s ease-in-out infinite}
 .float:hover,.float:focus-visible{animation-play-state:paused}
 @keyframes atmen{50%{scale:1.025}}
-.btn.float{background:var(--gold);color:#102c36;padding-left:18px}.btn.float:hover{background:#eec15a}
-.float img{width:44px;height:54px;margin:-14px 0 -2px}
-@media(max-width:560px){.float{left:14px;right:14px}}
+.btn.float{background:var(--gold);color:#102c36;min-height:44px;padding:0 18px 0 12px;gap:7px;font-size:15px}.btn.float:hover{background:#eec15a}
+.float img{width:33px;height:41px;margin:-9px 0 -1px}
 
 /* Hero: Strahlenkranz wie auf der Startseite */
 .hero{position:relative;isolation:isolate;overflow:clip;background:#fafaf3cc;border-bottom:1px solid var(--line);padding:clamp(28px,4vw,56px) 0 0;--mx:73%;--my:54%}
@@ -120,12 +118,22 @@ details.why summary::after{content:"+";margin-left:auto;font:500 26px/1 var(--f-
 details.why[open] summary::after{transform:rotate(45deg)}
 @media(max-width:480px){details.why summary small{display:none}}
 .whybody{padding:0 20px 22px}
-.whybody ol{margin:0 0 18px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:n}
-.whybody li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;counter-increment:n;font-size:15px;color:var(--muted)}
-.whybody li b{display:block;color:var(--ink);font-size:16px}
-.whybody li b::before{content:counter(n) ". ";color:var(--steel)}
-#curve{width:100%;height:240px;display:block;background:#fff;border:1px solid var(--line);border-radius:16px}
-@media(max-width:760px){.whybody ol{grid-template-columns:minmax(0,1fr)}#curve{height:210px}}
+.kurve{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#curve{width:100%;height:320px;display:block}
+.kopf{position:absolute;width:42px}#kopf-mit{--z:5.2s}#kopf-ohne{--z:1.5s;width:40px;height:auto}
+@media(min-width:861px){#kopf-ohne{width:60px}}
+/* drei Karten wie auf der Pinnwand: weiß, schräg, leicht übereinander */
+.kurve ol{position:absolute;right:26px;bottom:52px;width:min(72%,740px);margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kurve li{position:relative;padding:13px 16px 15px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgb(16 39 47/.07),0 14px 28px -12px rgb(16 39 47/.45);color:var(--muted);font-size:14px;line-height:1.35;rotate:-2.4deg}
+.kurve li:nth-child(2){rotate:1.8deg;margin:-6px -12px 6px}.kurve li:nth-child(3){rotate:-1.6deg}
+.kurve li b{display:block;font:500 18px/1.25 var(--f-head);color:#a3392c}.kurve li:nth-child(2) b{color:var(--steel)}.kurve li:nth-child(3) b{color:#8a6100}
+@media(max-width:860px){#curve{height:384px}.kurve ol{right:12px;bottom:46px;width:min(58%,300px);grid-template-columns:minmax(0,1fr)}.kurve li{padding:8px 12px 16px;font-size:12.5px;line-height:1.3}.kurve li b{font-size:16px}.kurve li:nth-child(2){margin:-9px -3px 0 5px}.kurve li:nth-child(3){margin-top:-9px;padding-bottom:10px}}
+@media(max-width:385px){#kopf-ohne{width:34px;margin-top:6px}.kurve ol{right:9px;width:172px}.kurve li{padding-inline:10px 6px;font-size:12px}.kurve li b{font-size:14.5px}.kurve li:nth-child(2){margin-inline:0}}
+/* Aufbau: erst das Vergessen, dann Sumis Kurve, die Prinzipien ploppen dazu auf */
+.kurve .auf{transform-origin:left;animation:auf 1.5s .3s linear backwards}.kurve .auf.blau{animation:auf 3.2s 2.2s linear backwards}
+.kurve .plopp,.kurve li,.kopf{transform-box:fill-box;transform-origin:center;animation:plopp .45s var(--z,1.7s) cubic-bezier(.3,1.6,.5,1) backwards}
+.kurve.fertig *{animation:none}
+@keyframes auf{from{transform:scaleX(0)}}@keyframes plopp{from{opacity:0;transform:scale(.4)}}
 
 /* LearnSum: Pinnwand mit echten Ansichten */
 .pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px clamp(20px,3vw,40px);margin-bottom:clamp(36px,5vw,56px)}
@@ -141,12 +149,10 @@ details.why[open] summary::after{transform:rotate(45deg)}
 .pinnwand img{display:block;width:100%;height:auto}
 .pinnwand h3{margin:12px 4px 0;font-size:20px}.pinnwand p{margin:2px 4px 0;color:var(--muted);font-size:15px;line-height:1.4}
 @media(hover:hover){.pinnwand li:hover{rotate:0deg}}
-.hinweis{margin-top:26px;font-size:14px;color:#454f53}
 @media(max-width:900px){
  .pinnwand{display:flex;gap:16px;margin-inline:calc(-1*clamp(16px,4vw,32px));padding:14px clamp(16px,4vw,32px) 34px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:clamp(16px,4vw,32px)}
  .pinnwand li{flex:0 0 min(74vw,290px);scroll-snap-align:center}.pinnwand li:first-child{flex-basis:min(84vw,340px)}
  .pinnwand{scrollbar-width:none}.pinnwand::-webkit-scrollbar{display:none}
- .hinweis{margin-top:14px}
 }
 .lauf{display:none}
 @media(max-width:900px){
@@ -163,7 +169,7 @@ details.why[open] summary::after{transform:rotate(45deg)}
 
 /* Film: lädt erst nach dem Klick */
 .filme{max-width:880px;margin-inline:auto}#filme .head{max-width:880px;margin-inline:auto}
-.filme figure{margin:0}.filme figcaption{margin-top:14px;color:#cfdee3;font-size:16px}
+.filme figure{margin:0}
 .film{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:20px;overflow:hidden;background:#0d1012;box-shadow:0 30px 60px -20px #000a;cursor:pointer}
 .film img,.film video{display:block;width:100%;height:100%;object-fit:cover}
 .film span{position:absolute;right:6%;bottom:9%;width:clamp(54px,5vw,68px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#fff;box-shadow:0 0 0 5px #ffffffb3;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
@@ -174,10 +180,11 @@ details.why[open] summary::after{transform:rotate(45deg)}
 .dhead{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:14px;color:var(--muted)}
 .dots{display:flex;gap:6px}.dots i{width:26px;height:6px;border-radius:6px;background:#ead8a5}.dots i.done{background:var(--sigma)}
 .dhead .streak{margin-left:auto;font-weight:700;color:var(--ink)}
-.stack{position:relative;padding-bottom:16px}
-.stack::before,.stack::after{content:"";position:absolute;left:5%;right:5%;bottom:8px;height:40px;background:#fff;border:1px solid var(--line);border-radius:22px;z-index:0}
-.stack::after{left:10%;right:10%;bottom:0;opacity:.7}
-.qcard{position:relative;z-index:1;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.2vw,22px);min-height:232px;box-shadow:0 12px 30px rgba(17,53,75,.08);transition:transform .35s,opacity .35s;display:flex;flex-direction:column}
+/* Stapel: zwei Karten liegen immer leicht schräg unter der obersten */
+.stack{position:relative;margin:14px 6px 18px}
+.stack::before,.stack::after{content:"";position:absolute;inset:0;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 20px -8px rgb(17 53 75/.22);rotate:3deg}
+.stack::after{z-index:0;rotate:-2.6deg;background:#fffdf8}
+.qcard{position:relative;z-index:1;rotate:.6deg;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.2vw,22px);height:286px;box-shadow:0 12px 30px rgba(17,53,75,.08);transition:transform .35s,opacity .35s;display:flex;flex-direction:column}
 .qcard.out{transform:translateX(-40px) rotate(-3deg);opacity:0}.qcard.in{transform:translateX(40px) rotate(3deg);opacity:0;transition:none}
 .qtag{font-size:13px;font-weight:700;color:var(--steel);margin-bottom:8px}
 .qtext{font:500 clamp(25px,3vw,30px)/1.15 var(--f-head);margin-bottom:14px}
@@ -204,8 +211,8 @@ details.why[open] summary::after{transform:rotate(45deg)}
 .done{text-align:center;display:grid;gap:12px;justify-items:center;margin:auto}
 .sumi{background:#ffffffa6;border-radius:22px;padding:16px;display:grid;justify-items:center;gap:14px;text-align:center}
 .sumi learnsome-mark{width:96px}
-.bub{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 16px;font-weight:600;min-height:50px;width:100%}
-@media(max-width:860px){.demo{grid-template-columns:minmax(0,1fr)}.sumi{order:-1;grid-template-columns:44px minmax(0,1fr);align-items:center;justify-items:stretch;text-align:left;padding:8px 12px;gap:10px;border-radius:16px}.sumi learnsome-mark{width:44px}.bub{min-height:0;padding:9px 12px;font-size:15px}}
+.bub{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 14px;font-weight:600;line-height:1.4;min-height:92px;display:grid;place-content:center;width:100%}
+@media(max-width:860px){.demo{grid-template-columns:minmax(0,1fr)}.sumi{order:-1;grid-template-columns:44px minmax(0,1fr);align-items:center;justify-items:stretch;text-align:left;padding:8px 12px;gap:10px;border-radius:16px}.sumi learnsome-mark{width:44px}.bub{min-height:62px;place-content:center start;padding:8px 12px;font-size:15px}}
 #ausprobieren{padding-block:clamp(36px,5vw,56px)}#ausprobieren .head{margin-bottom:22px}#ausprobieren .ctarow{margin-top:26px}
 
 /* Über mich */
@@ -353,14 +360,17 @@ footer a{text-decoration:none;text-underline-offset:5px}footer .fl a{padding:8px
       </div>
     </div>
     <details class="why" id="why">
-      <summary><learnsome-mark aria-hidden="true"></learnsome-mark>Warum das funktioniert <small>Lernforschung in 30 Sekunden</small></summary>
+      <summary><learnsome-mark aria-hidden="true"></learnsome-mark>Warum das funktioniert <small>Lernforschung in einer Kurve</small></summary>
       <div class="whybody">
-        <ol>
-          <li><b>Vergessenskurve</b>Ohne Wiederholung ist das meiste nach wenigen Tagen weg.</li>
-          <li><b>Verteiltes Wiederholen</b>Spacing nach FSRS, dem Prinzip hinter Anki.</li>
-          <li><b>Active Recall</b>Selbst abrufen statt nur nachlesen.</li>
-        </ol>
-        <svg id="curve" role="img" aria-label="Vergessenskurve: ohne Wiederholung fällt das Wissen schnell ab, mit Wiederholungen an Tag 1, 3, 7 und 16 bleibt es hoch"></svg>
+        <div class="kurve" id="kurve">
+          <svg id="curve" role="img" aria-label="Vergessenskurve: ohne Wiederholung fällt das Wissen schnell ab, mit Wiederholungen an Tag 1, 3, 7 und 16 bleibt es hoch"></svg>
+          <learnsome-mark class="kopf" id="kopf-mit" aria-hidden="true"></learnsome-mark><img class="kopf" id="kopf-ohne" src="/landing/sumi-traurig.webp" width="233" height="240" alt="">
+          <ol>
+            <li><b>Vergessenskurve</b>Schnell ist viel weg.</li>
+            <li style="--z:3.6s"><b>Verteilt wiederholen</b>Nach FSRS, wie bei Anki.</li>
+            <li style="--z:5.3s"><b>Active Recall</b>Selbst abrufen statt nachlesen.</li>
+          </ol>
+        </div>
       </div>
     </details>
   </div>
@@ -380,7 +390,6 @@ footer a{text-decoration:none;text-underline-offset:5px}footer .fl a{padding:8px
       <li data-rein style="--n:2"><button type="button" data-gross><img src="/landing/app-stundenplan.webp" width="960" height="720" loading="lazy" alt="Stundenplan mit drei Terminen, Themen und einer Vorbereitung"></button><h3>Dein Stundenplan</h3><p>Termine, Themen und Vorbereitung.</p></li>
     </ul>
     <div class="lauf" id="lauf"><i></i><i></i><i></i><i></i><button type="button" aria-label="Karten anhalten"><svg viewBox="0 0 18 18" aria-hidden="true"><path/></svg></button></div>
-    <p class="hinweis">Echte Ansichten aus LearnSum, gefüllt mit Beispieldaten. Antippen zum Vergrößern.</p>
     <dialog class="gross" id="gross" aria-labelledby="gross-t"><form method="dialog"><span id="gross-t"></span><button class="btn ghost">Schließen</button></form><img alt=""></dialog>
   </div>
 </section>
@@ -406,7 +415,6 @@ footer a{text-decoration:none;text-underline-offset:5px}footer .fl a{padding:8px
     <div class="filme">
       <figure data-rein>
         <button type="button" class="film" data-film="/landing/learnsum-trailer.mp4" aria-label="Film mit Ton abspielen: Das ist LearnSum, 35 Sekunden"><img src="/landing/learnsum-trailer.webp" width="1280" height="720" loading="lazy" alt=""><span aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l14 8-14 8z"/></svg></span></button>
-        <figcaption>35 Sekunden, mit Ton</figcaption>
       </figure>
     </div>
   </div>
@@ -415,7 +423,7 @@ footer a{text-decoration:none;text-underline-offset:5px}footer .fl a{padding:8px
 <section class="voices blau" id="stimmen" aria-label="Kundenmeinungen">
   <div class="wrap">
     <div class="head">
-      <h2>Das sagen <b>Schüler.</b></h2>
+      <h2>Das sagen <b>meine Schüler.</b></h2>
     </div>
   </div>
   <div class="wrap">
@@ -492,7 +500,7 @@ footer a{text-decoration:none;text-underline-offset:5px}footer .fl a{padding:8px
     <div class="cal" id="cal">
       <div class="calendly-inline-widget" data-url="https://calendly.com/nachhilfemitgustav/kostenloses-erstgesprach?hide_gdpr_banner=1&amp;primary_color=2f6f84"></div>
       <div class="calfb">
-        <learnsome-mark data-e="wink" aria-hidden="true"></learnsome-mark>
+        <learnsome-mark id="cal-sumi" aria-hidden="true"></learnsome-mark>
         <h3>Termin direkt bei Calendly buchen</h3>
         <p>Wähle einen freien Termin für dein kostenloses Erstgespräch. Der Kalender kommt von Calendly und wird erst geladen, wenn du ihn öffnest.</p>
         <div class="calbtns">
@@ -567,9 +575,11 @@ $('faqs').innerHTML = [
 
 /* Vergessenskurve */
 const svg = $('curve');
+let breite = 0;
 const drawCurve = () => {
-  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
-  const L = 50, B = 30, T = 24, R = 30, days = 20;
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || W === breite) return;
+  $('kurve').classList.toggle('fertig', breite > 0); breite = W;
+  const L = W < 500 ? 44 : 50, B = 30, T = 56, R = W < 500 ? 18 : 30, days = 20;
   const x = d => L + (W - L - R) * d / days, y = v => T + (H - T - B) * (1 - v);
   const forget = []; for (let d = 0; d <= days; d += .25) forget.push([d, Math.exp(-d / 2.2)]);
   const reps = [1, 3, 7, 16], spaced = []; let last = 0, s = 2.2;
@@ -580,15 +590,19 @@ const drawCurve = () => {
     <line x1="${L}" y1="${y(0)}" x2="${W - R}" y2="${y(0)}" stroke="#e2ded5"/><line x1="${L}" y1="${T}" x2="${L}" y2="${y(0)}" stroke="#e2ded5"/>
     <text x="${L - 6}" y="${y(1) + 4}" text-anchor="end" font-size="12" fill="#5f5f5c">100 %</text>
     <text x="${L - 6}" y="${y(0) + 4}" text-anchor="end" font-size="12" fill="#5f5f5c">0</text>
-    ${(W < 500 ? [0, 10, 20] : [0, 5, 10, 15, 20]).map(d => `<text x="${x(d)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#5f5f5c">Tag ${d}</text>`).join('')}
-    <path d="${line(forget)}" fill="none" stroke="#b5483a" stroke-width="2.5" stroke-dasharray="5 5"/>
-    <path d="${line(spaced)}" fill="none" stroke="#2f6f84" stroke-width="3"/>
-    ${reps.map(d => `<circle cx="${x(d)}" cy="${y(1)}" r="5" fill="#4f95aa"/>`).join('')}
-    <text x="${x(3.2)}" y="${y(.3)}" font-size="13" font-weight="700" fill="#b5483a">ohne Wiederholung</text>
-    <text x="${Math.min(x(9.5), W - 80)}" y="${y(.93) - 10}" font-size="13" font-weight="700" fill="#2f6f84">mit Sumi</text>`;
+    ${(W < 500 ? [0, 10, 20] : [0, 5, 10, 15, 20]).map(d => `<text x="${x(d)}" y="${H - 8}" text-anchor="${d === 20 && W < 500 ? 'end' : 'middle'}" dx="${d === 20 && W < 500 ? 12 : 0}" font-size="12" fill="#5f5f5c">Tag ${d}</text>`).join('')}
+    <clipPath id="ck-rot"><rect class="auf" x="${L}" y="0" width="${W - L}" height="${H}"/></clipPath><clipPath id="ck-blau"><rect class="auf blau" x="${L}" y="0" width="${W - L}" height="${H}"/></clipPath>
+    <path clip-path="url(#ck-rot)" d="${line(forget)}" fill="none" stroke="#b5483a" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <path clip-path="url(#ck-blau)" d="${line(spaced)}" fill="none" stroke="#2f6f84" stroke-width="3"/>
+    ${reps.map(d => `<circle class="plopp" style="--z:${(2.2 + 3.2 * (x(d) - L) / (W - L)).toFixed(2)}s" cx="${x(d)}" cy="${y(1)}" r="5.5" fill="#4f95aa"/>`).join('')}
+    <text class="plopp" style="--z:5.2s" x="${x(11.5) - 14}" y="${y(1) - 23}" font-size="14" font-weight="700" fill="#2f6f84">mit Sumi</text>
+    <text class="plopp" style="--z:1.5s" x="${L + 4}" y="${y(0) - 5}" font-size="${W < 500 ? 11.5 : 13}" font-weight="700" fill="#b5483a">ohne Sumi</text>`;
+  Object.assign($('kopf-mit').style, { left: `${x(11.5) - 62}px`, top: `${y(1) - 52}px` });
+  Object.assign($('kopf-ohne').style, { left: `${L + 4}px`, top: `${y(0) - (W < 500 ? 60 : 82)}px` });
 };
 new ResizeObserver(drawCurve).observe(svg);
-$('why').addEventListener('toggle', () => { drawCurve(); if ($('why').open) marks().then(() => $('why').querySelector('summary learnsome-mark').play('idea')); });
+marks().then(() => $('kopf-mit').pose('joy'));
+$('why').addEventListener('toggle', () => { breite = 0; drawCurve(); if ($('why').open) marks().then(() => $('why').querySelector('summary learnsome-mark').play('idea')); });
 
 /* Demo-Karten: umdrehen oder antippen */
 const deck = [
@@ -685,12 +699,13 @@ marks().then(() => {
   document.querySelectorAll('learnsome-mark[data-e]').forEach(m => io.observe(m));
 });
 
-/* Schwebender CTA */
-const fl = $('float'), seen = new Map();
-const merke = es => { es.forEach(x => seen.set(x.target.id, x.isIntersecting)); fl.classList.toggle('on', seen.get('hero-cta') === false && !seen.get('kontakt')); };
-// Der Startknopf zählt auch als sichtbar, solange er noch unterhalb des Bildschirms liegt
-new IntersectionObserver(merke, { rootMargin: '0px 0px 100000px 0px' }).observe($('hero-cta'));
-new IntersectionObserver(merke).observe($('kontakt'));
+/* Sumi in der Calendly-Karte: Augen offen, dann Gefühle in fester Folge, solange man ihn sieht */
+if (!reduce) marks().then(() => {
+  const m = $('cal-sumi'), folge = ['wink', 'joy', 'curious', 'surprise', 'idea', 'proud'], dauer = Object.fromEntries(m.constructor.motions.map(x => [x.id, x.duration]));
+  let i = 0, uhr;
+  const weiter = () => { const e = folge[i++ % folge.length]; m.dataset.jetzt = e; m.play(e); uhr = setTimeout(weiter, dauer[e] + 1300); };
+  new IntersectionObserver(es => { clearTimeout(uhr); if (es.at(-1).isIntersecting) { m.reset(); uhr = setTimeout(weiter, 1000); } }, { threshold: .6 }).observe(m);
+});
 
 /* Ansichten vergrößern */
 const gross = $('gross');
