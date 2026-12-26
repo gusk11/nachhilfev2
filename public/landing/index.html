@@ -62,7 +62,9 @@ learnsome-mark{display:block}
 
 /* Schwebender CTA */
 .float{position:fixed;z-index:40;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);border-radius:999px;box-shadow:0 0 0 1px rgb(16 50 61/.18),0 12px 28px -8px rgb(16 39 47/.5);opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .25s,transform .25s}
-.float.on{opacity:1;transform:none;pointer-events:auto}
+.float.on{opacity:1;transform:none;pointer-events:auto;animation:atmen 2.8s ease-in-out infinite}
+.float:hover,.float:focus-visible{animation-play-state:paused}
+@keyframes atmen{50%{scale:1.025}}
 .btn.float{background:var(--gold);color:#102c36;padding-left:18px}.btn.float:hover{background:#eec15a}
 .float img{width:44px;height:54px;margin:-14px 0 -2px}
 @media(max-width:560px){.float{left:14px;right:14px}}
